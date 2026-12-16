@@ -87,6 +87,7 @@ endif
 ifeq ($(HND_ROUTER),y)
 export BUILD_NAME ?= $(shell echo $(MAKECMDGOALS) | tr a-z A-Z)
 export BUILD_NAME_SEC ?= $(BUILD_NAME)_sec
+export DELG_ID
 export HND_SRC := $(shell pwd | sed 's/\(.*src-rt-.*hnd.*\).*/\1/')
 export BCM_WLIMPL
 ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916),$(HND_ROUTER_AX_6710),$(BCM_502L07P2)),y)
@@ -142,8 +143,8 @@ $(shell cd $(HND_SRC)/bcmdrivers/broadcom/net/wl && ln -sf impl$(BCM_WLIMPL) bcm
 export SRCBASE := $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/src
 endif
 export SRC_ROOT := $(HND_SRC)/../src
-export BUSYBOX := busybox
-export BUSYBOX_DIR := $(SRCBASE)/router/busybox
+export BUSYBOX := busybox-1.24.1
+export BUSYBOX_DIR := $(SRCBASE)/router/busybox-1.24.1/busybox-1.24.1
 else # non-hnd
 export SRCBASE := $(shell pwd)
 ifeq ($(or $(BCM7),$(BCM_7114),$(BCM9)),y)
@@ -232,7 +233,7 @@ RC_EXT_NO=$(shell expr $(RC_EXT_NO1) \* 10000)
 # At runtime, set the tag of RCNO.
 #export RUN_TAG=$(shell git $(ASUSWRT_SRC_GIT) tag -fa asuswrt_$(KERNEL_VER).$(FS_VER).$(SERIALNO)$(RCSTRING) -m "Released $(RCSTRING)" HEAD)
 else
-RCSTRING=""
+RCSTRING:=""
 RC_EXT_NO=0
 endif
 
@@ -242,23 +243,27 @@ else
 EXTENDNO1=$(shell git $(ASUSWRT_SRC_GIT) log --pretty=oneline asuswrt_$(KERNEL_VER).$(FS_VER).$(SERIALNO)..HEAD | wc -l)
 endif
 
-#ifeq ($(BRANCH),)
-#include ./router/extendno.conf
-#else
-#ifneq ($(EXTENDTYPE),)
-#EXSTRING:=-$(EXTENDTYPE)
-#else
-#EXSTRING=
-#endif
-#ifneq ($(FW_JUMP),)
-#export EXTENDNO := $(FW_JUMP)-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)$(EXSTRING)
-#else
-#export EXTENDNO := $(shell expr $(EXTENDNO1) + $(RC_EXT_NO))-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)$(EXSTRING)
-#endif
-#endif
+ifeq ($(BRANCH),)
+include ./router/extendno.conf
+else
+ifneq ($(EXTENDTYPE),)
+EXSTRING:=$(LBSTRING)-$(EXTENDTYPE)
+else
+EXSTRING:=$(LBSTRING)
+endif
+ifneq ($(FW_JUMP),)
+ifeq ($(EXTENDNO),)
+export EXTENDNO := $(FW_JUMP)-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)$(EXSTRING)
+endif
+else
+ifeq ($(EXTENDNO),)
+export EXTENDNO := $(shell expr $(EXTENDNO1) + $(RC_EXT_NO))-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)$(EXSTRING)
+endif
+endif
+endif
 
 ifeq ($(EXTENDNO),)
-export EXTENDNO := 0-g$(shell git log --pretty=format:'%h' -n 1)
+export EXTENDNO := 0-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)
 endif
 
 export SWPJNAME := $(shell git $(ASUSWRT_SRC_GIT) branch | grep "*" | grep "swpj-" | sed 's/.*swpj-//g')
@@ -274,9 +279,13 @@ endif
 export SWPJEXTENDNO := $(shell git $(ASUSWRT_SRC_GIT) describe --match swpj_$(SWPJNAME)_$(SWPJVERNO) | sed 's/swpj_$(SWPJNAME)_$(SWPJVERNO)-//g')
 
 ifneq ($(SWPJEXTENDNO),)
+ifeq ($(EXTENDNO),)
 export EXTENDNO := $(SWPJEXTENDNO)
+endif
 else
+ifeq ($(EXTENDNO),)
 export EXTENDNO := 0-g$(shell git $(ASUSWRT_SRC_GIT) log --pretty=format:'%h' -n 1|sed -e "s,\([0-9a-z]\{7\}\)[0-9a-z]*,\1,")$(SDKEXTEND)
+endif
 endif
 endif
 
@@ -286,7 +295,7 @@ $(shell if grep -q "\# BUILD_SECURE_OS is not set" $(HND_SRC)/targets/$(PROFILE)
 endif
 $(shell cd $(HND_SRC)/targets/$(PROFILE) && rm -f $(PROFILE) && ln -sf $(PROFILE).$(BUILD_NAME_SEC) $(PROFILE) && cp -f $(PROFILE).$(BUILD_NAME_SEC) $(PROFILE).$(BUILD_NAME) && cd $(HND_SRC))
 include $(HND_SRC)/targets/$(PROFILE)/$(PROFILE)
-export EXTENDNO := $(EXTENDNO)_sec
+export EXTENDNO := $(subst _sec,,$(EXTENDNO))_sec
 endif
 
 ifeq ($(HND_ROUTER),y)
@@ -295,9 +304,6 @@ export CONFIG_BCMWL5=y
 export CONFIG_LINUX26=y
 	# its multi-arch in 94908, specify ARCH in kbuild result bad
 export IFADDRS_LINKS=$(SRCBASE)/router/libusbmuxd-2.0.2/common/ifaddrs.c $(SRCBASE)/router/minidlna/ifaddrs.c $(SRCBASE)/router/miniupnpd/ifaddrs.c $(SRCBASE)/router/wsdd2/ifaddrs.c
-endif
-ifneq ($(BUILDREV),)
-export BUILDREV := -g$(shell git log --pretty=format:'%h' -n 1)
 endif
 #-include .config
 #
@@ -315,7 +321,11 @@ else
 include ./make.hndrt
 endif
 ifeq ($(or $(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916)),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+export LINUXDIR := $(HND_SRC)/kernel/linux-5.15
+else
 export LINUXDIR := $(HND_SRC)/kernel/linux-4.19
+endif
 else
 export LINUXDIR := $(HND_SRC)/kernel/linux-4.1
 endif
@@ -371,6 +381,14 @@ endif
 export $(MODEL):=y
 endif
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+CFLAGS += -D$(ASUSWRT_BRCM_SDK_VERSION)
+endif
+
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506)
+CFLAGS += -DNEW_WPA_CLI
+endif
+
 ifneq ($(filter-out n,$(and $(HND_ROUTER_AX_6756),$(BCM_MFG)) $(and $(HND_ROUTER_BE_4916),$(BCM_MFG)) $(WL_TEST)),)
 export WLTEST := 1
 endif
@@ -416,12 +434,13 @@ KERN_SIZE_OPT ?= y
 endif
 
 ifeq ($(FAKEID),y)
-export IMGNAME := $(BUILD_NAME)_$(KERNEL_VER_AM)$(FS_VER_AM)_$(FORCE_SN)_$(SWPJVER)$(FORCE_EN)$(BUILDREV)$(ISPCTRL_POSTFIX)
+export IMGNAME := $(BUILD_NAME)_$(KERNEL_VER).$(FS_VER)_$(FORCE_SN)_$(SWPJVER)$(FORCE_EN)$(ISPCTRL_POSTFIX)
 else ifneq ($(CUSTOM_MODEL),)
-export IMGNAME := $(CUSTOM_MODEL)_$(KERNEL_VER_AM)$(FS_VER_AM)_$(FORCE_SN)_$(SWPJVER)$(FORCE_EN)$(BUILDREV)$(ISPCTRL_POSTFIX)
+export IMGNAME := $(CUSTOM_MODEL)_$(KERNEL_VER).$(FS_VER)_$(SERIALNO)_$(SWPJVER)$(EXTENDNO)$(ISPCTRL_POSTFIX)
 else
-export IMGNAME := $(BUILD_NAME)_$(KERNEL_VER_AM)$(FS_VER_AM)_$(SERIALNO)_$(SWPJVER)$(EXTENDNO)$(BUILDREV)$(ISPCTRL_POSTFIX)
+export IMGNAME := $(BUILD_NAME)_$(KERNEL_VER).$(FS_VER)_$(SERIALNO)_$(SWPJVER)$(EXTENDNO)$(ISPCTRL_POSTFIX)
 endif
+
 ifeq ($(OPDBG),y)
 export IMGNAME := $(IMGNAME)_OPDBG
 endif
@@ -463,12 +482,18 @@ $(if $(CONFIG_UBOOT_CONFIG_LTQ_IMAGE_EXTRA_CHECKS), \
 endef
 
 ifneq ($(LIVE_UPDATE_RSA),)
-export KEY_PATH = ~/amng.private/other
+export KEY_PATH = $(SRC_ROOT)/../../../key
 ifneq ($(LIVE_UPDATE_RSA_GPL),)
 export LIVE_UPDATE_RSA_VER = 
 else
 export LIVE_UPDATE_RSA_VER = $(LIVE_UPDATE_RSA)
 endif
+endif
+
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+BRCM_PHY_NIIHAU_A0_SUPPORT := $(shell grep -E '^BRCM_PHY_NIIHAU_A0=y$$' $(PROFILE_FILE) > /dev/null && echo y || echo n)
+else
+BRCM_PHY_NIIHAU_A0_SUPPORT := n
 endif
 
 LANTIQ_LINUX_DIR=linux/linux-3.10.104
@@ -668,28 +693,13 @@ wl_sysdep:
 		fi; \
 	fi;
 	if [ -d $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME) ]; then \
+		mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684b0/ ; \
 		if [ "$(BCM_MFG)" = "y" ] && [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684b0/rtecdc_mfg.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684b0/ ; \
 			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684b0/rtecdc_mfg.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684b0/rtecdc.bin ; \
 		elif [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684b0/rtecdc.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684b0/ ; \
 			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684b0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684b0/. ; \
-		fi; \
-		if [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6717a0/rtecdc.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6717a0/release/ ; \
-			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6717a0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6717a0/release/. ; \
-		fi; \
-		if [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6726b0/rtecdc.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6726b0/release/ ; \
-			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6726b0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6726b0/release/. ; \
-		fi; \
-		if [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684c0/rtecdc.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684c0/ ; \
-			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/43684c0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/43684c0/. ; \
-		fi; \
-		if [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6715b0/rtecdc.bin ]; then \
-			mkdir -p $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6715b0/ ; \
-			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6715b0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6715b0/. ; \
+		elif [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6717a0/rtecdc.bin ]; then \
+			cp -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/$(BUILD_NAME)/6717a0/rtecdc.bin $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/bin/6717a0/. ; \
 		fi; \
 	else \
 		if [ -f $(SRCBASE)/../../../bcm9$(BRCM_CHIP)/$(DHD_DIR)/src/dongle/sysdeps/default/6715b0/rtecdc.bin ]; then \
@@ -728,7 +738,7 @@ ifneq ($(RCNO),)
 else
 	@echo '#define RT_RCNO NULL' >> router/shared/version.h
 endif
-	@echo '#define RT_EXTENDNO "$(FORCE_EN)$(BUILDREV)"' >> router/shared/version.h
+	@echo '#define RT_EXTENDNO "$(FORCE_EN)"' >> router/shared/version.h
 else
 	@echo '#define RT_SERIALNO "$(SERIALNO)"' >> router/shared/version.h
 ifneq ($(RCNO),)
@@ -736,7 +746,7 @@ ifneq ($(RCNO),)
 else
 	@echo '#define RT_RCNO NULL' >> router/shared/version.h
 endif
-	@echo '#define RT_EXTENDNO "$(EXTENDNO)$(BUILDREV)"' >> router/shared/version.h
+	@echo '#define RT_EXTENDNO "$(EXTENDNO)"' >> router/shared/version.h
 endif
 	@echo '#define RT_SWPJVERNO "$(SWPJVERNO)"' >> router/shared/version.h
 	@echo '#define RT_BUILD_NAME "$(BUILD_NAME)"' >> router/shared/version.h
@@ -762,8 +772,8 @@ else
 	@echo '#define LIVE_UPDATE_RSA_VERSION ""' >> router/shared/version.h
 endif
 endif
-	@echo '$(BUILD_NAME) $(KERNEL_VER_AM)$(FS_VER_AM).$(SERIALNO)_$(EXTENDNO)$(BUILDREV) $(BUILD_TIME)' > router/shared/version
-	@echo 'EXTENDNO=$(EXTENDNO)$(BUILDREV)' > router/extendno.conf
+	@echo '$(BUILD_NAME)_$(KERNEL_VER).$(FS_VER) $(BUILD_TIME)' > router/shared/version
+	@echo 'EXTENDNO=$(EXTENDNO)' > router/extendno.conf
 	@-$(MAKE) -f model-desc.mak
 
 rt_ver_ntools:
@@ -795,7 +805,6 @@ ifeq ($(HND_ROUTER),y)
 	@ln -sf targets/${PROFILE} image
 	-$(MAKE) -C router strips
 	$(MAKE) buildimage
-	@rm -rf targets/${PROFILE}/*cferom*
 else
 	@-mkdir -p image
 
@@ -808,8 +817,8 @@ endif
 
 	@$(MAKE) image
 endif
-#	@-type -P python >/dev/null 2>&1 && python ../../buildtools/checkjffs.py
-#	@-type -P python >/dev/null 2>&1 && python ../../buildtools/checktmpfs.py
+	@-type -P python >/dev/null 2>&1 && python ../../buildtools/checkjffs.py
+	@-type -P python >/dev/null 2>&1 && python ../../buildtools/checktmpfs.py
 
 rtk_clean_img:
 ifeq ($(RTCONFIG_REALTEK),y)
@@ -860,7 +869,7 @@ endif
 		echo "Unknown model! Need define COMBINE_MODEL..."; \
 		exit 1; \
 	fi
-	$(eval IMAGEVER := $(KERNEL_VER).$(FS_VER)_$(SERIALNO)_$(SWPJVER)$(EXTENDNO)$(BUILDREV))
+	$(eval IMAGEVER := $(KERNEL_VER).$(FS_VER)_$(SERIALNO)_$(SWPJVER)$(EXTENDNO))
 ifeq ($(QCA),y)
 	@rm -f $(IMAGEDIR)/mix.trx
 	@for var in $(COMBINE_MODEL); do \
@@ -1251,11 +1260,7 @@ else
 	ctools/trx -o image/linux-lzma.trx lzma-loader/loader.gz $(PLATFORMDIR)/vmlinuz-lzma $(PLATFORMDIR)/target.image
 endif
 ifneq ($(CONFIG_BCMWL5),)
-ifeq ($(FAKEHDR),y)
-	ctools/trx_asus -i image/linux-lzma.trx -r $(BUILD_NAME),$(KERNEL_VER).$(FS_VER),$(FORCE_SN),$(FORCE_EN),$(SFINFO),image/$(IMGNAME).trx
-else
 	ctools/trx_asus -i image/linux-lzma.trx -r $(BUILD_NAME),$(KERNEL_VER).$(FS_VER),$(SERIALNO),$(EXTENDNO),$(SFINFO),image/$(IMGNAME).trx
-endif
 else
 	ctools/trx_asus -i image/linux-lzma.trx -r $(BUILD_NAME),$(KERNEL_VER).$(FS_VER),image/$(IMGNAME).trx
 endif
@@ -1270,10 +1275,10 @@ else
 	ENTRY=`LANG=en_US readelf -h linux/rtl819x/linux-3.10/vmlinux | grep "Entry" | awk '{print $$4}'` ; \
 	asustools/mkimage -A mips -O linux -T kernel -C lzma -a 80c00000 -e $${ENTRY} -n $(BUILD_NAME) -V "$(KERNEL_VER)" "$(FS_VER)" "$(SERIALNO)" "$(EXTENDNO)" "0" "0" "0" "0" "0" "0" -d $(RSDKDIR)/image/fw.bin image/$(IMGNAME).trx
 endif
-
+	
 	#@asustools/mkimage -A mips -O linux -d $(RSDKDIR)/image/fw.bin image/$(IMGNAME).trx
 endif
-	#md5sum image/$(IMGNAME).trx > image/$(IMGNAME).md5
+	md5sum image/$(IMGNAME).trx > image/$(IMGNAME).md5
 
 ifeq ($(DSL_REMOTE),y)
 	$(call dsl_genbintrx_epilog)
@@ -1322,7 +1327,7 @@ ifneq (,$(wildcard $(SRC_ROOT)/../../buildtools/private.pem))
 endif
 endif
 endif
-#	ln -sf $(IMGNAME).trx image/$(BUILD_NAME).trx
+	ln -sf $(IMGNAME).trx image/$(BUILD_NAME).trx
 ifeq ($(ARM),y)
 	ln -sf $(LINUXDIR)/vmlinux image/vmlinux
 	ln -sf $(LINUXDIR)/vmlinux.o image/vmlinux.o
@@ -1587,6 +1592,8 @@ define RouterOptions
 	if [ "$(CONFIG_BCMWL5)" = "y" ]; then \
 		sed -i "/CONFIG_LIBBCM/d" $(1); \
 		echo "CONFIG_LIBBCM=y" >>$(1); \
+		sed -i "/CONFIG_LIBUPNP/d" $(1); \
+		echo "CONFIG_LIBUPNP=y" >>$(1); \
 	fi;
 	sed -i "/RTCONFIG_EMF/d" $(1); \
 	if [ "$(CONFIG_LINUX26)" = "y" ]; then \
@@ -2132,17 +2139,37 @@ define RouterOptions
 		sed -i "/RTCONFIG_PUSH_EMAIL/d" $(1); \
 		echo "RTCONFIG_PUSH_EMAIL=y" >>$(1); \
 	fi;
-	if [ "$(AHS)" = "y" ]; then \
-		sed -i "/RTCONFIG_AHS/d" $(1); \
-		echo "RTCONFIG_AHS=y" >>$(1); \
-		sed -i "/RTCONFIG_LIBASC/d" $(1); \
-		echo "RTCONFIG_LIBASC=y" >>$(1); \
+	if [ "$(NANO)" = "y" ]; then \
+		sed -i "/RTCONFIG_NANO/d" $(1); \
+		echo "RTCONFIG_NANO=y" >>$(1); \
 	fi;
-	if [ "$(ASD)" = "y" ]; then \
+	if [ "$(UPNPIGD2)" = "y" ]; then \
+		sed -i "/RTCONFIG_IGD2/d" $(1); \
+		echo "RTCONFIG_IGD2=y" >>$(1); \
+	fi;
+	if [ "$(MERLINUPDATE)" = "y" ]; then \
+		sed -i "/RTCONFIG_MERLINUPDATE/d" $(1); \
+		echo "RTCONFIG_MERLINUPDATE=y" >>$(1); \
+	fi;
+	if [ "$(NTPD)" = "y" ]; then \
+		sed -i "/RTCONFIG_NTPD/d" $(1); \
+		echo "RTCONFIG_NTPD=y" >>$(1); \
+	fi;
+	if [ "$(AHS)" = "n" ]; then \
+		sed -i "/RTCONFIG_AHS/d" $(1); \
+		echo "# RTCONFIG_AHS is not set" >>$(1); \
+		if [ "$(ASD)" = "n" ]; then \
+			sed -i "/RTCONFIG_LIBASC/d" $(1); \
+			echo "# RTCONFIG_LIBASC is not set" >>$(1); \
+		fi; \
+	fi;
+	if [ "$(ASD)" = "n" ]; then \
 		sed -i "/RTCONFIG_ASD/d" $(1); \
-		echo "RTCONFIG_ASD=y" >>$(1); \
-		sed -i "/RTCONFIG_LIBASC/d" $(1); \
-		echo "RTCONFIG_LIBASC=y" >>$(1); \
+		echo "# RTCONFIG_ASD is not set" >>$(1); \
+		if [ "$(AHS)" = "n" ]; then \
+			sed -i "/RTCONFIG_LIBASC/d" $(1); \
+			echo "# RTCONFIG_LIBASC is not set" >>$(1); \
+		fi; \
 	fi;
 	if [ "$(MXL371X)" = "y" ]; then \
 		sed -i "/RTCONFIG_MXL371X/d" $(1); \
@@ -2494,7 +2521,7 @@ define RouterOptions
 		sed -i "/RTCONFIG_HTTPS/d" $(1); \
 		echo "RTCONFIG_HTTPS=y" >>$(1); \
 		sed -i "/RTCONFIG_FORCE_AUTO_UPGRADE/d" $(1); \
-		echo "# RTCONFIG_FORCE_AUTO_UPGRADE is not set" >>$(1); \
+		echo "RTCONFIG_FORCE_AUTO_UPGRADE=y" >>$(1); \
 		sed -i "/RTCONFIG_CAPTCHA/d" $(1); \
 		echo "RTCONFIG_CAPTCHA=y" >>$(1); \
 		if [ "$(ECC256)" = "y" ]; then \
@@ -2910,6 +2937,16 @@ define RouterOptions
 				echo "RTCONFIG_MAX_MTLAN=8" >>$(1); \
 			fi; \
 		fi; \
+		if [ "$(VLAN_UI)" = "n" ]; then \
+			sed -i "/RTCONFIG_VLAN_UI/d" $(1); \
+			echo "# RTCONFIG_VLAN_UI is not set" >>$(1); \
+		elif [ "$(SMART_HOME_MASTER_UI)" != "y" ] || [ "$(VLAN_UI)" = "y" ]; then \
+			sed -i "/RTCONFIG_VLAN_UI/d" $(1); \
+			echo "RTCONFIG_VLAN_UI=y" >>$(1); \
+		else \
+			sed -i "/RTCONFIG_VLAN_UI/d" $(1); \
+			echo "# RTCONFIG_VLAN_UI is not set" >>$(1); \
+		fi; \
 	fi; \
 	if [ "$(GTBOOSTER)" = "y" ]; then \
 		sed -i "/RTCONFIG_GTBOOSTER\>/d" $(1); \
@@ -2955,7 +2992,9 @@ define RouterOptions
 		sed -i "/RTCONFIG_MULTILAN_CFG/d" $(1); \
 		echo "# RTCONFIG_MULTILAN_CFG is not set" >>$(1); \
 		sed -i "/RTCONFIG_SMART_HOME_MASTER_UI/d" $(1); \
-		echo "# RTCONFIG_SMART_HOME_MASTER_UI/d is not set" >>$(1); \
+		echo "# RTCONFIG_SMART_HOME_MASTER_UI is not set" >>$(1); \
+		sed -i "/RTCONFIG_VLAN_UI/d" $(1); \
+		echo "# RTCONFIG_VLAN_UI is not set" >>$(1); \
 	fi; \
 	if [ "$(WPS_LED)" = "y" ]; then \
 		sed -i "/RTCONFIG_WPS_LED/d" $(1); \
@@ -3026,6 +3065,8 @@ define RouterOptions
 	if [ "$(TS_UI)" = "y" ]; then \
 		sed -i "/RTCONFIG_TS_UI/d" $(1); \
 		echo "RTCONFIG_TS_UI=y" >>$(1); \
+		sed -i "/RTCONFIG_NETOOL/d" $(1); \
+		echo "RTCONFIG_NETOOL=y" >>$(1); \
 	fi;
 	if [ "$(ADGUARDDNS)" = "y" ]; then \
 		sed -i "/RTCONFIG_ADGUARDDNS/d" $(1); \
@@ -3045,7 +3086,7 @@ define RouterOptions
 		echo "RTCONFIG_OPEN_NAT=y" >>$(1); \
 		sed -i "/RTCONFIG_NETOOL/d" $(1); \
 		echo "RTCONFIG_NETOOL=y" >>$(1); \
-		if [ "$(MTLANCFG)" = "y" ] && [ "$(WIFI7)" = "y" ]; then \
+		if [ "$(MTLANCFG)" = "y" ] && ([ "$(WIFI7)" = "y" ] || [ "$(WIFI8)" = "y" ]); then \
 			sed -i "/RTCONFIG_SDN_PRIORITY/d" $(1); \
 			echo "RTCONFIG_SDN_PRIORITY=y" >>$(1); \
 		else \
@@ -3066,7 +3107,7 @@ define RouterOptions
 		echo "RTCONFIG_NETOOL=y" >>$(1); \
 		sed -i "/RTCONFIG_GAME_MODE/d" $(1); \
 		echo "RTCONFIG_GAME_MODE=y" >>$(1); \
-		if [ "$(MTLANCFG)" = "y" ] && [ "$(WIFI7)" = "y" ]; then \
+		if [ "$(MTLANCFG)" = "y" ] && ([ "$(WIFI7)" = "y" ] || [ "$(WIFI8)" = "y" ]); then \
 			sed -i "/RTCONFIG_SDN_PRIORITY/d" $(1); \
 			echo "RTCONFIG_SDN_PRIORITY=y" >>$(1); \
 		else \
@@ -3074,13 +3115,15 @@ define RouterOptions
 			echo "# RTCONFIG_SDN_PRIORITY is not set" >> $(1); \
 		fi; \
 	fi;
-	if [ "$(SDN_PRIORITY)" = "y" ]; then \
-		sed -i "/RTCONFIG_SDN_PRIORITY/d" $(1); \
-		echo "RTCONFIG_SDN_PRIORITY=y" >>$(1); \
-	fi;
 	if [ "$(TUF_UI)" = "y" ]; then \
 		sed -i "/RTCONFIG_TUF_UI/d" $(1); \
 		echo "RTCONFIG_TUF_UI=y" >>$(1); \
+		sed -i "/RTCONFIG_NETOOL/d" $(1); \
+		echo "RTCONFIG_NETOOL=y" >>$(1); \
+	fi;
+	if [ "$(PROART_UI)" = "y" ]; then \
+		sed -i "/RTCONFIG_PROART_UI/d" $(1); \
+		echo "RTCONFIG_PROART_UI=y" >>$(1); \
 	fi;
 	if [ "$(DASHBOARD)" = "y" ]; then \
 		sed -i "/RTCONFIG_DASHBOARD/d" $(1); \
@@ -3107,7 +3150,7 @@ define RouterOptions
 		echo "RTCONFIG_HAS_5G_2=y" >>$(1); \
 	fi;
 	if [ "$(TFTP)" = "y" ]; then \
-		sed -i "/RTCONFIG_TFTP \>/d" $(1); \
+		sed -i "/RTCONFIG_TFTP\>/d" $(1); \
 		echo "RTCONFIG_TFTP=y" >>$(1); \
 	fi;
 	if [ "$(QTN)" = "y" ]; then \
@@ -3139,6 +3182,10 @@ define RouterOptions
 	if [ "$(N18UTXBF)" = "y" ]; then \
 		sed -i "/RTCONFIG_N18UTXBF/d" $(1); \
 		echo "RTCONFIG_N18UTXBF=y" >>$(1); \
+	fi;
+	if [ "$(GTBOOSTER)" = "y" ]; then \
+		sed -i "/RTCONFIG_GTBOOSTER\>/d" $(1); \
+		echo "RTCONFIG_GTBOOSTER=y" >>$(1); \
 	fi;
 	if [ "$(HNS)" = "y" ]; then \
 		sed -i "/RTCONFIG_HNS\>/d" $(1); \
@@ -3479,6 +3526,14 @@ define RouterOptions
 		echo "# RTCONFIG_EXT_RTL8370MB is not set" >>$(1); \
 		sed -i "/RTCONFIG_EXT_BCM53134/d" $(1); \
 		echo "# RTCONFIG_EXT_BCM53134 is not set" >>$(1); \
+	fi;
+	if [ "$(BCM_EXT_SWITCH_RTK)" = "y" ]; then \
+		sed -i "/RTCONFIG_BCM_EXT_SWITCH_RTK/d" $(1); \
+		echo "RTCONFIG_BCM_EXT_SWITCH_RTK=y" >>$(1); \
+	fi;
+	if [ "$(BCM_EXT_SWITCH_MXL)" = "y" ]; then \
+		sed -i "/RTCONFIG_BCM_EXT_SWITCH_MXL/d" $(1); \
+		echo "RTCONFIG_BCM_EXT_SWITCH_MXL=y" >>$(1); \
 	fi;
 	if [ "$(RTL_UMGMT)" = "y" ]; then \
 		sed -i "/RTCONFIG_RTL_UMGMT/d" $(1); \
@@ -3866,22 +3921,6 @@ define RouterOptions
 	if [ "$(RALINK)" = "y" -o "$(QCA)" = "y" -o "$(REALTEK)" = "y" ]; then \
 		sed -i "/CONFIG_LIBBCM/d" $(1); \
 		echo "# CONFIG_LIBBCM is not set" >>$(1); \
-	fi;
-	if [ "$(NANO)" = "y" ]; then \
-		sed -i "/RTCONFIG_NANO/d" $(1); \
-		echo "RTCONFIG_NANO=y" >>$(1); \
-	fi;
-	if [ "$(UPNPIGD2)" = "y" ]; then \
-		sed -i "/RTCONFIG_IGD2/d" $(1); \
-		echo "RTCONFIG_IGD2=y" >>$(1); \
-	fi;
-	if [ "$(MERLINUPDATE)" = "y" ]; then\
-		sed -i "/RTCONFIG_MERLINUPDATE/d" $(1); \
-		echo "RTCONFIG_MERLINUPDATE=y" >>$(1); \
-	fi;
-	if [ "$(NTPD)" = "y" ]; then \
-		sed -i "/RTCONFIG_NTPD/d" $(1); \
-		echo "RTCONFIG_NTPD=y" >>$(1); \
 	fi;
 	if [ "$(WEBMON)" = "y" ]; then \
 		sed -i "/RTCONFIG_WEBMON/d" $(1); \
@@ -4357,6 +4396,12 @@ define RouterOptions
 		else \
 			echo "# RTCONFIG_DIS_HASH_KEY_GEN_CHECK is not set" >>$(1); \
 		fi; \
+		sed -i "/RTCONFIG_AMAS_5G_ONBOARDING/d" $(1); \
+		if [ "$(AMAS_5G_OB)" = "y" ]; then \
+			echo "RTCONFIG_AMAS_5G_ONBOARDING=y" >>$(1); \
+		else \
+			echo "# RTCONFIG_AMAS_5G_ONBOARDING is not set" >>$(1); \
+		fi; \
 	fi;
 	sed -i "/RTCONFIG_SWITCH_POE/d" $(1); \
 	if [ "$(SWITCH_POE)" = "y" ]; then \
@@ -4716,9 +4761,25 @@ define RouterOptions
 		sed -i "/RTCONFIG_DISAPPCAPT/d" $(1); \
 		echo "RTCONFIG_DISAPPCAPT=y" >>$(1); \
 	fi;
-	if [ "$(MULTISERVICE_WAN)" = "y" ]; then \
+	if [ "$(MULTISERVICE_WAN)" = "y" ] \
+	|| [ "$(MULTISERVICE_WAN)" != "n" ] && [ "$(WIFI8)" = "y" ] \
+	; then \
 		sed -i "/RTCONFIG_MULTISERVICE_WAN\>/d" $(1); \
 		echo "RTCONFIG_MULTISERVICE_WAN=y" >>$(1); \
+		if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20250506" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ] \
+		; then \
+			sed -i "/RTCONFIG_MSWAN_GENERIC\>/d" $(1); \
+			echo "RTCONFIG_MSWAN_GENERIC=y" >>$(1); \
+		fi; \
+	fi;
+	if [ "$(MSWAN_GENERIC)" = "y" ]; then \
+		sed -i "/RTCONFIG_MSWAN_GENERIC\>/d" $(1); \
+		echo "RTCONFIG_MSWAN_GENERIC=y" >>$(1); \
 	fi;
 	if [ "$(REMOVE_ROUTER_UI)" = "y" ]; then \
 		sed -i "/RTCONFIG_L2TP\>/d" $(1); \
@@ -4736,11 +4797,28 @@ define RouterOptions
 		sed -i "/RTCONFIG_DISWIFI7/d" $(1); \
 		echo "RTCONFIG_DISWIFI7=y" >>$(1); \
 	fi;
+	if [ "$(DISWIFI8)" = "y" ]; then \
+		sed -i "/RTCONFIG_DISWIFI8/d" $(1); \
+		echo "RTCONFIG_DISWIFI8=y" >>$(1); \
+	fi;
 	if [ "$(UAWIFI)" = "y" ]; then \
 		sed -i "/RTCONFIG_UAWIFI/d" $(1); \
 		echo "RTCONFIG_UAWIFI=y" >>$(1); \
 		sed -i "/RTCONFIG_DISWIFI7/d" $(1); \
 		echo "RTCONFIG_DISWIFI7=y" >>$(1); \
+	fi;
+	if [ "$(UAWIFI_BN)" = "y" ]; then \
+		sed -i "/RTCONFIG_UAWIFI_BN/d" $(1); \
+		echo "RTCONFIG_UAWIFI_BN=y" >>$(1); \
+		sed -i "/RTCONFIG_DISWIFI8/d" $(1); \
+		echo "RTCONFIG_DISWIFI8=y" >>$(1); \
+	fi;
+	if [ "$(RE_MLO_VSIE_ACTIVE)" = "y" ]; then \
+		sed -i "/RTCONFIG_RE_MLO_VSIE_ACTIVE\>/d" $(1); \
+		echo "RTCONFIG_RE_MLO_VSIE_ACTIVE=y" >>$(1); \
+	else \
+		sed -i "/RTCONFIG_RE_MLO_VSIE_ACTIVE\>/d" $(1); \
+		echo "# RTCONFIG_RE_MLO_VSIE_ACTIVE is not set" >>$(1); \
 	fi;
 	if [ "$(MLO)" = "y" ]; then \
 		sed -i "/RTCONFIG_MLO\>/d" $(1); \
@@ -4797,7 +4875,7 @@ define RouterOptions
 		sed -i "/RTCONFIG_DIS_MLO_QIS/d" $(1); \
 		echo "RTCONFIG_DIS_MLO_QIS=y" >>$(1); \
 	fi;
-	if [ "$(WIFI7)" = "y" ]; then \
+	if [ "$(WIFI7)" = "y" ] || [ "$(WIFI8)" = "y" ]; then \
 		sed -i "/RTCONFIG_WIFI7/d" $(1); \
 		echo "RTCONFIG_WIFI7=y" >>$(1); \
 		sed -i "/RTCONFIG_MLO\>/d" $(1); \
@@ -4831,6 +4909,24 @@ define RouterOptions
 		fi; \
 		sed -i "/RTCONFIG_MULTILAN_CFG/d" $(1); \
 		echo "RTCONFIG_MULTILAN_CFG=y" >>$(1); \
+		if [ "$(WIFI8)" = "y" ]; then \
+			sed -i "/RTCONFIG_RE_MLO_VSIE_ACTIVE/d" $(1); \
+			echo "RTCONFIG_RE_MLO_VSIE_ACTIVE=y" >>$(1); \
+		fi; \
+	fi;
+	if [ "$(WIFI8)" = "y" ]; then \
+		sed -i "/RTCONFIG_WIFI7/d" $(1); \
+		echo "RTCONFIG_WIFI7=y" >>$(1); \
+		sed -i "/RTCONFIG_WIFI8/d" $(1); \
+		echo "RTCONFIG_WIFI8=y" >>$(1); \
+		sed -i "/RTCONFIG_WIFI_MODE/d" $(1); \
+		echo "RTCONFIG_WIFI_MODE=y" >>$(1); \
+		sed -i "/RTCONFIG_HINET_MESH_BRIDGE/d" $(1); \
+		echo "RTCONFIG_HINET_MESH_BRIDGE=y" >>$(1); \
+		sed -i "/RTCONFIG_WPA3_COMP_MODE/d" $(1); \
+		echo "RTCONFIG_WPA3_COMP_MODE=y" >>$(1); \
+		sed -i "/RTCONFIG_SEP_2G_MAC_FROM_BR0/d" $(1); \
+		echo "RTCONFIG_SEP_2G_MAC_FROM_BR0=y" >>$(1); \
 	fi;
 	if [ "$(SAVE_WL_NVRAM_BOTH)" = "y" ]; then \
 		sed -i "/RTCONFIG_SAVE_WL_NVRAM_BOTH/d" $(1); \
@@ -5026,6 +5122,10 @@ define RouterOptions
 		sed -i "/RTCONFIG_SECUREBOOT/d" $(1); \
 		echo "RTCONFIG_SECUREBOOT=y" >>$(1); \
 	fi;
+	if [ "$(TURNKEY)" = "y" ]; then \
+		sed -i "/RTCONFIG_TURNKEY/d" $(1); \
+		echo "RTCONFIG_TURNKEY=y" >>$(1); \
+	fi;
 	if [ "$(TRUSTZONE)" = "y" ]; then \
 		sed -i "/RTCONFIG_TRUSTZONE/d" $(1); \
 		echo "RTCONFIG_TRUSTZONE=y" >>$(1); \
@@ -5051,6 +5151,10 @@ define RouterOptions
 	if [ "$(WPA3_ENTERPRISE)" = "y" ]; then \
 		sed -i "/RTCONFIG_WPA3_ENTERPRISE/d" $(1); \
 		echo "RTCONFIG_WPA3_ENTERPRISE=y" >>$(1); \
+	fi;
+	if [ "$(BCM_PRELINK_OPT)" = "y" ]; then \
+		sed -i "/RTCONFIG_BCM_PRELINK_OPT/d" $(1); \
+		echo "RTCONFIG_BCM_PRELINK_OPT=y" >>$(1); \
 	fi;
 	if [ "$(MTPPP)" = "y" ]; then \
 		sed -i "/RTCONFIG_MULTI_PPP/d" $(1); \
@@ -5198,6 +5302,42 @@ define RouterOptions
 		sed -i "/RTCONFIG_CISCAN_MONITOR\>/d" $(1); \
 		echo "RTCONFIG_CISCAN_MONITOR=y" >>$(1); \
 	fi;
+	if [ "$(BUILD_NAME)" = "RT-BE82M" ] || [ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ] || [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]; then \
+		sed -i "/RTCONFIG_MXL_826XX\>/d" $(1); \
+                echo "RTCONFIG_MXL_826XX=y" >>$(1); \
+	fi;
+	if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20231126" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20241007" ]; then \
+		sed -i "/RTCONFIG_VLANCTL\>/d" $(1); \
+		echo "RTCONFIG_VLANCTL=y" >>$(1); \
+	fi;
+	sed -i "/RTCONFIG_NETDEV_PER_PORT/d" $(1); \
+	echo "# RTCONFIG_NETDEV_PER_PORT is not set" >> $(1); \
+	sed -i "/RTCONFIG_EXT_SWITCH_LAN/d" $(1); \
+	echo "# RTCONFIG_EXT_SWITCH_LAN is not set" >> $(1); \
+	sed -i "/RTCONFIG_EXT_SWITCH_ALL/d" $(1); \
+	echo "# RTCONFIG_EXT_SWITCH_ALL is not set" >> $(1); \
+	if [ "$(IPTV_IPVLAN)" != "" ]; then \
+		if [ "$(IPTV_IPVLAN)" = "1" ]; then \
+			sed -i "/RTCONFIG_NETDEV_PER_PORT/d" $(1); \
+			echo "RTCONFIG_NETDEV_PER_PORT=y" >> $(1); \
+		elif [ "$(IPTV_IPVLAN)" = "2" ]; then \
+			sed -i "/RTCONFIG_EXT_SWITCH_LAN/d" $(1); \
+			echo "RTCONFIG_EXT_SWITCH_LAN=y" >> $(1); \
+		elif [ "$(IPTV_IPVLAN)" = "3" ]; then \
+			sed -i "/RTCONFIG_EXT_SWITCH_ALL/d" $(1); \
+			echo "RTCONFIG_EXT_SWITCH_ALL=y" >> $(1); \
+		fi; \
+		sed -i "/RTCONFIG_HINET_MESH_BRIDGE/d" $(1); \
+		echo "RTCONFIG_HINET_MESH_BRIDGE=y" >>$(1); \
+	fi;
+	if [ "$(ZASSOC_B4ACS)" = "y" ]; then \
+		sed -i "/RTCONFIG_ZASSOC_B4ACS/d" $(1); \
+		echo "RTCONFIG_ZASSOC_B4ACS=y" >>$(1); \
+	fi;
+	if [ "$(WPA3_COMP_MODE)" = "y" ]; then \
+		sed -i "/RTCONFIG_WPA3_COMP_MODE/d" $(1); \
+		echo "RTCONFIG_WPA3_COMP_MODE=y" >>$(1); \
+	fi;
 	$(call platformRouterOptions, $(1))
 endef
 
@@ -5228,7 +5368,7 @@ define BusyboxOptions
 			echo "CONFIG_FEATURE_SYSLOGD_READ_BUFFER_SIZE=512" >>$(1); \
 		fi; \
 		if [ "$(DSL)" = "y" ]; then \
-			sed -i "/CONFIG_TFTP /d" $(1); \
+			sed -i "/CONFIG_TFTP/d" $(1); \
 			echo "CONFIG_TFTP=y" >>$(1); \
 			sed -i "/CONFIG_TFTPD/d" $(1); \
 			echo "# CONFIG_TFTPD is not set" >>$(1); \
@@ -5267,10 +5407,6 @@ define BusyboxOptions
 		fi; \
 	fi;
 	if [ "$(USB)" = "USB" ]; then \
-		if [ "$(NFS)" = "y" ]; then \
-			sed -i "/CONFIG_FEATURE_MOUNT_NFS/d" $(1); \
-			echo "CONFIG_FEATURE_MOUNT_NFS=y" >>$(1); \
-		fi; \
 		if [ "$(DISK_MONITOR)" = "y" ]; then \
 			sed -i "/CONFIG_FSCK/d" $(1); \
 			echo "CONFIG_FSCK=y" >>$(1); \
@@ -5330,18 +5466,6 @@ define BusyboxOptions
 			echo "CONFIG_FLOCK=y" >>$(1); \
 		fi; \
 	else \
-		sed -i "/CONFIG_FEATURE_MOUNT_LOOP/d" $(1); \
-		echo "# CONFIG_FEATURE_MOUNT_LOOP is not set" >>$(1); \
-		sed -i "/CONFIG_FEATURE_DEVFS/d" $(1); \
-		echo "# CONFIG_FEATURE_DEVFS is not set" >>$(1); \
-		sed -i "/CONFIG_FEATURE_MOUNT_LABEL/d" $(1); \
-		echo "# CONFIG_FEATURE_MOUNT_LABEL is not set" >>$(1); \
-		sed -i "/CONFIG_FEATURE_MOUNT_FSTAB/d" $(1); \
-		echo "# CONFIG_FEATURE_MOUNT_FSTAB is not set" >>$(1); \
-		sed -i "/CONFIG_VOLUMEID/d" $(1); \
-		echo "# CONFIG_VOLUMEID is not set" >>$(1); \
-		sed -i "/CONFIG_BLKID/d" $(1); \
-		echo "# CONFIG_BLKID is not set" >>$(1); \
 		sed -i "/CONFIG_SWAPONOFF/d" $(1); \
 		echo "# CONFIG_SWAPONOFF is not set" >>$(1); \
 		sed -i "/CONFIG_TRUE/d" $(1); \
@@ -5356,8 +5480,10 @@ define BusyboxOptions
 		echo "CONFIG_TRACEROUTE6=y" >>$(1); \
 	fi;
 	if [ "$(SNMPD)" = "y" ]; then \
-		sed -i "/CONFIG_TFTP /d" $(1); \
+		sed -i "/CONFIG_TFTP/d" $(1); \
 		echo "CONFIG_TFTP=y" >>$(1); \
+		sed -i "/CONFIG_TFTPD/d" $(1); \
+		echo "# CONFIG_TFTPD is not set" >>$(1); \
 		sed -i "/CONFIG_FEATURE_TFTP_GET/d" $(1); \
 		echo "CONFIG_FEATURE_TFTP_GET=y" >>$(1); \
 		sed -i "/CONFIG_FEATURE_TFTP_PUT/d" $(1); \
@@ -5400,7 +5526,7 @@ define BusyboxOptions
 		echo "CONFIG_DEVMEM=y" >>$(1); \
 	fi;
 	if [ "$(MAPAC1300)" = "y" ] || [ "$(MAPAC2200)" = "y" ] || [ "$(VZWAC1300)" = "y" ] || [ "$(SHAC1300)" = "y" ] || [ "$(RTAC95U)" = "y" ] ; then \
-		sed -i "/CONFIG_TFTP /d" $(1); \
+		sed -i "/CONFIG_TFTP/d" $(1); \
 		echo "CONFIG_TFTP=y" >>$(1); \
 		sed -i "/CONFIG_FEATURE_TFTP_GET/d" $(1); \
 		echo "CONFIG_FEATURE_TFTP_GET=y" >>$(1); \
@@ -5497,8 +5623,6 @@ define BusyboxOptions
 		else \
 			sed -i "/CONFIG_FEATURE_LS_COLOR\b/d" $(1); \
 			echo "CONFIG_FEATURE_LS_COLOR=y" >>$(1); \
-			sed -i "/CONFIG_SENDMAIL/d" $(1); \
-			echo "CONFIG_SENDMAIL=y" >>$(1); \
 			if [ "$(BCM_MFG)" = "y" ]; then \
 				sed -i "/CONFIG_FEATURE_LS_COLOR_IS_DEFAULT/d" $(1); \
 				echo "# CONFIG_FEATURE_LS_COLOR_IS_DEFAULT is not set" >>$(1); \
@@ -5536,7 +5660,7 @@ define BusyboxOptions
 		echo "CONFIG_XARGS=y" >>$(1); \
 	fi;
 	if [ "$(LANTIQ)" = "y" ] ; then \
-		sed -i "/CONFIG_TFTP /d" $(1); \
+		sed -i "/CONFIG_TFTP/d" $(1); \
 		echo "CONFIG_TFTP=y" >>$(1); \
 		sed -i "/CONFIG_FEATURE_TFTP_GET/d" $(1); \
 		echo "CONFIG_FEATURE_TFTP_GET=y" >>$(1); \
@@ -5568,10 +5692,6 @@ define BusyboxOptions
 		echo "CONFIG_IPCRM=y" >>$(1); \
 		sed -i "/CONFIG_IPCS/d" $(1); \
 		echo "CONFIG_IPCS=y" >>$(1); \
-	fi;
-	if [ "$(NTPD)" = "y" ]; then \
-		sed -i "/CONFIG_FEATURE_NTPD_NTP_ALIAS/d" $(1); \
-		echo "CONFIG_FEATURE_NTPD_NTP_ALIAS=y" >>$(1); \
 	fi;
 	if [ "$(RSYSLOGD)" = "y" ]; then \
 		sed -i "/CONFIG_FEATURE_SYSLOG/d" $(1); \
@@ -6372,7 +6492,7 @@ fi;
 		sed -i "/CONFIG_BCM_PKTRUNNER_WAR_SKIP_TUN/d" $(1); \
 		echo "CONFIG_BCM_PKTRUNNER_WAR_SKIP_TUN=y" >>$(1); \
 	fi;
-	if [ "$(TCPLUGIN)" = "y" ] || [ "$(UPNPC)" = "y" ] || [ "$(IPSET)" = "y" ] || [ "$(MTLANCFG)" = "y" ]; then \
+	if [ "$(TCPLUGIN)" = "y" ] || [ "$(UPNPC)" = "y" ] || [ "$(MTLANCFG)" = "y" ]; then \
 		sed -i "/CONFIG_NETFILTER_XT_SET/d" $(1); \
 		echo "CONFIG_NETFILTER_XT_SET=y" >>$(1); \
 		sed -i "/CONFIG_IP_SET/d" $(1); \
@@ -6411,8 +6531,6 @@ fi;
 		echo "CONFIG_IP_SET_HASH_NETIFACE=y" >>$(1); \
 		sed -i "/CONFIG_IP_SET_LIST_SET/d" $(1); \
 		echo "CONFIG_IP_SET_LIST_SET=y" >>$(1); \
-		sed -i "/CONFIG_IP_SET_HASH_IPMAC/d" $(1); \
-		echo "CONFIG_IP_SET_HASH_IPMAC=y" >>$(1); \
 	fi;
 	if [ "$(GMAC3)" = "y" ]; then \
 		sed -i "/CONFIG_BCM_GMAC3/d" $(1); \
@@ -6502,6 +6620,18 @@ fi;
 		sed -i "/CONFIG_BCM_EXT_SWITCH_TYPE/d" $(1); \
 		echo "CONFIG_BCM_EXT_SWITCH_TYPE=53134" >>$(1); \
 	fi; \
+	sed -i "/CONFIG_BCM_EXT_SWITCH_RTK/d" $(1); \
+	if [ "$(BCM_EXT_SWITCH_RTK)" = "y" ]; then \
+		echo "CONFIG_BCM_EXT_SWITCH_RTK=y" >>$(1); \
+	else \
+		echo "# CONFIG_BCM_EXT_SWITCH_RTK is not set" >>$(1); \
+	fi; \
+	sed -i "/CONFIG_BCM_EXT_SWITCH_MXL/d" $(1); \
+	if [ "$(BCM_EXT_SWITCH_MXL)" = "y" ]; then \
+		echo "CONFIG_BCM_EXT_SWITCH_MXL=y" >>$(1); \
+	else \
+		echo "# CONFIG_BCM_EXT_SWITCH_MXL is not set" >>$(1); \
+	fi; \
 	sed -i "/CONFIG_LINUX_MTD/d" $(1); \
 	if [ "$(LINUX_MTD)" = "" ]; then \
 		echo "CONFIG_LINUX_MTD=32" >>$(1); \
@@ -6517,8 +6647,10 @@ fi;
 	if [ "$(CONNTRACK)" = "y" ] || [ "$(PARENTAL2)" = "y" -o "$(PARENTAL)" = "y" ] && [ "$(CONFIG_BCMWL5)" = "y" ] && [ "$(ARM)" = "y" ]; then \
 		sed -i "/CONFIG_NF_CT_NETLINK/d" $(1); \
 		echo "CONFIG_NF_CT_NETLINK=y" >>$(1); \
-		sed -i "/CONFIG_NF_CT_NETLINK_TIMEOUT/d" $(1); \
-		echo "# CONFIG_NF_CT_NETLINK_TIMEOUT is not set" >>$(1); \
+		if [ "$(HND_ROUTER_AX_675X)" = "y" ] || [ "$(HND_ROUTER_AX_6756)" = "y" ] || [ "$(HND_ROUTER_BE_4916)" = "y" ]; then \
+			sed -i "/CONFIG_NF_CT_NETLINK_TIMEOUT/d" $(1); \
+			echo "# CONFIG_NF_CT_NETLINK_TIMEOUT is not set" >>$(1); \
+		fi; \
 	fi;
 	if [ "$(NFCM)" = "y" ] || [ "$(TIME_QUOTA)" = "y" ] || [ "$(DNSQUERY_INTERCEPT)" = "y" ]; then \
 		sed -i "/CONFIG_NF_CT_NETLINK/d" $(1); \
@@ -6613,6 +6745,11 @@ fi;
 	if [ "$(DEBUGFS)" = "y" ]; then \
 		sed -i "/CONFIG_DEBUG_FS/d" $(1); \
 		echo "CONFIG_DEBUG_FS=y" >>$(1); \
+		if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20250506" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ]; then \
+		echo "CONFIG_DEBUG_FS_ALLOW_ALL=y" >>$(1); \
+		echo "# CONFIG_DEBUG_FS_DISALLOW_MOUNT is not set" >>$(1); \
+		echo "# CONFIG_DEBUG_FS_ALLOW_NONE is not set" >>$(1); \
+		fi; \
 		sed -i "/CONFIG_USB_MON/d" $(1); \
 		echo "CONFIG_USB_MON=m" >>$(1); \
 		if [ "$(ARM)" = "y" ]; then \
@@ -6628,6 +6765,9 @@ fi;
 			echo "# CONFIG_LKDTM is not set" >>$(1); \
 			sed -i "/CONFIG_DYNAMIC_DEBUG/d" $(1); \
 			echo "# CONFIG_DYNAMIC_DEBUG is not set" >>$(1); \
+			if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20250506" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ]; then \
+			echo "# CONFIG_DYNAMIC_DEBUG_CORE is not set" >>$(1); \
+			fi; \
 		fi; \
 	fi; \
 	if [ "$(BONDING)" = "y" ]; then \
@@ -6832,7 +6972,7 @@ fi;
 		sed -i "/CONFIG_CRYPTO_SHA512 is not set/d" $(1); \
 		echo "CONFIG_CRYPTO_SHA512=y" >>$(1); \
 	fi;
-	if [ "$(ARM)" = "y" ]; then \
+	if [ "$(WTFAST)" = "y" ]; then \
 		sed -i "/CONFIG_NETFILTER_TPROXY/d" $(1); \
 		echo "CONFIG_NETFILTER_TPROXY=m" >>$(1); \
 		sed -i "/CONFIG_NETFILTER_XT_MATCH_COMMENT/d" $(1); \
@@ -6857,6 +6997,19 @@ fi;
 			sed -i "/CONFIG_IP6_NF_TARGET_NPT\>/d" $(1); \
 			echo "CONFIG_IP6_NF_TARGET_NPT=y" >>$(1); \
 		fi;\
+		if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] \
+		|| [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ] \
+		; then \
+			sed -i "/CONFIG_BCM_OPENVPN_DCO\>/d" $(1); \
+			echo "CONFIG_BCM_OPENVPN_DCO=y" >>$(1); \
+			sed -i "/CONFIG_BCM_OPENVPN_DCO_IMPL\>/d" $(1); \
+			echo "CONFIG_BCM_OPENVPN_DCO_IMPL=1" >>$(1); \
+			sed -i "/CONFIG_OVPN_DCO_V2\>/d" $(1); \
+			echo "CONFIG_OVPN_DCO_V2=y" >>$(1); \
+		fi; \
 	fi;
 	if [ "$(VPN_FUSION)" = "y" ]; then \
 		sed -i "/CONFIG_PPP_MPPE/d" $(1); \
@@ -6895,7 +7048,7 @@ fi;
 		echo "CONFIG_NETFILTER_XT_TARGET_TEE=y" >>$(1); \
 	else \
 		echo "# CONFIG_NETFILTER_ROUTER_BOOST is not set" >>$(1); \
-		echo "CONFIG_NETFILTER_XT_TARGET_TEE=m" >>$(1); \
+		echo "# CONFIG_NETFILTER_XT_TARGET_TEE is not set" >>$(1); \
 	fi;
 	if [ "$(BUILD_NAME)" = "RT-AX55" ] || [ "$(BUILD_NAME)" = "RT-AX1800" ]; then \
 		sed -i "/CONFIG_BCM_PKTFLOW_MAX_FLOWS/d" $(1); \
@@ -7019,23 +7172,78 @@ fi;
 		sed -i "/CONFIG_BCM_PHY_BLACKFIN_B0/d" $(1); \
 		echo "# CONFIG_BCM_PHY_BLACKFIN_B0 is not set" >>$(1); \
 	fi;
-	if [ "$(BUILD_NAME)" = "RT-BE82M" ] || [ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ]; then \
+	if [ "$(BUILD_NAME)" = "RT-BE82M" ] || [ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ] || [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]; then \
 		sed -i "/CONFIG_BCM_PHY_BLACKFIN_B0/d" $(1); \
 		echo "# CONFIG_BCM_PHY_BLACKFIN_B0 is not set" >>$(1); \
 		sed -i "/CONFIG_BCM_PHY_LANAI_A0/d" $(1); \
 		echo "# CONFIG_BCM_PHY_LANAI_A0 is not set" >>$(1); \
-		sed -i "/CONFIG_BCM_PHY_XPHY/d" $(1); \
-		echo "# CONFIG_BCM_PHY_XPHY is not set" >>$(1); \
-		if [ "$(BUILD_NAME)" = "GT7" ]; then \
+		if [ "$(BUILD_NAME)" = "GT7" ] || [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]; then \
 			sed -i "/CONFIG_BCM_PHY_NIIHAU_A0/d" $(1); \
 			echo "CONFIG_BCM_PHY_NIIHAU_A0=y" >>$(1); \
 		fi; \
+		sed -i "/CONFIG_BCM_PHY_XPHY/d" $(1); \
+		if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20250506" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ]; then \
+			echo "# CONFIG_BCM_PHY_XPHY_16 is not set" >>$(1); \
+			echo "# CONFIG_BCM_PHY_XPHY_8 is not set" >>$(1); \
+		else \
+			echo "# CONFIG_BCM_PHY_XPHY is not set" >>$(1); \
+		fi; \
+		if [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]; then \
+			sed -i "/CONFIG_BCM_PHY_COMBO/d" $(1); \
+			echo "CONFIG_BCM_PHY_COMBO=y" >>$(1); \
+		fi; \
 	fi;
-	if [ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ]; then \
-		sed -i "/CONFIG_BCM6766_2G/d" $(1); \
-		echo "CONFIG_BCM6766_2G=y" >>$(1); \
-		sed -i "/CONFIG_VMSPLIT_2G_OPT/d" $(1); \
-		echo "CONFIG_VMSPLIT_2G_OPT=y" >>$(1); \
+	if [ "$(BRCM_PHY_NIIHAU_A0_SUPPORT)" = "y" ]; then \
+		sed -i "/CONFIG_BCM_PHY_XPHY/d" $(1); \
+		echo "CONFIG_BCM_PHY_XPHY_16=y" >>$(1); \
+		echo "# CONFIG_BCM_PHY_XPHY_8 is not set" >>$(1); \
+		sed -i "/CONFIG_BCM_PHY_NIIHAU_A0/d" $(1); \
+		echo "CONFIG_BCM_PHY_NIIHAU_A0=y" >>$(1); \
+	fi;
+	if [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI7_SDK_20250506" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20251126" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260204" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260402" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260601" ] || [ "$(ASUSWRT_BRCM_SDK_VERSION)" = "WIFI8_SDK_20260804" ]; then \
+		sed -i "/CONFIG_RTBE82M/d" $(1); \
+		if [ "$(BUILD_NAME)" = "RT-BE82M" ]; then \
+			echo "CONFIG_RTBE82M=y" >>$(1); \
+		else \
+			echo "# CONFIG_RTBE82M is not set" >>$(1); \
+		fi;\
+		sed -i "/CONFIG_BT10/d" $(1); \
+		if [ "$(BUILD_NAME)" = "BT10" ]; then \
+			echo "CONFIG_BT10=y" >>$(1); \
+		else \
+			echo "# CONFIG_BT10 is not set" >>$(1); \
+		fi; \
+	else \
+		if [ "$(HND_ROUTER_BE_4916)" = "y" ] && [ "$(BUILD_NAME)" != "GS7_PRO_MAX" ]; then \
+			sed -i "/CONFIG_BCM_PHY_COMBO/d" $(1); \
+			echo "# CONFIG_BCM_PHY_COMBO is not set" >>$(1); \
+		fi; \
+	fi;
+	if [ "$(BRCM_CHIP)" = "6766" ]; then \
+		if [ "$(ASUSWRT_BRCM_SDK_VERSION)" != "WIFI7_SDK_20250506" ] && ([ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ] || [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]); then \
+			sed -i "/CONFIG_BCM6766_2G/d" $(1); \
+			echo "CONFIG_BCM6766_2G=y" >>$(1); \
+			sed -i "/CONFIG_VMSPLIT_2G/d" $(1); \
+			echo "# CONFIG_VMSPLIT_2G is not set" >>$(1); \
+			sed -i "/CONFIG_VMSPLIT_2G_OPT/d" $(1); \
+			echo "CONFIG_VMSPLIT_2G_OPT=y" >>$(1); \
+			sed -i "/CONFIG_PAGE_OFFSET/d" $(1); \
+			echo "CONFIG_PAGE_OFFSET=0x90000000" >>$(1); \
+		else \
+			sed -i "/CONFIG_BCM6766_2G/d" $(1); \
+			echo "# CONFIG_BCM6766_2G is not set" >>$(1); \
+		fi; \
+	fi;
+	if [ "$(MSWAN_GENERIC)" = "y" ] || [ "$(IPTV_IPVLAN)" != "" ]; then \
+		sed -i "/CONFIG_VETH/d" $(1); \
+		echo "CONFIG_VETH=y" >>$(1); \
+	fi;
+	if [ "$(BUILD_NAME)" = "RT-BE82M" ] || [ "$(BUILD_NAME)" = "GS-BE18000" ] || [ "$(BUILD_NAME)" = "GS-BE12000" ] || [ "$(BUILD_NAME)" = "GS7_PRO" ] || [ "$(BUILD_NAME)" = "GT7" ] || [ "$(BUILD_NAME)" = "GS7_PRO_MAX" ]; then \
+		sed -i "/CONFIG_BCM_EXT_SWITCH_RTK\>/d" $(1); \
+		echo "# CONFIG_BCM_EXT_SWITCH_RTK is not set" >>$(1); \
+	else \
+		sed -i "/CONFIG_BCM_EXT_SWITCH_MXL\>/d" $(1); \
+		echo "# CONFIG_BCM_EXT_SWITCH_MXL is not set" >>$(1); \
 	fi;
 	$(call platformKernelConfig, $(1))
 	$(call extraKernelConfig, $(1))
@@ -7137,32 +7345,87 @@ else ifeq ($(BCMWL6A),y)
    endif
   endif
 
-  ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME)))
-   ifeq ($(SECUREBOOT),y)
-	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf
-   else
-	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf
-   endif
-  else ifneq (,$(wildcard bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf.$(BUILD_NAME)))
-	cp bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf
-  endif
-
-  ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME)))
-   ifeq ($(SECUREBOOT),y)
-	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf
-   else
-	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf
-   endif
-  else ifneq (,$(wildcard bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf.$(BUILD_NAME)))
-	cp bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf
-  endif
-
   ifeq ($(SECUREBOOT),y)
+	@echo "DEBUG: [SECUREBOOT] BUILD_NAME=$(BUILD_NAME), DELG_ID=$(DELG_ID), TURNKEY=$(TURNKEY)"
+    ifeq ($(TURNKEY),y)
+	@if ! grep -q "options_$(CUR_CHIP_PROFILE)_tkmfg_nand" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); then \
+		sed -i "s/options_$(CUR_CHIP_PROFILE)_nand/options_$(CUR_CHIP_PROFILE)_tkmfg_nand/g" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); \
+		touch $(HND_SRC)/.last_profile; \
+	fi
+	@if ! grep -q "options_$(CUR_CHIP_PROFILE)_tkmfg_emmc" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); then \
+		sed -i "s/options_$(CUR_CHIP_PROFILE)_emmc/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc/g" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); \
+		touch $(HND_SRC)/.last_profile; \
+	fi
+    else
+	@if ! grep -q "options_$(CUR_CHIP_PROFILE)_nand" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); then \
+		sed -i "s/options_$(CUR_CHIP_PROFILE)_tkmfg_nand/options_$(CUR_CHIP_PROFILE)_nand/g" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); \
+		touch $(HND_SRC)/.last_profile; \
+	fi
+	@if ! grep -q "options_$(CUR_CHIP_PROFILE)_emmc" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); then \
+		sed -i "s/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc/options_$(CUR_CHIP_PROFILE)_emmc/g" $(HND_SRC)/targets/$(PROFILE)/$(PROFILE).$(BUILD_NAME_SEC); \
+		touch $(HND_SRC)/.last_profile; \
+	fi
+    endif
+	@echo "DEBUG: [SECUREBOOT] BCM_FLASH_LAYOUT_OPTIONS=$(BCM_FLASH_LAYOUT_OPTIONS)"
+	@if [ ! -d bootloaders/build/work/delg_package.$(BUILD_NAME).$(DELG_ID) ]; then \
+		echo "Error: bootloaders/build/work/delg_package.$(BUILD_NAME).$(DELG_ID) not found!"; exit 1; \
+	fi
+	@if [ ! -f bootloaders/build/configs/security_trust_fit.dtsi.$(BUILD_NAME).$(DELG_ID) ]; then \
+		echo "Error: bootloaders/build/configs/security_trust_fit.dtsi.$(BUILD_NAME).$(DELG_ID) not found!"; exit 1; \
+	fi
+	@if [ ! -f bootloaders/build/configs/sec_policy_template.its.$(BUILD_NAME).$(DELG_ID) ]; then \
+		echo "Error: bootloaders/build/configs/sec_policy_template.its.$(BUILD_NAME).$(DELG_ID) not found!"; exit 1; \
+	fi
+    ifeq ($(TURNKEY),y)
+	@if [ ! -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf.$(BUILD_NAME).$(DELG_ID) ] && [ ! -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		echo "Error: options_$(CUR_CHIP_PROFILE)_tkmfg_{nand,emmc}.conf.$(BUILD_NAME).$(DELG_ID) not found!"; exit 1; \
+	fi
+    else
+	@if [ ! -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME).$(DELG_ID) ] && [ ! -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		echo "Error: options_$(CUR_CHIP_PROFILE)_{nand,emmc}.conf.$(BUILD_NAME).$(DELG_ID) not found!"; exit 1; \
+	fi
+    endif
+
 	-cp targets/keys/demo/GEN3_FLD.$(BUILD_NAME)/*  targets/keys/demo/GEN3/
 	rm -rf bootloaders/build/work/delg_package
-	-cp -R bootloaders/build/work/delg_package.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/work/delg_package
-	-cp -f bootloaders/build/configs/security_trust_fit.dtsi.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/configs/security_trust_fit.dtsi
-	-cp -f bootloaders/build/configs/sec_policy_template.its.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/configs/sec_policy_template.its
+	cp -R bootloaders/build/work/delg_package.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/work/delg_package
+	cp -f bootloaders/build/configs/security_trust_fit.dtsi.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/configs/security_trust_fit.dtsi
+	cp -f bootloaders/build/configs/sec_policy_template.its.$(BUILD_NAME).$(DELG_ID)  bootloaders/build/configs/sec_policy_template.its
+    ifeq ($(TURNKEY),y)
+	@if [ -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf; \
+	fi
+	@if [ -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf; \
+	fi
+    else
+	@if [ -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf; \
+	fi
+	@if [ -f bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME).$(DELG_ID) ]; then \
+		cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME).$(DELG_ID) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf; \
+	fi
+    endif
+  else
+    ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME)))
+	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_nand.conf
+    else ifneq (,$(wildcard bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf.$(BUILD_NAME)))
+	cp bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(BRCM_CHIP)_nand.conf
+    endif
+
+    ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf.$(BUILD_NAME)))
+	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_nand.conf
+    endif
+
+    ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME)))
+	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_emmc.conf
+    else ifneq (,$(wildcard bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf.$(BUILD_NAME)))
+	cp bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(BRCM_CHIP)_emmc.conf
+    endif
+
+    ifneq (,$(wildcard bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf.$(BUILD_NAME)))
+	-cp bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf.$(BUILD_NAME) bootloaders/build/configs/options_$(CUR_CHIP_PROFILE)_tkmfg_emmc.conf
+    endif
   endif
   ifneq (,$(wildcard targets/arch/sysdeps/$(BUILD_NAME)/DEFAULT_partitions.cfg))
 	-cp targets/arch/sysdeps/$(BUILD_NAME)/DEFAULT_partitions.cfg targets/arch/DEFAULT_partitions.cfg
@@ -7170,6 +7433,20 @@ else ifeq ($(BCMWL6A),y)
 
  else
 	@cp $(LINUXDIR)/config_base.6a $(LINUXDIR)/config_$(lowercase_B)
+ endif
+ ifeq ($(BCM_EXT_SWITCH_RTK)$(BCM_EXT_SWITCH_MXL),y)
+  ifeq ($(BUILD_NAME),RT-BE58U)
+	@if [ -f $(LINUXDIR)/../dts/6765/RT-BE58U.dts.bcmext ]; then \
+		echo "Switching to RT-BE58U.dts.bcmext for RTK switch..."; \
+		cp -f $(LINUXDIR)/../dts/6765/RT-BE58U.dts.bcmext $(LINUXDIR)/../dts/6765/RT-BE58U.dts; \
+	fi
+  endif
+  ifeq ($(BUILD_NAME),RT-BE82M)
+	@if [ -f $(LINUXDIR)/../dts/6766/RT-BE82M.dts.bcmext ]; then \
+		echo "Switching to RT-BE82M.dts.bcmext for MXL switch..."; \
+		cp -f $(LINUXDIR)/../dts/6766/RT-BE82M.dts.bcmext $(LINUXDIR)/../dts/6766/RT-BE82M.dts; \
+	fi
+  endif
  endif
 else
 	@if [ "$(RALINK)" = "y" ]; then \
@@ -7238,7 +7515,7 @@ ifeq ($(CONFIG_RALINK),y)
 endif
 
 	@$(MAKE) setprofile
-	$(MAKE) all
+	$(MAKE) all FORCE=1
 
 ifeq ($(REALTEK),y)
 define RtlFlashMpping
@@ -7358,13 +7635,8 @@ ET10 et10 XD4S xd4s:
 	$(call save_src_config,$@,_CFG)
 	$(MAKE) bin
 
-ET12 et12 XT12 xt12 XD4PRO xd4pro XT8PRO xt8pro BM68 bm68 XT8_V2 xt8_v2 ET8PRO et8pro ET8_V2 et8_v2 GT10 gt10 XD6_V2 xd6_v2 BR63 br63 BC109 bc109 BC105 bc105 EBG19 ebg19 EBG19P ebg19p EBG15 ebg15 BT12 bt12 BT10 bt10 BQ16 bq16 BQ16_PRO bq16_pro XC5 xc5 eba63 GS7_PRO gs7_pro GT7 gt7:
+ET12 et12 XT12 xt12 XD4PRO xd4pro XT8PRO xt8pro BM68 bm68 XT8_V2 xt8_v2 ET8PRO et8pro ET8_V2 et8_v2 GT10 gt10 XD6_V2 xd6_v2 BR63 br63 BC109 bc109 BC105 bc105 EBG19 ebg19 EBG19P ebg19p EBG15 ebg15 BT12 bt12 BT10 bt10 BN12 BN12X bn12 bn12x BQ16 bq16 BQ16_PRO bq16_pro XC5 xc5 eba63 GS7_PRO gs7_pro GT7 gt7 GS7_PRO_MAX gs7_pro_max:
 	$(call save_src_config, $@,_CFG)
-ifeq ($(or $(HND_ROUTER_AX_675x),$(HND_ROUTER_AX)),y)
-	@echo "Copy router-sysdep.$(lowercase_B) content"
-	@rm -fr router-sysdep
-	@cp -ar router-sysdep.$(lowercase_B)/ router-sysdep
-endif
 	$(MAKE) bin
 
 

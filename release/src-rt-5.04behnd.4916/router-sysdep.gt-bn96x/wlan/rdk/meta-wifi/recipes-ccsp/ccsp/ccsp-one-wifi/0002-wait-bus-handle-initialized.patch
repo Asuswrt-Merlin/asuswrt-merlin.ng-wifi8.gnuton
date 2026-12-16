@@ -1,0 +1,36 @@
+diff --git a/source/db/wifi_db_apis.c b/source/db/wifi_db_apis.c
+index fa6f91e..8b5c879 100644
+--- a/source/db/wifi_db_apis.c
++++ b/source/db/wifi_db_apis.c
+@@ -4628,12 +4628,31 @@ void *start_wifidb_func(void *arg)
+     wifi_util_info_print(WIFI_DB, "start_wifidb_func \n");
+     wifi_mgr_t *g_wifidb;
+     char last_reboot_reason[32];
++    extern void* bus_handle;
++    int retries = 30; // Increased to 30 to handle thread scheduling delays
+     raw_data_t data = { 0 };
+ 
+     memset(last_reboot_reason, 0, sizeof(last_reboot_reason));
+     g_wifidb = get_wifimgr_obj();
+     prctl(PR_SET_NAME,  __func__, 0, 0, 0);
+ 
++    // Wait for bus_handle to be initialized by SSP thread
++    // The main thread may be blocked in init_wifidb_tables() for ~7s, causing SSP thread scheduling delay
++    wifi_util_dbg_print(WIFI_DB, "%s:%d: Waiting for bus_handle initialization...\n", __func__, __LINE__);
++    while (bus_handle == NULL && retries-- > 0) {
++        sleep(1);  // Wait for SSP thread to initialize bus_handle
++        wifi_util_dbg_print(WIFI_DB, "%s:%d: Waiting for bus_handle, retry %d/30, bus_handle=%p\n", 
++            __func__, __LINE__, 30-retries, bus_handle);
++    }
++    
++    if (bus_handle != NULL) {
++        wifi_util_info_print(WIFI_DB, "%s:%d: bus_handle ready at %p after %d seconds\n", 
++            __func__, __LINE__, bus_handle, 30-retries);
++    } else {
++        wifi_util_error_print(WIFI_DB, "%s:%d: bus_handle is STILL NULL after 30 seconds!\n", 
++            __func__, __LINE__);
++    }
++
+     g_wifidb->is_db_update_required = false;
+ 
+     wifiDbDir = opendir(WIFIDB_DIR);
