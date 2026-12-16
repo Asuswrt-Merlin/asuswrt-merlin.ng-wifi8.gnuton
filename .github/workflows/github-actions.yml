@@ -2,6 +2,13 @@ name: Images
 run-name: "Building images 🚀"
 on:
   push:
+    # Build pushes only on the default branch and tags. Branch pushes for
+    # same-repository pull requests are handled by the pull_request event;
+    # triggering on every branch would start a duplicate run for each PR push.
+    branches:
+      - main
+    tags:
+      - '**'
     # Update-feed and documentation commits must not restart firmware builds.
     # Path filters are not evaluated for tag pushes, so tags still build.
     paths-ignore:
@@ -11,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: "Model id to build (e.g. gt-be19000ai). Leave empty to build all models."
+        description: "Model id to build (e.g. gt-bn98). Leave empty to build all models."
         required: false
         default: ""
         type: string
@@ -27,18 +34,12 @@ jobs:
     prepare-job:
       name: Prepare matrix
       runs-on: ubuntu-24.04
-      # A push to an internal branch with an open pull request emits both a
-      # "push" and a "pull_request" event for the same commit. The push run
-      # already builds that commit, so same-repository PR runs skip the
-      # firmware build instead of building every branch twice. Fork PRs still
-      # build here because their branch push happens in the fork's repository.
-      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
       outputs:
         matrix: ${{ steps.matrix.outputs.matrix }}
       steps:
         # Matrix cannot be used in a job-level "if", so filter the entries
         # here. An empty input builds everything; model=<id> selects only the
-        # matching entry (for example gt-be19000ai).
+        # matching entry (for example gt-bn98).
         - name: Select matrix entries
           id: matrix
           env:
@@ -47,6 +48,7 @@ jobs:
             set -euo pipefail
             entries=(
               '{"model":"gt-be19000ai","asset":"GT-BE19000AI","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false}'
+              '{"model":"gt-bn98","asset":"GT-BN98","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false,"toolchain":"bcm-hnd-ax-5.15.sh"}'
             )
 
             # Every entry must be valid JSON and carry the packaging model used
@@ -67,7 +69,7 @@ jobs:
                 fi
               done
               if [ "${#selected[@]}" -eq 0 ]; then
-                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-be19000ai."
+                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-be19000ai, gt-bn98."
                 exit 1
               fi
               entries=("${selected[@]}")
@@ -80,18 +82,17 @@ jobs:
       name: Build
       needs: prepare-job
       runs-on: ubuntu-24.04
-      # prepare-job is skipped for same-repository PRs; make the dependent
-      # build skip explicit too, so only the push run builds that commit.
       if: needs.prepare-job.result == 'success' && needs.prepare-job.outputs.matrix != ''
       strategy:
         fail-fast: false
         matrix: ${{ fromJSON(needs.prepare-job.outputs.matrix) }}
       container:
-        image: gnuton/asuswrt-merlin-toolchains-docker:latest
+        image: gnuton/asuswrt-merlin-toolchains-docker:latest-2204
         env:
           MERLINUPDATE: "y"
           MODEL: ${{ matrix.cfg.model }}
           SDK: ${{ matrix.cfg.sdk }}
+          TOOLCHAIN_ENV: ${{ matrix.cfg.toolchain }}
           UI: ${{ matrix.cfg.ui }}
           SKIP_BUILD: ${{ matrix.cfg.skip }}
           GIT_REPO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.clone_url || format('{0}/{1}.git', github.server_url, github.repository) }}
@@ -182,7 +183,9 @@ jobs:
             echo "----- Files in dir: $(pwd) -----"
             ls -alh
             echo "----- Setting toolchains for ${SDK} -----"
-            if [[ ${SDK} == "src-rt-5.04axhnd.675x" ]]; then
+            if [[ -n "${TOOLCHAIN_ENV:-}" ]]; then
+              source "/home/docker/envs/${TOOLCHAIN_ENV}"
+            elif [[ ${SDK} == "src-rt-5.04axhnd.675x" ]]; then
               source /home/docker/envs/bcm-hnd-ax-4.19.sh
             elif [[ ${SDK} == "src-rt-5.02axhnd.675x" ]]; then
               source /home/docker/envs/bcm-hnd.sh
@@ -375,7 +378,7 @@ jobs:
           uses: softprops/action-gh-release@v3
           with:
             tag_name: ${{ env.version }}
-            body_path: ${{ github.workspace }}/release-gt-be19000ai-default/CHANGELOG
+            body_path: ${{ github.workspace }}/release-gt-bn98-default/CHANGELOG
             draft: true
             prerelease: ${{ env.prerelease }}
             files: |
@@ -431,7 +434,8 @@ jobs:
             # not. This keeps repeated runs idempotent and never advertises a
             # model for which this release has no image.
             for entry in \
-              "gt-be19000ai:GT-BE19000AI"
+              "gt-be19000ai:GT-BE19000AI" \
+              "gt-bn98:GT-BN98"
             do
               model="${entry%%:*}"
               name="${entry#*:}"
@@ -444,7 +448,7 @@ jobs:
             mv "${TMP_MANIFEST}" "${MANIFEST}"
             cat "${MANIFEST}"
 
-            CHANGELOG_FILE="release-gt-be19000ai-default/CHANGELOG"
+            CHANGELOG_FILE="release-gt-bn98-default/CHANGELOG"
             if [ ! -f "${CHANGELOG_FILE}" ]; then
               CHANGELOG_FILE="$(find . -maxdepth 2 -type f -name CHANGELOG -print -quit)"
             fi
