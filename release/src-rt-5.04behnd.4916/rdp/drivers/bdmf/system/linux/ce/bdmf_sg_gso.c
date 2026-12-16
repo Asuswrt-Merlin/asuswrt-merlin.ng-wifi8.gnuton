@@ -74,6 +74,11 @@ typedef struct rnr_gso_hdrs {
         
 } rnr_gso_hrds_t;
 
+/* Prototype for missing-prototype warning */
+int bdmf_sg_csum(struct sk_buff *skb, runner_sg_desc_t *sg_desc_p);
+int bdmf_sg_gso(struct sk_buff *skb, rnr_cpu_tx_func rnr_xmit_fn, pbuf_t *pbuf, const rdpa_cpu_tx_info_t *info);
+
+
 static uint32_t g_cnt_total_skb = 0;
 static uint32_t g_cnt_tcp_skb = 0;
 static uint32_t g_cnt_udp_skb = 0;
@@ -112,11 +117,18 @@ int bdmf_sg_csum(struct sk_buff *skb, runner_sg_desc_t *sg_desc_p)
     int rc = BDMF_ERR_PARM;
 
     /*only csum is needed */
-    memset(&hdrs,0, sizeof(struct rnr_gso_hdrs));
+    memset(&hdrs, 0, sizeof(struct rnr_gso_hdrs));
+#if defined(CONFIG_BCM_SW_GSO)
     if ( bcm_parse_gso_hdrs(skb, (struct gso_hdrs *)&hdrs) < 0) {
         rc = BDMF_ERR_PARSE;
         goto done;
     };
+#else
+   {
+        rc = BDMF_ERR_PARSE;
+        goto done;
+   }
+#endif
 
     bdmf_sg_calc_hdr_len(&hdrs, skb);
 
@@ -297,7 +309,7 @@ static inline void dump_skb(struct sk_buff *skb)
  * \param[in]   request_len  number of data needs to locate
  * \param[out]  *phy_addr  physical address of located data payload
  */
-uint16_t bdmf_sg_seek_data(struct rnr_gso_hdrs *hdrs, uint64_t *phy_addr, uint16_t request_len)
+static uint16_t bdmf_sg_seek_data(struct rnr_gso_hdrs *hdrs, uint64_t *phy_addr, uint16_t request_len)
 {
     uint16_t frag_len, i;
 
@@ -323,7 +335,7 @@ uint16_t bdmf_sg_seek_data(struct rnr_gso_hdrs *hdrs, uint64_t *phy_addr, uint16
  * \param[in]   skb  system buffer
  * \param[out]   hdrs  struture with skb frag list shadow copy
  */
-void bdmf_sg_create_skb_shadow(struct sk_buff *skb, struct rnr_gso_hdrs *hdrs)
+static void bdmf_sg_create_skb_shadow(struct sk_buff *skb, struct rnr_gso_hdrs *hdrs)
 {
     unsigned short linear_len, i, frag_idx;
     skb_frag_t *frag;
@@ -360,12 +372,12 @@ void bdmf_sg_create_skb_shadow(struct sk_buff *skb, struct rnr_gso_hdrs *hdrs)
     {
         frag = &skb_shinfo(skb)->frags[i];
         vaddr = bdmf_kmap_skb_frag(frag);
-#if defined(__KERNEL__) && (LINUX_VERSION_CODE >= KERNEL_VERSION(5,10,0))
+#if  (LINUX_VERSION_CODE >= KERNEL_VERSION(6,16,0))
+        bv_len = frag->len;
+        bv_offset = frag->offset;
+#else
         bv_offset = frag->bv_offset;
         bv_len = frag->bv_len;
-#else
-        bv_offset = frag->page_offset;
-        bv_len = frag->size;
 #endif
         cache_flush_len((vaddr + bv_offset), bv_len);
         hdrs->skb_shadow_data[i + frag_idx]= VIRT_TO_PHYS(vaddr + bv_offset);
@@ -568,13 +580,36 @@ int bdmf_sg_gso(struct sk_buff *skb, rnr_cpu_tx_func rnr_xmit_fn, pbuf_t *pbuf, 
     struct rnr_gso_hdrs hdrs;
     int rc = 0;
 
-    memset(&hdrs,0, sizeof(struct rnr_gso_hdrs));
+    memset(&hdrs, 0, sizeof(struct rnr_gso_hdrs));
 
+#if defined(CONFIG_BCM_SW_GSO)
     rc = bcm_parse_gso_hdrs(skb, (struct gso_hdrs *)&hdrs);
+#else
+    rc=1;
+#endif
     if (rc)
     {
         BDMF_TRACE_RET(rc, "GSO packet parsing failed \n");
     };
+
+    /* Validate header pointers after parsing to prevent using tainted data.
+     * Ensure L4 header is present and located after L2 header.
+     */
+    /* coverity[tainted_data:SUPPRESS] */
+    if (!hdrs.l4hdr || !hdrs.ethhdr || (hdrs.l4hdr < hdrs.ethhdr))
+    {
+        BDMF_TRACE_RET(BDMF_ERR_PARSE, "Invalid GSO headers\n");
+    }
+
+    /*
+     * Also validate that the total header length is not greater than the
+     * packet's total length to prevent tainted data from affecting loop boundaries.
+     */
+    if (hdrs.totlen > skb->len)
+    {
+        BDMF_TRACE_RET(BDMF_ERR_PARSE, "Invalid GSO header length: %u > %u\n",
+                       hdrs.totlen, skb->len);
+    }
 
     hdrs.rnr_xmit_fn = rnr_xmit_fn;
     hdrs.pbuf = pbuf;

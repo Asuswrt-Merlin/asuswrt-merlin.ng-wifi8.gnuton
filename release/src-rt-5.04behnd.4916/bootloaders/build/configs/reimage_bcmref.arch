@@ -18,6 +18,8 @@ $c->unset('CONFIG_BCMBCA_HTTPD');
 $c->set('CONFIG_CMD_LZMADEC','y');
 $c->set('CONFIG_CMD_JFFS2','y');
 $c->set('CONFIG_FS_JFFS2','y');
+$c->set('CONFIG_JFFS2_NAND','y');
+$c->set('CONFIG_SYS_JFFS2_SORT_FRAGMENTS','y');
 $c->set('CONFIG_BCMBCA_EXTRA_BOARD_OBJECTS','"reimage.o reimage_bcmref.o"');
 
 

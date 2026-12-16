@@ -50,11 +50,20 @@ MAP := .map
 UNR := .unresolved
 SYM := .symbols
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+all:
+	echo "using prebuild libbcmcrypto.so"
+else
 all: libbcmcrypto.so
+endif
 
 install: all
 	install -d $(INSTALLDIR)/usr/lib
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	install -m 755 prebuilt.be_0506/libbcmcrypto.so_saved-$(PROFILE_KARCH)  $(INSTALLDIR)/usr/lib/libbcmcrypto.so
+else
 	install -m 755 libbcmcrypto.so $(INSTALLDIR)/usr/lib
+endif
 	$(STRIP) $(INSTALLDIR)/usr/lib/libbcmcrypto.so
 
 clean:

@@ -37,6 +37,7 @@
 #include <itc_rpc.h>
 #include <linux/dma-mapping.h>
 #include <linux/slab.h>
+#include <linux/platform_device.h>
 #include "otp_map.h"
 #include "bcm_otp.h"
 #include "shared_utils.h"
@@ -84,9 +85,6 @@ enum
 #define k_FIELD_STR_RSA_KEYB            "RSA_KEYB"
 #define k_FIELD_STR_EC_KEY              "EC_KEY"
 #define k_FIELD_STR_GEN_ROW0            "GEN_ROW0"
-#define k_FIELD_STR_GEN_ROW1            "GEN_ROW1"
-#define k_FIELD_STR_GEN_ROW2            "GEN_ROW2"
-#define k_FIELD_STR_GEN_ROW3            "GEN_ROW3"
 #define k_FIELD_STR_UNQ_REENC_CMPLT     "RENCDONE"
 #define k_FIELD_STR_BP3_INIT            "BP3_INIT"
 #define k_FIELD_STR_FLD_HMID            "FLD_HMID"
@@ -135,6 +133,8 @@ static bcm_otp_feat_info otp_feat_info[] = {
 	{ .feat = OTP_MAP_JU_MODE, .fld_name = k_FIELD_STR_JU_MODE, .fld_size = 4 },
 	{ .feat = OTP_MAP_LEDS, .fld_name = k_FIELD_STR_LEDS, .fld_size = 5},
 	{ .feat = OTP_MAP_UART_EN, .fld_name = k_FIELD_STR_UART_EN, .fld_size = 4},
+	{ .feat = OTP_MAP_FLASH_ENCRYPTED, .fld_name = k_FIELD_STR_GEN_ROW0, .fld_size = 8},
+	{ .feat = OTP_MAP_AUTO_FLASH_ENC, .fld_name = k_FIELD_STR_GEN_ROW0, .fld_size = 8},
 };
 //
 // OTP RPC access helpers
@@ -153,6 +153,10 @@ typedef enum
     k_OTP_LOCK_REGION,
     k_OTP_SVC_FUNC__NUM_OF
 } otp_svc_func_t;
+
+otp_map_cmn_err_t bcm_otp_commit(void);
+otp_map_cmn_err_t bcm_otp_read_slice(otp_map_feat_t otp_feat, u8 *buffer, u32 offset, u32 size);
+otp_map_cmn_err_t bcm_otp_write_slice(otp_map_feat_t otp_feat, u8 *buffer, u32 offset, u32 size);
 
 static char *otp_rpc_svc_func_nume(otp_svc_func_t otp_svc_func)
 {

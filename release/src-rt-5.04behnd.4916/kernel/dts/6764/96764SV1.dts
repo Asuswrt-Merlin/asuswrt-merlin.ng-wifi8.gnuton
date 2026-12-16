@@ -1,17 +1,16 @@
 #include "6764.dtsi"
 #include "../bcm_voice.dtsi"
 
-/ {
+&memory_controller {
+	memcfg = <(BP_DDR_TYPE_DDR4       | \
+		BP_DDR_SPEED_1600_22_22_22    | \
+		BP_DDR_TOTAL_SIZE_2048MB      | \
+		BP_DDR_DEVICE_WIDTH_16         | \
+		BP_DDR_TOTAL_WIDTH_16BIT      | \
+		BP_DDR_6764_DEFAULT)>;
+};
 
-	memory_controller {
-		memcfg = <(BP_DDR_TYPE_DDR4       | \
-			BP_DDR_SPEED_1600_22_22_22    | \
-			BP_DDR_TOTAL_SIZE_2048MB      | \
-			BP_DDR_DEVICE_WIDTH_16         | \
-			BP_DDR_TOTAL_WIDTH_16BIT      | \
-			BP_DDR_6764_DEFAULT           | \
-			BP_DDR_CONFIG_DEBUG)>;
-	};
+/ {
 	buttons {
 		compatible = "brcm,buttons";
 		ses_button {
@@ -130,7 +129,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&a_spim_ss1_b_pin_15>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -145,9 +144,10 @@
 /* GPIO: Add one define per GPIO (individual or shared) regulator     */
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
-#define PCIE0_REG_GPIO    3    /* PCIE0_PWR_CTRL for vreg_pcie0 node */
+#define PCIE0_REG_GPIO     3    /* PCIE0_PWR_CTRL for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 
-#include "../bcm_wlan_regulator.dtsi"
+#include "../bcm_pcie_regulator.dtsi"
 
 /**********************************************************************/
 /* Shared: Add brcm,supply-names = "vreg-pcieX" for shared PCIe nodes */

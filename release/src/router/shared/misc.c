@@ -3811,6 +3811,29 @@ int dpsr_main(char *nif)
 }
 #endif
 
+#if (defined(RTCONFIG_WIFI8) || defined(WIFI7_SDK_20250506)) && defined(RTCONFIG_MLO)
+/* Return 1 if `unit` participates in the current wl_mlo_config (per-unit value != -1).
+ * Used by WiFi7/WiFi8 MLO media bridge so every MLO member radio (not only wlc_band)
+ * is treated as an uplink proxy-STA.
+ * Covers both SDK 6.4.0 (RTCONFIG_WIFI8) and SDK 6.2.0 (WIFI7_SDK_20250506) builds. */
+int wl_mlo_config_is_member(int unit)
+{
+	char word[16], *next, config[64];
+	int idx = 0;
+
+	if (unit < 0)
+		return 0;
+
+	strlcpy(config, nvram_safe_get("wl_mlo_config"), sizeof(config));
+	foreach (word, config, next) {
+		if (idx == unit)
+			return (safe_atoi(word) != -1);
+		idx++;
+	}
+	return 0;
+}
+#endif
+
 int is_psta(int unit)
 {
 #if defined(RTCONFIG_AMAS) && defined(CONFIG_BCMWL5)
@@ -3823,7 +3846,12 @@ int is_psta(int unit)
 	if (sw_mode() == SW_MODE_ROUTER) {
 		foreach (word, nvram_safe_get("wl_ifnames"), next) {
 			snprintf(tmp, sizeof(tmp), "wl%d_nband", idx);
-			if (nvram_get_int(tmp) == WLC_BAND_2G
+			if (
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+				(unit == nvram_get_int("wps_band_x"))
+#else
+				nvram_get_int(tmp) == WLC_BAND_2G
+#endif
 			    && unit == idx
 			    && !nvram_get_int("x_Setting")
 			    && nvram_get_int("amesh_wps_enr"))
@@ -3836,6 +3864,15 @@ int is_psta(int unit)
 		(nvram_get_int("wlc_psta") == 1) &&
 		(nvram_get_int("wlc_band") == unit))
 		return 1;
+
+#if (defined(RTCONFIG_WIFI8) || defined(WIFI7_SDK_20250506)) && defined(RTCONFIG_MLO)
+	/* WiFi7/WiFi8 standalone MLO media bridge: every MLO member radio acts as an
+	 * uplink proxy-STA (wet), not just wlc_band, so multiple links come up.
+	 * Supported on both SDK 6.4.0 (RTCONFIG_WIFI8) and SDK 6.2.0
+	 * (WIFI7_SDK_20250506) builds. */
+	if (is_mlo_media_bridge() && wl_mlo_config_is_member(unit))
+		return 1;
+#endif
 
 #ifdef RPAX56
 	if(nvram_match("use_dpsta", "1") && rp_mode())	// shall not use it

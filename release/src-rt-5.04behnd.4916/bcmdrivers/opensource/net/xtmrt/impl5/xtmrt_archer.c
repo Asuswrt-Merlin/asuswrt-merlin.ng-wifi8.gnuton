@@ -86,11 +86,7 @@ extern int bcmxtmrt_in_init_dev;
 
 /**** Prototypes ****/
 
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4,19,0))
-static void bcmxtmrt_timer(PBCMXTMRT_GLOBAL_INFO pGi);
-#else
 static void bcmxtmrt_timer(struct timer_list *timer);
-#endif
 
 static int archer_xtm_host_bind(void);
 
@@ -400,7 +396,7 @@ void bcmxtmrt_recycle_handler (pNBuff_t pNBuff, unsigned long context, uint32_t 
 
         FkBuff_t* fkb = PNBUFF_2_FKBUFF(pNBuff);
 
-        xtm_recycle_pdata(PFKBUFF_TO_PDATA(fkb, BCM_PKT_HEADROOM));
+        xtm_recycle_pdata(BCM_PFKBUFF_TO_PDATA(fkb));
     }
     else /* skb */
     {
@@ -409,50 +405,13 @@ void bcmxtmrt_recycle_handler (pNBuff_t pNBuff, unsigned long context, uint32_t 
         if (likely(flag & SKB_DATA_RECYCLE))
         {
 #if !defined(CONFIG_BCM_GLB_COHERENCY)
-            void *data_startp = (void *)((uint8_t *)(skb->head) + BCM_PKT_HEADROOM);
-            void *data_endp;
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-            {
-                void *dirty_p = skb_shinfo(skb)->dirty_p;
-                void *shinfoBegin = (void*) skb_shinfo(skb);
-
-                /* BPM skbs benefit from below. Linux skbs continue to relocate
-                 * via skb_headerinit(). Caller would need to inform skb_headerinit
-                 * of what is the true end of the data buffer. skb_headerinit
-                 * may not assume bcm_pkt_lengths.h definitions.
-                 */
-                if ( (uintptr_t)shinfoBegin < ((uintptr_t)data_startp +
-                                               (BPM_BUF_TO_END_OFFSET)) )
-                {
-                    void *shinfoEnd;
-            
-                    /* skb_shared_info is located in a DMA-able region.
-                     * nr_frags could be ++/-- during sk_buff life.
-                     */
-                    shinfoEnd = shinfoBegin + sizeof(struct skb_shared_info);
-                    cache_invalidate_region(shinfoBegin, shinfoEnd);
-                }
-
-                if (dirty_p) {
-                    if ((dirty_p < (void *)skb->head) || (dirty_p > shinfoBegin)) {
-                        BCM_XTM_ERROR("invalid dirty_p detected: %p valid=[%p %p]",
-                               dirty_p, skb->head, shinfoBegin);
-                        data_endp = shinfoBegin;
-                    } else {
-                        data_endp = (dirty_p < data_startp) ? data_startp : dirty_p;
-                    }
-                } else {
-                    data_endp = shinfoBegin;
-                }
-            }
-#else
-            data_endp = (void *)(skb_shinfo(skb)) + sizeof(struct skb_shared_info);
-#endif
+            void *data_startp = (void *)BCM_PHEAD_TO_PDATA(skb->head);
+            void *data_endp   = (void *)(skb_shinfo(skb)) + sizeof(struct skb_shared_info);
             cache_invalidate_region(data_startp, data_endp);
 #endif /* !CONFIG_BCM_GLB_COHERENCY */
 
             /* free the data buffer */
-            xtm_recycle_pdata((uint8_t *)(skb->head) + BCM_PKT_HEADROOM);
+            xtm_recycle_pdata(BCM_PHEAD_TO_PDATA(skb->head));
         }
     }
 
@@ -655,7 +614,7 @@ UINT32 bcmxapi_rxtask(UINT32 ulBudget, UINT32 *pulMoreToDo)
             {
                 /* pBuf is just a pointer to the rx iudma buffer. */
                 bcmxtmrt_processRxPkt(pDevCtx, NULL, pData,
-                                      desc_status, data_len, 0, group_fwd_exception);
+                                      desc_status, data_len, 0, group_fwd_exception, 0);
             
                 ulRxPktGood++;
                 ulBudget--;
@@ -726,15 +685,13 @@ int bcmxapi_del_proc_files(struct proc_dir_entry *entry)
  * Returns: void
  *---------------------------------------------------------------------------
  */
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4,19,0))
-static void bcmxtmrt_timer(PBCMXTMRT_GLOBAL_INFO pGi)
-#else
 static void bcmxtmrt_timer(struct timer_list *timer)
-#endif
 {
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
    PBCMXTMRT_GLOBAL_INFO pGi;
+#if LINUX_VERSION_CODE <= KERNEL_VERSION(6, 15, 0)
    pGi = from_timer(pGi, timer, Timer); 
+#else
+   pGi = timer_container_of(pGi, timer, Timer);
 #endif
    if (pGi->pTeqNetDev && (!pGi->ulDevCtxMask))
    {
@@ -795,13 +752,7 @@ int bcmxapi_DoGlobInitReq(PXTMRT_GLOBAL_INIT_PARMS pGip)
     pGi->atmBondSidMode = ATMBOND_ASM_MESSAGE_TYPE_NOSID;
 
     /* Initialize a timer function for TEQ */
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4,19,0))
-    init_timer(&pGi->Timer);
-    pGi->Timer.function = (void *)bcmxtmrt_timer;
-    pGi->Timer.data     = (unsigned long)pGi;
-#else
     timer_setup(&pGi->Timer, bcmxtmrt_timer, 0);
-#endif
 
     BCM_XTM_NOTICE("E-RXIntr");
     bcmxapi_enable_rx_interrupt();    
@@ -829,7 +780,11 @@ int bcmxapi_DoGlobUninitReq(void)
     if (pGi->ulDrvState == XTMRT_UNINITIALIZED)
         return -EPERM;
       
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+    timer_delete_sync(&pGi->Timer);
+#else
     del_timer_sync(&pGi->Timer);
+#endif
     BCM_XTM_NOTICE("D-RXIntr");
     bcmxapi_disable_rx_interrupt();
       
@@ -981,8 +936,6 @@ int bcmxapi_DoSetTxQueue(PBCMXTMRT_DEV_CONTEXT pDevCtx,
         // the follow setting is configured through userspace application
         config.profile[ARCHER_DROP_PROFILE_LOW].dropProb = 100;
         config.profile[ARCHER_DROP_PROFILE_HIGH].dropProb = 100;
-        config.priorityMask_0 = 0;
-        config.priorityMask_1 = 0;
 
         archer_xtm_hooks.setTxChanDropAlg (txdma->ulDmaIndex, &config);
     }
@@ -1181,7 +1134,8 @@ int bcmxapi_queue_packet(PTXQINFO pTqi, UINT32 isAtmCell)
 /*---------------------------------------------------------------------------
  * int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
  *                         BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
- *                         UINT16 bufStatus, UINT32 skbMark)
+ *                         UINT16 bufStatus, int is_spdsvc_setup_packet,
+ *                         void *pTcpSpdTstInfo)
  * Description:
  *    Enqueue the packet to the tx queue specified by txdma for transmission.
  *    Function to suit in runner based architecture.
@@ -1191,7 +1145,7 @@ int bcmxapi_queue_packet(PTXQINFO pTqi, UINT32 isAtmCell)
  */
 int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
                         BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
-                        UINT16 bufStatus, UINT32 skbMark, int is_spdsvc_setup_packet,
+                        UINT16 bufStatus, int is_spdsvc_setup_packet,
                         void *pTcpSpdTstInfo)
 {
     int rc = -1;
@@ -1230,13 +1184,13 @@ int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
 }  /* bcmxapi_xmit_packet() */
 
 
-int archer_xtm_tx_queue_notifier_register (int q_id, TX_NOTIFIER tx_notifier)
+static int archer_xtm_tx_queue_notifier_register (int q_id, TX_NOTIFIER tx_notifier)
 {
     xtm_cpu_queues->tx_notifier = tx_notifier;
     return 0;
 }
 
-int archer_xtm_tx_queue_read (int q_id, pNBuff_t *ppNBuff, int *desc_status_p, int *egress_queue_p)
+static int archer_xtm_tx_queue_read (int q_id, pNBuff_t *ppNBuff, int *desc_status_p, int *egress_queue_p)
 {
     bcm_async_queue_t *queue_p = &xtm_cpu_queues->txq;
 
@@ -1259,12 +1213,12 @@ int archer_xtm_tx_queue_read (int q_id, pNBuff_t *ppNBuff, int *desc_status_p, i
     return -1;
 }
 
-int archer_xtm_tx_queue_not_empty (int q_id)
+static int archer_xtm_tx_queue_not_empty (int q_id)
 {
     return bcm_async_queue_not_empty (&xtm_cpu_queues->txq);
 }
 
-int archer_xtm_rx_queue_write (int q_id, uint8_t *pData, archer_cpu_rx_info_t cpu_rx_info)
+static int archer_xtm_rx_queue_write (int q_id, uint8_t *pData, archer_cpu_rx_info_t cpu_rx_info)
 {
     int rc = 0;
     /* assume this is received from queue 0 for now */
@@ -1302,7 +1256,7 @@ int archer_xtm_rx_queue_write (int q_id, uint8_t *pData, archer_cpu_rx_info_t cp
             set_bit(0, &(x)->recycle_work_avail);                      \
             wake_up_interruptible(&((x)->recycle_thread_wqh)); }} while (0)
 
-void archer_xtm_recycle_queue_write(pNBuff_t pNBuff)
+static void archer_xtm_recycle_queue_write(pNBuff_t pNBuff)
 {
     if (likely (bcm_async_queue_not_full (&xtm_cpu_queues->recycleq)))
     {
@@ -1392,7 +1346,7 @@ static void xtm_cpu_queue_dump(bcm_async_queue_t *queue_p, char *name, int index
 }
 #endif
 
-void archer_xtm_cpu_queue_stats(void)
+static void archer_xtm_cpu_queue_stats(void)
 {
     int i;
 

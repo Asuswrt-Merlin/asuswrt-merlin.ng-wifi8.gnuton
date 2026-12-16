@@ -5,19 +5,10 @@
 #include <linux/rtnetlink.h>
 #include <linux/version.h>
 #include <linux/cdev.h>
+#include <linux/ethtool.h>
 #include "bcmnet.h"
 #include <net/gre.h>
 #include <linux/bcm_version_compat.h>
-
-int (*bcm_vlan_handle_frame_hook)(struct sk_buff **) = NULL;
-EXPORT_SYMBOL(bcm_vlan_handle_frame_hook);
-
-#ifdef CONFIG_BCM_TMS_MODULE
-int (*bcm_1ag_handle_frame_check_hook)(struct sk_buff *) = NULL;
-int (*bcm_3ah_handle_frame_check_hook)(void *dev, unsigned short protocol, unsigned char *datPtr) = NULL;
-EXPORT_SYMBOL(bcm_1ag_handle_frame_check_hook);
-EXPORT_SYMBOL(bcm_3ah_handle_frame_check_hook);
-#endif
 
 #define MAC_LIMIT(dev) dev->bcm_nd_ext.mac_limit
 DEFINE_SPINLOCK(mac_limit_spinlock);
@@ -27,7 +18,7 @@ int (*bcm_netdev_gen_hwaccel_notfier_cb)(struct net_device *dev,
 		int event, int group) = NULL;
 EXPORT_SYMBOL(bcm_netdev_gen_hwaccel_notfier_cb);
 
-#if defined(CONFIG_BRIDGE)
+#if defined(CONFIG_BCM_BRIDGE)
 extern void bcm_mac_limit_enable(uint32_t enable);
 #endif
 
@@ -42,6 +33,8 @@ extern void bcm_mac_limit_enable(uint32_t enable);
 #define bcm_netdev_id_get_devid(x)     (x.devid)
 #define bcm_netdev_id_get_idx(x)       (x.bmp.idx)
 #define bcm_netdev_id_get_incarn(x)    (x.bmp.incarn)
+
+#define VETH_DRV_NAME  "veth"  //refer to drivers/net/veth.c
 
 typedef struct {
     union {
@@ -75,6 +68,7 @@ static struct class *bcm_netdev_class = NULL;
 static struct device *bcm_netdev_device = NULL;
 static struct cdev bcm_netdev_cdev;
 static int bcm_netdev_major;
+static void inherit_flags(struct net_device *lowerdev, struct net_device *dev);
 
 static inline int get_idx(uint16_t *pdx)
 {
@@ -177,7 +171,10 @@ static int alloc_devid(struct net_device *dev, uint16_t *devid)
         status = -1;
         printk(KERN_ERR "user count is not zero something is wrong\n");
     }
-    printk(KERN_INFO "Assigning idx[%d] for %s\n",pentry->devid.bmp.idx,dev->name);
+    printk(KERN_INFO "Assigning devid:%d[%d:%d] for %s\n",pentry->devid.devid,
+           pentry->devid.bmp.incarn,
+           pentry->devid.bmp.idx,
+           dev->name);
 assign_exit:
     spin_unlock_irqrestore(&netdev_devid_tbl_p->lock,flags);
     return status;
@@ -214,7 +211,10 @@ static int free_devid(uint16_t devid)
             if (pentry->devid.bmp.incarn == 0)
                 pentry->devid.bmp.incarn = 1;
             //users is zero now delete this entry
-            printk(KERN_INFO "Freeing devid[%d] for %s\n",pentry->devid.devid,pentry->dev->name);
+            printk(KERN_INFO "Freeing devid:%d[%d:%d] for %s\n",pentry->devid.devid,
+                   pentry->devid.bmp.incarn,
+                   pentry->devid.bmp.idx,
+                   pentry->dev->name);
             free_netdev_entry(pentry, idx);
         }
     }
@@ -241,9 +241,11 @@ struct net_device *bcm_get_netdev_by_id_nohold(uint16_t udevid)
     }
     else 
     {
-        printk(KERN_ERR "%s:devid[%d] match fails entry.devid[%d]\n",__FUNCTION__,
-                                                            udevid,
-                                                            pentry->devid.devid);
+        printk(KERN_ERR "%s:devid%d[%d:%d] match fails entry.devid[%d]\n",__FUNCTION__,
+               udevid,
+               (udevid & BCM_NETDEV_DEVID_IDX_MASK),
+               (udevid & ~BCM_NETDEV_DEVID_IDX_MASK),
+               pentry->devid.devid);
     }
     return NULL;
 }
@@ -269,9 +271,11 @@ struct net_device *bcm_get_netdev_by_id(uint16_t udevid)
     }
     else
     {
-        printk(KERN_ERR "%s:devid[%d] match fails entry.devid[%d]\n",__FUNCTION__,
-                                                            udevid,
-                                                            pentry->devid.devid);
+        printk(KERN_ERR "%s:devid%d[%d:%d] match fails entry.devid[%d]\n",__FUNCTION__,
+               udevid,
+               (udevid & BCM_NETDEV_DEVID_IDX_MASK),
+               (udevid & ~BCM_NETDEV_DEVID_IDX_MASK),
+               pentry->devid.devid);
     }
     return NULL;
 }
@@ -326,6 +330,18 @@ bool bcm_is_devid_valid(uint16_t udevid)
         return false;
 }
 EXPORT_SYMBOL(bcm_is_devid_valid);
+
+/*
+ *  Given a device checks if it is with type vxlan.
+ */
+bool bcm_is_devtype_vxlan(struct net_device *dev)
+{
+    return ((dev->dev.type) &&
+        (dev->dev.type->name) &&
+        (strcmp(dev->dev.type->name, "vxlan")==0));
+}
+EXPORT_SYMBOL(bcm_is_devtype_vxlan);
+
 /*
  * Function to dump mapping table. 
  */
@@ -450,7 +466,7 @@ static long mac_limit_ioctl(struct net_device *dev, void *arg)
 			struct netdev_nested_priv priv;
 			priv.data=&rsv;
 #endif
-                        spin_lock(&mac_limit_spinlock);
+                        spin_lock_bh(&mac_limit_spinlock);
                         rsv_new = (int)mac_limit.min - (int)MAC_LIMIT(dev).learning_count;
                         if (rsv_new < 0)
                             rsv_new = 0;
@@ -468,7 +484,7 @@ static long mac_limit_ioctl(struct net_device *dev, void *arg)
 #endif
                         }
                         MAC_LIMIT(dev).min = mac_limit.min;
-                        spin_unlock(&mac_limit_spinlock);
+                        spin_unlock_bh(&mac_limit_spinlock);
                     }
                     break;
             }
@@ -484,7 +500,7 @@ static long mac_limit_ioctl(struct net_device *dev, void *arg)
             if (dev == NULL)
             {
                 /* dev is null, global enable */
-#if defined(CONFIG_BRIDGE)
+#if defined(CONFIG_BCM_BRIDGE)
                 bcm_mac_limit_enable(val);
 #endif
             }
@@ -496,7 +512,7 @@ static long mac_limit_ioctl(struct net_device *dev, void *arg)
 			priv.data=&rsv;
 			priv_1.data=&learn;
 #endif
-                spin_lock(&mac_limit_spinlock);
+                spin_lock_bh(&mac_limit_spinlock);
                 if (!MAC_LIMIT(dev).enable ^ !val)
                 {
                     learn = (int)MAC_LIMIT(dev).learning_count;
@@ -520,7 +536,7 @@ static long mac_limit_ioctl(struct net_device *dev, void *arg)
                     netdev_walk_all_upper_dev_rcu(dev, mac_limit_learn, &learn);
 #endif
                 }
-                spin_unlock(&mac_limit_spinlock);
+                spin_unlock_bh(&mac_limit_spinlock);
             }
             break;
         }
@@ -656,7 +672,7 @@ static long bcmnet_ioctl(struct file *filep, unsigned int command, unsigned long
 #endif
     
     rtnl_lock();
-    if (arg != 0)
+    if ((arg != 0) && (command != BCMNET_IOCTL_SET_PKT_DROP_MONITOR))
     {
         dev = __dev_get_by_name(&init_net, info.if_name);
         if (!dev) {
@@ -671,16 +687,23 @@ static long bcmnet_ioctl(struct file *filep, unsigned int command, unsigned long
     switch (command)
     {
     case BCMNET_IOCTL_GET_EXT_FLAGS:
-        info.st_get_ext_flags.ret_val.is_wan = (is_netdev_wan(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_vlan = (is_netdev_vlan(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_ppp = (is_netdev_ppp(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_hw_fdb = (is_netdev_hw_fdb(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_hw_switch = (is_netdev_hw_switch(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_wlan = (is_netdev_wlan(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_bcm_dev = (is_netdev_bcm_dev(dev) != 0) ? 1 : 0;
-        info.st_get_ext_flags.ret_val.is_sdn = (is_netdev_sdn_ignore(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_wan = (is_netdev_wan(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_ppp = (is_netdev_ppp(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_hw_fdb = (is_netdev_hw_fdb(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_hw_switch = (is_netdev_hw_switch(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_wlan = (is_netdev_wlan(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_bcm_dev = (is_netdev_bcm_dev(dev) != 0) ? 1 : 0;
+        info.st_ext_flags.flag_val.is_sdn = (is_netdev_sdn_ignore(dev) != 0) ? 1 : 0;
         if( copy_to_user((void*) arg, (void*)&info, sizeof(info)))
                 printk(KERN_ERR "%s: failed copy data to user (BCMNET_IOCTL_GET_EXT_FLAGS)!\n", __FUNCTION__);
+        break;
+    case BCMNET_IOCTL_UPDATE_FLAG:
+        {
+            if (info.st_ext_flags.flag_val.is_wan)
+                netdev_wan_set(dev);
+            else
+                netdev_wan_unset(dev);
+        }
         break;
     case BCMNET_IOCTL_GET_LAST_CHANGE:
         info.st_get_last_change.last_change =  dev_trans_start(dev);
@@ -707,6 +730,40 @@ static long bcmnet_ioctl(struct file *filep, unsigned int command, unsigned long
                 netdev_path_dump(dev);
         }
         break;
+    case BCMNET_IOCTL_INHERIT_DEV_FLAGS:
+        {
+            struct net_device *lowerdev;
+            if (dev->flags & IFF_UP) {
+                printk(KERN_ERR "%s: BCMNET_IOCTL_INHERIT_DEV_FLAGS: %s should be down first\n", 
+                       __FUNCTION__, dev->name);
+                goto IOCTL_FAILURE;
+            }
+            
+            lowerdev = dev_get_by_name(&init_net, info.st_inherit_dev_flags.lower_dev_name);
+            if (!lowerdev) {
+                printk(KERN_ERR "%s: BCMNET_IOCTL_INHERIT_DEV_FLAGS: Inavlid Lower Device Name: %s\n", 
+                       __FUNCTION__, info.st_inherit_dev_flags.lower_dev_name);
+                goto IOCTL_FAILURE;
+            }
+
+            inherit_flags(lowerdev, dev);
+            netdev_path_add(dev, lowerdev);
+        }
+        break; 
+    case BCMNET_IOCTL_BCM_HOOK_SKIP:
+        {
+            if (dev->flags & IFF_UP) {
+                printk(KERN_ERR "%s: BCMNET_IOCTL_BCM_HOOK_SKIP: %s should be down first\n", 
+                       __FUNCTION__, dev->name);
+                goto IOCTL_FAILURE;
+            }
+            
+            if (info.bcm_hook_skip)
+                netdev_bcm_hook_skip_set(dev);
+            else
+                netdev_bcm_hook_skip_unset(dev);
+        }
+        break;         
     case BCMNET_IOCTL_MAC_LIMIT:
         if (mac_limit_ioctl(dev, (void*)&info.st_mac_limit))
         {
@@ -771,7 +828,7 @@ static long bcmnet_ioctl(struct file *filep, unsigned int command, unsigned long
       break;
     case BCMNET_IOCTL_SET_SDN_IGNORE:
         {
-            if (info.st_get_ext_flags.ret_val.is_sdn) {
+            if (info.st_ext_flags.flag_val.is_sdn) {
                 printk(KERN_DEBUG "dev(%s) netdev_sdn_ignore_set()\n", info.if_name);
                 netdev_sdn_ignore_set(dev);
             }
@@ -781,6 +838,12 @@ static long bcmnet_ioctl(struct file *filep, unsigned int command, unsigned long
             }
         }
         break;
+
+    case BCMNET_IOCTL_SET_PKT_DROP_MONITOR:
+      /* Set pkt drop monitor */
+      bcm_kfree_skb_monitor_config(info.pktdrop_monitor);
+      break;
+
     case BCMNET_IOCTL_CLR_STATS:  // clear stat is not supported in 4.19
     default:
         printk(KERN_ERR "%s: ioctl failure\n", __FUNCTION__);
@@ -909,7 +972,7 @@ static void bcm_init_blog_stats_flags(struct net_device *dev)
 	}
 
     
-    if((dev->dev.type) && (dev->dev.type->name) && (strcmp(dev->dev.type->name, "vxlan")==0)) 
+    if(bcm_is_devtype_vxlan(dev)) 
     {
         bcm_netdev_ext_field_set(dev, blog_stats_flags, BLOG_DEV_STAT_FLAG_INCLUDE_ALL);
     }
@@ -960,26 +1023,41 @@ static void inherit_flags(struct net_device *lowerdev, struct net_device *dev)
     /* Inherit the realDev flags as long as the real device is not a bridge */
     if(!(lowerdev->priv_flags & IFF_EBRIDGE))
     {
-        /*IFF_BRIDGE_PORT/IFF_MACVLAN_PORT should be set when the real action happens,
+        /*IFF_BRIDGE_PORT/IFF_MACVLAN_PORT/IFF_802_1Q_VLAN should be set when the real action happens,
           not inherited from the lowerdev*/
-        dev->priv_flags |= (lowerdev->priv_flags & ~IFF_BRIDGE_PORT & ~IFF_MACVLAN_PORT);
+        dev->priv_flags |= (lowerdev->priv_flags & ~IFF_BRIDGE_PORT & ~IFF_MACVLAN_PORT & ~IFF_802_1Q_VLAN);
     }
 
     bcm_netdev_ext_inherit(lowerdev, dev);
 
-    /* Clear the bonding flags for the newly created device */
-    dev->priv_flags &= ~(IFF_BONDING);
+    /* Clear the bonding/team flags for the newly created device */
+    dev->priv_flags &= ~(IFF_BONDING | IFF_TEAM_PORT);
     dev->flags &= ~(IFF_MASTER | IFF_SLAVE);
     dev->state  = (lowerdev->state & ((1<<__LINK_STATE_NOCARRIER) |
                         (1<<__LINK_STATE_DORMANT))) | (1<<__LINK_STATE_PRESENT);
 }
 
-
+static void bcm_netdev_path_remove_and_put(struct net_device* dev, struct net_device* lowerdev)
+{
+    if (dev && netdev_path_remove(dev))
+    {
+        printk("NETDEV_UNREGISTER: Failed to remove %s from Interface path\n", dev->name);
+        netdev_path_dump(dev);
+    }
+    if (lowerdev)
+    {
+        dev_put(lowerdev);
+    }
+}
 static int netdev_event(struct notifier_block *this, unsigned long event, void *ptr)
 {
     struct net_device *dev = netdev_notifier_info_to_dev(ptr);
     struct net_device *next_dev;
+    struct list_head *iter;
     int ret = NOTIFY_DONE;
+#ifdef CONFIG_VETH    
+    struct ethtool_drvinfo drvinfo;
+#endif
 
     switch (event)
     {
@@ -995,17 +1073,52 @@ static int netdev_event(struct notifier_block *this, unsigned long event, void *
         break;
 
     case NETDEV_UNREGISTER:
+        /* 
+        BCMNET_IOCTL_ADD_NETDEV_PATH is called when a ppp device is created.
+        If this is a ppp device, or if the device has an upper ppp device, need to
+        clean up the setups.
+        */
         if (dev->type == ARPHRD_PPP)
         {
             next_dev = netdev_path_next_dev(dev);
-            if (netdev_path_remove(dev))
-            {
-                printk("NETDEV_UNREGISTER: Failed to remove %s from Interface path\n", dev->name);
-                netdev_path_dump(dev);
-            }
-            if (next_dev != NULL)
-                dev_put(next_dev);
+            bcm_netdev_path_remove_and_put(dev, next_dev);
         }
+#ifdef CONFIG_VETH
+        /*
+        veth type dev has no parent node When it was created.
+        If veth dev has a lower_dev, or any device has an upper_dev of veth type,
+        then netdev_path_add() must have been called, need to clean up the setups.
+        */
+        if (dev->ethtool_ops &&
+            dev->ethtool_ops->get_drvinfo)
+        {
+            dev->ethtool_ops->get_drvinfo(dev, &drvinfo);  
+            if (strcmp(drvinfo.driver, VETH_DRV_NAME) == 0)
+            {
+                next_dev = netdev_path_next_dev(dev);
+                bcm_netdev_path_remove_and_put(dev, next_dev);
+            }
+        }
+#endif        
+        netdev_for_each_upper_dev_rcu(dev, next_dev, iter)
+        {
+            if (next_dev->type == ARPHRD_PPP)
+            {
+                bcm_netdev_path_remove_and_put(next_dev, dev);
+            }
+#ifdef CONFIG_VETH  
+            if (next_dev->ethtool_ops &&
+                next_dev->ethtool_ops->get_drvinfo)
+            {
+                next_dev->ethtool_ops->get_drvinfo(next_dev, &drvinfo);  
+                if (strcmp(drvinfo.driver, VETH_DRV_NAME) == 0)
+                {
+                    bcm_netdev_path_remove_and_put(next_dev, dev);
+                }
+            }
+#endif            
+        }
+
         if (devid_unregister_netdev(bcm_netdev_ext_field_get(dev,devid)))
         {
             printk(KERN_ERR "Failed to delete netdev devid mapping for %s netdevice\n",dev->name);
@@ -1080,7 +1193,11 @@ static int __init bcmnet_ioctl_init(void)
 	bcm_netdev_major = MAJOR(dev);
 
 	/* create device and class */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+	bcm_netdev_class = class_create(BCMNET_DRV_NAME);
+#else
 	bcm_netdev_class = class_create(THIS_MODULE, BCMNET_DRV_NAME);
+#endif
 	if (IS_ERR(bcm_netdev_class)) {
 		rc = PTR_ERR(bcm_netdev_class);
 		pr_err("%s:Fail to create class %s, rc = %d\n", __func__,
@@ -1123,77 +1240,6 @@ fail:
 	return rc;
 }
 
-static rx_handler_result_t vlan_hook_adapter(struct sk_buff **pskb)
-{
-
-#ifdef CONFIG_BCM_TMS_MODULE
-    struct sk_buff *skb = *pskb;
-    /* Check if 802.1ag service is started. */
-    if (bcm_1ag_handle_frame_check_hook) {
-        /* Skip vlan handler for 1ag packet. */
-        if (bcm_1ag_handle_frame_check_hook(skb))
-            return RX_HANDLER_PASS;
-    }
-    /* Check if 802.3ah service is started. */
-    if (bcm_3ah_handle_frame_check_hook) {
-        /* Skip vlan handler for 3ah packet, or for any packet
-           when 3ah loopback mode was enabled. */
-        if ((bcm_3ah_handle_frame_check_hook(skb->dev, ntohs(skb->protocol), skb->data)))
-            return RX_HANDLER_PASS;
-    }
-#endif
-
-    if (bcm_vlan_handle_frame_hook(pskb))
-        return RX_HANDLER_CONSUMED;
-    else
-        return RX_HANDLER_ANOTHER;
-}
-
-int bcm_attach_vlan_hook(struct net_device *dev)
-{
-    rx_handler_func_t *rx_handler = rcu_dereference(dev->rx_handler);
-    if (rx_handler)
-    {
-        if (rx_handler == vlan_hook_adapter)
-        {
-            int *rc = rcu_dereference(dev->rx_handler_data);
-            rc[0]++;
-            return 0;
-        }
-        else
-            return -EBUSY;
-    }
-    else
-    {
-        int *rc = kmalloc(sizeof(*rc), GFP_KERNEL);
-        int ret = netdev_rx_handler_register(dev, vlan_hook_adapter, rc);
-        if (ret)
-            kfree(rc);
-        else
-            rc[0] = 1;
-        return ret;
-    }
-}
-EXPORT_SYMBOL(bcm_attach_vlan_hook);
-
-void bcm_detach_vlan_hook(struct net_device *dev)
-{
-    rx_handler_func_t *rx_handler = rcu_dereference(dev->rx_handler);
-    int *rc;
-
-    if (rx_handler != vlan_hook_adapter)
-        return;
-
-    rc = rcu_dereference(dev->rx_handler_data);
-    rc[0]--;
-    if (!rc[0])
-    {
-        kfree(rc);
-        netdev_rx_handler_unregister(dev);
-    }
-}
-EXPORT_SYMBOL(bcm_detach_vlan_hook);
-
 void bcm_netdev_ext_inherit(struct net_device *parent, struct net_device * child)
 {
     // inherit iff_flags
@@ -1218,5 +1264,39 @@ void bcm_dev_hold(struct net_device *dev)
     dev_hold(dev);
 }
 EXPORT_SYMBOL(bcm_dev_hold);
+#include <net/tcp.h>
+void bcm_tcp_send_active_reset(struct sock *sk, gfp_t priority)
+{
+#if (LINUX_VERSION_CODE > KERNEL_VERSION(6,9,0))
+    tcp_send_active_reset(sk, priority, SK_RST_REASON_TCP_STATE); // Question for Suresh?? what should the 3rd argument be
+#else
+    tcp_send_active_reset(sk, priority);
+#endif
+}
+EXPORT_SYMBOL(bcm_tcp_send_active_reset);
+
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,20,0))
+void bcm_tcp_get_info(struct sock *sk, struct tcp_info *info)
+{
+    tcp_get_info(sk, info);
+}
+EXPORT_SYMBOL(bcm_tcp_get_info);
+#endif
+
+struct dst_entry *bcm_dst_clone(struct dst_entry *dst)
+{
+    return dst_clone(dst);
+}
+EXPORT_SYMBOL(bcm_dst_clone);
+
+void bcm_dev_core_stats_tx_dropped_inc(struct net_device *dev)
+{
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 15, 0))
+    atomic_long_inc(&dev->tx_dropped);
+#else
+    dev_core_stats_tx_dropped_inc(dev);
+#endif
+}
+EXPORT_SYMBOL(bcm_dev_core_stats_tx_dropped_inc);
 
 subsys_initcall(bcmnet_ioctl_init);

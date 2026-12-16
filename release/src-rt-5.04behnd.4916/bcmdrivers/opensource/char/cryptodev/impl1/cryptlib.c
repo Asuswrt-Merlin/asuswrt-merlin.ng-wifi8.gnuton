@@ -42,9 +42,17 @@
 extern const struct crypto_type crypto_givcipher_type;
 #endif
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 3, 0))
 static void cryptodev_complete(struct crypto_async_request *req, int err)
+#else
+static void cryptodev_complete(void *data, int err)
+#endif
 {
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 3, 0))
 	struct cryptodev_result *res = req->data;
+#else
+	struct cryptodev_result *res = (struct cryptodev_result*)data;
+#endif
 
 	if (err == -EINPROGRESS)
 		return;
@@ -373,7 +381,11 @@ int cryptodev_hash_init(struct hash_data *hdata, const char *alg_name,
 	}
 
 	hdata->digestsize = crypto_ahash_digestsize(hdata->async.s);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 7, 0))
 	hdata->alignmask = crypto_ahash_alignmask(hdata->async.s);
+#else
+	printk("%s:%d Revisit, replace crypto_ahash_alignmask needed?? ", __FILE__, __LINE__);
+#endif
 
 	init_completion(&hdata->async.result.completion);
 

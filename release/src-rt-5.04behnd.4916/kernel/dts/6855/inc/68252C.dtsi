@@ -18,5 +18,6 @@
 
 &rgmii {
         rgmii-disabled;
+        rgmii-1p8v;
         status = "okay";
 };

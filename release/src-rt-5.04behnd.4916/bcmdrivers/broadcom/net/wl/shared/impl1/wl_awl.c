@@ -125,14 +125,12 @@
 #include <bcmendian.h>
 #include <pktHdr.h>
 #include <bcm_archer.h>
-#include <wl_pktc.h>		/* wl_pktc redirected to wl_pktfwd */
+
+#include <wl_pktfwd.h>
+
 #include <wlan_shared_defs.h>
 
-#if defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE) || defined(WLBIN_COMPAT)
-#include <bcm_spdsvc.h>
-#endif /* CONFIG_BCM_SPDSVC || CONFIG_BCM_SPDSVC_MODULE || WLBIN_COMPAT */
-
-#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING) && defined(WL_PKTFWD_INTRABSS)
+#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING)
 #include <wlc.h>
 #include <wlc_rx.h>
 #endif
@@ -158,12 +156,6 @@
 #ifndef WLC_DUMP_INST
 #define WLC_DUMP_INST(_wl)	((_wl)->pub)
 #endif
-
-/*
- * Enable this flag for checking skb link pointers
- * default disabled
- */
-#define WL_AWL_SKB_AUDIT
 
 #define WL_AWL_SYS_CB()             (&wl_awl_sys_g)
 #define WL_AWL_CB(wl)               \
@@ -204,42 +196,12 @@
 #define WL_AWL_RX_MODE_PT           0
 #define WL_AWL_RX_MODE_LITE         1
 #define WL_AWL_RX_MODE_FULL         2
+#define WL_AWL_RX_MODE_PKTQ         3
 
 /* Packet bound */
-#if defined(ARCHER_WLAN_RX_BUDGET)
 #define WL_AWL_RX_PKT_BOUND         ARCHER_WLAN_RX_BUDGET
-#else /* !ARCHER_WLAN_RX_BUDGET */
-#define WL_AWL_RX_PKT_BOUND         32	/* 64 */
-#endif /* !ARCHER_WLAN_RX_BUDGET */
 
-#if defined(WL_AWL_SKB_AUDIT)
-/* Check for non-null skb->prev, log and set to null */
-#define WL_AWL_SKB_PREV_AUDIT(skb)    \
-	do {                               \
-	    if (skb->prev)                 \
-	        printk("%s: 0x%px <- 0x%px ->  0x%px\n", __FUNCTION__, skb->prev, skb, skb->next); \
-	    skb->prev = NULL;              \
-	} while (0)
-
-/* Check for non-null skb->next, log and set to null */
-#define WL_AWL_SKB_NEXT_AUDIT(skb)    \
-	do {                               \
-	    if (skb->next)                 \
-	        printk("%s: 0x%px <- 0x%px ->  0x%px\n", __FUNCTION__, skb->prev, skb, skb->next); \
-	        skb->next = NULL;          \
-	} while (0)
-#else /* !WL_AWL_SKB_AUDIT */
-#define WL_AWL_SKB_PREV_AUDIT(skb)   do { } while (0)
-#define WL_AWL_SKB_NEXT_AUDIT(skb)   do { } while (0)
-#endif /* !WL_AWL_SKB_AUDIT */
-
-#if defined(ARCHER_WLAN_MISS_PKTLIST)
-#define wl_awl_rx_flow_miss_handler_wl_dpc wl_awl_rx_flow_miss_handler_wl_dpc_sll
-#define wl_awl_rx_flow_miss_handler_archer wl_awl_rx_flow_miss_handler_archer_sll
-#else /* !ARCHER_WLAN_MISS_PKTLIST */
-#define wl_awl_rx_flow_miss_handler_wl_dpc wl_awl_rx_flow_miss_handler_wl_dpc_skb
-#define wl_awl_rx_flow_miss_handler_archer wl_awl_rx_flow_miss_handler_archer_skb
-#endif /* !ARCHER_WLAN_MISS_PKTLIST */
+#define WL_AWL_A2W_MAX_PKTL_LEN	    (1024)
 
 /**
  * -----------------------------------------------------------------------------
@@ -253,14 +215,15 @@
  * - a2w_pktl_lock   : Lock for a2w packet list
  *
  * - w2a_rx_packets  : Count of Rx packets received by wl_awl for Archer WLAN
+ * - w2a_rx_spc_packets : Count of Rx SPC packets received by wl_awl for Archer WLAN
  * - w2a_flt_packets : Count of Rx packets filtered (not sent to Archer)
  * - w2a_fwd_packets : Count of Rx packets forwarded to Archer WLAN
  * - w2a_fwd_calls   : Count of packet forward calls to Archer
  *
- * - w2a_rx_packets  : Count of Rx packets received by wl_awl from Archer (flow-miss)
- * - w2a_flt_packets : Count of Rx packets filtered (not sent to WL)
- * - w2a_fwd_packets : Count of Rx flow-miss packets forwarded to WL
- * - w2a_fwd_calls   : Count of flow-miss packet forward calls to WL
+ * - a2w_rx_packets  : Count of Rx packets received by wl_awl from Archer (flow-miss)
+ * - a2w_flt_packets : Count of Rx packets filtered (not sent to WL)
+ * - a2w_fwd_packets : Count of Rx flow-miss packets forwarded to WL
+ * - a2w_fwd_calls   : Count of flow-miss packet forward calls to WL
  *
  * -----------------------------------------------------------------------------
  */
@@ -272,6 +235,7 @@ typedef struct wl_awl_rx {
 	pktlist_t a2w_pktl;
 	spinlock_t a2w_pktl_lock;
 	unsigned long w2a_rx_packets;
+	unsigned long w2a_rx_spc_packets;
 	unsigned long w2a_flt_packets;
 	unsigned long w2a_fwd_packets;
 	unsigned long w2a_fwd_calls;
@@ -283,6 +247,7 @@ typedef struct wl_awl_rx {
 	unsigned long a2w_fwd_calls;
 	unsigned long a2w_chn_packets;
 	unsigned long a2w_max_chn;
+	unsigned long a2w_max_pktl_len;
 } wl_awl_rx_t;
 
 /**
@@ -335,7 +300,7 @@ struct wl_awl_sys wl_awl_sys_g = {0};
 struct wl_awl wl_awl_cb_g[WL_AWL_MAX_RADIOS] = { };
 
 char wl_awl_rx_mode_str_g[][8] = {
-	"OFF", "LITE", "ON "
+	"OFF", "LITE", "ON ", "PKTQ"
 };
 
 /**
@@ -348,22 +313,14 @@ extern void BCMFASTPATH wl_sendup(wl_info_t * wl, wl_if_t * wlif, void *p, int n
 
 /**
  * =============================================================================
- * Section: WL_AWL local function declerations
- * =============================================================================
- */
-
-static inline int wl_awl_rx_process_intrabss(struct wl_info *wl, struct sk_buff *skb);
-
-/**
- * =============================================================================
  * Section: WL_AWL Local function definitions
  * =============================================================================
  */
-static inline struct net_device *wl_awl_skb_intf_dev(wl_awl_t *awl,
-	struct sk_buff *skb)
+static inline struct net_device *wl_awl_pkt_intf_dev(wl_awl_t *awl, void *pkt)
 {
-	uint8 ifidx = ARCHER_WLAN_INTF_IDX(skb);
+	uint8 ifidx;
 
+	ifidx = ARCHER_WLAN_INTF_IDX(PNBUFF_2_WL_NBUFF(pkt)->wl);
 	return (ifidx < WL_MAX_IFS) ? awl->ifs[ifidx] : NULL;
 }
 
@@ -379,11 +336,12 @@ wl_awl_dump_radio(wl_awl_t *awl, void *b, bool procfs)
 	WL_AWL_PRINTF(b, " WL_AWL:\n");
 
 	/* Dump Rx statistics */
-	WL_AWL_PRINTF(b, "  Rx: Mode %s bound %d\n",
-	    wl_awl_rx_mode_str_g[awl->rx.mode], awl->rx.bound);
-	WL_AWL_PRINTF(b, "      W2A List [rxd %lu flt %lu fwd %lu cls %lu "
+	WL_AWL_PRINTF(b, "  Rx: Mode %s bound %d a2w_max_pktl_len %lu\n",
+	    wl_awl_rx_mode_str_g[awl->rx.mode], awl->rx.bound, awl->rx.a2w_max_pktl_len);
+	WL_AWL_PRINTF(b, "      W2A List [rxd %lu spc %lu flt %lu fwd %lu cls %lu "
 	    "chn %lu/%lu]",
-	    awl->rx.w2a_rx_packets, awl->rx.w2a_flt_packets,
+	    awl->rx.w2a_rx_packets, awl->rx.w2a_rx_spc_packets,
+	    awl->rx.w2a_flt_packets,
 	    awl->rx.w2a_fwd_packets, awl->rx.w2a_fwd_calls,
 	    awl->rx.w2a_chn_packets, awl->rx.w2a_max_chn);
 	WL_AWL_PRINTF(b, "      A2W List [rxd %lu drp %lu fwd %lu cls %lu "
@@ -499,29 +457,35 @@ wl_awl_proc_init(wl_awl_t *awl, uint unit)
 
 /**
  * -----------------------------------------------------------------------------
- * Function : Forward sk_buff (sll) to the Archer Wireless
+ * Function : Forward pkt (sll) to the Archer Wireless
  *
  * -----------------------------------------------------------------------------
  */
 static bcmFun_t *wl_awl_rx_send_hook_g = NULL;
 
-int wl_awl_upstream(wl_awl_t * awl, pktlist_t * pktlist)
+int wl_awl_upstream(wl_info_t *wl, wl_awl_t * awl, pktlist_t * pktlist)
 {
 	WL_AWL_PTRACE("wl_awl: pktlist 0x%px", pktlist);
 
+	if (awl->rx.mode == WL_AWL_RX_MODE_PKTQ) {
+		wl_pktfwd_flush_pktqueues_hdl(wl);
+		return BCME_OK;
+	}
 	if (likely(pktlist->len != 0)) {
-		/* ingress_port for wlan is 0 */
-#if defined(CONFIG_BCM_CROSSBOW_FULL_OFFLOAD)
-		archer_wlan_rx_send(pktlist, wl_awl_rx_send_hook_g);
-#else /* ! CONFIG_BCM_CROSSBOW_FULL_OFFLOAD */
-		archer_wlan_rx_send(pktlist->head, wl_awl_rx_send_hook_g);
-#endif /* ! CONFIG_BCM_CROSSBOW_FULL_OFFLOAD */
 
 		awl->rx.w2a_chn_packets = pktlist->len;
 		if (awl->rx.w2a_chn_packets > awl->rx.w2a_max_chn)
 			awl->rx.w2a_max_chn = awl->rx.w2a_chn_packets;
 		awl->rx.w2a_fwd_packets += pktlist->len;
 		awl->rx.w2a_fwd_calls++;
+
+		/* ingress_port for wlan is 0 */
+#if defined(CONFIG_BCM_CROSSBOW_FULL_OFFLOAD)
+		archer_wlan_rx_send(pktlist, wl_awl_rx_send_hook_g);
+#else /* ! CONFIG_BCM_CROSSBOW_FULL_OFFLOAD */
+		archer_wlan_rx_send(pktlist->head, wl_awl_rx_send_hook_g);
+#endif /* ! ONFIG_BCM_CROSSBOW_FULL_OFFLOAD */
+
 		PKTLIST_RESET(pktlist);
 	}
 
@@ -530,45 +494,49 @@ int wl_awl_upstream(wl_awl_t * awl, pktlist_t * pktlist)
 
 /**
  * -----------------------------------------------------------------------------
- * Function : Add skb to Archer SLL
+ * Function : Add pkt to Archer SLL
  *
  * -----------------------------------------------------------------------------
  */
-void wl_awl_pktlist_add(pktlist_t * pktlist, struct sk_buff *skb)
+static void
+wl_awl_pktlist_add(pktlist_t * pktlist, void *pkt)
 {
 	if (likely(pktlist->len != 0)) {
 		/* pend to tail */
-		PKTLIST_PKT_SET_SLL(pktlist->tail, skb, SKBUFF_PTR);
-		pktlist->tail = skb;
+		PKTLIST_PKT_SET_SLL(pktlist->tail, pkt, WL_NBUFF_PTR);
+		pktlist->tail = pkt;
 	} else {
-		pktlist->head = pktlist->tail = skb;
+		pktlist->head = pktlist->tail = pkt;
 	}
 	++pktlist->len;
 }
 
 /**
  * -----------------------------------------------------------------------------
- * Function : free skb's from SLL
+ * Function : free pkt's from SLL
  *            unlink and free the packets
  *
  * -----------------------------------------------------------------------------
  */
-void wl_awl_pktlist_free(struct wl_info *wl, pktlist_t * pktlist)
+static void
+wl_awl_pktlist_free(struct wl_info *wl, pktlist_t * pktlist)
 {
-	struct sk_buff *skb;
+	void *pkt;
 	int pkts;
 
 	pkts = pktlist->len;
 	if (pkts != 0) {
-		skb = (struct sk_buff *)pktlist->head;
+		pkt = pktlist->head;
 
 		while (pkts--) {
-			struct sk_buff *nskb = skb->prev;
-			skb->next = skb->prev = NULL;
+			void *npkt = PKTLINK(pkt);
+
+			PKTSETNEXT(wl->osh, pkt, NULL);
+			PKTSETLINK(pkt, NULL);
 
 			/* Free the packet */
-			PKTFREE(wl->pub->osh, skb, FALSE);
-			skb = nskb;
+			PKTFREE(wl->pub->osh, pkt, FALSE);
+			pkt = npkt;
 		}
 		PKTLIST_RESET(pktlist);
 	}
@@ -578,34 +546,43 @@ void wl_awl_pktlist_free(struct wl_info *wl, pktlist_t * pktlist)
 
 /**
  * -----------------------------------------------------------------------------
- * Function : free skb's from SLL by the given net_device
+ * Function : free pkt's from SLL by the given net_device
  *            unlink and free the packets
  *
  * -----------------------------------------------------------------------------
  */
-int
+static int
 wl_awl_pktlist_flush(struct wl_info *wl, pktlist_t *pktlist, struct net_device *dev)
 {
-	struct sk_buff *skb;
+	struct net_device *pkt_dev;
+	void *pkt;
 	int pkts;
 	int dropped_pkts = 0;
 
 	pkts = pktlist->len;
 	if (pkts != 0) {
-		skb = (struct sk_buff *)pktlist->head;
+		pkt = pktlist->head;
 		PKTLIST_RESET(pktlist);
 
 		while (pkts--) {
-			struct sk_buff *nskb = skb->prev;
-			skb->next = skb->prev = NULL;
+			void *npkt = PKTLINK(pkt);
 
-			if (skb->dev == dev) {
-				PKTFREE(wl->pub->osh, skb, FALSE);
+			PKTSETNEXT(wl->osh, pkt, NULL);
+			PKTSETLINK(pkt, NULL);
+
+#if defined(BCM_WKB)
+			pkt_dev =  wl_awl_pkt_intf_dev(WL_AWL_CB(wl), pkt);
+#else /* ! BCM_WKB */
+			pkt_dev = PKTDEV(pkt);
+#endif /* BCM_WKB */
+
+			if (pkt_dev == dev) {
+				PKTFREE(wl->pub->osh, pkt, FALSE);
 				dropped_pkts++;
 			} else {
-				wl_awl_pktlist_add(pktlist, skb);
+				wl_awl_pktlist_add(pktlist, pkt);
 			}
-			skb = nskb;
+			pkt = npkt;
 		}
 	}
 
@@ -622,43 +599,10 @@ wl_awl_pktlist_flush(struct wl_info *wl, pktlist_t *pktlist, struct net_device *
  *             1:  Packet filter processed by spdsvc or blog
  * -----------------------------------------------------------------------------
  */
-int wl_awl_rx_sendup(struct wl_info *wl, struct sk_buff *skb)
+static int
+wl_awl_rx_sendup(struct wl_info *wl, void *pkt, struct net_device *net_device)
 {
-
-#if defined(BCM_NBUFF_PKT) && defined(CC_BPM_SKB_POOL_BUILD)
-	PKTTAINTED(wl->osh, skb);
-#endif /* BCM_NBUFF_PKT && CC_BPM_SKB_POOL_BUILD */
-
-	/* Copied essesntial from wl_sendup() */
-#if defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE) || defined(WLBIN_COMPAT)
-	if (wl_spdsvc_rx(skb) == BCME_OK) {
-		return PKT_DONE;
-	}
-#endif /* CONFIG_BCM_SPDSVC || CONFIG_BCM_SPDSVC_MODULE || WLBIN_COMPAT */
-
-#ifdef BCM_BLOG
-	if (wl_handle_blog_sinit(wl, skb) == PKT_DONE) {
-		return PKT_DONE;
-	}
-#endif /* BCM_BLOG */
-
-	/* Process intra-bss packets as they are not handled in bridge or wl_linux */
-	if (wl_awl_rx_process_intrabss(wl, skb) == BCME_OK) {
-		return PKT_DONE;
-	}
-
-	skb->protocol = eth_type_trans(skb, skb->dev);
-
-#ifdef NAPI_POLL
-	netif_receive_skb(skb);
-#else /* NAPI_POLL */
-	if (in_interrupt())
-		netif_rx(skb);
-	else
-		netif_rx_ni(skb);
-#endif /* NAPI_POLL */
-
-	return PKT_NORM;
+	return wl_pktfwd_rx_sendup(wl, pkt, net_device);
 }
 
 /**
@@ -672,8 +616,8 @@ int wl_awl_rx_sendup(struct wl_info *wl, struct sk_buff *skb)
 void wl_awl_rx_flow_miss_handler_archer_sll(void *ctxt, pktlist_t * misspktl)
 {
 	struct wl_info *wl = (struct wl_info *)ctxt;
-	struct sk_buff *skb;
 	wl_awl_t *awl;
+	void *pkt;
 	int npkts;
 
 	if ((wl == NULL) || (misspktl == NULL)) {
@@ -685,7 +629,7 @@ void wl_awl_rx_flow_miss_handler_archer_sll(void *ctxt, pktlist_t * misspktl)
 	awl = WL_AWL_CB(wl);
 
 	/* De-link packets from the SLL */
-	skb = misspktl->head;
+	pkt = misspktl->head;
 	npkts = misspktl->len;
 	PKTLIST_RESET(misspktl);
 
@@ -699,50 +643,52 @@ void wl_awl_rx_flow_miss_handler_archer_sll(void *ctxt, pktlist_t * misspktl)
 
 	/* Process each packet */
 	while (npkts--) {
-		struct sk_buff *nskb = skb->prev;
+		void *npkt = PKTLINK(pkt);
 		int rc = PKT_DROP;
 		struct net_device *net;
 
-		skb->next = skb->prev = NULL;
+		PKTSETNEXT(wl->osh, pkt, NULL);
+		PKTSETLINK(pkt, NULL);
 
 		awl->rx.a2w_rx_packets++;
 
-		net = wl_awl_skb_intf_dev(awl, skb);
-		if (net && (net == skb->dev)) {
+		net = wl_awl_pkt_intf_dev(awl, pkt);
+
+#if defined(BCM_WKB)
+		WKB_TRACE("pkt " WKB_ADDR_FMT " net %s wlFlowInf %x\n", WKB_ADDR_VAL(pkt),
+			net ? net->name : "NULL", PNBUFF_2_WL_NBUFF(pkt)->wl.u32);
+		if (net) {
 			/* Process the flow-miss packets */
-			rc = wl_awl_rx_sendup(wl, skb);
+			rc = wl_awl_rx_sendup(wl, pkt, net);
 		}
+#elif defined(BCM_SPC_RX)
+		if (net) {
+			/* fkb -> skb xlated packet will not carry dev pointer */
+			PKTSETDEV(pkt, net);
+			/* Process the flow-miss packets */
+			rc = wl_awl_rx_sendup(wl, pkt, net);
+		}
+#else /* ! BCM_SPC_RX */
+		if (net && (net == PKTDEV(pkt))) {
+			/* Process the flow-miss packets */
+			rc = wl_awl_rx_sendup(wl, pkt, net);
+		}
+#endif /* ! BCM_SPC_RX */
 
 		if (rc != PKT_DROP) {
 			awl->rx.a2w_fwd_packets++;
 			awl->rx.a2w_fwd_calls++;
 		} else {
-			PKTFREE(wl->pub->osh, skb, FALSE);
+			PKTFREE(wl->pub->osh, pkt, FALSE);
 			awl->rx.a2w_flt_packets++;
 		}
 
-		skb = nskb;
+		pkt = npkt;
 	}
 
 	WL_UNLOCK(wl);
 
 	return;
-}
-
-void wl_awl_rx_flow_miss_handler_archer_skb(void *ctxt, struct sk_buff *skb)
-{
-	struct wl_info *wl = (struct wl_info *)ctxt;
-	pktlist_t misspktl;
-
-	if ((wl == NULL) || (skb == NULL)) {
-		WL_AWL_ERROR("%s (0x%px, 0x%px) with NULL parameters\n", __FUNCTION__, wl, skb);
-		return;
-	}
-
-	PKTLIST_RESET(&misspktl);
-	wl_awl_pktlist_add(&misspktl, skb);
-
-	return wl_awl_rx_flow_miss_handler_archer_sll(ctxt, &misspktl);
 }
 
 /**
@@ -776,12 +722,33 @@ void wl_awl_rx_flow_miss_handler_wl_dpc_sll(void *ctxt, pktlist_t * misspktl)
 	awl = WL_AWL_CB(wl);
 	pktlist = WL_AWL_RX_A2W_PKTL(awl);
 
+	if (awl->rx.a2w_max_pktl_len &&
+		(pktlist->len + misspktl->len) > awl->rx.a2w_max_pktl_len) {
+		pktlist_pkt_t * pkt;
+
+		awl->rx.a2w_flt_packets += npkts;
+
+		/* Return without queuing further */
+		while (npkts--) {
+			pkt = misspktl->head;
+
+			misspktl->head = PKTLIST_PKT_SLL(pkt, WL_NBUFF_PTR);
+
+			/* No osh accounting, as not yet in WLAN */
+			PKTLIST_PKT_FREE(pkt);
+		}
+
+		PKTLIST_RESET(misspktl);
+
+		return;
+	}
+
 	WL_AWL_PKTLIST_LOCK(awl->rx.a2w_pktl_lock);
 
 	/* Apend to the a2w SLL */
 	if (likely(pktlist->len != 0)) {
 		/* pend to tail */
-		PKTLIST_PKT_SET_SLL(pktlist->tail, misspktl->head, SKBUFF_PTR);
+		PKTLIST_PKT_SET_SLL(pktlist->tail, misspktl->head, WL_NBUFF_PTR);
 	} else {
 		pktlist->head = misspktl->head;
 	}
@@ -810,127 +777,6 @@ void wl_awl_rx_flow_miss_handler_wl_dpc_sll(void *ctxt, pktlist_t * misspktl)
 	return;
 }
 
-void wl_awl_rx_flow_miss_handler_wl_dpc_skb(void *ctxt, struct sk_buff *skb)
-{
-	struct wl_info *wl = (struct wl_info *)ctxt;
-	pktlist_t misspktl;
-
-	/* Get the WL public control block */
-	if ((wl == NULL) || (skb == NULL)) {
-		WL_AWL_ERROR("%s (0x%px, 0x%px) with NULL parameters\n",
-			__FUNCTION__, wl, skb);
-		return;
-	}
-
-	PKTLIST_RESET(&misspktl);
-	wl_awl_pktlist_add(&misspktl, skb);
-
-	return wl_awl_rx_flow_miss_handler_wl_dpc_sll(ctxt, &misspktl);
-}
-
-/**
- * -----------------------------------------------------------------------------
- * Function : For Archer flow-miss packets process Intra BSS as they are not
- *            handled in the bridge.
- *
- *            Check if the packet is destined to the same interface using
- *            SCB lookup. If intrabss, attach a blog, 16bit PKTFWD key and
- *            send it to WLAN driver.
- *            Flowcache will learn about this flow and the following packets
- *            will be offloaded to Archer.
- * -----------------------------------------------------------------------------
- */
-int wl_awl_rx_process_intrabss(struct wl_info *wl, struct sk_buff *skb)
-{
-	uint8_t *d3_addr;
-	wlc_if_t *wlcif;
-	struct net_device *net_device;
-	wlc_bsscfg_t *bsscfg;
-	bool intrabss = false;
-	struct ether_header *eh = (struct ether_header *)PKTDATA(wl->osh, skb);
-	d3_addr = (uint8_t *) eh->ether_dhost;
-	net_device = skb->dev;
-
-#ifndef BCM_WLAN_PER_CLIENT_FLOW_LEARNING
-	if (ETHER_ISMULTI(d3_addr) ||
-	    (WL_DEV_IF(net_device)->if_type == WL_IFTYPE_WDS))
-#else
-	if ((WL_DEV_IF(net_device)->if_type == WL_IFTYPE_WDS))
-#endif
-	{
-		/* WDS and Multicast packets are not supported */
-		return BCME_UNSUPPORTED;
-	}
-
-	wlcif = WL_DEV_IF(net_device)->wlcif;
-	bsscfg = wlc_bsscfg_find_by_wlcif(wl->wlc, wlcif);
-
-#ifdef BCM_WLAN_PER_CLIENT_FLOW_LEARNING
-	if (ETHER_ISMULTI(d3_addr))
-		return wl_pktfwd_rx_mcast_handler(WL_DEV_IF(net_device), skb);
-#endif
-
-#if defined(PKT_INTRABSS_FWD)
-	skb_cb_zero(skb);	/* explicitly zero cb[], wl_cb[] */
-#endif
-
-	/* Forward packets destined within the BSS */
-	if (BSSCFG_AP(bsscfg) && !bsscfg->ap_isolate) {
-		struct scb *scb;
-
-		if ((eacmp(d3_addr, wl->pub->cur_etheraddr.octet) != 0) &&
-		    (scb = wlc_scbfind(wl->wlc, bsscfg, (struct ether_addr *)d3_addr))) {
-			/* Check that the dst is associated to same BSS
-			 * before forwarding within the BSS.
-			 */
-			if (SCB_ASSOCIATED(scb) &&
-#ifdef WL_MLO
-				((mlo_role(wl->wlc->mlc_dev) == MLC_ROLE_MAP) ||
-					!SCB_MLO_CAP(scb)) &&
-#endif /* WL_MLO */
-				TRUE) {
-				intrabss = true;
-			}
-		}
-	}
-
-	if (intrabss == true) {
-		xmit_fn_t netdev_ops_xmit;
-
-#if defined(BCM_BLOG)
-		/* Attach a blog and PKTFWD 16bit key */
-		if (skb->blog_p != NULL) {
-			uint32_t chain_idx = PKTC_INVALID_CHAIN_IDX;
-
-			chain_idx =
-			    wl_pktc_req(PKTC_TBL_UPDATE, (unsigned long)d3_addr,
-					(unsigned long)net_device, 0);
-
-			if (chain_idx != PKTC_INVALID_CHAIN_IDX) {
-				/* Update chain_idx in blog */
-				skb->blog_p->wfd.nic_ucast.is_tx_hw_acc_en = 1;
-				skb->blog_p->wfd.nic_ucast.is_chain = 1;
-				skb->blog_p->wfd.nic_ucast.chain_idx =
-				    chain_idx;
-				skb->blog_p->wfd.nic_ucast.wfd_idx =
-				    ((chain_idx & PKTC_WFD_IDX_BITMASK) >>
-				     PKTC_WFD_IDX_BITPOS);
-			}
-		}
-#endif /* BCM_BLOG */
-
-		/* Send it WLAN driver wl_start() */
-		netdev_ops_xmit =
-		    (xmit_fn_t) (net_device->netdev_ops->ndo_start_xmit);
-		netdev_ops_xmit(skb, net_device);
-
-		return BCME_OK;
-	}
-
-	return BCME_ERROR;
-}				/* wl_awl_rx_process_intrabss() */
-
-
 /**
  * =============================================================================
  * Section: WL_AWL External function definitions
@@ -956,8 +802,8 @@ bool wl_awl_process_slowpath_rxpkts(struct wl_info * wl)
 	bool more = FALSE;
 	wl_awl_t *awl;
 	pktlist_t *pktlist;
+	void *pkt = NULL;
 	int npkts, ppkts = 0;
-	struct sk_buff *skb = NULL;
 
 	awl = WL_AWL_CB(wl);
 
@@ -976,17 +822,17 @@ bool wl_awl_process_slowpath_rxpkts(struct wl_info * wl)
 		goto done;
 	}
 
-	skb = (struct sk_buff *)pktlist->head;
+	pkt = pktlist->head;
 	if (npkts > awl->rx.bound) {
-		struct sk_buff *nskb = skb;
+		void *npkt = pkt;
 		ppkts = npkts = awl->rx.bound;
 
 		/* Unlink first npkts from the SLL */
 		do {
-			nskb = nskb->prev;
+			npkt = PKTLINK(npkt);
 		} while (--ppkts);
 
-		pktlist->head = nskb;
+		pktlist->head = npkt;
 		pktlist->len -= npkts;
 	} else {
 		PKTLIST_RESET(pktlist);
@@ -1007,26 +853,45 @@ bool wl_awl_process_slowpath_rxpkts(struct wl_info * wl)
 	WL_LOCK(wl);
 
 	do {
-		struct sk_buff *nskb = skb->prev;
+		void *npkt = PKTLINK(pkt);
 		struct net_device *net;
 		int rc = PKT_DROP;
 
-		skb->next = skb->prev = NULL;
+		PKTSETNEXT(wl->osh, pkt, NULL);
+		PKTSETLINK(pkt, NULL);
+
 		/* Process the flow-miss packets */
-		net = wl_awl_skb_intf_dev(awl, skb);
-		if (net && (net == skb->dev)) {
-			rc = wl_awl_rx_sendup(wl, skb);
+		net = wl_awl_pkt_intf_dev(awl, pkt);
+
+#if defined(BCM_WKB)
+		WKB_TRACE("pkt " WKB_ADDR_FMT " net %s wlFlowInf %x\n", WKB_ADDR_VAL(pkt),
+			net ? net->name : "NULL", PNBUFF_2_WL_NBUFF(pkt)->wl.u32);
+		if (net) {
+			/* Process the flow-miss packets */
+			rc = wl_awl_rx_sendup(wl, pkt, net);
 		}
+#elif defined(BCM_SPC_RX)
+		if (net) {
+			/* fkb -> skb xlated packet will not carry dev pointer */
+			PKTSETDEV(pkt, net);
+			/* Process the flow-miss packets */
+			rc = wl_awl_rx_sendup(wl, pkt, net);
+		}
+#else /* ! BCM_SPC_RX */
+		if (net && (net == PKTDEV(pkt))) {
+			rc = wl_awl_rx_sendup(wl, pkt, net);
+		}
+#endif /* ! BCM_SPC_RX */
 
 		if (rc != PKT_DROP) {
 			awl->rx.a2w_fwd_packets++;
 			awl->rx.a2w_fwd_calls++;
 		} else {
-			PKTFREE(wl->pub->osh, skb, FALSE);
+			PKTFREE(wl->pub->osh, pkt, FALSE);
 			awl->rx.a2w_flt_packets++;
 		}
 
-		skb = nskb;
+		pkt = npkt;
 		ppkts++;
 	} while (--npkts);
 
@@ -1051,7 +916,11 @@ void wl_awl_upstream_send_all(struct wl_info *wl)
 
 	WL_AWL_PTRACE("wl%d_awl: pktlist 0x%px", wl->unit, pktlist);
 
-	wl_awl_upstream(awl, pktlist);
+#if defined(BCM_WKB)
+	PKTACCOUNT(wl->osh, pktlist->len, FALSE);
+#endif /* BCM_WKB */
+
+	wl_awl_upstream(wl, awl, pktlist);
 
 	return;
 }
@@ -1060,7 +929,7 @@ void wl_awl_upstream_send_all(struct wl_info *wl)
  * -----------------------------------------------------------------------------
  * Function : Function to add Rx packet to wl_awl SLL
  *
- *  Called from from protocol layer for single skb.
+ *  Called from from protocol layer for single pkt.
  *  Caller must call wl_awl_upstream_send() to finally push the list Archer
  * -----------------------------------------------------------------------------
  */
@@ -1070,50 +939,63 @@ wl_awl_upstream_add_pkt(struct wl_info *wl, struct net_device *net_device,
 {
 	wl_awl_t *awl = WL_AWL_CB(wl);
 	pktlist_t *pktlist = WL_AWL_RX_W2A_PKTL(awl);
-	struct sk_buff *skb;
 	wl_if_t *wlif;
 
-	WL_AWL_PTRACE("wl%d pkt %px", wl->unit, pkt);
+	WL_AWL_PTRACE("wl%d pkt %p\n", wl->unit, pkt);
 
 	awl->rx.w2a_rx_packets++;
-
-	skb = (struct sk_buff *)pkt;
+#if defined(BCM_PKTFWD_SPC)
+	if (PKTISSPC(wl->osh, pkt)) {
+		awl->rx.w2a_rx_spc_packets++;
+	}
+#endif /* BCM_PKTFWD_SPC */
 
 	/* pass through mode or flow cache disabled, process within wlan thread */
 	if (awl->rx.mode == WL_AWL_RX_MODE_PT) {
-#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING) && defined(WL_PKTFWD_INTRABSS)
-		uint8_t *d3_addr = (uint8_t *) PKTDATA(wl->osh, skb);
+#if defined(BCM_WKB)
+		PKTACCOUNT(wl->osh, 1, FALSE);
+		wl_awl_rx_sendup(wl, pkt, net_device);
+#else /* ! BCM_WKB */
+
+#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING)
+		uint8_t *d3_addr = (uint8_t *) PKTDATA(wl->osh, pkt);
+
 		if (ETHER_ISMULTI(d3_addr) &&
-			wl_pktfwd_rx_mcast_handler(WL_DEV_IF(net_device), skb) == BCME_OK) {
+			wl_pktfwd_rx_mcast_handler(WL_DEV_IF(net_device), pkt) == BCME_OK) {
 			awl->rx.w2a_flt_packets++;
 			return;
 		}
-#endif
+#endif /* BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
 
-		if (wl_intrabss_forward(wl, net_device, skb) == FALSE) {
-			wl_sendup(wl, WL_DEV_IF(net_device), skb, 1);
+		if (wl_intrabss_forward(wl, net_device, pkt) == FALSE) {
+			wl_sendup(wl, WL_DEV_IF(net_device), pkt, 1);
 		}
+#endif /* ! BCM_WKB */
+
+		awl->rx.w2a_flt_packets++;
+		return;
+	} else if (awl->rx.mode == WL_AWL_RX_MODE_PKTQ) {
+		wl_pktfwd_pktqueue_add_pkt_hdl(wl, net_device, pkt, flowid);
 		awl->rx.w2a_flt_packets++;
 		return;
 	}
-#ifndef PKT_INTRABSS_FWD
-	skb_cb_zero(skb);	/* explicitly zero cb[], wl_cb[] */
-#endif
-	skb->dev = net_device;
 
-	if (skb->prev) {
-		printk("0x%px <- 0x%px ->  0x%px\n", skb->prev, skb, skb->next);
-		skb->prev = NULL;
-	}
+#if !defined(BCM_WKB)
+	PKTSETDEV(pkt, net_device);
+#endif /* ! BCM_WKB */
 
 	wlif = WL_DEV_IF(net_device);
-	ARCHER_WLAN_RADIO_IDX(skb) = wl->unit;
-	ARCHER_WLAN_INTF_IDX(skb) = wlif->subunit;
-	wl_awl_pktlist_add(pktlist, skb);
+	ARCHER_WLAN_RADIO_IDX(PNBUFF_2_WL_NBUFF(pkt)->wl) = wl->unit;
+	ARCHER_WLAN_INTF_IDX(PNBUFF_2_WL_NBUFF(pkt)->wl) = wlif->subunit;
+
+	wl_awl_pktlist_add(pktlist, pkt);
 
 	/* Check packet bounds and send to Archer */
 	if (pktlist->len >= awl->rx.bound) {
-		wl_awl_upstream(awl, pktlist);
+#if defined(BCM_WKB)
+		PKTACCOUNT(wl->osh, pktlist->len, FALSE);
+#endif /* BCM_WKB */
+		wl_awl_upstream(wl, awl, pktlist);
 	}
 
 	return;
@@ -1128,59 +1010,71 @@ wl_awl_upstream_add_pkt(struct wl_info *wl, struct net_device *net_device,
  *
  * -----------------------------------------------------------------------------
  */
-int wl_awl_upstream_send_chain(struct wl_info *wl, struct sk_buff *skb)
+int wl_awl_upstream_send_chain(struct wl_info *wl, void *pkt)
 {
+#if defined(BCM_WKB)
+	/* With WKB enabled, packets should not reach here */
+	ASSERT(0);
+	return BCME_ERROR;
+#else /* ! BCM_WKB */
 	wl_awl_t *awl = WL_AWL_CB(wl);
 	pktlist_t *pktlist = WL_AWL_RX_W2A_PKTL(awl);
 	wl_if_t *wlif;
-	struct net_device *net = skb->dev;
-	void *nskb = NULL;
+	struct net_device *net = PKTDEV(pkt);
+	void *npkt = NULL;
 
-	WL_AWL_PTRACE("wl%d skb 0x%px 0x%px %d", wl->unit, skb, skb->data, skb->len);
+	WL_AWL_PTRACE("wl%d pkt 0x%px 0x%px %d", wl->unit, pkt,
+		PKTDATA(wl->osh, pkt), PKTLEN(wl->osh, pkt));
 
 	/* pass through mode or flow cache disabled, process within wlan thread */
-	if (awl->rx.mode == WL_AWL_RX_MODE_PT) {
+	if ((awl->rx.mode == WL_AWL_RX_MODE_PT) ||
+		(awl->rx.mode == WL_AWL_RX_MODE_PKTQ)) {
 		bool is_mcast =
-		    ETHER_ISMULTI((uint8_t *) PKTDATA(wl->osh, skb));
-#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING) && defined(WL_PKTFWD_INTRABSS)
-		if (is_mcast && wl_pktfwd_rx_mcast_handler(WL_DEV_IF(net), skb) == BCME_OK) {
+		    ETHER_ISMULTI((uint8_t *) PKTDATA(wl->osh, pkt));
+
+#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING)
+		if (is_mcast && wl_pktfwd_rx_mcast_handler(WL_DEV_IF(net), pkt) == BCME_OK) {
 			awl->rx.w2a_rx_packets++;
 			return BCME_OK;
 		}
-#endif
-		if (!is_mcast && wl_intrabss_forward(wl, net, skb)) {
+#endif /* BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
+
+		if (!is_mcast && wl_intrabss_forward(wl, net, pkt)) {
 			return BCME_OK;
+		} else if (awl->rx.mode == WL_AWL_RX_MODE_PKTQ) {
+			return wl_pktfwd_upstream_hdl(wl, pkt);
 		} else {
 			return BCME_ERROR;
 		}
 	}
 
 	/* Go through all the packets in the chain */
-	FOREACH_CHAINED_PKT(skb, nskb) {
+	FOREACH_CHAINED_PKT(pkt, npkt) {
 		/* Remove Chaining */
-		if (PKTISCHAINED(skb)) {
-			PKTCLRCHAINED(wl->osh, skb);
-			PKTCCLRFLAGS(skb);
+		if (PKTISCHAINED(pkt)) {
+			PKTCLRCHAINED(wl->osh, pkt);
+			PKTCCLRFLAGS(pkt);
 		}
-		skb->dev = net;
 
-		/* Initialize required skb fields */
-		wlif = WL_DEV_IF(skb->dev);
-#ifndef PKT_INTRABSS_FWD
-		skb_cb_zero(skb);	/* explicitly zero cb[], wl_cb[] */
-#endif
+		PKTSETDEV(pkt, net);
+
+		/* Initialize required pkt fields */
+		wlif = WL_DEV_IF(net);
 
 		/* Add to the archer SLL list */
-		ARCHER_WLAN_RADIO_IDX(skb) = wl->unit;
-		ARCHER_WLAN_INTF_IDX(skb) = wlif->subunit;
-		wl_awl_pktlist_add(pktlist, skb);
+		ARCHER_WLAN_RADIO_IDX(((struct sk_buff *)pkt)->wl) = wl->unit;
+		ARCHER_WLAN_INTF_IDX(((struct sk_buff *)pkt)->wl) = wlif->subunit;
+
+		wl_awl_pktlist_add(pktlist, pkt);
 		awl->rx.w2a_rx_packets++;
 	}
 
 	/* Send all packets to Archer */
-	wl_awl_upstream(awl, pktlist);
+	wl_awl_upstream(wl, awl, pktlist);
 
 	return BCME_OK;
+#endif /* ! BCM_WKB */
+
 }
 
 /**
@@ -1192,6 +1086,17 @@ int wl_awl_upstream_send_chain(struct wl_info *wl, struct sk_buff *skb)
 int BCMFASTPATH
 wl_awl_upstream_match(uint8_t * d3addr, struct net_device *rx_net_device)
 {
+	if (rx_net_device && is_netdev_wlan(rx_net_device)) {
+	    wl_if_t *wlif = WL_DEV_IF(rx_net_device);
+
+	    if (wlif && wlif->wl) {
+	        wl_awl_t *awl = WL_AWL_CB(wlif->wl);
+
+		if (awl->rx.mode == WL_AWL_RX_MODE_PKTQ) {
+			return wl_pktfwd_match_hdl(d3addr, rx_net_device);
+		}
+	    }
+	}
 	/* Always return true, as all packets are sent to Archer first */
 	/* TODO: What about same radio ? */
 	return true;
@@ -1228,6 +1133,7 @@ static int wl_awl_clr_stats(void *ctx)
 	WL_AWL_PTRACE("wl%d_awl:\n", wl->unit);
 
 	awl->rx.w2a_rx_packets = 0;
+	awl->rx.w2a_rx_spc_packets = 0;
 	awl->rx.w2a_flt_packets = 0;
 	awl->rx.w2a_fwd_packets = 0;
 	awl->rx.w2a_fwd_calls = 0;
@@ -1252,8 +1158,9 @@ void *wl_awl_attach(struct wl_info *wl, uint unit)
 {
 	wl_awl_t *awl = NULL;
 	archer_wlan_rx_miss_handler_t a2w_flow_miss_handler =
-	    wl_awl_rx_flow_miss_handler_wl_dpc;
+	    wl_awl_rx_flow_miss_handler_wl_dpc_sll;
 	int rxmode = WL_AWL_RX_MODE_PT;
+	int max_pktl_len = WL_AWL_A2W_MAX_PKTL_LEN;
 
 	WL_AWL_PTRACE("wl%d_awl: wl 0x%px", unit, wl);
 
@@ -1265,6 +1172,12 @@ void *wl_awl_attach(struct wl_info *wl, uint unit)
 	}
 
 	awl = WL_AWL_CB(wl);
+	if (awl == NULL) {
+	    /* Can not support this radio */
+	    WL_AWL_ERROR("%s unable to get awl control block\n", __FUNCTION__);
+	    return NULL;
+	}
+
 	memset(awl, 0, sizeof(wl_awl_t));
 	awl->tx.mode = 1;
 
@@ -1274,10 +1187,20 @@ void *wl_awl_attach(struct wl_info *wl, uint unit)
 		char *var;
 		rxmode = WL_AWL_RX_MODE_FULL;
 
+		if (IS_ENABLED(CONFIG_BCM_EAPFWD)) {
+			rxmode = WL_AWL_RX_MODE_PKTQ;
+		}
+
 		snprintf(varname, sizeof(varname), "wl%d_awl_rxmode", unit);
 		var = getvar(NULL, varname);
 		if (var) {
 			rxmode = bcm_strtoul(var, NULL, 0);
+		}
+
+		snprintf(varname, sizeof(varname), "wl%d_awl_a2w_max_pktl_len", unit);
+		var = getvar(NULL, varname);
+		if (var) {
+			max_pktl_len =	bcm_strtoul(var, NULL, 0);
 		}
 	}
 #endif /* WL_AWL_RX */
@@ -1290,6 +1213,9 @@ void *wl_awl_attach(struct wl_info *wl, uint unit)
 	        __FUNCTION__, unit);
 	}
 
+	if (rxmode == WL_AWL_RX_MODE_LITE) {
+		a2w_flow_miss_handler = wl_awl_rx_flow_miss_handler_archer_sll;
+	}
 
 	/* Register with Archer call back functions for Rx */
 	if (archer_wlan_rx_register(unit, a2w_flow_miss_handler, wl) != 0) {
@@ -1300,13 +1226,11 @@ void *wl_awl_attach(struct wl_info *wl, uint unit)
 	        __FUNCTION__, unit);
 	}
 
-	if (rxmode == WL_AWL_RX_MODE_LITE) {
-		a2w_flow_miss_handler = wl_awl_rx_flow_miss_handler_archer;
-	}
-
 	awl->rx.mode = rxmode;
 
 	awl->rx.bound = WL_AWL_RX_PKT_BOUND;
+
+	awl->rx.a2w_max_pktl_len = max_pktl_len;
 
 	awl->rx.w2a_pktl.head = PKTLIST_PKT_NULL;
 	awl->rx.w2a_pktl.tail = PKTLIST_PKT_NULL;
@@ -1467,3 +1391,20 @@ wl_awl_unregister_dev(struct net_device *dev)
 
 	return 0;
 }
+
+#if defined(BCM_SPC_RX) || defined(BCM_WKB)
+/* Check dependencies on AWL */
+bool
+wl_awl_spc_rx_capable(wl_info_t * wl)
+{
+	wl_awl_t *awl = WL_AWL_CB(wl);
+
+	/* pass through mode or flow cache disabled, process within wlan thread */
+	if ((awl->rx.mode == WL_AWL_RX_MODE_PT) ||
+		(awl->rx.mode == WL_AWL_RX_MODE_PKTQ)) {
+		return FALSE;
+	}
+
+	return TRUE;
+} /* wl_awl_spc_rx_capable */
+#endif /* BCM_SPC_RX || BCM_WKB */

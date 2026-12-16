@@ -13,6 +13,9 @@
                         };
                         release {
                                 reset = <0>;
+                                /* only for uboot: uboot button driver demends 
+                                   definition of release action command in dts */
+                                reset_cmd = "reset";
                         };
                 };
         };
@@ -61,6 +64,10 @@
 
 &ethphytop {
     wakeup-trigger-pin = <&bca_extintr 11 GPIO_ACTIVE_LOW (BCA_EXTINTR_SHARED_GPIO | BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+    status = "okay";
+};
+
+&macsec {
     status = "okay";
 };
 

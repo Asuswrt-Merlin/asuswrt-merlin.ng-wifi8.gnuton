@@ -155,6 +155,7 @@ struct loadHdr {
 #define TEST_ACT_TEST  0
 #define TEST_ACT_STOP1 1
 #define TEST_ACT_STOP2 2
+#define TEST_ACT_MAX   TEST_ACT_STOP2
         uint8_t testAction;  // Test action
         uint8_t rxStopped;   // Receive traffic stopped indicator (BOOL)
         uint32_t lpduSeqNo;  // Load PDU sequence number
@@ -167,7 +168,7 @@ struct loadHdr {
         uint32_t lpduTime_nsec; // Send time of this load PDU
         //
         uint16_t rttRespDelay; // Response delay for RTT calculation (ms)
-        uint16_t reserved1;    // (Alignment)
+        uint16_t checkSumOrRsvd;    // (Alignment)
 };
 #else
 struct loadHdr {
@@ -187,10 +188,10 @@ struct loadHdr {
         uint32_t lpduTime_sec;  // Send time of this load PDU
         uint32_t lpduTime_nsec; // Send time of this load PDU
 };
-#endif /* OBUDPST_MFLOW */
-#endif
+#endif /* defined(CONFIG_BCM_TR471_MFLOW) */
+#endif /* !defined(BRCM_UDPST_OFFLOAD) */
 
-#define SPDSVC_TR471_RX_QUEUE_SIZE  256 // Must be power of 2
+#define SPDSVC_TR471_RX_QUEUE_SIZE  8192 // Must be power of 2
 
 typedef struct _spdsvc_tr471_rx_queue_if_entry {
    int            connindex;
@@ -222,13 +223,13 @@ static inline int spdsvc_tr471_rx_queue_mem_size(void)
 }
 
 typedef struct {
-    int connindex;
-    int totalburst;
-    int burstsize;
-    unsigned int payload;
-    unsigned int addon;
-    int randPayload;
-    int firstBurst;
+    uint16_t connindex;
+    uint8_t randPayload;
+    uint8_t firstBurst;
+    uint16_t totalburst;
+    uint16_t burstsize;
+    uint16_t payload;
+    uint16_t addon;
     int pid;
     int event_fd;
     int burst_cmpl_event_fd;
@@ -271,9 +272,6 @@ typedef enum {
     SPDSVC_EGRESS_TYPE_MAX
 } spdsvc_egress_type_t; 
 
-#define SPDSVC_HOOK_TRANSMIT_SPDT_NO_AUTO_TRIGGER  (1 << 0) /* Speed Service is not triggered by the driver,
-                                                               need to be triggered manually */
-
 typedef int (* spdsvc_transmit_helper_t)(void *pNBuff, uint32_t *tag_p);
 
 typedef struct {
@@ -307,5 +305,22 @@ typedef union {
     spdsvc_result_t result;
     uint32_t overhead;
 } spdsvc_ioctl_arg_t;
+
+#if defined(CONFIG_BCM_TR471_MFLOW)
+
+#if defined(CC_TR471_HW_OFFLOAD_SUPPORT)
+#define TR471_LOADHDR_CHECKSUM_ENABLED(curr_lHdr_p,flowinfo_p) \
+                   (((curr_lHdr_p)->checkSumOrRsvd!=0x0) ? 1 : 0)
+#else
+#define TR471_LOADHDR_CHECKSUM_ENABLED(curr_lHdr_p,flowinfo_p) \
+                   ((((curr_lHdr_p)->checkSumOrRsvd!=0x0) ? 1 : 0) && \
+                    (((flowinfo_p) != NULL) && \
+                     ((flowinfo_p)->flow_state!=TR471_FLOW_STATE_ACTIVE_HW)))
+#endif
+#else
+#define TR471_LOADHDR_CHECKSUM_ENABLED(curr_lHdr_p,flowinfo_p) 0
+#endif
+
+#define SPDSVC_MAX_TR471_PACKET_SIZE   128 // This implies L2+L3(IP)+L4(UDP)+TR471 header, IP is IPV6 for max size consideration.
 
 #endif  /* defined(__SPDSVC_DEFS_H_INCLUDED__) */

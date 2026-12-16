@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_rate_limit_drv);
  * order to create a rate_limit object.
  * \return rate_limit type handle
  */
+bdmf_type_handle rdpa_rate_limit_drv(void);
 bdmf_type_handle rdpa_rate_limit_drv(void)
 {
    if (!f_rdpa_rate_limit_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_rate_limit_get);
  * \param[out] rate_limit_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_rate_limit_get(bdmf_number index_, bdmf_object_handle *rate_limit_obj);
 int rdpa_rate_limit_get(bdmf_number index_, bdmf_object_handle *rate_limit_obj)
 {
    if (!f_rdpa_rate_limit_get)

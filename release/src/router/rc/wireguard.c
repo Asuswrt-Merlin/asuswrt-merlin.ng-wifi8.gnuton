@@ -16,8 +16,10 @@
 #define WG_PRG_CRU     "/usr/sbin/cru"
 #define WG_WAIT_SYNC   5
 #define WGC_CHK_EP     "WGC_CHK_EP"
+#define WG_TMP_OUTPUT  "/tmp/wg_tmp"
+#define WG_TMP_SCRIPT  "/tmp/wg_sh"
 
-#if 0	// Moved to vpn_utils.c
+#if 0	/* defined in shared/vpn_utils.h */
 typedef enum wg_type{
 	WG_TYPE_SERVER = 0,
 	WG_TYPE_CLIENT
@@ -29,7 +31,7 @@ enum {
 };
 #endif
 
-#ifdef RTCONFIG_HND_ROUTER
+#if defined(RTCONFIG_HND_ROUTER) && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 #define BLOG_SKIP_PORT "/proc/blog/skip_wireguard_port"
 #define BLOG_SKIP_NET "/proc/blog/skip_wireguard_network"
 #define WG_NAME_SKIP_NET "hndnet"
@@ -130,7 +132,6 @@ static void _wg_client_ep_route_add(char* prefix, int table)
 	char addr[64] = {0};
 	char* p = NULL;
 	int v6 = 0;
-	int unit = 1;
 
 	snprintf(table_str, sizeof(table_str), "%d", table);
 
@@ -165,13 +166,6 @@ static void _wg_client_ep_route_add(char* prefix, int table)
 				"via", v6 ? wan6_gateway : wan_gateway,
 				"dev", v6 ? wan6_ifname : wan_ifname);
 	}
-
-	// VPNDirector - update all other client tables
-	sscanf(prefix, "wgc%d%*s", &unit);
-	sprintf(buf, "wgc%d", unit);
-	update_client_routes(buf, 1);
-	amvpn_set_wan_routing_rules();
-	amvpn_set_routing_rules(unit, VPNDIR_PROTO_WIREGUARD);
 }
 
 static void _wg_client_ep_route_del(char* prefix, int table)
@@ -180,7 +174,6 @@ static void _wg_client_ep_route_del(char* prefix, int table)
 	char buf[1024] = {0};
 	char addr[64] = {0};
 	char* p = NULL;
-	int unit = 1;
 
 	snprintf(table_str, sizeof(table_str), "%d", table);
 	snprintf(buf, sizeof(buf), "%s", nvram_pf_safe_get(prefix, "ep_addr_r"));
@@ -192,13 +185,6 @@ static void _wg_client_ep_route_del(char* prefix, int table)
 		else
 			eval("ip", "route", "del", addr);
 	}
-
-	// VPNDirector - update all other client tables
-	sscanf(prefix, "wgc%d%*s", &unit);
-	amvpn_set_wan_routing_rules();
-	amvpn_set_routing_rules(unit, VPNDIR_PROTO_WIREGUARD);
-	sprintf(buf, "wgc%d", unit);
-	update_client_routes(buf, 0);
 }
 
 static void _wg_client_check_conf(char* prefix)
@@ -220,7 +206,54 @@ static void _wg_client_check_conf(char* prefix)
 	// route
 }
 
-static void _wg_config_route(char* prefix, char* ifname, int table)
+static int _wg_check_route_exist(const char* prefix, const char* ifname, int table)
+{
+	int ret = 0;
+	char buf[4096] = {0};
+	char word[64] = {0};
+	char *next = NULL;
+	char *p = NULL;
+	char dst[64] = {0};
+	FILE* fp;
+
+	snprintf(buf, sizeof(buf), "%s", nvram_pf_safe_get(prefix, "aips"));
+	foreach_44(word, buf, next)
+	{
+		p = strchr(word, '/');
+		if (p == NULL)
+			continue;
+		if (!strcmp(word, "0.0.0.0/0"))
+			strlcpy(dst, "0.0.0.0/1", sizeof(dst));
+		else if (!strcmp(word, "::/0"))
+			strlcpy(dst, "::/3", sizeof(dst));
+		else
+		{
+			*p = '\0';
+			strlcpy(dst, word, sizeof(dst));
+		}
+		break;
+	}
+
+	fp = fopen(WG_TMP_SCRIPT, "w");
+	if (fp)
+	{
+		fprintf(fp, "#!/bin/sh\n\n");
+		fprintf(fp, "ip route show dev %s table %d > %s\n", ifname, (table)?:254, WG_TMP_OUTPUT);
+		fprintf(fp, "ip -6 route show dev %s table %d >> %s\n", ifname, (table)?:254, WG_TMP_OUTPUT);
+		fclose(fp);
+		chmod(WG_TMP_SCRIPT, S_IRUSR|S_IWUSR|S_IXUSR);
+		eval(WG_TMP_SCRIPT);
+		f_read_string(WG_TMP_OUTPUT, buf, sizeof(buf));
+		if (strstr(buf, dst))
+			ret = 1;
+		unlink(WG_TMP_OUTPUT);
+		unlink(WG_TMP_SCRIPT);
+	}
+
+	return (ret);
+}
+
+static void _wg_config_route(char* prefix, char* ifname, int table, int add)
 {
 	char aips[4096] = {0};
 	char buf[128] = {0};
@@ -231,7 +264,7 @@ static void _wg_config_route(char* prefix, char* ifname, int table)
 	char cmd[256] = {0};
 #endif
 
-	snprintf(table_str, sizeof(table_str), "%d", table);
+	snprintf(table_str, sizeof(table_str), "%d", (table > 0) ? table : 254);
 
 #if !defined(RTCONFIG_MULTILAN_CFG)
 	if (table > 0)
@@ -243,9 +276,8 @@ static void _wg_config_route(char* prefix, char* ifname, int table)
 		{
 			while(fgets(buf, sizeof(buf), fp))
 			{
-				snprintf(cmd, sizeof(cmd), "ip route add %s table %d ", trim_r(buf), table);
+				safe_do_system("ip route add %s table %d ", trim_r(buf), table);
 				//_dprintf("[%s]\n", cmd);
-				system(cmd);
 			}
 			fclose(fp);
 		}
@@ -264,16 +296,8 @@ static void _wg_config_route(char* prefix, char* ifname, int table)
 			continue;
 		if (!strcmp(buf, "0.0.0.0/0"))
 		{
-			if (table > 0)
-			{
-				eval("ip", "route", "add", "0.0.0.0/1", "dev", ifname, "table", table_str);
-				eval("ip", "route", "add", "128.0.0.0/1", "dev", ifname, "table", table_str);
-			}
-			else
-			{
-				eval("ip", "route", "add", "0.0.0.0/1", "dev", ifname);
-				eval("ip", "route", "add", "128.0.0.0/1", "dev", ifname);
-			}
+			eval("ip", "route", (add)?"add":"del", "0.0.0.0/1", "dev", ifname, "table", table_str);
+			eval("ip", "route", (add)?"add":"del", "128.0.0.0/1", "dev", ifname, "table", table_str);
 		}
 		else if (!strcmp(buf, "::/0"))
 		{
@@ -281,25 +305,19 @@ static void _wg_config_route(char* prefix, char* ifname, int table)
 			int i = 0;
 			while (dst[i])
 			{
-				if (table > 0)
-					eval("ip", "route", "add", dst[i], "dev", ifname, "table", table_str);
-				else
-					eval("ip", "route", "add", dst[i], "dev", ifname);
+				eval("ip", "route", (add)?"add":"del", dst[i], "dev", ifname, "table", table_str);
 				i++;
 			}
 		}
 		else
 		{
-			if (table > 0)
-				eval("ip", "route", "add", buf, "dev", ifname, "table", table_str);
-			else
-				eval("ip", "route", "add", buf, "dev", ifname);
+			eval("ip", "route", (add)?"add":"del", buf, "dev", ifname, "table", table_str);
 		}
 	}
 }
 
-#if 0	// Moved to vpn_utils.c
-#if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X)
+#if (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 static int _wg_check_same_port(wg_type_t type, int unit, int port)
 {
 	int i;
@@ -385,11 +403,11 @@ void hnd_skip_wg_all_lan(int add)
 	}
 }
 #endif
-#endif  // Moved to vpn_utils.c
 
 static void _wg_client_config_sysdeps(int wg_enable, int unit, const char* prefix)
 {
-#if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)
+#if (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	int port = 0;
 
 	/// skip port
@@ -404,7 +422,8 @@ static void _wg_client_config_sysdeps(int wg_enable, int unit, const char* prefi
 
 static void _wg_server_config_sysdeps_client(const char* c_prefix)
 {
-#if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)
+#if (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	char path[128] = {0};
 	char aips[4096] = {0};
 	char net[64] = {0};
@@ -428,7 +447,8 @@ static void _wg_server_config_sysdeps_client(const char* c_prefix)
 
 static void _wg_server_config_sysdeps(int wg_enable, int unit, const char* prefix)
 {
-#if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)
+#if (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	int port = 0;
 	int c_unit = 0;
 	char c_prefix[16] = {0};
@@ -603,7 +623,7 @@ static void _wg_server_nf_add(int unit, const char* prefix, const char* ifname)
 		}
 #endif
 
-#ifdef RTCONFIG_HND_ROUTER
+#if defined(RTCONFIG_HND_ROUTER) && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 		fprintf(fp, "iptables -t mangle -I PREROUTING -i %s -j MARK --or 0x1\n", ifname);
 		fprintf(fp, "iptables -t mangle -I POSTROUTING -o %s -j MARK --or 0x1\n", ifname);
 		fprintf(fp, "ip6tables -t mangle -I PREROUTING -i %s -j MARK --or 0x1\n", ifname);
@@ -621,6 +641,9 @@ static void _wg_server_nf_add(int unit, const char* prefix, const char* ifname)
 	get_mtlan_by_idx(SDNFT_TYPE_VPNS, vpns_idx, pmtl, &mtl_sz);
 	if (mtl_sz) {
 		for (i = 0; i < mtl_sz; i++) {
+			// ignore same subnet
+			if (pmtl[i].sdn_t.sdn_idx > 0 && pmtl[i].nw_t.idx == 0)
+				continue;
 			snprintf(path, sizeof(path), "%s/fw_%s_sdn%d.sh", WG_DIR_CONF, ifname, pmtl[i].sdn_t.sdn_idx);
 			fp = fopen(path, "w");
 			if(fp) {
@@ -676,7 +699,6 @@ static void _wg_client_nf_add(int unit, char* prefix, char* ifname)
 {
 	FILE* fp;
 	char path[128] = {0};
-	int fw;
 #ifdef RTCONFIG_MULTILAN_CFG
 	int vpnc_idx = get_vpnc_idx_by_proto_unit(VPN_PROTO_WG, unit);
 	MTLAN_T *pmtl = (MTLAN_T *)INIT_MTLAN(sizeof(MTLAN_T));
@@ -689,26 +711,29 @@ static void _wg_client_nf_add(int unit, char* prefix, char* ifname)
 	fp = fopen(path, "w");
 	if (fp)
 	{
-		fw = nvram_pf_get_int(prefix, "fw");
 		fprintf(fp, "#!/bin/sh\n\n");
 
-		fprintf(fp, "echo 2 >> /proc/sys/net/ipv4/conf/%s/rp_filter\n", ifname);
-
-		fprintf(fp, "iptables -I WGCI -i %s -j %s\n", ifname, (fw ? "DROP" : "ACCEPT"));
-		fprintf(fp, "iptables -I WGCF -i %s -j %s\n", ifname, (fw ? "DROP" : "ACCEPT"));
-		fprintf(fp, "iptables -I WGCF -o %s -j ACCEPT\n", ifname);
-		fprintf(fp, "ip6tables -I WGCI -i %s -j %s\n", ifname, (fw ? "DROP" : "ACCEPT"));
-		fprintf(fp, "ip6tables -I WGCF -i %s -j %s\n", ifname, (fw ? "DROP" : "ACCEPT"));
-		fprintf(fp, "ip6tables -I WGCF -o %s -j ACCEPT\n", ifname);
+		fprintf(fp, "iptables -I WGCI -i %s -j ACCEPT\n", ifname);
+		fprintf(fp, "ip6tables -I WGCI -i %s -j ACCEPT\n", ifname);
 #if defined(RTCONFIG_MULTILAN_CFG)
 		snprintf(ipset_name, sizeof(ipset_name), "%s%d", VPNC_IPSET_PREFIX, vpnc_idx);
 		fprintf(fp, "iptables -I WGCF -m set --match-set %s dst -i %s -j ACCEPT\n", ipset_name, ifname);
 		fprintf(fp, "iptables -I WGCF -m set --match-set %s src -o %s -j ACCEPT\n", ipset_name, ifname);
-#endif
 		fprintf(fp, "iptables -I WGCF -o %s -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", ifname);
+		fprintf(fp, "iptables -A WGCF -i %s -j DROP\n", ifname);
+		fprintf(fp, "iptables -A WGCF -o %s -j DROP\n", ifname);
+		fprintf(fp, "ip6tables -A WGCF -i %s -j DROP\n", ifname);
+		fprintf(fp, "ip6tables -A WGCF -o %s -j DROP\n", ifname);
+#else
+		fprintf(fp, "iptables -I WGCF -i %s -j ACCEPT\n", ifname);
+		fprintf(fp, "iptables -I WGCF -o %s -j ACCEPT\n", ifname);
+		fprintf(fp, "iptables -I WGCF -o %s -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", ifname);
+		fprintf(fp, "ip6tables -I WGCF -i %s -j ACCEPT\n", ifname);
+		fprintf(fp, "ip6tables -I WGCF -o %s -j ACCEPT\n", ifname);
 		fprintf(fp, "ip6tables -I WGCF -o %s -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n", ifname);
+#endif
 
-#ifdef RTCONFIG_HND_ROUTER
+#if defined(RTCONFIG_HND_ROUTER) && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 		fprintf(fp, "iptables -t mangle -I PREROUTING -i %s -j MARK --or 0x1\n", ifname);
 		fprintf(fp, "iptables -t mangle -I POSTROUTING -o %s -j MARK --or 0x1\n", ifname);
 		fprintf(fp, "ip6tables -t mangle -I PREROUTING -i %s -j MARK --or 0x1\n", ifname);
@@ -733,6 +758,7 @@ static void _wg_client_nf_add(int unit, char* prefix, char* ifname)
 		if (fp)
 		{
 			fprintf(fp, "#!/bin/sh\n\n");
+
 			snprintf(addr, sizeof(addr), "%s", nvram_pf_safe_get(prefix, "addr"));
 			foreach_44 (tmp, addr, next)
 			{
@@ -754,6 +780,9 @@ static void _wg_client_nf_add(int unit, char* prefix, char* ifname)
 	get_mtlan_by_idx(SDNFT_TYPE_VPNC, vpnc_idx, pmtl, &mtl_sz);
 	if (mtl_sz) {
 		for (i = 0; i < mtl_sz; i++) {
+			// ignore same subnet
+			if (pmtl[i].sdn_t.sdn_idx > 0 && pmtl[i].nw_t.idx == 0)
+				continue;
 			snprintf(path, sizeof(path), "%s/fw_%s_sdn%d.sh", WG_DIR_CONF, ifname, pmtl[i].sdn_t.sdn_idx);
 			fp = fopen(path, "w");
 			if(fp) {
@@ -830,7 +859,7 @@ static void _pre_run_wg_fw_scripts(const char *path)
 }
 #endif
 
-#if defined(RTCONFIG_VPN_FUSION)
+#ifdef RTCONFIG_VPN_FUSION
 static void _wg_client_dns_setup_vpnc(char* prefix, char* ifname, int vpnc_idx)
 {
 	char wg_dns[128] = {0};
@@ -905,8 +934,6 @@ static void _wg_client_gen_conf(char* prefix, char* path)
 	int ep_port = 51820;
 	int alive = nvram_pf_get_int(prefix, "alive");
 	char *p;
-	char buffer[32];
-	int unit = 1;
 
 	snprintf(priv, sizeof(priv), "%s", nvram_pf_safe_get(prefix, "priv"));
 	snprintf(ppub, sizeof(ppub), "%s", nvram_pf_safe_get(prefix, "ppub"));
@@ -947,13 +974,6 @@ static void _wg_client_gen_conf(char* prefix, char* path)
 		fprintf(fp, "PersistentKeepalive = %d\n", alive ?: 25);
 
 		fclose(fp);
-
-		if (strlen(prefix) > 3)
-			unit = atoi(prefix + 3);
-
-		sprintf(buffer, "wgclient%d", unit);
-		use_custom_config(buffer, path);
-		run_postconf(buffer, path);
 	}
 }
 
@@ -1135,9 +1155,6 @@ static void _wg_server_gen_client_conf(char* s_prefix, char* c_prefix, char* c_p
 			fprintf(fp, "PersistentKeepalive = %d\n", alive);
 
 		fclose(fp);
-
-		use_custom_config("wgserver_peer", c_path);
-		run_postconf("wgserver_peer", c_path);
 	}
 }
 
@@ -1201,9 +1218,6 @@ static void _wg_server_gen_conf(char* prefix, char* path)
 		}
 
 		fclose(fp);
-
-		use_custom_config("wgserver", path);
-		run_postconf("wgserver", path);
 	}
 }
 
@@ -1559,7 +1573,7 @@ void start_wgs(int unit)
 		snprintf(c_prefix, sizeof(c_prefix), "%sc%d_", prefix, c_unit);
 		if (nvram_pf_get_int(c_prefix, "enable") == 0)
 			continue;
-		_wg_config_route(c_prefix, ifname, 0);
+		_wg_config_route(c_prefix, ifname, 0, WG_NF_ADD);
 		/// add priority rule
 		_wg_server_ip_rule_add(c_prefix);
 	}
@@ -1578,9 +1592,9 @@ void stop_wgs(int unit)
 	char ifname[8] = {0};
 	char prefix[16] = {0};
 	char c_prefix[16] = {0};
+	char tmp[4];
 	int c_unit;
 	int wg_enable = is_wg_enabled();
-	char tmp[4];
 #ifdef RTCONFIG_MULTILAN_CFG
 	int i;
 	int sdn_rule_exist = 0;
@@ -1659,13 +1673,8 @@ void start_wgc(int unit)
 #ifdef RTCONFIG_VPN_FUSION
 	vpnc_idx = find_vpnc_idx_by_wgc_unit(unit);
 	table = IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_idx;
-#ifdef RTCONFIG_MULTILAN_CFG
-	_vpnc_ipset_create(vpnc_idx);
 #endif
-#else
-	/// VPNDirector table
-	table = unit;
-#endif
+
 	/// check configuration
 	_wg_client_check_conf(prefix);
 
@@ -1692,32 +1701,23 @@ void start_wgc(int unit)
 	/// netfilter
 	_wg_client_nf_add(unit, prefix, ifname);
 
+#if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_VPN_FUSION)
+	// updated by check_wgc_ep for kill switch
+#else
 	/// route
-	_wg_config_route(prefix, ifname, table);
+	_wg_config_route(prefix, ifname, table, WG_NF_ADD);
+#endif
 
 	/// set endpoint route
 	_wg_client_ep_route_add(prefix, table);
 
-	// Setup SDN rules
-#ifdef RTCONFIG_MULTILAN_CFG
-	update_sdn_by_vpnc(vpnc_idx);
-#endif
-
 	/// dns
-#if defined(RTCONFIG_VPN_FUSION)
+#ifdef RTCONFIG_VPN_FUSION
 	_wg_client_dns_setup_vpnc(prefix, ifname, vpnc_idx);
-	// Create vpnc%d_resolv config file for SDN
-	_gen_vpnc_resolv_conf(vpnc_idx);
 #else
-	// Creates resolv file for main dnsmasq + routes
 	_wg_client_dns_setup(prefix, ifname);
-#endif
-
-	// VPNDirector DNS
-	wgc_set_exclusive_dns(unit);
-	amvpn_update_exclusive_dns_rules();
-
 	update_resolvconf();
+#endif
 
 	/// check endpoint jobs
 	if (!_wgc_check_ep_jobs_exist())
@@ -1734,14 +1734,10 @@ void stop_wgc(int unit)
 	char prefix[16] = {0};
 	char ifname[8] = {0};
 	char path[128] = {0};
+	char tmp[4];
 	int table = 0;
 	int any_wgc_enabled = _is_any_wgc_enabled();
 	int wg_enable = _is_any_wgs_enabled() | any_wgc_enabled;
-	char buffer[64];
-	char tmp[4];
-#ifdef RTCONFIG_VPN_FUSION
-	int vpnc_idx;
-#endif
 
 	_dprintf("%s %d\n", __FUNCTION__, unit);
 
@@ -1760,30 +1756,14 @@ void stop_wgc(int unit)
 #endif
 
 #ifdef RTCONFIG_VPN_FUSION
-	vpnc_idx = find_vpnc_idx_by_wgc_unit(unit);
-	table = IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_idx;
-#ifdef RTCONFIG_MULTILAN_CFG
-	_vpnc_ipset_destroy(vpnc_idx);
-	update_sdn_by_vpnc(vpnc_idx);
-#endif
-#else
-	// VPNDirector
-	table = unit;
+	table = IP_ROUTE_TABLE_ID_VPNC_BASE + find_vpnc_idx_by_wgc_unit(unit);
 #endif
 	_wg_client_ep_route_del(prefix, table);
-
-	// VPNDirector - flushing table
-	amvpn_clear_routing_rules(unit, VPNDIR_PROTO_WIREGUARD);
-	snprintf(buffer, sizeof (buffer),"/usr/sbin/ip route flush table wgc%d", unit);
-	system(buffer);
 
 	/// dns
 	snprintf(path, sizeof(path), "%s/resolv_%s.dnsmasq", WG_DIR_CONF, ifname);
 	unlink(path);
 	update_resolvconf();
-
-	// VPNDIrector DNS
-	amvpn_clear_exclusive_dns(unit, VPNDIR_PROTO_WIREGUARD);
 
 	/// netfilter
 	_wg_x_nf_del(ifname);
@@ -1882,7 +1862,8 @@ void run_wgc_fw_scripts()
 	int unit;
 	char buf[128] = {0};
 
-	for (unit = WG_CLIENT_MAX; unit > 0; unit--) {
+	for(unit = 1; unit <= WG_CLIENT_MAX; unit++)
+	{
 		snprintf(buf, sizeof(buf), "%s/fw_%s%d.sh", WG_DIR_CONF, WG_CLIENT_IF_PREFIX, unit);
 		if(f_exists(buf))
 		{
@@ -1891,9 +1872,6 @@ void run_wgc_fw_scripts()
 #endif
 			eval(buf);
 		}
-		snprintf(buf, sizeof(buf), "%s/dns%d.sh", WG_DIR_CONF, unit);
-		if(f_exists(buf))
-			eval(buf);
 	}
 }
 
@@ -2015,6 +1993,11 @@ void check_wgc_endpoint()
 	char ep_addr_r[1024] = {0};
 	char buf[1024] = {0};
 	char *p;
+#if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_VPN_FUSION)
+	char wg_ifname[IFNAMSIZ] = {0};
+	int vpnc_idx = 0, table = 0;
+	vpnc_init();
+#endif
 
 	if(!is_wan_connect(wan_primary_ifunit()))
 		return;
@@ -2025,8 +2008,33 @@ void check_wgc_endpoint()
 		if (nvram_pf_get_int(prefix, "enable") == 0)
 			continue;
 
+#if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_VPN_FUSION)
+		snprintf(wg_ifname, sizeof(wg_ifname), "%s%d", WG_CLIENT_IF_PREFIX, unit);
+		vpnc_idx = find_vpnc_idx_by_wgc_unit(unit);
+		table = IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_idx;
+#endif
 		if (is_wgc_connected(unit))
+		{
+#if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_VPN_FUSION)
+			if (!_wg_check_route_exist(prefix, wg_ifname, table))
+			{
+				_wg_config_route(prefix, wg_ifname, table, WG_NF_ADD);
+				vpnc_up(vpnc_idx, wg_ifname);
+			}
+#endif
 			continue;
+		}
+#if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_VPN_FUSION)
+		else
+		{
+			if (_wg_check_route_exist(prefix, wg_ifname, table))
+			{
+				_wg_config_route(prefix, wg_ifname, table, WG_NF_DEL);
+				update_vpnc_state(vpnc_idx, WAN_STATE_CONNECTING, 0);
+				vpnc_down(vpnc_idx, wg_ifname);
+			}
+		}
+#endif
 
 #if defined(RTCONFIG_UAC_TUNNEL)
 		if (vpnc_use_tunnel(unit, "WireGuard")) {
@@ -2131,6 +2139,10 @@ static void _update_wg_by_sdn(MTLAN_T *pmtl, size_t mtl_sz, int restart_all_sdn,
 
 		/// iptables rules
 		for (i = 0; i < mtl_sz; i++) {
+			// ignore same subnet
+			if (pmtl[i].sdn_t.sdn_idx > 0 && pmtl[i].nw_t.idx == 0)
+				continue;
+
 			// delete old rules for specific sdn
 			snprintf(fpath, sizeof(fpath), "%s/fw_%s_sdn%d.sh", WG_DIR_CONF, wg_ifname, pmtl[i].sdn_t.sdn_idx);
 			if(f_exists(fpath)) {

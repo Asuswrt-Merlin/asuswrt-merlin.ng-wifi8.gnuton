@@ -93,8 +93,10 @@ typedef enum {
    XTM_LOG_NOT,                  //Notice
    XTM_LOG_INF,                  //Info
    XTM_LOG_DBG,                  //Debug
+   XTM_LOG_CMD,                  //Command (Always on o/p)
    XTM_LOG_MAX
 }Xtm_LogLevel;
+
 
 #define BCM_XTM_LOG      
 #define BCM_XTM_RX_LOG  

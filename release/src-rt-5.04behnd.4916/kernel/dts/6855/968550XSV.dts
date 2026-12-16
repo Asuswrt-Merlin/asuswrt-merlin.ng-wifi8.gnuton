@@ -199,7 +199,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@0 {
 		pinctrl-0 = <&spim_ss0_b_pin_75>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

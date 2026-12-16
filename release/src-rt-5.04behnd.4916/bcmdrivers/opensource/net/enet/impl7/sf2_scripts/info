@@ -79,7 +79,7 @@ source /etc/sf2/_util
 
 sf2_info() { #sf2_info <unit>
     local unit=$1
-    read_chip $unit
+    read_chip $unit $2
     if [ $sf2_unit == -1 ]
     then echo "device has no (connected) sf2 switch!!"; return;
     fi
@@ -268,12 +268,23 @@ sf2_info() { #sf2_info <unit>
         else if (c==2) printf "SA=%04x-%08x ", v4, v3;
         printf "@every %d pkts txPort=", and(rshift(v,13),1) ? v2+1 : 1;
         for (i=0; i<=8; i++) if (and(rshift(v,i),1)) printf "%d ",i; printf "\n"}'
+    echo ""
 
-    echo ""    
-    echo "SF2     port_ctrl      port_override           <port_status>         port vlan"
-    if [ $sf2_ovr_page == 0 ]
-    then echo "     00- STP   off|   00- en fc speed   link|fc speed   link |   31- 876543210"
-    else echo "     00- STP   off|   e4- en fc speed   link|fc speed   link |   31- 876543210"
+    echo $(read_sf2 4 0x70) $(read_sf2 4 0x74)| awk '{v=$1; v2=$2;
+        printf "   arlBinFullCnt@04-70|%08x       ", v;
+        printf "arlBinFullFwd %04x@04-74|\n", v2;}'
+    echo ""
+
+    if [ $ext_spd == 1 ]
+    then
+        echo "SF2     port_ctrl      port_override           <port_status>         port vlan    tx_ipg   "
+        echo "     00- STP   off|   e4- en fc speed   link|fc speed   link |   31- 876543210|   2- en    "
+    else
+        echo "SF2     port_ctrl      port_override           <port_status>         port vlan"
+        if [ $sf2_ovr_page == 0 ]
+        then echo "     00- STP   off|   00- en fc speed   link|fc speed   link |   31- 876543210"
+        else echo "     00- STP   off|   e4- en fc speed   link|fc speed   link |   31- 876543210"
+        fi
     fi
     for port in $sf2_ports
     do
@@ -288,8 +299,8 @@ sf2_info() { #sf2_info <unit>
         fi
         if [ $ext_spd == 1 ]
         then
-            echo $lnkSts $lnkStsChg $newSpdSts $dupxSts $pauseSts $port $(read_sf2 0 $port) $(read_sf2 $sf2_ovr_page $ovr_reg) $(read_sf2 0x31 $port*2) $ovr_reg | awk '{
-                lnkSts=$1; lnkStsChg=$2; portSpeed=$3; dupxSts=$4; pauseSts=$5; port=$6; ctrl=$7; ovrride=$8; pvlan=$9; ovr_reg=$10;
+            echo $lnkSts $lnkStsChg $newSpdSts $dupxSts $pauseSts $port $(read_sf2 0 $port) $(read_sf2 $sf2_ovr_page $ovr_reg) $(read_sf2 0x31 $port*2) $ovr_reg $(read_sf2 0x2 $port+0x80) | awk '{
+                lnkSts=$1; lnkStsChg=$2; portSpeed=$3; dupxSts=$4; pauseSts=$5; port=$6; ctrl=$7; ovrride=$8; pvlan=$9; ovr_reg=$10; tx_ipg=$11;
                 split("0-no. 1-dis 2-blk 3-lsn 4-lrn 5-fwd 6-res 7-res", stp_s);
                 printf "p%d %02x@%02x:", port, ctrl, 0+port;
                 if (port==8) printf "en:%s%s%s ", and(rshift(ctrl,4),1)?"U":" ", and(rshift(ctrl,3),1)?"M":" ", and(rshift(ctrl,2),1)?"B":" ";
@@ -310,6 +321,7 @@ sf2_info() { #sf2_info <unit>
      
                 split("000 001 010 011 100 101 110 111", bin3_s);
                 printf "%03x@%02x:%s%s%s", pvlan, port*2, bin3_s[and(rshift(pvlan,6),7)+1], bin3_s[and(rshift(pvlan,3),7)+1], bin3_s[and(rshift(pvlan,0),7)+1];
+                printf "!%02x@%02x:%s[%3d]", tx_ipg, 0x80+port, and(rshift(tx_ipg,7),1)?"E":" ", and(tx_ipg,0x7f);
                 printf "\n"}'
         else
             echo $lnkSts $lnkStsChg $portSpeed $dupxSts $pauseSts $port $(read_sf2 0 $port) $(read_sf2 $sf2_ovr_page $ovr_reg) $(read_sf2 0x31 $port*2) $ovr_reg | awk '{

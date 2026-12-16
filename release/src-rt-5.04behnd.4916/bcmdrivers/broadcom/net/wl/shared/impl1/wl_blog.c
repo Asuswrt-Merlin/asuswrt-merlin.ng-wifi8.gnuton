@@ -31,6 +31,10 @@
 
 #include <linux/version.h>
 #include <linux/bcm_skb_defines.h>
+#include <linux/kthread.h>
+#include <linux/wait.h>
+#include <linux/list.h>
+#include <linux/spinlock.h>
 
 #include <wlan_shared_defs.h>
 #include <wlc_cfg.h>
@@ -41,7 +45,9 @@
 
 #include <wlc_pub.h>
 #include <wl_linux.h>
-#include <wl_pktc.h>
+#if defined(BCM_PKTFWD)
+#include <wl_pktfwd.h>
+#endif /* BCM_PKTFWD */
 
 #include <wl_blog.h>
 #include "wl_br_d3lut.h"
@@ -66,19 +72,11 @@ struct sk_buff *wl_xlate_to_skb(struct wl_info *wl, struct sk_buff *s)
 #endif
 #if defined(BCM_PKTFWD)
 		wl_pktfwd_stats_gp->txf_fkb_pkts++;
-#elif defined(PKTC_TBL)
-		if (wl->pub->pktc_tbl && WLPKTCTBL(wl->pub->pktc_tbl)->g_stats)
-			WLCNTINCR(WLPKTCTBL(wl->pub->pktc_tbl)->g_stats->
-				  tx_slowpath_skb);
 #endif
 		return s;
 	}
 #if defined(BCM_PKTFWD)
 	wl_pktfwd_stats_gp->txf_fkb_pkts++;
-#elif defined(PKTC_TBL)
-	if (wl->pub->pktc_tbl && WLPKTCTBL(wl->pub->pktc_tbl)->g_stats)
-		WLCNTINCR(WLPKTCTBL(wl->pub->pktc_tbl)->g_stats->
-			  tx_slowpath_fkb);
 #endif
 	orig_s = s;
 	xlated_s = nbuff_xlate((pNBuff_t) s);
@@ -89,21 +87,54 @@ struct sk_buff *wl_xlate_to_skb(struct wl_info *wl, struct sk_buff *s)
 	return xlated_s;
 }
 
-int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, struct sk_buff *skb,
+int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, void *pkt,
 	struct net_device *dev)
 {
-#ifdef BCM_WLAN_PER_CLIENT_FLOW_LEARNING
-	if (!PKTISBLOG_TOHANDLE(skb))
-		return 0;
-#endif
+
+	struct sk_buff *skb;
+	int	prio = 0;
+	int	ret = BCME_OK;
+#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING)
+	bool	iswmf_handled = FALSE;
+#endif /* BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
+
+#if defined(BCM_WKB)
+	ASSERT(IS_WKBUFF_PTR(pkt));
+	prio = PKTPRIO(pkt);
+
+	skb = nbuff_wkb_get_pkt_ref(wl->osh, pkt);
+	if (skb == NULL) {
+		return BCME_OK;
+	}
+
+	/* Packet should not be fragmented before blog_emit */
+	ASSERT(!skb->blog_p || (PKTFRAGDATA(wl->osh, pkt, WL_WKB_LNX_FRAG_IDX) == NULL));
+
+#else /* ! BCM_WKB */
+	ASSERT(IS_SKBUFF_PTR(pkt));
+	skb = PNBUFF_2_SKBUFF(pkt);
+	prio = PKTPRIO(skb);
+#endif /* ! BCM_WKB */
+
+#if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING)
+	if (!PKTISBLOG_TOHANDLE(skb)) {
+		ret = BCME_OK;
+		goto done;
+	}
+
+	iswmf_handled = PKTISWMF_HANDLED(skb);
+#endif /* BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
+
+	/* XXX: ================ WKB: Don't use PKTxxx MACROs beyond this point ================ */
 
 	if (skb->dev == NULL)
 		skb->dev = dev ? dev : wlif->dev;
 
 #ifndef WL_QOSMGMT
 	/* Fix the priority if WME is enabled */
-	if (WME_ENAB(wl->pub) && (PKTPRIO(skb) == 0))
+	if (WME_ENAB(wl->pub) && (prio == 0)) {
 		pktsetprio(skb, FALSE);
+	}
 #endif /* WL_QOSMGMT */
 
 	if (wl->pub->fcache && (skb->blog_p != NULL)) {
@@ -111,11 +142,10 @@ int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, struct sk_buff *
 		uint32_t hw_port;
 
 #if defined(BCM_WFD) || (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0))
-		struct ether_header *eh =
-		    (struct ether_header *)PKTDATA(wl->osh, skb);
+		struct ether_header *eh = (struct ether_header *)skb->data;
 #endif
 
-		ENCODE_WLAN_PRIORITY_MARK(prio4bit, skb->mark);
+		prio4bit = skb_bcmmark_get_wlan_priority(skb);
 		skb->blog_p->wfd.nic_ucast.priority = (prio4bit & 0x0f);
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0))
@@ -126,7 +156,10 @@ int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, struct sk_buff *
 #endif
 
 #if defined(BCM_WFD)
-		if (ETHER_ISMULTI(eh->ether_dhost)) {
+		if (!WLAN_WFD_ENABLED(wl->wfd_idx)) {
+			skb->blog_p->wfd.mcast.is_tx_hw_acc_en = 0;
+			skb->blog_p->wfd.mcast.is_wfd = 0;
+		} else if (ETHER_ISMULTI(eh->ether_dhost)) {
 			skb->blog_p->wfd.mcast.is_tx_hw_acc_en = 1;
 			skb->blog_p->wfd.mcast.is_wfd = 1;
 			skb->blog_p->wfd.mcast.is_chain = 0;
@@ -136,11 +169,11 @@ int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, struct sk_buff *
 			    ((struct wl_if *)WL_DEV_IF(skb->dev))->subunit;
 		} else {
 			skb->blog_p->wfd.nic_ucast.is_wfd = 1;
-#if defined(BCM_WLHDR) && defined(BCM_PKTFWD_LLC_SNAP)
+#if defined(BCM_WLHDR) && defined(BCM_PKTFWD)
 			skb->blog_p->wfd.nic_ucast.llcsnap_flag = WLHDR_SUPPORT(wl) ? 1 : 0;
-#endif /* BCM_WLHDR && BCM_PKTFWD_LLC_SNAP */
+#endif /* BCM_WLHDR && BCM_PKTFWD */
 #if defined(BCM_WLAN_PER_CLIENT_FLOW_LEARNING) && defined(WMF)
-			if (wlif->wlcif->type != WLC_IFTYPE_WDS && PKTISWMF_HANDLED(skb)) {
+			if (wlif->wlcif->type != WLC_IFTYPE_WDS && iswmf_handled) {
 				struct scb *scb = wlc_scbfind_from_wlcif(wl->wlc, wlif->wlcif,
 						eh->ether_dhost);
 				wlc_bsscfg_t *bsscfg = wl_bsscfg_find(wlif);
@@ -160,22 +193,38 @@ int wl_handle_blog_emit(struct wl_info *wl, struct wl_if *wlif, struct sk_buff *
 #endif /* BCM_WFD */
 
 		hw_port = netdev_path_get_hw_port((struct net_device *)(skb->dev));
+
 #ifdef BCM_WLAN_PER_CLIENT_FLOW_LEARNING
 		if (blog_emit(skb, skb->dev, TYPE_ETH, hw_port, BLOG_WLANPHY) ==
 		    PKT_DROP) {
-			return BCME_ERROR;
+			ret = BCME_ERROR;
+			goto done;
 		}
-#else
+#else /* ! BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
 		blog_emit(skb, skb->dev, TYPE_ETH, hw_port, BLOG_WLANPHY);
-#endif
+#endif /* ! BCM_WLAN_PER_CLIENT_FLOW_LEARNING */
 	}
 
-	return BCME_OK;
+done:
+
+#if defined(BCM_WKB)
+	nbuff_wkb_data_fixup(wl->osh, pkt);
+#endif /* BCM_WKB */
+
+	return ret;
 }
 
+/* NOTE: Works only with SKB. Don't use PKTxxx MACROs when WKB is enabled */
 int wl_handle_blog_sinit(struct wl_info *wl, struct sk_buff *skb)
 {
-	/* If Linux TCP/IP stack is bypassed by injecting this packet directly to fastlath,
+
+#if defined(BCM_WKB)
+	ASSERT(IS_SKBUFF_PTR(skb));
+#endif /* BCM_WKB */
+
+	/* XXX: ================ WKB: Don't use PKTxxx MACROs beyond this point ================ */
+
+	/* If Linux TCP/IP stack is bypassed by injecting this packet directly to fastpath,
 	 * then avoid software FC - it will probably be slower than fastpath.
 	 */
 	if (wl->pub->fcache && !skb->blog_p) {
@@ -190,18 +239,22 @@ int wl_handle_blog_sinit(struct wl_info *wl, struct sk_buff *skb)
 			/* Doesnot need go to IP stack */
 			return 0;
 		} else if (PKT_BLOG == blog_ret) {
+			skb->blog_p->rnr.is_rx_hw_acc_en = 0;
 #if defined(BCM_AWL)
-			/* Archer platforms support acceleration through Archer driver */
-			skb->blog_p->wl_hw_support.is_rx_hw_acc_en = 1;
+			/*
+			 * Archer platforms support RX acceleration through Archer driver
+			 * for all radios that support WFD
+			 */
+			if (WLAN_WFD_ENABLED(wl->wfd_idx)) {
+				skb->blog_p->wl_hw_support.is_rx_hw_acc_en = 1;
+			}
 #elif defined(BCM_WLAN_NIC_RX_RNR_ACCEL)
 			/* inject_to_fastpath == 1 supports WLAN_RX_ACCELERATION
 			 * through loopback model
 			 */
 			/* skb->blog_p->rnr.is_rx_hw_acc_en = (inject_to_fastpath) ? 1 : 0; */
 			skb->blog_p->rnr.is_rx_hw_acc_en = 1;
-#else
-			skb->blog_p->rnr.is_rx_hw_acc_en = 0;
-#endif
+#endif /* BCM_WLAN_NIC_RX_RNR_ACCEL */
 		} else if (PKT_DROP == blog_ret) {
 			PKTFREE(wl->osh, skb, TRUE);
 			return 0;
@@ -211,10 +264,140 @@ int wl_handle_blog_sinit(struct wl_info *wl, struct sk_buff *skb)
 	return -1;
 }
 
+/* Blog event thread structure - safe copy without dangling pointers */
+typedef struct wl_blog_event_work {
+	struct list_head list;                  /* list linkage for queue */
+	uint32_t event_type;                    /* event type from wl_event_msg_t */
+	struct ether_addr addr;                 /* MAC address from event */
+	char ifname[IFNAMSIZ];                  /* interface name */
+} wl_blog_event_work_t;
+
+/* Blog event thread control structure */
+typedef struct wl_blog_event_thread_ctrl {
+	struct task_struct *thread;             /* kernel thread */
+	struct list_head work_queue;            /* work queue head */
+	spinlock_t queue_lock;                  /* protection for work queue */
+	wait_queue_head_t wait_queue;           /* wait queue for thread */
+	bool thread_exit;                       /* flag to exit thread */
+} wl_blog_event_thread_ctrl_t;
+
+/* Global thread control for blog events */
+static wl_blog_event_thread_ctrl_t blog_event_thread_ctrl = {
+	.thread = NULL,
+	.work_queue = LIST_HEAD_INIT(blog_event_thread_ctrl.work_queue),
+	.queue_lock = __SPIN_LOCK_UNLOCKED(blog_event_thread_ctrl.queue_lock),
+	.wait_queue = __WAIT_QUEUE_HEAD_INITIALIZER(blog_event_thread_ctrl.wait_queue),
+	.thread_exit = false
+};
+/* Blog event work handler function - process individual work item */
+static void wl_blog_event_process_work(wl_blog_event_work_t *blog_work)
+{
+	struct net_device *dev;
+	BlogFlushParams_t params __attribute__ ((aligned(4))) = { };
+
+	dev = dev_get_by_name(&init_net, blog_work->ifname);
+	if (dev == NULL) {
+		WL_ERROR(("wl_handle_blog_event - Invalid interface %s\n", blog_work->ifname));
+		return;
+	}
+
+	switch (blog_work->event_type) {
+
+	case WLC_E_DEAUTH:
+	case WLC_E_DEAUTH_IND:
+	case WLC_E_DISASSOC:
+	case WLC_E_DISASSOC_IND:
+		/* mark as STA disassoc */
+		WL_ASSOC(("%s: mark as DIS-associated. addr=%02x:%02x:%02x:%02x:%02x:%02x\n",
+			__FUNCTION__, blog_work->addr.octet[0], blog_work->addr.octet[1],
+			blog_work->addr.octet[2], blog_work->addr.octet[3],
+			blog_work->addr.octet[4], blog_work->addr.octet[5]));
+#if defined(BCM_PKTFWD)
+		wl_pktfwd_request(wl_pktfwd_req_assoc_sta_e, (unsigned long)blog_work->addr.octet,
+			0, blog_work->event_type);
+
+		if (wl_pktfwd_del_hook != NULL)
+			wl_pktfwd_del_hook(blog_work->addr.octet, dev);
+#endif /* BCM_PKTFWD */
+
+		WL_ASSOC(("notify system/blog disconnection event for %s.\n", dev->name));
+		/* also destroy the fcache flow */
+		params.flush_dstmac = 1;
+		params.flush_srcmac = 1;
+		eacopy(&blog_work->addr, &params.mac);
+		blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
+		break;
+
+	case WLC_E_ASSOC:
+	case WLC_E_ASSOC_IND:
+	case WLC_E_REASSOC_IND:
+#if defined(BCM_PKTFWD)
+		wl_pktfwd_request(wl_pktfwd_req_assoc_sta_e, (unsigned long)blog_work->addr.octet,
+			1, blog_work->event_type);
+		wl_pktfwd_request(wl_pktfwd_req_ins_symbol_e, (unsigned long)blog_work->addr.octet,
+			(unsigned long)dev, 0);
+#endif /* BCM_PKTFWD */
+		WL_ASSOC(("notify system/blog association event for %s.\n", dev->name));
+		/* BCM_PKTFWD: flowid and incarn will be updated for this STA
+		 * Destroy stale entries in fcache
+		 */
+		params.flush_dstmac = 1;
+		params.flush_srcmac = 1;
+		eacopy(&blog_work->addr, &params.mac);
+		blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
+		break;
+
+	default:
+		break;
+	}
+	/* Release reference to device */
+	bcm_dev_put(dev);
+}
+
+/* Blog event kernel thread function */
+static int wl_blog_event_thread_handler(void *data)
+{
+	wl_blog_event_thread_ctrl_t *ctrl = (wl_blog_event_thread_ctrl_t *)data;
+	wl_blog_event_work_t *blog_work;
+	unsigned long flags;
+
+	WL_PRINT(("wl_blog_event_thread_handler: kernel thread started\n"));
+
+	while (!kthread_should_stop() && !ctrl->thread_exit) {
+		/* Wait for work items or thread exit signal */
+		wait_event_interruptible(ctrl->wait_queue,
+			!list_empty(&ctrl->work_queue) || ctrl->thread_exit ||
+			kthread_should_stop());
+
+		/* Process all work items in the queue */
+		while (!list_empty(&ctrl->work_queue) && !ctrl->thread_exit &&
+				!kthread_should_stop()) {
+			spin_lock_irqsave(&ctrl->queue_lock, flags);
+			if (list_empty(&ctrl->work_queue)) {
+				spin_unlock_irqrestore(&ctrl->queue_lock, flags);
+				break;
+			}
+			blog_work = list_first_entry(&ctrl->work_queue, wl_blog_event_work_t, list);
+			list_del(&blog_work->list);
+			spin_unlock_irqrestore(&ctrl->queue_lock, flags);
+
+			/* Process the work item */
+			wl_blog_event_process_work(blog_work);
+
+			/* Free the work structure */
+			kfree(blog_work);
+		}
+	}
+
+	WL_PRINT(("wl_blog_event_thread_handler: kernel thread exiting\n"));
+	return 0;
+}
+
 void wl_handle_blog_event(wl_info_t * wl, wlc_event_t * e)
 {
 	struct net_device *dev;
-	BlogFlushParams_t params = { };
+	wl_blog_event_work_t *blog_work;
+	unsigned long flags;
 
 	if (!(e->addr) || (e->event.status != WLC_E_STATUS_SUCCESS))
 		return;
@@ -243,46 +426,9 @@ void wl_handle_blog_event(wl_info_t * wl, wlc_event_t * e)
 		}
 #endif /* BCM_PKTFWD */
 
-	case WLC_E_DEAUTH:
-	case WLC_E_DEAUTH_IND:
-	case WLC_E_DISASSOC:
-	case WLC_E_DISASSOC_IND:
-		WL_ASSOC(("wl%d: notify system/blog disconnection event.\n", wl->pub->unit));
-		/* also destroy the fcache flow */
-		params.flush_dstmac = 1;
-		params.flush_srcmac = 1;
-		memcpy(&params.mac[0], &e->event.addr.octet[0],
-		       sizeof(e->event.addr.octet));
-		blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
-
-#if defined(PKTC_TBL)
-		/* mark as STA disassoc */
-		WL_ASSOC(("%s: mark as DIS-associated. addr=%02x:%02x:%02x:%02x:%02x:%02x\n",
-			__FUNCTION__, e->event.addr.octet[0], e->event.addr.octet[1],
-			e->event.addr.octet[2], e->event.addr.octet[3],
-			e->event.addr.octet[4], e->event.addr.octet[5]));
-
-		wl_pktc_req(PKTC_TBL_SET_STA_ASSOC, (unsigned long)e->event.addr.octet, 0,
-			e->event.event_type);
-
-		if (wl_pktc_del_hook != NULL)
-			wl_pktc_del_hook((unsigned long)e->event.addr.octet, dev);
-#endif /* PKTC_TBL */
-		break;
-
 	case WLC_E_ASSOC:
 	case WLC_E_ASSOC_IND:
 	case WLC_E_REASSOC_IND:
-		WL_ASSOC(("wl%d: notify system/blog association event.\n", wl->pub->unit));
-		/* BCM_PKTFWD: flowid and incarn will be updated for this STA
-		 * Destroy stale entries in fcache
-		 */
-		params.flush_dstmac = 1;
-		params.flush_srcmac = 1;
-		memcpy(&params.mac[0], &e->event.addr.octet[0],
-		       sizeof(e->event.addr.octet));
-		blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
-#if defined(PKTC_TBL)
 		/* mark as STA assoc */
 		WL_ASSOC(("%s: mark as associated. addr=%02x:%02x:%02x:%02x:%02x:%02x\n",
 			__FUNCTION__, e->event.addr.octet[0], e->event.addr.octet[1],
@@ -292,26 +438,59 @@ void wl_handle_blog_event(wl_info_t * wl, wlc_event_t * e)
 		/* setting dwds client properly before d3lut_elem insertion */
 		{
 			wl_if_t *wlif = WL_DEV_IF(dev);
+			struct scb *scb = wlc_scbfind_from_wlcif(wl->wlc, wlif->wlcif,
+					e->event.addr.octet);
 			wlc_bsscfg_t *bsscfg = wl_bsscfg_find(wlif);
 			netdev_wlan_unset_dwds_client(wlif->d3fwd_wlif); /* reset first */
-			if (BSSCFG_STA(bsscfg)) {
+			if (BSSCFG_STA(bsscfg) && scb && SCB_DWDS(scb)) {
 				netdev_wlan_set_dwds_client(wlif->d3fwd_wlif);
 			}
 		}
 #endif /* BCM_PKTFWD */
-		wl_pktc_req(PKTC_TBL_SET_STA_ASSOC, (unsigned long)e->event.addr.octet, 1,
-			e->event.event_type);
-		wl_pktc_req(PKTC_TBL_UPDATE, (unsigned long)e->event.addr.octet,
-			(unsigned long)dev, 0);
-
-#endif /* PKTC_TBL */
-		break;
 
 	default:
-		break;
+		goto thread_queue;
 	}
-	/* Release reference to device */
+
+	/* Release reference to device for direct processing */
 	bcm_dev_put(dev);
+	return;
+
+thread_queue:
+	bcm_dev_put(dev);
+
+	/* Initialize kernel thread if not already done */
+	if (blog_event_thread_ctrl.thread == NULL) {
+		blog_event_thread_ctrl.thread = kthread_run(wl_blog_event_thread_handler,
+			&blog_event_thread_ctrl, "wl_blog_event");
+		if (IS_ERR(blog_event_thread_ctrl.thread)) {
+			WL_ERROR(("wl%d: Failed to create blog event kernel thread\n",
+				wl->pub->unit));
+			blog_event_thread_ctrl.thread = NULL;
+			return;
+		}
+	}
+
+	/* Allocate work structure */
+	blog_work = kmalloc(sizeof(wl_blog_event_work_t), GFP_ATOMIC);
+	if (blog_work == NULL) {
+		WL_ERROR(("wl%d: Failed to allocate blog event work\n", wl->pub->unit));
+		return;
+	}
+
+	/* Initialize work structure with safe copied data */
+	INIT_LIST_HEAD(&blog_work->list);
+	blog_work->event_type = e->event.event_type;
+	eacopy(&e->event.addr, &blog_work->addr);
+	strscpy(blog_work->ifname, e->event.ifname, IFNAMSIZ);
+
+	/* Add work to thread queue */
+	spin_lock_irqsave(&blog_event_thread_ctrl.queue_lock, flags);
+	list_add_tail(&blog_work->list, &blog_event_thread_ctrl.work_queue);
+	spin_unlock_irqrestore(&blog_event_thread_ctrl.queue_lock, flags);
+
+	/* Wake up the thread */
+	wake_up_interruptible(&blog_event_thread_ctrl.wait_queue);
 }
 
 #if defined(BCM_BLOG_UNKNOWN_UCAST)
@@ -332,8 +511,26 @@ void wl_handle_blog_event(wl_info_t * wl, wlc_event_t * e)
  */
 INLINE BCMFASTPATH int
 wl_handle_blog_emit_drop(struct wl_info *wl, struct wl_if *wlif,
-	struct sk_buff *skb, struct net_device *dev)
+	void *pkt, struct net_device *dev)
 {
+	int ret = 1;
+	struct sk_buff *skb;
+
+#if defined(BCM_WKB)
+	ASSERT(IS_WKBUFF_PTR(pkt));
+
+	skb = nbuff_wkb_get_pkt_ref(wl->osh, pkt);
+	/* See if there is any back pointer */
+	if (skb == NULL) {
+		return ret;
+	}
+#else /* ! BCM_WKB */
+	ASSERT(IS_SKBUFF_PTR(pkt));
+	skb = PNBUFF_2_SKBUFF(pkt);
+#endif /* ! BCM_WKB */
+
+	/* XXX: ================ WKB: Don't use PKTxxx MACROs beyond this point ================ */
+
 	if (wl->pub->fcache && (skb->blog_p != NULL)) {
 		uint32_t hw_port;
 
@@ -359,10 +556,14 @@ wl_handle_blog_emit_drop(struct wl_info *wl, struct wl_if *wlif,
 		/* Call the blog api to notify */
 		hw_port = netdev_path_get_hw_port(skb->dev);
 		blog_emit(skb, skb->dev, TYPE_ETH, hw_port, BLOG_WLANPHY);
-		return 0;
+		ret = 0;
 	}
 
-	return 1;
+#if defined(BCM_WKB)
+	nbuff_wkb_data_fixup(wl->osh, pkt);
+#endif /* BCM_WKB */
+
+	return ret;
 }
 #endif /* BCM_BLOG_UNKNOWN_UCAST */
 

@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -108,86 +108,6 @@ int rdd_ag_cpu_rx_cpu_reason_to_tc_get_core(uint32_t _entry, uint8_t *bits, int 
           return BDMF_ERR_PARM;
 
     RDD_BYTE_1_BITS_READ_CORE(*bits, RDD_CPU_REASON_TO_TC_ADDRESS_ARR, _entry, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv4_host_address_table_set(uint32_t _entry, uint32_t bits)
-{
-    if(_entry >= RDD_IPV4_HOST_ADDRESS_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_WRITE_G(bits, RDD_IPV4_HOST_ADDRESS_TABLE_ADDRESS_ARR, _entry);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv4_host_address_table_set_core(uint32_t _entry, uint32_t bits, int core_id)
-{
-    if(_entry >= RDD_IPV4_HOST_ADDRESS_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_WRITE_CORE(bits, RDD_IPV4_HOST_ADDRESS_TABLE_ADDRESS_ARR, _entry, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv4_host_address_table_get(uint32_t _entry, uint32_t *bits)
-{
-    if(_entry >= RDD_IPV4_HOST_ADDRESS_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_READ_G(*bits, RDD_IPV4_HOST_ADDRESS_TABLE_ADDRESS_ARR, _entry);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv4_host_address_table_get_core(uint32_t _entry, uint32_t *bits, int core_id)
-{
-    if(_entry >= RDD_IPV4_HOST_ADDRESS_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_READ_CORE(*bits, RDD_IPV4_HOST_ADDRESS_TABLE_ADDRESS_ARR, _entry, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv6_host_address_crc_table_set(uint32_t _entry, uint32_t bits)
-{
-    if(_entry >= RDD_IPV6_HOST_ADDRESS_CRC_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_WRITE_G(bits, RDD_IPV6_HOST_ADDRESS_CRC_TABLE_ADDRESS_ARR, _entry);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv6_host_address_crc_table_set_core(uint32_t _entry, uint32_t bits, int core_id)
-{
-    if(_entry >= RDD_IPV6_HOST_ADDRESS_CRC_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_WRITE_CORE(bits, RDD_IPV6_HOST_ADDRESS_CRC_TABLE_ADDRESS_ARR, _entry, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv6_host_address_crc_table_get(uint32_t _entry, uint32_t *bits)
-{
-    if(_entry >= RDD_IPV6_HOST_ADDRESS_CRC_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_READ_G(*bits, RDD_IPV6_HOST_ADDRESS_CRC_TABLE_ADDRESS_ARR, _entry);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_cpu_rx_ipv6_host_address_crc_table_get_core(uint32_t _entry, uint32_t *bits, int core_id)
-{
-    if(_entry >= RDD_IPV6_HOST_ADDRESS_CRC_TABLE_SIZE)
-          return BDMF_ERR_PARM;
-
-    RDD_BYTES_4_BITS_READ_CORE(*bits, RDD_IPV6_HOST_ADDRESS_CRC_TABLE_ADDRESS_ARR, _entry, core_id);
 
     return BDMF_ERR_OK;
 }

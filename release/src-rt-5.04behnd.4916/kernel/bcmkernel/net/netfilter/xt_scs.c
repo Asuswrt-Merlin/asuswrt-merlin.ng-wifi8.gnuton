@@ -205,18 +205,19 @@ scs_mt(const struct sk_buff *skb, struct xt_action_param *par)
         
         struct sk_buff *s = (struct sk_buff*)skb;
         SET_WLAN_PRIORITY_OVRD(s, 1);
-        s->mark = SKBMARK_SET_Q_PRIO(skb->mark, info->up_val);
+        skb_bcmmark_set_q_prio(s, info->up_val);
         DEBUG_SCS("up_ovrd %x\n", info->up_val);
         
         ct = nf_ct_get(skb, &ctinfo);
 
         if (ct && !CT_SCS_INITED(ct)) {
             struct nf_scs *ct_scs = &ct->bcm_ext.scs;
-            ct_scs->entry.next = ct_scs->entry.prev = &ct_scs->entry;
-
             spin_lock_bh(&data->lock);
-            ct_scs->lock = &data->lock;
-            list_add_tail(&ct_scs->entry, &data->head);
+            if (!ct_scs->lock) {    // add to rule linked list if not yet
+                INIT_LIST_HEAD(&ct_scs->entry);
+                ct_scs->lock = &data->lock;
+                list_add_tail(&ct_scs->entry, &data->head);
+            }
             spin_unlock_bh(&data->lock);
             DEBUG_SCS("add ct=%8p\n", ct);
         }
@@ -238,7 +239,7 @@ static int scs_mt_check(const struct xt_mtchk_param *par)
     data = kmalloc(sizeof(*data), GFP_KERNEL);
     info->data = data;
     if (data) {
-        data->head.next = data->head.prev = &data->head;
+        INIT_LIST_HEAD(&data->head);
         spin_lock_init(&data->lock);
     }
     

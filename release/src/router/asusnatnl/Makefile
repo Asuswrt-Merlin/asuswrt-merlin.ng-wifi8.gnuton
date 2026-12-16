@@ -36,5 +36,5 @@ clean:
 
 pjproject-1.12/stamp-h1-%:
 	cd pjproject-1.12 && AR="$(AR) -r -v" \
-	./$(CONFIGURE)
+	sh ./$(CONFIGURE)
 	@touch $@

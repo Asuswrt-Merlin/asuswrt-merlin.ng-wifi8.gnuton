@@ -35,6 +35,18 @@ written consent.
 
 #include "pmc_drv.h"
 
+int GetDevPresence(int devAddr, int *value);
+int GetSWStrap(int devAddr, int *value);
+int GetHWRev(int devAddr, int *value);
+int GetNumZones(int devAddr, int *value);
+int GetAvsDisableState(int island, int *state);
+int GetAllROs(uint32_t pa);
+void install_pmc_isr(uint32_t virq);
+void install_pmc_temp_warn_isr(uint32_t virq);
+int RecloseAVS(int iscold);
+int pmc_init(void);
+
+
 int GetDevPresence(int devAddr, int *value)
 {
     return 0;

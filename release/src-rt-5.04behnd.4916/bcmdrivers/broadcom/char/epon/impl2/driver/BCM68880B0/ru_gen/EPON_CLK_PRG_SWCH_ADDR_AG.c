@@ -41,8 +41,8 @@ const ru_field_rec CLK_PRG_SWCH_ADDR_CLK_PRG_CONFIG_CFGPRGCLKSEL_FIELD =
     "Input select value for programmable clock output."
     "0: epnClk125    (125 MHz MAC clock, default)"
     "1: epnClkRbc125 (125 MHz receive clock)"
-    "2: main_clk    (500 MHz from RDP)"
-    "3: dev_clk    (250 MHz from UBUS)"
+    "2: main_clk    (625 MHz or 500 MHz from RDP)"
+    "3: epnClk161Rx  (161 MHz from Merlin - only in 10G mode)"
     "4. clk50_cnt_g  ( 50 MHz from XTAL)"
     "5 - 7: reserved",
 #endif
@@ -148,8 +148,8 @@ const ru_field_rec CLK_PRG_SWCH_ADDR_CLK_PRG_CONFIG_1_CFGPRGCLKSEL_1_FIELD =
     "Input select value for programmable clock output."
     "0: epnClk125    (125 MHz MAC clock, default)"
     "1: epnClkRbc125 (125 MHz receive clock)"
-    "2: main_clk    (500 MHz from RDP)"
-    "3: dev_clk    (250 MHz from UBUS)"
+    "2: main_clk    (625 MHz or 500 MHz from RDP)"
+    "3: epnClk161Rx  (161 MHz from Merlin - only in 10G mode)"
     "4. clk50_cnt_g  ( 50 MHz from XTAL)"
     "5 - 7: reserved",
 #endif

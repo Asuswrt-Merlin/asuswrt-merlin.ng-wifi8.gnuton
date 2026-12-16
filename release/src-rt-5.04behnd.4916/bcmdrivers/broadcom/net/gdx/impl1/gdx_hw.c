@@ -92,6 +92,7 @@ static const char *version = "Generic Device Accelerator (GDX) Driver";
 /****************************************************************************/
 static struct proc_dir_entry *proc_gdx_dir;          /* /proc/gdx */
 
+static bcmFun_t *gdx_prepend_fill_info_fn = NULL;
 static int gdx_add_gendev(int group_idx, struct net_device *dev);
 static int gdx_delete_gendev(struct net_device *dev);
 static int gdx_add_dev_group(int group_idx);
@@ -108,9 +109,13 @@ extern int gdx_dbg_mask;
 extern int gdx_dbg_force_l3_pkts;
 extern int gdx_dbg_nonlinear_hdrlen;
 extern int gdx_dbg_force_nonlinear_pkts;
+extern uint32_t gdx_nohw_acc_pkt_cnt;
 
-extern void bcm_fro_tcp_complete(void);
-extern int gdx_dev_xmit(pNBuff_t nbuff, void *dev, BlogFcArgs_t *args);
+int gdx_get_dev_idx_from_gdx_dev_id(int gdx_dev_id);
+int gdx_hw_init(void);
+void gdx_hw_uninit(void);
+void gdx_pkt_dump(char *str, pNBuff_t pNBuff);
+
 
 /****************************************************************************/
 /***************************** Module parameters*****************************/
@@ -368,6 +373,7 @@ static inline void gdx_set_nbuff_dev(pNBuff_t nbuff, void *dev)
 
 static inline int gdx_exception_packet_handle(struct sk_buff *skb, gdx_hwacc_rx_info_t *info)
 {
+    skbuff_bcm_ext_iq_prio_set(skb, info->iq_prio); 
     skb->bcm_ext.gdx_loopbk = 1;
 #if defined(CONFIG_BCM_CSO)        
     skb->ip_summed |= info->rx_csum_verified;
@@ -428,8 +434,8 @@ static inline void gdx_initialize_skb(struct sk_buff *skb, gdx_hwacc_rx_info_t *
     {
 
         skb_headerinit(BCM_PKT_HEADROOM + info->data_offset + prepend_size,
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-            SKB_DATA_ALIGN(info->size - prepend_size + BCM_SKB_TAILROOM + info->data_offset),
+#if defined(CC_VARIABLE_LENGTH_PKTBUF)
+            SKB_DATA_ALIGN(info->size - prepend_size + BCM_SKB_TAILROOM),
 #else
             BCM_MAX_PKT_LEN - info->data_offset,
 #endif
@@ -442,10 +448,6 @@ static inline void gdx_initialize_skb(struct sk_buff *skb, gdx_hwacc_rx_info_t *
         skb->ip_summed = info->rx_csum_verified;
 #endif
 
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-        skb_shinfo((struct sk_buff *)(skb))->dirty_p =
-            skb->data + BCM_DCACHE_LINE_LEN;
-#endif
     }
 }
 
@@ -456,7 +458,7 @@ static inline void gdx_initialize_skb(struct sk_buff *skb, gdx_hwacc_rx_info_t *
 #include "gdx_runner.h"
 #endif
 
-#if (defined(CONFIG_BCM_CROSSBOW))
+#if (IS_ENABLED(CONFIG_BCM_CROSSBOW))
 #include "gdx_crossbow.h"
 #endif
 /****************************************************************************/
@@ -641,9 +643,6 @@ static inline FkBuff_t *gdx_fkb_alloc(gdx_hwacc_rx_info_t *info, int prepend_siz
     /* Convert descriptor to FkBuff */
     fkb_p = fkb_init(info->data, BCM_PKT_HEADROOM, 
                      info->data + info->data_offset + prepend_size, info->size - prepend_size);
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-    fkb_p->dirty_p = NULL;
-#endif
     fkb_p->recycle_hook = gdx_hwacc_recycle;
     fkb_p->recycle_context = 0;
 #if defined(CONFIG_BCM_CSO)        
@@ -763,7 +762,7 @@ int gdx_delete_dev_group(int group_idx)
     for (dev_idx = 0; dev_idx < GDX_GENDEV_MAX_NUM_DEV; dev_idx++)
     {
         gendev_info_p = gdx_gendev_info_pp[dev_idx];
-        if (gendev_info_p->gdx_group_id == group_idx)
+        if ((gendev_info_p != NULL) && (gendev_info_p->gdx_group_id == group_idx))
         {
             GDX_PRINT_ERROR("one or more valid devices exist @dev_idx %d", dev_idx);
             return GDX_FAILURE;
@@ -951,6 +950,7 @@ static int gdx_stats_file_show_proc(struct seq_file *m, void *v)
             seq_printf(m, "\ndev_rx_no_dev             = %u", dev_group_p->dev_rx_no_dev);
             seq_printf(m, "\ndev_rx_error              = %u", dev_group_p->dev_rx_error);
             seq_printf(m, "\ndev_tx_pkts               = %u", dev_group_p->dev_tx_pkts);
+            seq_printf(m, "\ndev_nohw_acc_pkts         = %u", gdx_nohw_acc_pkt_cnt);
 
             {
                 int dev_idx;
@@ -990,11 +990,11 @@ static int gdx_stats_file_show_proc(struct seq_file *m, void *v)
                 unsigned int tmp_mask = 0x00;
                 unsigned int qidx = 0x00;
 
-                tmp_mask = GDX_GET_QUEUE_MASK;
+                tmp_mask = GDX_GET_QUEUE_MASK(group_idx);
                 
                 for (qidx =0x00; tmp_mask!=0x00; qidx++)
                 {
-                    queue_stats_p = GDX_GET_QUEUE_STATS_PTR(qidx);
+                    queue_stats_p = GDX_GET_QUEUE_STATS_PTR(group_idx, qidx);
                     if (tmp_mask & (1<<qidx))
                     {
                         seq_printf(m, "\n\nQueue[%d]:", qidx);
@@ -1056,7 +1056,7 @@ static int gdx_dev_file_show_proc(struct seq_file *m, void *v)
         {
             seq_printf(m, "\nGDX Dev Group: %d", group_idx);
             seq_printf(m, "\ngroup_idx        = %d", dev_group_p->group_idx);
-            seq_printf(m, "\nqueue_mask       = 0x%08x", GDX_GET_QUEUE_MASK);
+            seq_printf(m, "\nqueue_mask       = 0x%08x", GDX_GET_QUEUE_MASK(group_idx));
             seq_printf(m, "\ngendev_count     = %d", dev_group_p->gendev_count);
 
             for (dev_idx = 0; dev_idx < GDX_GENDEV_MAX_NUM_DEV; dev_idx++)
@@ -1164,6 +1164,10 @@ static const struct file_operations gdx_dbg_mask_proc_fops = {
 /**                                                                        **/
 /**                                                                        **/
 /****************************************************************************/
+
+
+extern int gdx_fro_stats_file_show_proc(struct seq_file *m, void *v);
+
 static int gdx_proc_init(void)
 {
     if (!(proc_gdx_dir = proc_mkdir("gdx", NULL))) 
@@ -1175,6 +1179,9 @@ static int gdx_proc_init(void)
         goto fail;
              
     if (!proc_create_single("stats", 0644, proc_gdx_dir, gdx_stats_file_show_proc))
+        goto fail;
+
+    if (!proc_create_single("fro_stats", 0644, proc_gdx_dir, gdx_fro_stats_file_show_proc))
         goto fail;
         
     if (gdx_hwacc_proc_init()) /* platform specific procs */
@@ -1193,11 +1200,15 @@ static inline void gdx_proc_uninit(void)
     remove_proc_entry("dbg", proc_gdx_dir);
     remove_proc_entry("stats", proc_gdx_dir);
     remove_proc_entry("dev", proc_gdx_dir);
+    remove_proc_entry("fro_stats", proc_gdx_dir);
     gdx_hwacc_proc_uninit(proc_gdx_dir); /* remove platform-specific procs */
     remove_proc_entry("gdx", NULL);
 }
 
 extern int (*gdx_hw_accel_loopbk_fn)(struct sk_buff *skb, bool l3_packet);
+#if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
+extern int (*gdx_hw_accel_spdtest_tx_start_fn)(struct sk_buff *skb);
+#endif
 extern int (*bcm_netdev_gen_hwaccel_notfier_cb)(struct net_device *dev,
        int event, int group);
 extern int (*gdx_get_blog_info_fn)(struct sk_buff *skb);
@@ -1224,6 +1235,11 @@ extern int (*gdx_get_blog_info_fn)(struct sk_buff *skb);
 /****************************************************************************/
 static void gdx_bind(void)
 {
+#if (defined(CONFIG_BCM_RDPA)||defined(CONFIG_BCM_RDPA_MODULE))
+#if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
+    gdx_hw_accel_spdtest_tx_start_fn = gdx_hwacc_spdtest_tx_start;
+#endif
+#endif
     gdx_hw_accel_loopbk_fn = gdx_hwacc_tx;
     bcm_netdev_gen_hwaccel_notfier_cb = gdx_gendev_notifier;
     gdx_get_blog_info_fn = gdx_gendev_get_blog_info;
@@ -1253,6 +1269,9 @@ static void gdx_bind(void)
 /****************************************************************************/
 static void gdx_unbind(void)
 {
+#if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
+    gdx_hw_accel_spdtest_tx_start_fn = NULL;
+#endif
     gdx_hw_accel_loopbk_fn = NULL;
     bcm_netdev_gen_hwaccel_notfier_cb = NULL;
     gdx_get_blog_info_fn = NULL;
@@ -1492,7 +1511,12 @@ int gdx_hw_init(void)
             }
         }
     }
-
+    gdx_prepend_fill_info_fn = bcmFun_get(BCM_FUN_ID_PREPEND_FILL_INFO_FROM_BUF);
+    if (gdx_prepend_fill_info_fn == NULL)
+    {
+        GDX_PRINT_ERROR("Failed to get the prepend fill info function");
+        goto gendev_release;
+    } 
     gdx_bind();
 
     register_netdevice_notifier(&gdx_netdev_notifier);

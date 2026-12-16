@@ -120,7 +120,7 @@ void smart_connect_sync_config(int unit);
 
 int wan_phyid = -1;
 
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2) || defined(BN12) || defined(BN12X)
 #define GPY211_IF_NAME "eth0"
 #endif
 
@@ -134,7 +134,7 @@ struct ed_thresh_nvram_s {
 
 struct ed_thresh_nvram_s ed_thresh_nvram_list[] = {
 #if defined(BT10)
-	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "no_dy_ed_thresh_ctrl", "-1" },
+	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "no_dy_ed_thresh_ctrl", "" },
 	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "0:ed_thresh2g", "-65" },
 	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "1:ed_thresh5g", "-65" },
 	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "2:ed_thresh6g", "-65" },
@@ -150,8 +150,34 @@ struct ed_thresh_nvram_s ed_thresh_nvram_list[] = {
 	{ MODEL_GENERIC, "", "XX", "0:ed_thresh2g", "-40" },
 	{ MODEL_GENERIC, "", "XX", "1:ed_thresh5g", "-40" },
 	{ MODEL_GENERIC, "", "XX", "2:ed_thresh6g", "-40" },
+#elif defined(BN12)
+	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "no_dy_ed_thresh_ctrl", "" },
+	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "0:ed_thresh2g", "-65" },
+	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "1:ed_thresh5g", "-65" },
+	{ MODEL_GENERIC, "", "US/01,CA/01,AA/01,SG/01,TW/01,AU/01,JP/01", "2:ed_thresh6g", "-65" },
+	{ MODEL_GENERIC, "", "CN/01", "no_dy_ed_thresh_ctrl", "1" },
+	{ MODEL_GENERIC, "", "CN/01", "0:ed_thresh2g", "-65" },
+	{ MODEL_GENERIC, "", "CN/01", "1:ed_thresh5g", "-70" },
+	{ MODEL_GENERIC, "", "CN/01", "2:ed_thresh6g", "-65" },
+	{ MODEL_GENERIC, "", "EU/01", "no_dy_ed_thresh_ctrl", "1" },
+	{ MODEL_GENERIC, "", "EU/01", "0:eu_edthresh2g", "-65" },
+	{ MODEL_GENERIC, "", "EU/01", "1:eu_edthresh5g", "-70" },
+	{ MODEL_GENERIC, "", "EU/01", "2:eu_edthresh6g", "-75" },
+	{ MODEL_GENERIC, "", "XX", "no_dy_ed_thresh_ctrl", "1" },
+	{ MODEL_GENERIC, "", "XX", "0:ed_thresh2g", "-40" },
+	{ MODEL_GENERIC, "", "XX", "1:ed_thresh5g", "-40" },
+	{ MODEL_GENERIC, "", "XX", "2:ed_thresh6g", "-40" },
+#elif defined(BN12X)
+	{ MODEL_GENERIC, "", "CN/01", "no_dy_ed_thresh_ctrl", "1" },
+	{ MODEL_GENERIC, "", "CN/01", "0:ed_thresh2g", "-65" },
+	{ MODEL_GENERIC, "", "CN/01", "1:ed_thresh5g", "-70" },
+	{ MODEL_GENERIC, "", "CN/01", "2:ed_thresh5g", "-70" },
+	{ MODEL_GENERIC, "", "XX", "no_dy_ed_thresh_ctrl", "1" },
+	{ MODEL_GENERIC, "", "XX", "0:ed_thresh2g", "-40" },
+	{ MODEL_GENERIC, "", "XX", "1:ed_thresh5g", "-40" },
+	{ MODEL_GENERIC, "", "XX", "2:ed_thresh5g", "-40" },
 #elif defined(BQ16)
-	{ MODEL_GENERIC, "", "US/01,AA/01,AU/01", "no_dy_ed_thresh_ctrl", "-1" },
+	{ MODEL_GENERIC, "", "US/01,AA/01,AU/01", "no_dy_ed_thresh_ctrl", "" },
 	{ MODEL_GENERIC, "", "US/01,AA/01,AU/01", "0:ed_thresh5g", "-65" },
 	{ MODEL_GENERIC, "", "US/01,AA/01,AU/01", "1:ed_thresh6g", "-65" },
 	{ MODEL_GENERIC, "", "US/01,AA/01,AU/01", "2:ed_thresh5g", "-65" },
@@ -1318,6 +1344,8 @@ void generate_switch_para(void)
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -1375,7 +1403,12 @@ void generate_switch_para(void)
 		case MODEL_GTBE19000AI:
 		case MODEL_GSBE18000:
 		case MODEL_GT7:
+		case MODEL_GS7_PRO_MAX:
 		case MODEL_GTBE96_AI:
+		case MODEL_GTBN98_PRO:
+		case MODEL_GTBN96X:
+		case MODEL_GTBN98:
+		case MODEL_GTBN96:
 			break;
 
 		case MODEL_RTAC5300:
@@ -1858,6 +1891,7 @@ void enable_jumbo_frame(void)
 	case MODEL_RTBE58U_PRO:
 	case MODEL_GSBE18000:
 	case MODEL_GT7:
+	case MODEL_GS7_PRO_MAX:
 		/* BCM6750 / BCM6756 SF2 */
 #if defined(BCM6764)
 		eval("ethswctl", "-c", "regaccess", "-v", "0x4005", "-l", "2", "-d", enable ? "0xfae" : "0x7d0", "-n", "0");
@@ -1908,7 +1942,7 @@ void enable_jumbo_frame(void)
 #endif
 }
 
-#if defined(BCM6855) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(BQ16) || defined(BQ16_PRO) || defined(GTBE19000) || defined(BT10) || defined(GTBE19000AI) || defined(EBG15) || defined(EBG19P) || defined(GTBE96_AI) || defined(RTBE88U)
+#if defined(BCM6855) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(BQ16) || defined(BQ16_PRO) || defined(GTBE19000) || defined(BT10) || defined(GTBE19000AI) || defined(EBG15) || defined(EBG19P) || defined(GTBE96_AI) || defined(RTBE88U) || defined(GTBN98_PRO) || defined(BN12) || defined(BN12X) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 void config_jumbo_frame()
 {
 	char value[sizeof("10240")];
@@ -2010,7 +2044,7 @@ void config_jumbo_frame()
 
 	}
 #endif
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(BQ16) || defined(BQ16_PRO) || defined(GTBE19000) || defined(BT10) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(RTBE88U)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(BQ16) || defined(BQ16_PRO) || defined(GTBE19000) || defined(BT10) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(RTBE88U) || defined(BN12) || defined(BN12X)
 	int bufmem = 0;
 	if (f_read_string("/proc/environment/bufmem", value, sizeof(value)) > 0)
 		bufmem = safe_atoi(value);
@@ -2086,6 +2120,7 @@ void ether_led()
 #define ETHCTL_CABLE_DIAG	0x0010
 #endif
 #define ETHCTL_PWRDOWNUP	0x0020
+#define ETHCTL_DGM_OFF		0x0040
 #define PHYMODE_AUTO		0
 #define PHYMODE_10HD		1
 #define PHYMODE_10FD		2
@@ -2099,7 +2134,7 @@ void ether_led()
 
 void GPY211_INIT_SPEED()
 {
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2) || defined(BN12) || defined(BN12X)
 	_dprintf("[%s][%d] skip\n", __FUNCTION__, __LINE__);
 	return;
 #endif
@@ -2160,7 +2195,164 @@ void reset_ext_phy()
 	_dprintf("%s: power recycle eth5...\n", __func__);
 	eval("ethctl", "eth5", "phy-power", "down");
 	eval("ethctl", "eth5", "phy-power", "up");
+#elif defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+	eval("ethctl", "eth6", "phy-power", "down");
+	eval("ethctl", "eth6", "phy-power", "up");
 #endif
+}
+#endif
+
+#ifdef RTCONFIG_MXL_826XX
+#if defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
+#define PORT_MAX	8
+#elif defined(GS7_PRO_MAX)
+#define PORT_MAX	6
+#else
+#define PORT_MAX	5
+#endif
+
+void mxlswitch_linkrate(int phymode_wan, int phymode_lan)
+{
+	int i;
+	int is_wan;
+	int phymode;
+
+	for (i = 0; i < PORT_MAX; i++ ) {
+		is_wan = 0;
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
+#if defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
+		if ((i == 3)
+#else
+		if ((i == 0)
+#endif
+			&& !find_in_list(nvram_safe_get("lan_ifnames"), "eth0"))
+			is_wan = 1;
+#endif
+		if (is_router_mode() && (get_wans_dualwan() & WANSCAP_LAN) &&
+			(nvram_get_int("wans_lanport") >= 1) &&
+#if defined(GT7)
+			(nvram_get_int("wans_lanport") <= 5) &&
+#elif defined(GS7_PRO_MAX)
+			(nvram_get_int("wans_lanport") <= 6) &&
+#else
+			(nvram_get_int("wans_lanport") <= 4) &&
+#endif
+#if defined(RTBE82M)
+			(((i == 1) && (nvram_get_int("wans_lanport") == 1)) ||
+			 ((i == 2) && (nvram_get_int("wans_lanport") == 2)) ||
+			 ((i == 3) && (nvram_get_int("wans_lanport") == 3)) ||
+			 ((i == 4) && (nvram_get_int("wans_lanport") == 4)))
+#elif defined(GT7)
+			(((i == 0) && (nvram_get_int("wans_lanport") == 1)) ||
+			 ((i == 1) && (nvram_get_int("wans_lanport") == 2)) ||
+			 ((i == 2) && (nvram_get_int("wans_lanport") == 3)) ||
+			 ((i == 3) && (nvram_get_int("wans_lanport") == 4)) ||
+			 ((i == 4) && (nvram_get_int("wans_lanport") == 5)))
+#elif defined(GS7_PRO_MAX)
+			(((i == 1) && (nvram_get_int("wans_lanport") == 1)) ||
+			 ((i == 0) && (nvram_get_int("wans_lanport") == 2)) ||
+			 ((i == 3) && (nvram_get_int("wans_lanport") == 3)) ||
+			 ((i == 2) && (nvram_get_int("wans_lanport") == 4)) ||
+			 ((i == 4) && (nvram_get_int("wans_lanport") == 5)) ||
+			 ((i == 5) && (nvram_get_int("wans_lanport") == 6)))
+#else
+			(((i == 4) && (nvram_get_int("wans_lanport") == 1)) ||
+			 ((i == 5) && (nvram_get_int("wans_lanport") == 2)) ||
+			 ((i == 6) && (nvram_get_int("wans_lanport") == 3)) ||
+			 ((i == 7) && (nvram_get_int("wans_lanport") == 4)))
+#endif
+		)
+			is_wan = 1;
+#if defined(GT7) || defined(GS7_PRO_MAX)
+		if (is_router_mode() && (
+#if defined(GT7)
+			((nvram_get_int("wans_extwan") == 1) && (i == 0)) ||
+			((nvram_get_int("wans_extwan") == 2) && (i == 4))
+#else
+			((nvram_get_int("wans_extwan") == 1) && (i == 4)) ||
+			((nvram_get_int("wans_extwan") == 2) && (i == 5))
+#endif
+		))
+			is_wan = 1;
+#endif
+		phymode = is_wan ? phymode_wan : phymode_lan;
+
+#if defined(GT7) || defined(GS7_PRO_MAX)
+#if defined(GT7)
+		if (i == 4)
+#else
+		if (i == 5)
+#endif
+		{
+		       switch(phymode) {
+				case PHYMODE_1000FD:
+					system("ethctl phy-ext84991 extmedia-type 0x19 1000FD");
+					break;
+				case PHYMODE_2500FD:
+					system("ethctl phy-ext84991 extmedia-type 0x19 2500FD");
+					break;
+				case PHYMODE_10000FD:
+					system("ethctl phy-ext84991 extmedia-type 0x19 10000FD");
+					break;
+				case PHYMODE_AUTO:
+				default:
+					break;
+			}
+
+			doSystem("ethctl phy-ext84991 phyext-eee 0x19 %s", nvram_get_int("mxl_eee") ? "on" : "off");
+		}
+		else
+#endif
+		{
+			switch(phymode) {
+				case PHYMODE_10HD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0x20);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0);
+					break;
+				case PHYMODE_10FD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0x40);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0);
+					break;
+				case PHYMODE_100HD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0x80);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0);
+					break;
+				case PHYMODE_100FD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0x100);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0);
+					break;
+				case PHYMODE_1000FD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0x200);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0);
+					break;
+				case PHYMODE_2500FD:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0);
+					mxl_gphy_mod(i, 0, 9, 0x200, 0);
+					mxl_gphy_mod(i, 7, 32, 0x80, 0x80);
+					break;
+				case PHYMODE_AUTO:
+				default:
+					mxl_gphy_mod(i, 0, 4, 0x1e0, 0x1e0);	//10M/100M
+					mxl_gphy_mod(i, 0, 9, 0x200, 0x200);	//1G
+					mxl_gphy_mod(i, 7, 32, 0x80, 0x80);	//2.5G
+					break;
+			}
+
+			/* Disable 2.5G/1G/100M EEE */
+			if (!nvram_get_int("mxl_eee")) {
+				mxl_gphy_write(i, 7, 60, 0x0000);
+				mxl_gphy_write(i, 7, 62, 0x0000);
+			}
+
+			/* Restart auto-negotiation */
+			mxl_gphy_mod(i, 0, 0, 0x200, 0x200);
+		}
+	}
 }
 #endif
 
@@ -2190,6 +2382,10 @@ void init_switch_pre()
 	char *lan_if_array[] = { "eth1", "eth2", "eth3", "eth4" };
 	int lan_if_idx = 0;
 	
+#elif defined(BN12_PROBAK) || defined(BN12X_BAK)
+	char *lan_if_array[] = { "eth1", "eth2", "eth3", "eth4" };
+	int lan_if_idx = 0;
+	
 #elif defined(EBG15)
         char *lan_if_array[] = { "eth1", "eth2", "eth3", "eth4" };
         int lan_if_idx = 0;
@@ -2200,9 +2396,9 @@ void init_switch_pre()
 
 #endif
 	char *wan_ifeth = NULL;
-#if defined(BT10)
-	int is_re_mode = nvram_get_int("re_mode");
-#endif
+	char wan_ifnames[64];
+
+	strlcpy(wan_ifnames, nvram_safe_get("wan_ifnames"), sizeof(wan_ifnames));
 
 #ifdef GT10
 	system("ethswctl -c deleteport -p 5");
@@ -2295,6 +2491,14 @@ void init_switch_pre()
 		system("ethswctl -c pause -p 9 -v 2");
 		system("ethswctl -c pause -p 10 -v 2");
 	}
+#elif defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+	system("ethswctl -c pause -p 1 -v 2");
+	system("ethswctl -c pause -p 5 -v 2");
+	system("ethswctl -c pause -p 6 -v 2");
+	system("ethswctl -c pause -p 7 -v 2");
+	system("ethswctl -c pause -p 8 -v 2");
+	system("ethswctl -c pause -p 9 -v 2");
+	system("ethswctl -c pause -p 10 -v 2");
 #endif
 
 #if defined(XT12) || defined(ET12)
@@ -2310,22 +2514,57 @@ void init_switch_pre()
 	system("ethswctl -c pause -p 10 -v 2");
 #endif
 
+	/* Set pause mode for switch ports parsed from "ethctl phy-map".
+	 * Each ethX/<IntnlDev> line reports its switch port as "IntSw:P<n>", e.g.
+	 *   "eth0      : Up ... IntSw:P6 ..." => eth0 maps to port 6,
+	 *   "<IntnlDev>: Up ... IntSw:P8 ..." => internal device maps to port 8.
+	 */
+	{
+		FILE *phymap_fp = NULL;
+		char phymap_buf[256];
+		int phymap_fd;
+		pid_t phymap_pid;
+
+		if ((phymap_fd = safe_popen("ethctl phy-map", &phymap_pid)) != -1) {
+			if ((phymap_fp = fdopen(phymap_fd, "r")) == NULL)
+				close(phymap_fd);
+		}
+		if (phymap_fp != NULL) {
+			while (fgets(phymap_buf, sizeof(phymap_buf), phymap_fp) != NULL) {
+				char *p;
+
+				if (strncmp(phymap_buf, "eth", strlen("eth")) != 0
+				 && strncmp(phymap_buf, "<IntnlDev>", strlen("<IntnlDev>")) != 0)
+					continue;
+				if ((p = strstr(phymap_buf, "IntSw:P")) != NULL) {
+					int port = atoi(p + strlen("IntSw:P"));
+
+					if (port >= 0)
+						safe_do_system("ethswctl -c pause -p %d -v 2", port);
+				}
+			}
+			fclose(phymap_fp); /* also closes phymap_fd */
+		}
+		if (phymap_fd != -1)
+			safe_pclose(phymap_pid, NULL);
+	}
+
 	memset(ifnames, 0, sizeof(ifnames));
 	add_to_list("eth0", ifnames, sizeof(ifnames));
-#if !defined(RTAX55) && !defined(RTAX1800) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE82M) && !defined(RTBE58U_PRO) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO) && !defined(GT7)
+#if !defined(RTAX55) && !defined(RTAX1800) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE58U_PRO)
 	add_to_list("eth1", ifnames, sizeof(ifnames));
 #endif
-#if !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(EBA63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE82M) && !defined(RTBE58U_PRO) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO) && !defined(GT7)
+#if !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(EBA63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE58U_PRO) && !defined(RTCONFIG_MXL_826XX)
 	add_to_list("eth2", ifnames, sizeof(ifnames));
 #endif
-#if !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(XD6_V2) && !defined(XC5) && !defined(EBA63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE82M) && !defined(RTBE58U_PRO) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO) && !defined(GT7)
+#if !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(RTAX3000N) && !defined(BR63) && !defined(XD6_V2) && !defined(XC5) && !defined(EBA63) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE58U_PRO) && !defined(RTCONFIG_MXL_826XX)
 	add_to_list("eth3", ifnames, sizeof(ifnames));
 #endif
-#if !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(ET12) && !defined(XT12) && !defined(GT10) && !defined(RTAX3000N) && !defined(BR63) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(XC5) && !defined(EBA63) && !defined(GTBE96) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(GTBE19000) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE82M) && !defined(RTBE58U_PRO) && !defined(GTBE19000AI) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO) && !defined(GT7) && !defined(GTBE96_AI)
+#if !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(CTAX56_XD4) && !defined(RTAX55) && !defined(RTAX1800) && !defined(RTAX82_XD6S) && !defined(RPAX56) && !defined(RPAX58) && !defined(RPBE58) && !defined(RTBE58_GO) && !defined(RTAX58U_V2) && !defined(ET12) && !defined(XT12) && !defined(GT10) && !defined(RTAX3000N) && !defined(BR63) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(XC5) && !defined(EBA63) && !defined(GTBE96) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(GTBE19000) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE58U_PRO) && !defined(RTCONFIG_MXL_826XX) && !defined(GTBE19000AI) && !defined(GTBE96_AI) && !defined(BN12) && !defined(BN12X)
 	add_to_list("eth4", ifnames, sizeof(ifnames));
 #endif
 #if defined(RTCONFIG_EXT_BCM53134) || defined(RTCONFIG_EXTPHY_BCM84880)
-#if !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(ET12) && !defined(XT12) && !defined(TUFAX3000_V2) && !defined(RTAXE7800) && !defined(GT10) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(GTBE96) && !defined(RTBE86U) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(GTBE19000) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE82M) && !defined(RTBE58U_PRO) && !defined(RTBE58_GO) && !defined(GTBE19000AI) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO) && !defined(GT7) && !defined(GTBE96_AI)
+#if !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(ET12) && !defined(XT12) && !defined(TUFAX3000_V2) && !defined(RTAXE7800) && !defined(GT10) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(GTBE96) && !defined(RTBE86U) && !defined(RTBE58U) && !defined(TUFBE3600) && !defined(RTBE58U_V2) && !defined(TUFBE3600_V2) && !defined(RTBE55) && !defined(GTBE19000) && !defined(RTBE92U) && !defined(RTBE95U) && !defined(RTBE82U) && !defined(TUFBE82) && !defined(RTBE58U_PRO) && !defined(RTCONFIG_MXL_826XX) && !defined(RTBE58_GO) && !defined(GTBE19000AI) && !defined(GTBE96_AI) && !defined(BN12) && !defined(BN12X)
 #if defined(RTAX86U)
 	if(strcmp(get_productid(), "RT-AX86S"))
 #endif
@@ -2345,36 +2584,18 @@ void init_switch_pre()
 	}
 #endif
 
-//#if defined(RTCONFIG_HND_ROUTER_BE_4916)
-#if defined(RTBE88U) || defined(BQ16_PRO) || defined(BQ16)
-	dbg("%s(%d): ifnames=%s.\n", __func__, getpid(), ifnames);
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+	add_to_list("eth4", ifnames, sizeof(ifnames));
+	add_to_list("eth5", ifnames, sizeof(ifnames));
+	add_to_list("eth6", ifnames, sizeof(ifnames));
+#endif
 
 #if defined(RTBE88U)
 	add_to_list("eth6", ifnames, sizeof(ifnames));
 	add_to_list("eth7", ifnames, sizeof(ifnames));
 	add_to_list("eth8", ifnames, sizeof(ifnames));
-#elif defined(BQ16_PRO) || defined(BQ16)
+#elif defined(BQ16_PRO) || defined(BQ16) || defined(BN12) || defined(BN12X)
 	add_to_list("eth4", ifnames, sizeof(ifnames));
-#endif
-
-	ethctl = ethctl_lan;
-	dbg("pwr: EEE %s\n", (ethctl & ETHCTL_EEE_ON) ? "on" : "off");
-	if(!(ethctl & ETHCTL_EEE_ON)){
-		eval("pwr", "config", "--eee", "off");
-	}
-	else{
-		eval("pwr", "config", "--eee", "on");
-	}
-
-	dbg("pwr: APD %s\n", (ethctl & ETHCTL_APD_OFF) ? "off" : "on");
-	if(ethctl & ETHCTL_APD_OFF){
-		eval("pwr", "config", "--apd", "off");
-		eval("pwr", "config", "--dgm", "off");
-	}
-	else{
-		eval("pwr", "config", "--apd", "on");
-		eval("pwr", "config", "--dgm", "on");
-	}
 #endif
 
 #if defined(RTBE88U)
@@ -2384,26 +2605,41 @@ void init_switch_pre()
 	}
 #endif
 
+#if !(defined(RTAX86U) || defined(RTAX68U) || defined(RTAX86U_PRO))
+	dbg("DGM %s\n", ((ethctl_wan & ETHCTL_DGM_OFF) || (ethctl_lan & ETHCTL_DGM_OFF)) ? "off" : "on");
+	if ((ethctl_wan & ETHCTL_DGM_OFF) || (ethctl_lan & ETHCTL_DGM_OFF))
+		system("pwr config --dgm off");
+#endif
+
 	foreach(word, ifnames, next) {
+#if defined(RTCONFIG_MXL_826XX)
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
+		if (!strcmp(word, "eth0"))
+			continue;
+		else
+#endif
+		if (!strcmp(word, "eth1")) {
+			mxlswitch_linkrate(phymode_wan, phymode_lan);
+			continue;
+		}
+#endif
 #if defined(BCM6813) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX)
-		if (!strncmp(word, wan_if_eth(), strlen(wan_if_eth()))) {
+		if (find_in_list(wan_ifnames, word)) {
 			dbg("%s: phy-power ctrl\n", word);
 			doSystem("ethctl %s phy-power down", word);
 			doSystem("ethctl %s phy-power up", word);
 		}
 #endif
 #if defined(BCM6813)
-                ethctl_lan |= ETHCTL_PWRDOWNUP;
+		ethctl_lan |= ETHCTL_PWRDOWNUP;
 #endif
-		ethctl = !strncmp(word, wan_if_eth(), strlen(wan_if_eth())) ? ethctl_wan : ethctl_lan;
+		ethctl = find_in_list(wan_ifnames, word) ? ethctl_wan : ethctl_lan;
 		{
 			if (ethctl & ETHCTL_PHYRESET) {
 				dbg("%s: phy-reset\n", word);
 				doSystem("ethctl %s phy-reset", word);
 			}
-
-//#if defined(RTCONFIG_HND_ROUTER_AX) && !defined(RTCONFIG_HND_ROUTER_BE_4916)
-#if defined(RTCONFIG_HND_ROUTER_AX) && !defined(RTBE88U) && !defined(BQ16_PRO) && !defined(BQ16)
+#if defined(RTCONFIG_HND_ROUTER_AX)
 			dbg("%s: EEE %s\n", word, (ethctl & ETHCTL_EEE_ON) ? "on" : "off");
 			if (!(ethctl & ETHCTL_EEE_ON)) {
 #if defined(RTAX86U) || defined(RTAX68U) || defined(RTAX86U_PRO)
@@ -2585,7 +2821,10 @@ void init_switch_pre()
 #if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63)
 	doSystem("ethswctl -c softswitch -i %s -o %s", wan_if_eth(), is_router_mode() ? "disable" : "enable");
 #endif
-#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX)
+#if defined(GT7) || defined(GS7_PRO_MAX)
+	if (is_router_mode() || re_mode())
+#endif
 	doSystem("ethswctl -c softswitch -i eth1 -o enable");
 #endif
 
@@ -2648,7 +2887,7 @@ void init_switch_pre()
 		eval("/usr/sbin/ingress_filter_config_bridging.sh");
 #endif
 
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2) || defined(BN12) || defined(BN12X)
 	if(hnd_boardid_cmp("XT8PRO_GPY211") == 0 ||
 		hnd_boardid_cmp("ET8PRO_GPY211") == 0 ||
 		hnd_boardid_cmp("ET8_V2_GPY211") == 0 ||
@@ -2675,10 +2914,14 @@ void init_switch_pre()
 	}
 #endif
 
-#if defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
-	if (!nvram_get_int("stop_tmctl_qos"))  {
+#if defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX)
+	if (!nvram_get_int("stop_tmctl_qos")
+#if defined(GT7) || defined(GS7_PRO_MAX)
+		&& (is_router_mode() || re_mode())
+#endif
+	) {
 	system("tmctl porttminit --devtype 0 --if eth1");
-#if defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || (GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTCONFIG_MXL_826XX)
 	system("tmctl setqcfg --devtype 0 --if eth1 --qid 7 --priority 0 --weight 1 --schedmode 2 --shapingrate 2500000");
 	system("tmctl setqcfg --devtype 0 --if eth1 --qid 5 --priority 0 --weight 1 --schedmode 2 --shapingrate 2500000");
 	system("tmctl setqcfg --devtype 0 --if eth1 --qid 3 --priority 0 --weight 1 --schedmode 2 --shapingrate 2500000");
@@ -2801,7 +3044,7 @@ void config_ed_thresh_val(int model, char *tcode, char *lcode, char *odmpid, con
 
 void wl_update_ed_thresh(void)
 {
-#if defined(BQ16) || defined(BT10)
+#if defined(BQ16) || defined(BT10) || defined(BN12) || defined(BN12X)
 	char tcode[7], lcode[7], *odmpid;
 	int model;
 
@@ -3059,6 +3302,8 @@ void init_switch()
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -3103,6 +3348,8 @@ void init_switch()
 #elif defined(BQ16)
 			int ports[5] = { 0, 1, 2, 3, 4 };
 #elif defined(BQ16_PRO)
+			int ports[5] = { 0, 1, 2, 3, 4 };
+#elif defined(BN12) || defined(BN12X)
 			int ports[5] = { 0, 1, 2, 3, 4 };
 #elif defined(RTAX56_XD4)
 			int ports[1] = { 0 };
@@ -3626,12 +3873,13 @@ void init_switch()
 			break;
 		}
 #endif
-#if defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX)
 		case MODEL_RTBE82U:
 		case MODEL_RTBE82M:
 		case MODEL_RTBE58U_PRO:
 		case MODEL_GSBE18000:
 		case MODEL_GT7:
+		case MODEL_GS7_PRO_MAX:
 		{
 			/* set wanports in init_nvram for dualwan */
 			/* WAN L1 L2 L3 L4 */
@@ -3641,6 +3889,8 @@ void init_switch()
 			int ports[5] = { 0, 1, 2, 3, 4 };
 #elif defined(GT7)
 			int ports[6] = { 0, 0, 1, 2, 3, 8 };
+#elif defined(GS7_PRO_MAX)
+			int ports[7] = { 0, 1, 0, 3, 2, 4, 12 };
 #else
 			int ports[5] = { 0, 1, 1, 1, 1 };
 #endif
@@ -3672,6 +3922,8 @@ void init_switch()
 				nvram_set("lanports", "1 2 3 4");
 #elif defined(GT7)
 				nvram_set("lanports", "0 1 2 3 8");
+#elif defined(GS7_PRO_MAX)
+				nvram_set("lanports", "1 0 3 2 4 12");
 #else
 				nvram_set("lanports", "1 1 1 1");
 #endif
@@ -3720,6 +3972,58 @@ void init_switch()
 			}
 			system("rtkswitch 6");
 #endif
+			break;
+		}
+#endif
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+		case MODEL_GTBN98_PRO:
+		case MODEL_GTBN96X:
+		case MODEL_GTBN98:
+		case MODEL_GTBN96:
+		{
+			/* set wanports in init_nvram for dualwan */
+			/* WAN L1 L2 L3 L4 L5 L6 */
+			int ports[7] = { 0, 1, 2, 3, 4, 5, 6 };
+			char buf[64], *ptr;
+			int i, len, wancfg;
+			int tmp_type;
+
+			if (get_wans_dualwan() & WANSCAP_LAN) {
+				wancfg = nvram_get_int("wans_lanport");
+
+				memset(buf, 0, sizeof(buf));
+				ptr = buf;
+				for (i = 1; i < ARRAYSIZE(ports); ++i) {
+					if (i == wancfg)
+						continue;
+
+					len = strlen(buf);
+					snprintf(ptr, sizeof(buf)-len, "%s%d", (len > 0)?" ":"", ports[i]);
+					ptr = buf+strlen(buf);
+				}
+
+				nvram_set("lanports", buf);
+			}
+			else {
+				wancfg = 0;
+				nvram_set("lanports", "1 2 3 4 5 6");
+			}
+
+			memset(buf, 0, sizeof(buf));
+			for (i = WAN_UNIT_FIRST, ptr = buf; ((tmp_type = get_dualwan_by_unit(i)) != WANS_DUALWAN_IF_NONE) && (i < WAN_UNIT_MAX) && (wancfg < ARRAYSIZE(ports)); ++i) {
+				len = strlen(buf);
+				if (tmp_type == WANS_DUALWAN_IF_WAN)
+					snprintf(ptr, sizeof(buf)-len, "%s%d", (len > 0)?" ":"", ports[0]);
+				else if (tmp_type == WANS_DUALWAN_IF_LAN)
+					snprintf(ptr, sizeof(buf)-len, "%s%d", (len > 0)?" ":"", ports[wancfg]);
+				else if (tmp_type == WANS_DUALWAN_IF_DSL)
+					snprintf(ptr, sizeof(buf)-len, "%s-1", (len > 0)?" ":"");
+				else // USB
+					snprintf(ptr, sizeof(buf)-len, "%s%d", (len > 0)?" ":"", -1);
+				ptr = buf+strlen(buf);
+			}
+			nvram_set("wanports", buf);
+
 			break;
 		}
 #endif
@@ -4352,7 +4656,7 @@ int isolate_ports(int enable, unsigned int mask)
 
 #endif
 
-#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(RTCONFIG_MXL_826XX) || defined(GS7_PRO_MAX) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 /**
  * Setup a VLAN.
  * @vid:	VLAN ID
@@ -4607,7 +4911,7 @@ __setup_vlan_sdn(int vid, int prio, unsigned int mask)
 }
 #endif
 
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 void bridge_wan_lan_vif(char *wan_if, int vid, int br_idx, int reset_wan)
 {
 	char wan_dev[16], port_id[7];
@@ -4651,22 +4955,77 @@ void bridge_wan_lan_vif(char *wan_if, int vid, int br_idx, int reset_wan)
 void vlan_forwarding(int vid, int prio, int stb, int untag)
 {
 	char *wan_if = "eth0";
-	static int wan_idx = 1, br_idx = IPTV_BR_INDEX + 1;
+	static int wan_idx = 1, br_idx = -1;
+	if (br_idx < 0)
+		/* "free", set_wan_tag skips creating br101, so vlan_forwarding
+		 * owns IPTV_BR_INDEX; all other cases consume it in set_wan_tag. */
+		br_idx = nvram_match("switch_wantag", "free") ? IPTV_BR_INDEX : IPTV_BR_INDEX + 1;
 	char wanVlanDev[10];	
 	char vlan_cmd[255] = {0};
 	unsigned int mask = 0;
 
 	_dprintf("%s, Vid=%d, prio=%d, stb=%d, untag=%d\n", __func__, vid, prio, stb, untag);
+
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+	{
+		char lan_if[8];
+		char lanVlanDev[16];
+		char vid_str[8];
+
+		snprintf(vid_str, sizeof(vid_str), "%d", vid);
+
+		/* Map stb value to LAN ethernet interface (L1=eth1, L2=eth2, L3=eth3, L4=eth4) */
+		if (stb == 1)
+			sprintf(lan_if, "eth1");	/* LAN1 */
+		else if (stb == 2)
+			sprintf(lan_if, "eth2");	/* LAN2 */
+		else if (stb == 3)
+			sprintf(lan_if, "eth3");	/* LAN3 */
+		else
+			sprintf(lan_if, "eth4");	/* LAN4 (stb=4 or stb=6) */
+
+		snprintf(wanVlanDev, sizeof(wanVlanDev), "eth0.v%d", wan_idx++);
+
+		/* bring up parent interfaces first so the hardware MAC accepts
+		 * tagged frames before the vlan sub-interface is created. */
+		eval("ip", "link", "set", wan_if, "up");
+
+		/* create vlan sub-interface on WAN side using ip link */
+		eval("ip", "link", "add", "link", wan_if, "name", wanVlanDev, "type", "vlan", "id", vid_str);
+		eval("ifconfig", wanVlanDev, "allmulti", "up");
+
+		/* LAN side: untag=1 (default IPTV) uses raw interface; untag=0 (VoIP or "free" IPTV) uses vlan sub-interface */
+		eval("ip", "link", "set", lan_if, "up");
+		if (untag) {
+			snprintf(lanVlanDev, sizeof(lanVlanDev), "%s", lan_if);
+		} else {
+			snprintf(lanVlanDev, sizeof(lanVlanDev), "%s.%d", lan_if, vid);
+			eval("ip", "link", "add", "link", lan_if, "name", lanVlanDev, "type", "vlan", "id", vid_str);
+			eval("ifconfig", lanVlanDev, "allmulti", "up");
+		}
+
+		/* create bridge and connect wan/lan VLAN sub-interfaces */
+		safe_do_system("brctl addbr br%d", br_idx);
+		safe_do_system("brctl stp br%d off", br_idx);
+		safe_do_system("bcmmcastctl mode -i br%d -p 1 -m 0", br_idx);
+		safe_do_system("bcmmcastctl mode -i br%d -p 2 -m 0", br_idx);
+		safe_do_system("ifconfig br%d up", br_idx);
+		safe_do_system("brctl addif br%d %s", br_idx, wanVlanDev);
+		safe_do_system("brctl addif br%d %s", br_idx, lanVlanDev);
+
+		br_idx++;
+		return;
+	}
+#endif	/* GTBN98_PRO || GTBN96X || GTBN98 || GTBN96 */
+
 	if (!nvram_match("skip_vlanctl", "1")) {
-		snprintf(vlan_cmd, sizeof(vlan_cmd), "vlanctl --mcast --if-create %s %d", wan_if, wan_idx);
-		system(vlan_cmd);
+		safe_do_system("vlanctl --mcast --if-create %s %d", wan_if, wan_idx);
 	}
 	snprintf(wanVlanDev, sizeof(wanVlanDev), "eth0.v%d", wan_idx++);
 	eval("ifconfig", wanVlanDev, "allmulti", "up");
 	/* Forward packets from WAN to specific LAN port */
 	if (!nvram_match("skip_vlanctl", "1")) {
-		snprintf(vlan_cmd, sizeof(vlan_cmd), "vlanctl --if %s --rx --tags 1 --filter-vid %d 0 --set-rxif %s --rule-append", wan_if, vid, wanVlanDev);
-		system(vlan_cmd);
+		safe_do_system("vlanctl --if %s --rx --tags 1 --filter-vid %d 0 --set-rxif %s --rule-append", wan_if, vid, wanVlanDev);
 	}
 	/* same vid case */
 	if(stb == 6) {
@@ -4688,6 +5047,9 @@ void vlan_forwarding(int vid, int prio, int stb, int untag)
 #elif defined(GT7)
 		mask |= 1 << 4;	// LAN3
 		mask |= 1 << 5; // LAN4
+#elif defined(GS7_PRO_MAX)
+		mask |= 1 << 4; // LAN3
+		mask |= 1 << 3; // LAN4
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 		mask |= 1 << 7;	// LAN3
 		mask |= 1 << 8; // LAN4
@@ -4737,6 +5099,15 @@ void vlan_forwarding(int vid, int prio, int stb, int untag)
 			mask |= 1 << 3;	// LAN3
 		else if (stb == 4)
 			mask |= 1 << 4;	// LAN4
+#elif defined(GS7_PRO_MAX)
+		if (stb == 1)
+			mask |= 1 << 2; // LAN1
+		else if (stb == 2)
+			mask |= 1 << 1; // LAN2
+		else if (stb == 3)
+			mask |= 1 << 4; // LAN3
+		else if (stb == 4)
+			mask |= 1 << 3; // LAN4
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 		if (stb == 1)
 			mask |= 1 << 5;	// LAN1
@@ -4769,6 +5140,8 @@ void vlan_forwarding(int vid, int prio, int stb, int untag)
 		mask |= abs((1 << 5) << 16);	// LAN4
 #elif defined(GT7)
 		mask |= abs((1 << 4) << 16);	// LAN4
+#elif defined(GS7_PRO_MAX)
+		mask |= abs((1 << 3) << 16);    // LAN4
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 		mask |= abs((1 << 8) << 16);	// LAN4
 #else
@@ -6175,6 +6548,673 @@ system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMap
 	}
 #endif
 }
+#elif defined(GS7_PRO_MAX)
+void config_switch(void)
+{
+	nvram_set("mxl_init", "0");
+	nvram_set("apg_df_ports", "0");
+#ifdef RTCONFIG_DUALWAN
+	int unit = 0;
+	char wan_if[10];
+	int bridge_id = 1;
+	int bridge_port_id = 17;
+	int block_id = 112;
+	int entry_index_offset = 0;
+
+	if (nvram_get_int("wans_extwan")) {
+		bridge_id = 2;
+		bridge_port_id = 18;
+		block_id = 115;
+		entry_index_offset = 2;
+	}
+
+	if (is_router_mode() && nvram_get("wans_dualwan")) {
+		for(unit = WAN_UNIT_FIRST; unit < WAN_UNIT_MAX; ++unit) {
+			if (get_dualwan_by_unit(unit) == WANS_DUALWAN_IF_LAN) {
+/* The LAN/WAN port mapping:
+    - CPU: port9/xpcs1
+    - LAN1: port2
+    - LAN2: port1
+    - LAN3: port4
+    - LAN4: port3
+    - LAN5: port5
+    - LAN6: port13
+
+    wans_lanport == 1 case:
+	Vlan0-BID0: LAN2/LAN3/LAN4/LAN5/LAN6/CPU untag BID0 (bp1,3-5,13,9)
+	Vlan2-BID1: LAN1 untag BID1 (ctp2/bp1), CPU tagged vid2 BID1 (ctp9/new-BP17)
+*/
+				if (nvram_match("wans_lanport", "2")) {
+// LAN1/LAN3/LAN4/LAN5/LAN6/CPU, LAN2/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=1, blockId=16*(i-1)=0x0)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x0 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=0");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x0 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=1, blockId=16*(i-1)=0x0)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=1 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x0");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP2-5&13&9, portmap: bit2-5,13,9 exclude itself
+if (nvram_get_int("wans_extwan") == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2218");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2214");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+} else if (nvram_get_int("wans_extwan") == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3c");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x222c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x203c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23c");
+}
+				} else if (nvram_match("wans_lanport", "1")) {
+// LAN2/LAN3/LAN4/LAN5/LAN6/CPU, LAN1/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=2, blockId=16*(i-1)=0x10)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x10 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=0");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x10 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x4 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=2, blockId=16*(i-1)=0x10)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=2 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x10");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1&3-5&13&9, portmap: bit1,3-5,13,9 exclude itself
+if (nvram_get_int("wans_extwan") == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2218");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2212");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+} else if (nvram_get_int("wans_extwan") == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3a");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x222a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x203a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23a");
+}
+				} else if (nvram_match("wans_lanport", "4")) {
+// LAN1/LAN2/LAN3/LAN5/LAN6/CPU, LAN4/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=3, blockId=16*(i-1)=0x20)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x20 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=0");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x20 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x8 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=3, blockId=16*(i-1)=0x20)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=3 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x20");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1&2&4&5&13&9, portmap: bit1,2,4,5,13,9 exclude itself
+if (nvram_get_int("wans_extwan") == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2214");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2212");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2206");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2016");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+} else if (nvram_get_int("wans_extwan") == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x36");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2036");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x236");
+}
+				} else if (nvram_match("wans_lanport", "3")) {
+// LAN1/LAN2/LAN4/LAN5/LAN6/CPU, LAN3/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=4, blockId=16*(i-1)=0x30)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x30 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=0");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x30 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x10 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=4, blockId=16*(i-1)=0x30)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=4 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x30");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1&2&3&5&13&9, portmap: bit1,2,3,5,13,9 exclude itself
+if (nvram_get_int("wans_extwan") == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2206");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x200e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+} else if (nvram_get_int("wans_extwan") == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2e");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x222c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x222a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x202e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22e");
+}
+				} else if (nvram_match("wans_lanport", "5")) {
+					if (nvram_get_int("wans_extwan") == 1) return;
+// LAN1/LAN2/LAN3/LAN4/LAN6/CPU, LAN5/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=5, blockId=16*(i-1)=0x40)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x40 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x40 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=5, blockId=16*(i-1)=0x40)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=5 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x40");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-4,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1-4&13&9, portmap: bit1-4,13,9 exclude itself
+if (nvram_get_int("wans_extwan") == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x1e");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21e");
+}
+				} else if (nvram_match("wans_lanport", "6")) {
+					if (nvram_get_int("wans_extwan") == 2) return;
+
+// LAN1/LAN2/LAN3/LAN4/LAN5/CPU, LAN6/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=7(13), blockId=16*(i-1)=0x60)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x60 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x60 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs1(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs1(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=2 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=2 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2000 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=7(13), blockId=16*(i-1)=0x60)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=13 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x60");
+
+//xpcs1(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1-5&9, portmap: bit1-5,9 exclude itself
+if (nvram_get_int("wans_extwan") == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x1e");
+} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x236");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3e");
+}
+				} else return;
+
+				printf("DUAL WAN: Set specific LAN as WAN\n");
+				system("vconfig set_name_type VLAN_PLUS_VID_NO_PAD");
+				system("vconfig add eth1 2");
+			}
+		}
+	}
+#endif
+}
 #else
 void config_switch(void)
 {
@@ -6328,17 +7368,85 @@ void config_switch(void)
 	}
 #endif
 #endif
+
+#if defined(RTCONFIG_BCM_EXT_SWITCH_RTK)
+
+	for (int i = 1; i <= 6; i++) {
+		char key_vlan[32];
+		char key_mask[32];
+		char key_ip[32];
+		int vid;
+		const char *pmask;
+		const char *base_ipaddr;
+		unsigned long mask;
+
+		snprintf(key_vlan, sizeof(key_vlan), "user%d_vlan", i);
+ 		snprintf(key_mask, sizeof(key_mask), "user%d_vlan_portmask", i);
+		snprintf(key_ip, sizeof(key_ip), "user%d_vlan_ipaddr", i);
+
+		vid = nvram_get_int(key_vlan);
+		pmask = nvram_safe_get(key_mask);
+		base_ipaddr = nvram_safe_get(key_ip);
+
+		if (!(vid > 0 && pmask && *pmask))
+			continue;
+
+		ensure_bridge_with_ip(vid, base_ipaddr);
+
+		/* do necessary rtkswitch svlan config for bcm_vlan_extswitch */
+		safe_do_system("rtkswitch 36 %d", vid);
+ 		safe_do_system("rtkswitch 3905 %s", pmask); // pmask bits are for rtk phy-port-number, ex. eth2 is P3, 0x8
+		/* for each port(bit) in pmask, create ethX.<vid> and add it into br<vid> */
+		if (!parse_portmask_to_ulong(pmask, &mask))
+			continue;
+
+		for (int phy_port = 0; phy_port < (int)(8 * sizeof(mask)); phy_port++) {
+			const char *ifname;
+			char vlan_if[IFNAMSIZ];
+			char br_if[IFNAMSIZ];
+
+			if (((mask >> phy_port) & 0x1UL) == 0)
+				continue;
+
+			ifname = rtk_ifname_from_phy_port(phy_port);
+			if (!ifname)
+				continue;
+
+			create_vlan_and_config_ip(ifname, vid);
+
+			snprintf(vlan_if, sizeof(vlan_if), "%s.%d", ifname, vid);
+			snprintf(br_if, sizeof(br_if), "br%d", vid);
+
+			safe_do_system("brctl addif %s %s", br_if, vlan_if);
+		}
+ 	}
+
+ 	int uplink_port = nvram_get_int("rtk_uplink_port");
+	if (uplink_port <= 0)
+		uplink_port = 16;       // rt-be58u
+
+	if (!nvram_match("enable_l2t", "all")) {
+		if (nvram_match("enable_l2t", "lan"))
+			safe_do_system("rtkswitch 4916 %d", uplink_port); // disable uplink port l2-table only, suggested
+		else
+			safe_do_system("rtkswitch 490");  // disable all utp ports and uplink port l2-table
+	} else
+		_dprintf("%s:: enable switch l2t, buggy in rtkswitch qinq case\n"); // buggy
+#endif
 }
 #endif
 
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7) || defined(GS7_PRO_MAX)
 int vlan4094_enabled()
 {
+#if defined(RTCONFIG_BCM_EXT_SWITCH_RTK)
+	return 0;
+#endif
 #if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
 	if (!is_rtl8372_boardid())
 		return 0;
 #endif
-#ifdef GT7
+#if defined(GT7)
 	if (is_router_mode() && nvram_get_int("wans_extwan"))
 		return 1;
 #else
@@ -6347,8 +7455,11 @@ int vlan4094_enabled()
 			(strcmp(nvram_safe_get("switch_wantag"), "none") ||
 			 strcmp(nvram_safe_get("switch_stb_x"), "0")))
 			return 0;
-
+#ifdef GS7_PRO_MAX
+		if (nvram_get_int("wans_extwan") && ((get_wans_dualwan() & WANSCAP_LAN) && (nvram_get_int("wans_lanport") >= 1) && (nvram_get_int("wans_lanport") <= 4))) {
+#else
 		if (nvram_get_int("wans_extwan") && ((get_wans_dualwan() & WANSCAP_LAN) && (nvram_get_int("wans_lanport") >= 2) && (nvram_get_int("wans_lanport") <= 4))) {
+#endif
 			return 1;
 		} else {
 			if (!nvram_get_int("wans_extwan") && (get_wans_dualwan() & WANSCAP_LAN))
@@ -6675,8 +7786,362 @@ system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMap
 }
 #endif
 
+#ifdef GS7_PRO_MAX
+void config_extwan_gs7_pro_max(void)
+{
+	int lan_port_excl = 0;
+	int bridge_id = 1;
+	int bridge_port_id = 17;
+	int block_id = 112;
+	int entry_index_offset = 0;
+
+	if ((nvram_get_int("wans_extwan") == 1) && ((get_wans_dualwan() & WANSCAP_LAN) && (nvram_get_int("wans_lanport") >= 1) && (nvram_get_int("wans_lanport") <= 6))) {
+		if (nvram_match("wans_lanport", "5"))
+			return;
+
+		if (nvram_match("wans_lanport", "1")) {
+				//LAN1 as WAN
+				//no-tag fwd mask except LAN1/LAN5
+				lan_port_excl = 1;
+		} else if (nvram_match("wans_lanport", "2")) {
+				//LAN2 as WAN
+				//no-tag fwd mask except LAN2/LAN5
+				lan_port_excl = 2;
+		} else if (nvram_match("wans_lanport", "3")) {
+				//LAN3 as WAN
+				//no-tag fwd mask except LAN3/LAN5
+				lan_port_excl = 3;
+		} else if (nvram_match("wans_lanport", "4")) {
+				//LAN4 as WAN
+				//no-tag fwd mask except LAN4/LAN5
+				lan_port_excl = 4;
+		} else if (nvram_match("wans_lanport", "6")) {
+				//LAN4 as WAN
+				//no-tag fwd mask except LAN6/LAN5
+				lan_port_excl = 6;
+		}
+	} else if ((nvram_get_int("wans_extwan") == 2) && ((get_wans_dualwan() & WANSCAP_LAN) && (nvram_get_int("wans_lanport") >= 1) && (nvram_get_int("wans_lanport") <= 6))) {
+		if (nvram_match("wans_lanport", "6"))
+			return;
+
+		if (nvram_match("wans_lanport", "1")) {
+				//LAN1 as WAN
+				//no-tag fwd mask except LAN1/LAN6
+				lan_port_excl = 1;
+		} else if (nvram_match("wans_lanport", "2")) {
+				//LAN2 as WAN
+				//no-tag fwd mask except LAN2/LAN6
+				lan_port_excl = 2;
+		} else if (nvram_match("wans_lanport", "3")) {
+				//LAN3 as WAN
+				//no-tag fwd mask except LAN3/LAN6
+				lan_port_excl = 3;
+		} else if (nvram_match("wans_lanport", "4")) {
+				//LAN4 as WAN
+				//no-tag fwd mask except LAN4/LAN6
+				lan_port_excl = 4;
+		} else if (nvram_match("wans_lanport", "5")) {
+				//LAN4 as WAN
+				//no-tag fwd mask except LAN5/LAN6
+				lan_port_excl = 5;
+		}
+	} else {
+		if (!nvram_get_int("wans_extwan") && (get_wans_dualwan() & WANSCAP_LAN))
+			return;
+	}
+
+	if ((nvram_get_int("wans_extwan") == 0) ||
+	    (nvram_get_int("wans_extwan") == 1)) {
+
+/* The LAN/WAN port mapping:
+    - CPU: port9/xpcs0
+    - LAN1: port2
+    - LAN2: port1
+    - LAN3: port4
+    - LAN4: port3
+    - LAN5: port5
+    - LAN6: port13
+
+    wans_lanport == 1 case:
+	Vlan0-BID0: LAN1/LAN2/LAN3/LAN4/LAN6/CPU untag BID0 (bp1-4,13,9)
+	Vlan2-BID1: LAN5 untag BID1 (ctp2/bp5), CPU tagged vid4094 BID1 (ctp9/new-BP17)
+*/
+
+// LAN1/LAN2/LAN3/LAN4/LAN6/CPU, LAN5/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=5, blockId=16*(i-1)=0x40)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x40 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x40 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs0(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs0(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=4094 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs0(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=4094 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=5, blockId=16*(i-1)=0x40)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=5 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x40");
+
+//xpcs0(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-4,13,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1-4&13&9, portmap: bit1-4,13,9 exclude itself
+	if (lan_port_excl == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2218");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2214");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+	} else if (lan_port_excl == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2218");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2212");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+	} else if (lan_port_excl == 4) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2214");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2212");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2206");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2016");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+	} else if (lan_port_excl == 3) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2206");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x200e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+	} else if (lan_port_excl == 6) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x1e");
+	} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x221a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x220e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x201e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21e");
+	}
+
+	} else if (nvram_get_int("wans_extwan") == 2) {
+
+/* The LAN/WAN port mapping:
+    - CPU: port9/xpcs1
+    - LAN1: port2
+    - LAN2: port1
+    - LAN3: port4
+    - LAN4: port3
+    - LAN5: port5
+    - LAN6: port13
+
+    wans_lanport == 1 case:
+	Vlan0-BID0: LAN1/LAN2/LAN3/LAN4/LAN5/CPU untag BID0 (bp1-5,9)
+	Vlan2-BID1: LAN6 untag BID1 (ctp2/bp13), CPU tagged vid4094 BID1 (ctp9/new-BP17)
+*/
+
+// LAN1/LAN2/LAN3/LAN4/LAN5/CPU, LAN6/CPU-newBP
+system("fapi-GSW-BridgeAlloc");
+
+// GSW_BRIDGE_portAlloc_t bpnew = {.nBridgePortId = 17};
+system("fapi-GSW-BridgePortAlloc");
+
+//Assign new exVLAN. Must save the returned "blockId"
+//In this case (86252), the blockId=112
+system("fapi-GSW-ExtendedVlanAlloc nNumberOfEntries=3");
+
+//CTP2 to set exVLAN, discard stag,dtag (port=7(13), blockId=16*(i-1)=0x60)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x60 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x60 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs0(CTP9) to set exVLAN, discard stag,dtag (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=1 eOuterVlanFilterVlanType=2 eInnerVlanFilterVlanType=3 eRemoveTagAction=3");
+system("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=2 eOuterVlanFilterVlanType=1 eInnerVlanFilterVlanType=2 eRemoveTagAction=3");
+
+//xpcs0(CTP9), filter single tag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=4094 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=3 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 3 + entry_index_offset, bridge_port_id);
+
+//xpcs0(CTP9), filter double tag (inner tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=0x50 nEntryIndex=%d \
+	eOuterVlanFilterVlanType=0 \
+	bOuterVlanFilterVidEnable=1 nOuterVlanFilterVidVal=4094 \
+	eOuterVlanFilterTpid=1 \
+	eInnerVlanFilterVlanType=1 \
+	eRemoveTagAction=1 \
+	bReassignBridgePortEnable=1 nNewBridgePortId=%d", 4 + entry_index_offset, bridge_port_id);
+
+//new-tag-BP17, treatment untag
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=0 \
+	eOuterVlanFilterVlanType=3 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment stag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=1 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=3 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//new-tag-BP17, treatment dtag (tag transparent)
+doSystem("fapi-GSW-ExtendedVlanSet nExtendedVlanBlockId=%d nEntryIndex=2 \
+	eOuterVlanFilterVlanType=2 \
+	eInnerVlanFilterVlanType=2 \
+	bOuterVlanActionEnable=1 \
+	eOuterVlanActionTpid=3 \
+	eOuterVlanActionVidMode=0 eOuterVlanActionVidVal=4094 \
+	eOuterVlanActionPriorityMode=2 eOuterVlanActioneDei=2", block_id);
+
+//Bind CTP, EXVLAN, BP together
+
+//new-BP17, portmap=BP2
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=%d \
+	nBridgeId=%d nDestLogicalPortId=9 \
+	bMcDestIpLookupDisable=0 \
+	bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2000 nBridgePortMapIndex[1]=0x0 \
+	bEgressExtendedVlanEnable=1 nEgressExtendedVlanBlockId=%d", bridge_port_id, bridge_id, block_id);
+
+//CTP2 (port=7(13), blockId=16*(i-1)=0x60)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=13 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x60");
+
+//xpcs0(CTP9) (port=6, blockId=16*(i-1)=0x50)
+system("fapi-GSW-CtpPortConfigSet nLogicalPortId=9 bIngressExtendedVlanEnable=1 nIngressExtendedVlanBlockId=0x50");
+
+//On PORT_BPs (1-5,9) to set bridge ID and bridge port member
+
+//BP2, portmap: bit17
+doSystem("fapi-GSW-BridgePortConfigSet nBridgePortId=13 nBridgeId=%d bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x0 nBridgePortMapIndex[1]=0x%x", bridge_id, 1 << (bridge_port_id - 16));
+
+//BP1-5&9, portmap: bit1-5,9 exclude itself
+	if (lan_port_excl == 2) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3c");
+	} else if (lan_port_excl == 1) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x238");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3a");
+	} else if (lan_port_excl == 4) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x234");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x232");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x36");
+	} else if (lan_port_excl == 3) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x226");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x2e");
+	} else if (lan_port_excl == 5) {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x216");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x20e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x1e");
+	} else {
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=1 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23c");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=2 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x23a");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=3 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x236");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=4 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x22e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=5 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x21e");
+system("fapi-GSW-BridgePortConfigSet nBridgePortId=9 nBridgeId=0 bBridgePortMapEnable=1 nBridgePortMapIndex[0]=0x3e");
+	}
+
+	}
+}
+#endif
+
 void config_extwan(void)
 {
+#if defined(RTCONFIG_BCM_EXT_SWITCH_RTK) || defined(RTCONFIG_BCM_EXT_SWITCH_MXL)
+	if (!nvram_match("stop_bv", "1")) {
+		_dprintf("%s:: skip due use vlantag-switch\n", __func__);
+		return;
+	}
+#endif
+
 #if !defined(RTCONFIG_BCM_MFG) && !defined(RTBE82M) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO)
 	if (!hnd_boardid_cmp("GT-BE98_BCM"))
 #endif
@@ -6695,8 +8160,10 @@ void config_extwan(void)
 #else
 	if (re_mode() || is_router_mode() || !nvram_get_int("x_Setting")) {
 #endif
-#ifdef GT7
+#if defined(GT7)
 		config_extwan_gt7();
+#elif defined(GS7_PRO_MAX)
+		config_extwan_gs7_pro_max();
 #else
 		if (nvram_get_int("wans_extwan") && ((get_wans_dualwan() & WANSCAP_LAN) && (nvram_get_int("wans_lanport") >= 2) && (nvram_get_int("wans_lanport") <= 4))) {
 #if defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2)
@@ -6761,7 +8228,7 @@ void reset_extwan(void)
 #if !defined(RTCONFIG_BCM_MFG) && !defined(RTBE82M) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO)
 	if (iface_exist("vlan4094")) {
 		system("vconfig rem vlan4094");
-#ifndef GT7
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
 		system("rtkswitch 382");
 #endif
 	}
@@ -7068,6 +8535,12 @@ unsigned char gen_mssid_hwaddr_mac0(unsigned char mac_binary[], int unit)
 
 	memcpy(vif_addr, mac_binary, ETHER_ADDR_LEN);
 
+#if (defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)) && (defined(RTCONFIG_HAS_6G) || defined(RTCONFIG_HAS_6G_2))
+	if (unit == WL_6G_BAND || unit == WL_6G_2_BAND) {
+		return vif_addr[0];
+	}
+#endif
+
 	vif_addr[0] = 96 + ((vif_addr[5])%(max_wl_cap_mbss -1) * 8);
 	if(vif_addr[0] == mac_binary[0]){
 		adjustment = 1;
@@ -7117,15 +8590,17 @@ reset_mssid_hwaddr(int unit)
 
 #if defined(GTAXE16000)
 const unsigned int devpath_idx[4] = {4, 2, 1, 3};    // 5G-1, 5G-2, 6G, 2.4G
-#elif defined(GTBE98)
+#elif defined(GTBE98) || defined(GTBN98)
 const unsigned int devpath_idx[4] = {1, 4, 2, 3};    // 5G-1, 5G-2, 6G, 2.4G
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12)
 const unsigned int devpath_idx[3] = {ENVRAM_6G_DEVPATH, ENVRAM_5G_DEVPATH, ENVRAM_2G_DEVPATH};    // 6G, 5G, 2G (devpath, not wlx index)
+#elif defined(BN12X)
+const unsigned int devpath_idx[3] = {ENVRAM_5G_2_DEVPATH, ENVRAM_5G_DEVPATH, ENVRAM_2G_DEVPATH};    // 5G2, 5G, 2G (devpath, not wlx index)
 #elif defined(BQ16)
 const unsigned int devpath_idx[4] = {0, 2, 1, 3};    // 5G-1, 5G-2, 6G, 2.4G
 #elif defined(BQ16_PRO)
 const unsigned int devpath_idx[4] = {0, 1, 2, 3};    // 5G, 6G-1, 6G-2, 2.4G
-#elif defined(GTBE98_PRO)
+#elif defined(GTBE98_PRO) || defined(GTBN98_PRO)
 const unsigned int devpath_idx[4] = {4, 2, 1, 3};    // 5G, 6G-1, 6G-2, 2.4G
 #elif defined(GTAX11000_PRO)
 const unsigned int devpath_idx[4] = {3, 4, 1, 2};    // 2.4G, 5G-1, 5G-2
@@ -7133,12 +8608,14 @@ const unsigned int devpath_idx[4] = {3, 4, 1, 2};    // 2.4G, 5G-1, 5G-2
 const unsigned int devpath_idx[4] = {1, 2, 0};    // 2.4G, 5G-1, 5G-2
 #elif defined(RTBE96U) || defined(GTBE19000) || defined(GTBE19000AI)
 const unsigned int devpath_idx[4] = {3, 4, 2, 1};    // 2.4G, 5G, 6G
-#elif defined(GTBE96)
+#elif defined(GTBE96) || defined(GTBN96X)
 const unsigned int devpath_idx[4] = {3, 1, 4};	// 2.4G, 5G-1, 5G-2
 #elif defined(RTBE88U)
 const unsigned int devpath_idx[4] = {0, 1};	// 2.4G, 5G
 #elif defined(GTBE96_AI)
 const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
+#elif defined(GTBN96)
+const unsigned int devpath_idx[4] = {3, 1, 2};	// 2.4G, 5G, 6
 #endif
 
 	if (unit > (unit_total - 1))
@@ -7269,7 +8746,7 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 			case MODEL_RTAX88U_PRO:
 					 snprintf(macaddr_str, sizeof(macaddr_str), "%d:macaddr", unit + 1);
 				break;
-#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX9000) || defined(GTBE98) || defined(RTBE96U) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE88U) || defined(BQ16) || defined(BQ16_PRO) || defined(BT10) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX9000) || defined(GTBE98) || defined(RTBE96U) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE88U) || defined(BQ16) || defined(BQ16_PRO) || defined(BT10) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(BN12) || defined(BN12X) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 			case MODEL_GTAX11000_PRO:
 			case MODEL_GTAXE16000:
 			case MODEL_GTBE98:
@@ -7282,9 +8759,15 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 			case MODEL_BT10:
 			case MODEL_BQ16:
 			case MODEL_BQ16_PRO:
+			case MODEL_BN12:
+			case MODEL_BN12X:
 			case MODEL_GTBE19000:
 			case MODEL_GTBE19000AI:
 			case MODEL_GTBE96_AI:
+			case MODEL_GTBN98_PRO:
+			case MODEL_GTBN96X:
+			case MODEL_GTBN98:
+			case MODEL_GTBN96:
 					snprintf(macaddr_str, sizeof(macaddr_str), "%d:macaddr", devpath_idx[unit]);
 				break;
 #endif
@@ -7297,6 +8780,7 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 				break;
 			case MODEL_GSBE18000:
 			case MODEL_GT7:
+			case MODEL_GS7_PRO_MAX:
 				snprintf(macaddr_str, sizeof(macaddr_str), "%d:macaddr", 2 - unit);
 				break;
 			default:
@@ -7308,10 +8792,18 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 				break;
 		}
 
+#ifdef RTCONFIG_SEP_2G_MAC_FROM_BR0
+		macaddr_strp = nvram_safe_get(macaddr_str);
+#else
 		macaddr_strp = cfe_nvram_get(macaddr_str);
+#endif
 
-		if (macaddr_strp)
+		if (macaddr_strp && strlen(macaddr_strp))
 		{
+#ifdef RTCONFIG_SEP_2G_MAC_FROM_BR0
+			// bypass validate MAC address in 2G band since the last character of the MAC address would not be 0/4/8/C longer
+			if(unit != WL_2G_BAND)
+#endif
 			if (!mssid_mac_validate(macaddr_strp))
 				return;
 
@@ -7348,11 +8840,14 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 			_dprintf("%s(%d), skip append 2g psr macval.\n", __func__, unit);
 #else
 
+#ifndef RTCONFIG_SEP_2G_MAC_FROM_BR0
+			/* Legacy design: bump the 2.4G primary MAC by 1 in client mode */
 			if ((unit == WL_2G_BAND) && psr) {
 				/* br0 and 2.4G MAC should be different */
 				macvalue++;
 				macvalue_local++;
 			}
+#endif
 #endif
 
 #if (defined(RTAX82_XD6) || defined(RTAX82_XD6S)) && defined(RTCONFIG_MSSID_REALMAC)
@@ -7434,7 +8929,17 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 				}
 #if defined(RTCONFIG_BCMWL6) && defined(RTCONFIG_PROXYSTA) && !defined(RPBE58) && !defined(RTBE58_GO)
 				if (psr && unit == WL_2G_BAND) {
-					/* all 2.4G MAC increase 1, because br0 MAC and 2.4G primary MAC should be different */
+					/* Legacy design (!RTCONFIG_SEP_2G_MAC_FROM_BR0):
+					 * all 2.4G guest MAC increase 1, because br0 MAC and 2.4G primary MAC should be different.
+					 * New design(RTCONFIG_WIFI8 and afterwards):
+					 * the primary/br0 conflict is already resolved once by reset_2g_hwaddr_conflict_with_br0() before this runs,
+					 * so the extra "+1" here is no longer needed and would double-shift the guest MACs;
+					 * use the same "+subunit" formula as the non-psr case instead. */
+#ifndef RTCONFIG_SEP_2G_MAC_FROM_BR0
+#define WL2G_PSR_MSSID_OFFSET 1
+#else
+#define WL2G_PSR_MSSID_OFFSET 0
+#endif
 					if (subunit == 1){
 						/* wlx and wlx.1 use same MAC */
 						if (dpsta_mode()){
@@ -7445,19 +8950,20 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 							/* virtual address for non-dpsta mode */
 							*(macp+5) = vif_mac0;
 							if (max_wl_cap_mbss == 8){
-								*(macp+0) = (mac_binary[5] & 0xF8) + ((mac_binary[5] + subunit + 1) & 0x07);
+								*(macp+0) = (mac_binary[5] & 0xF8) + ((mac_binary[5] + subunit + WL2G_PSR_MSSID_OFFSET) & 0x07);
 							} else{ /* 16 */
-								*(macp+0) = (mac_binary[5] & 0xF0) + ((mac_binary[5] + subunit + 1) & 0x0F);
+								*(macp+0) = (mac_binary[5] & 0xF0) + ((mac_binary[5] + subunit + WL2G_PSR_MSSID_OFFSET) & 0x0F);
 							}
 						}
 					} else if (subunit > 1) {
 						/* all 2.4G MAC increase 1, including virtual MAC address */
 						*(macp+5) = vif_mac0;
 						if (max_wl_cap_mbss == 8){
-							*(macp+0) = (mac_binary[5] & 0xF8) + ((mac_binary[5] + subunit + 1) & 0x07);
+							*(macp+0) = (mac_binary[5] & 0xF8) + ((mac_binary[5] + subunit + WL2G_PSR_MSSID_OFFSET) & 0x07);
 						} else{
-							*(macp+0) = (mac_binary[5] & 0xF0) + ((mac_binary[5] + subunit + 1) & 0x0F);
+							*(macp+0) = (mac_binary[5] & 0xF0) + ((mac_binary[5] + subunit + WL2G_PSR_MSSID_OFFSET) & 0x0F);
 						}
+#undef WL2G_PSR_MSSID_OFFSET
 #if !defined(RTCONFIG_MULTILAN_CFG)
 						if (subunit == max_wl_cap_mbss - 1){
 							/* There is only max_wl_cap_mbss MAC addresses for 2.4G, wl0.< max_wl_cap_mbss -1> should be 00:00:00:00:00:00 */
@@ -7547,11 +9053,16 @@ reset_psr_hwaddr()
 		case MODEL_GTBE19000:
 		case MODEL_GTBE19000AI:
 		case MODEL_GTBE96_AI:
-		
+		case MODEL_GTBN98_PRO:
+		case MODEL_GTBN96X:
+		case MODEL_GTBN98:
+		case MODEL_GTBN96:
 			unit = WL_2G_BAND;
 			break;
 
 		case MODEL_BT10:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 			unit = WL_2G_BAND;
 			break;
 		case MODEL_BQ16:
@@ -7587,6 +9098,77 @@ reset_psr_hwaddr()
 		nvram_set(macaddr_name, macaddr_str);
 	}
 }
+
+#ifdef RTCONFIG_SEP_2G_MAC_FROM_BR0
+/* In case the 2.4G primary interface's real MAC collides with br0's
+ * (et0macaddr) MAC, bump the 2.4G primary MAC by 1 so they never
+ * collide. Must run before reset_mssid_hwaddr()/wl driver bring-up
+ * consumes the underlying "%d:macaddr" envram entry, so both that
+ * entry and its wl<unit>_hwaddr nvram mirror are updated in lock-step.
+ */
+void
+reset_2g_hwaddr_conflict_with_br0()
+{
+	char tmp[100], prefix[] = "wlXXXXXXX_";
+	char *br0_mac, *wl2g_mac;
+	unsigned char mac_binary[6];
+	unsigned long long macvalue;
+	unsigned char *macp;
+	char macaddr_str[18];
+#ifdef ENVRAM_2G_DEVPATH
+	char envram_name[32];
+#endif
+
+	snprintf(prefix, sizeof(prefix), "wl%d_", WL_2G_BAND);
+
+#ifdef ENVRAM_2G_DEVPATH
+	snprintf(envram_name, sizeof(envram_name), "%d:macaddr", ENVRAM_2G_DEVPATH);
+	wl2g_mac = nvram_safe_get(envram_name);
+	if (!*wl2g_mac)
+		wl2g_mac = nvram_safe_get(strcat_r(prefix, "hwaddr", tmp));
+#else
+	wl2g_mac = nvram_safe_get(strcat_r(prefix, "hwaddr", tmp));
+#endif
+	/* NOTE: don't use nvram "lan_hwaddr" here - on first boot it is only
+	 * populated by start_lan() (br0 bring-up), which runs AFTER load_wl()
+	 * has already loaded the wl driver with the (possibly colliding) 2.4G
+	 * MAC. et0macaddr, however, is already available this early (set in
+	 * init_syspara(), long before wl_defaults()/load_wl()), and br0's MAC
+	 * is always derived from et0macaddr, so compare against it directly. */
+	br0_mac = nvram_safe_get("et0macaddr");
+	if (!*br0_mac)
+		br0_mac = cfe_nvram_safe_get("et0macaddr");
+
+	if (!*wl2g_mac || !*br0_mac)
+		return;
+
+	/* 2.4G primary MAC and br0 MAC must never be identical, no matter the mode */
+	if (strcasecmp(wl2g_mac, br0_mac))
+		return;
+
+	memset(mac_binary, 0x0, sizeof(mac_binary));
+	ether_atoe(wl2g_mac, mac_binary);
+	sprintf(macaddr_str, "%02X%02X%02X%02X%02X%02X",
+			mac_binary[0], mac_binary[1], mac_binary[2],
+			mac_binary[3], mac_binary[4], mac_binary[5]);
+	macvalue = strtoll(macaddr_str, (char **) NULL, 16);
+	macvalue++;
+
+	macp = (unsigned char*) &macvalue;
+	memset(macaddr_str, 0, sizeof(macaddr_str));
+	sprintf(macaddr_str, "%02X:%02X:%02X:%02X:%02X:%02X",
+			*(macp+5), *(macp+4), *(macp+3), *(macp+2), *(macp+1), *(macp+0));
+
+#ifdef ENVRAM_2G_DEVPATH
+	/* keep the underlying envram entry in sync so every later reader
+	 * (reset_mssid_hwaddr(), wl driver bring-up, ...) sees the fixed value */
+	nvram_set(envram_name, macaddr_str);
+#endif
+	nvram_set(strcat_r(prefix, "hwaddr", tmp), macaddr_str);
+	_dprintf("%s: 2.4G primary MAC collides with br0 (%s), bump to %s\n",
+			__func__, br0_mac, macaddr_str);
+}
+#endif	/* RTCONFIG_SEP_2G_MAC_FROM_BR0 */
 #endif
 
 #ifdef RTCONFIG_DHDAP
@@ -7601,7 +9183,7 @@ void load_wl()
 #if defined(RTCONFIG_BCM7) || defined(RTCONFIG_BCM_7114) || defined(HND_ROUTER)
 	char dconpoll_str[20] = "";
 #endif
-#if defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(RTBE88U) || defined(RTBE96U) || defined(GTBE96) || defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE86U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(RTCONFIG_HND_ROUTER_BE_4916)
+#if defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(RTBE88U) || defined(RTBE96U) || defined(GTBE96) || defined(GTBE98) || defined(GTBE98_PRO) || defined(RTBE86U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(RTCONFIG_HND_ROUTER_BE_4916)
 	char dhd_iface_name_str[60] = "iface_name=wl";
 #else
 	char dhd_iface_name_str[20] = "";
@@ -7697,7 +9279,7 @@ _dprintf("load_wl(): starting...\n");
 	nvram_set("3:avsmargins", "680,300"); // 2.4G
 	nvram_set("4:avsmargins", "680,300"); // 5G
 #endif
-#if defined(BT10) || defined(GT10) || defined(RTAX9000) || defined(RTBE95U) || defined(RTBE86U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(BT10) || defined(GT10) || defined(RTAX9000) || defined(RTBE95U) || defined(RTBE86U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	snprintf(modules, sizeof(modules), "dhd wl");
 #endif
 	foreach(module, modules, next) {
@@ -8294,6 +9876,8 @@ void init_syspara(void)
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -8351,7 +9935,12 @@ void init_syspara(void)
 		case MODEL_GTBE19000AI:
 		case MODEL_GSBE18000:
 		case MODEL_GT7:
+		case MODEL_GS7_PRO_MAX:
 		case MODEL_GTBE96_AI:
+		case MODEL_GTBN98_PRO:
+		case MODEL_GTBN96X:
+		case MODEL_GTBN98:
+		case MODEL_GTBN96:
 			if (!nvram_get("lan_hwaddr"))
 				nvram_set("lan_hwaddr", cfe_nvram_safe_get("et0macaddr"));
 			break;
@@ -8521,7 +10110,7 @@ void wl_thread_affinity_update(void)
 	if ((fp = fopen("/proc/interrupts", "r")) != NULL) {
 		while (fgets(buf, sizeof(buf), fp) != NULL) {
 			if (strstr(buf, WL_IF_PREFIX_2) != NULL
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(BCM6750) || defined(BCM63178)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(BCM6750) || defined(BCM63178)
 				|| strstr(buf, "dhdpcie") != NULL
 #endif
 			) {
@@ -8631,11 +10220,57 @@ void wlaffinity(void)
 
 #endif /* BCA_HNDROUTER */
 
+#if defined(WIFI7_SDK_20250506) || defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+int get_xhci_irq_number(void)
+{
+	FILE *fp;
+	char interrupt_line[512] = {0};
+	int xhci_hcd_irq = -1, tmp_irq = -1;
+	const char *target_str = "xhci-hcd:usb1";
+
+	fp = fopen("/proc/interrupts", "r");
+	if (!fp) {
+		fprintf(stderr, "Failed to open /proc/interrupts: %s\n", strerror(errno));
+		return -1;
+	}
+
+	xhci_hcd_irq = -1;
+	while (fgets(interrupt_line, sizeof(interrupt_line), fp)) {
+		/* 32:          0          0          0          0     GIC-0 103 Level     xhci-hcd:usb1 */
+		/* find xhci-hcd:usb1 irq=32 */
+		if (strstr(interrupt_line, target_str) != NULL) {
+			if (sscanf(interrupt_line, " %d:", &tmp_irq) == 1) {
+				xhci_hcd_irq = tmp_irq;
+				fprintf(stderr, "[%s][%d] xhci_hcd_irq:[%d]\n", __func__, __LINE__, xhci_hcd_irq);
+			}
+			break;
+		}
+	}
+
+	if (ferror(fp)) {
+		fprintf(stderr, "Error while reading /proc/interrupts\n");
+		fclose(fp);
+		return -1;
+	}
+
+	fclose(fp);
+
+	if (xhci_hcd_irq == -1) {
+		fprintf(stderr, "%s not found in /proc/interrupts\n", target_str);
+		return -1;
+	}
+	return xhci_hcd_irq;
+}
+#endif
+
 #ifdef HND_ROUTER
 void tweak_usb_affinity(int enable)
 {
 	char smp[32], val_on[4], val_off[4];
+#if !defined(WIFI7_SDK_20250506) && !defined(WIFI8_SDK_20251126) && !defined(WIFI8_SDK_20260204) && !defined(WIFI8_SDK_20260402) && !defined(WIFI8_SDK_20260601) && !defined(WIFI8_SDK_20260804)
 	int *ptr;
+#endif
+
 #if defined(RTCONFIG_HND_ROUTER_AX_6710)
 	int usb_irqs[] = {25, 26, 27, -1};	// RT-AX86U, RT-AX86S, RT-AX68U. RT-AC68U_V4
 #elif defined(BCM6755)
@@ -8652,12 +10287,16 @@ void tweak_usb_affinity(int enable)
 	int usb_irqs[] = {58, -1};		// BCM4912
 #elif defined(BCM6855)
 	int usb_irqs[] = {34, 35, 36, -1};	// BCM6753
+#elif defined(RTCONFIG_HND_ROUTER_BE_4916)
+#if defined(WIFI7_SDK_20250506) || defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+	int xhci_hcd_irq = -1;
 #elif defined(BCM6813)
 	int usb_irqs[] = {16, -1};		// BCM4916
-#elif defined(BCM6766)
-	int usb_irqs[] = {24, -1};		// BCM6766
+#elif defined(BCM6766) || defined(BCM6764)
+	int usb_irqs[] = {24, -1};		// BCM6764, BCM6766
 #elif defined(BCM6765)
-	int usb_irqs[] = {10, -1};		// BCM6764, BCM6764L
+	int usb_irqs[] = {10, -1};		// BCM6764L
+#endif	/* WIFI7_SDK_20250506 || WIFI8_SDK_20251126 || WIFI8_SDK_20260204 || WIFI8_SDK_20260402 || WIFI8_SDK_20260601 || WIFI8_SDK_20260804 */
 #else
 	int usb_irqs[] = {28, 29, 30, -1};	// BCM4906, BCM4908. BCM4906_504 ?
 #endif
@@ -8673,9 +10312,12 @@ void tweak_usb_affinity(int enable)
 	snprintf(val_on, sizeof(val_on), "%x", on);
 
 	char buf[8];
-	if (f_read_string("/proc/irq/default_smp_affinity", buf, sizeof(buf)) > 0)
+	if (f_read_string("/proc/irq/default_smp_affinity", buf, sizeof(buf)) > 0){
+#if defined(WIFI7_SDK_20250506) || defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+		buf[strcspn(buf, "\n")] = '\0';
+#endif
 		snprintf(val_off, sizeof(val_off), "%s", buf);
-	else {
+	}else {
 		off = 0;
 		for (i = 0; i < cpu_num; i++)
 			off |= (1 << i);
@@ -8683,6 +10325,14 @@ void tweak_usb_affinity(int enable)
 	}
 
 #if !defined(BCM6750) && !defined(BCM6755) && !defined(BCM6756) && !defined(BCM6855)
+#if defined(WIFI7_SDK_20250506) || defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+	xhci_hcd_irq = get_xhci_irq_number();
+	if(xhci_hcd_irq != -1){
+		snprintf(smp, sizeof(smp), "/proc/irq/%d/smp_affinity", xhci_hcd_irq);
+		f_write_string(smp, enable ? val_on : val_off, 0, 0);
+		_dprintf("[%s][%d] [%s][%d][%s][%s]\n", __func__, __LINE__, smp, enable, val_on, val_off);
+	}
+#else
 	ptr = usb_irqs;
 	while(*ptr != -1){
 		snprintf(smp, sizeof(smp), "/proc/irq/%d/smp_affinity", *ptr);
@@ -8691,6 +10341,7 @@ void tweak_usb_affinity(int enable)
 		++ptr;
 	}
 #endif
+#endif	/* WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804 */
 }
 
 void tweak_process_affinity(pid_t pid, unsigned int cpumask)
@@ -8816,6 +10467,13 @@ void init_others(void)
 	system("sw 0xff8031a0 0x0000");
 	system("sw 0xff80301c 0x01000000");
 #endif
+#if defined(BN12) || defined(BN12X)
+	/* set parallel led register */
+	system("sw 0xff803018 0x003C01BC");
+	/* disable GPIO 47 (LED21) */
+	system("sw 0xff8031a0 0x0000");
+	system("sw 0xff80301c 0x00200000");
+#endif
 #if defined(BT10)
 	/* set parallel led register */
 	// system("sw 0xff803018 0x01280010");
@@ -8828,7 +10486,7 @@ void init_others(void)
 	usleep(25*1000);
 	f_write_string("/sys/class/leds/led_gpio_3/brightness", "0", 0, 0);
 #endif
-#if defined(RTBE92U) || defined(RTBE95U) || defined(RTBE58U_PRO)
+#if (defined(BCM4916) || defined(BC6765)) && (defined(WIFI7_SDK_20231126) || defined(WIFI7_SDK_20250506))
 	if (!nvram_get_int("bcmspu_reqd"))
 	eval("rmmod", "bcmspu");
 #endif
@@ -9002,10 +10660,101 @@ void init_others_post(void)
 	system("fapi-GSW-PceRuleDisable pattern.nIndex=13");
 
 	/* Set Serdes0 to XFI mode to workaround possible no Tx issue */
-#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
 	system("fapi-GSW-Sfp-Set nPortId=0 nOption=0 nMode=1 nSpeed=2");
 	system("fapi-GSW-Sfp-Set nPortId=1 nOption=0 nMode=1 nSpeed=2");
+}
+
+void reset_mxl_switch(void)
+{
+	const char *dw_dir1[] =	{ "dw", "0xff800500", NULL };
+	const char *dw_dir2[] =	{ "dw", "0xff800504", NULL };
+	char *sw_dir1[] =	{ "sw", "0xff800500", NULL, NULL };
+	char *sw_dir2[] =	{ "sw", "0xff800504", NULL, NULL };
+	const char *dw_data1[] ={ "dw", "0xff800520", NULL };
+	const char *dw_data2[] ={ "dw", "0xff800524", NULL };
+	char *sw_data1[] ={ "sw", "0xff800520", NULL, NULL};
+	char *sw_data2[] ={ "sw", "0xff800524", NULL, NULL};
+	char *dw_dir;
+	char **sw_dir;
+	char **dw_data;
+	char **sw_data;
+	unsigned long ret_dir;
+	unsigned long ret_data;
+#if defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
+	int gpio = 28;
+#else
+	int gpio = 27;
 #endif
+	char tmpstr[16];
+
+	if (gpio > 31) {
+		dw_dir = dw_dir2;
+		dw_data = dw_data2;
+		sw_dir = sw_dir2;
+		sw_data = sw_data2;
+	} else {
+		dw_dir = dw_dir1;
+		dw_data = dw_data1;
+		sw_dir = sw_dir1;
+		sw_data = sw_data1;
+	}
+
+	ret_dir = _memaccess(2, dw_dir);
+	if (gpio > 31)
+		ret_dir |= (1 << (gpio - 32));
+	else
+		ret_dir |= (1 << (gpio));
+	snprintf(tmpstr, sizeof(tmpstr), "0x%x", ret_dir);
+	sw_dir[2] = tmpstr;
+	dbg2("%s %s %s\n", sw_dir[0], sw_dir[1], sw_dir[2]);
+	_memaccess(3, sw_dir);
+
+	ret_data = _memaccess(2, dw_data);
+	// active low
+	if (gpio > 31)
+		ret_data &= ~(1 << (gpio - 32));
+	else
+		ret_data &= ~(1 << (gpio));
+	snprintf(tmpstr, sizeof(tmpstr), "0x%x", ret_data);
+	sw_data[2] = tmpstr;
+	dbg2("%s %s %s\n", sw_data[0], sw_data[1], sw_data[2]);
+	_memaccess(3, sw_data);
+
+	usleep(40*1000);
+
+	ret_data = _memaccess(2, dw_data);
+	// reverse
+	if (gpio > 31)
+		ret_data |= (1 << (gpio - 32));
+	else
+		ret_data |= (1 << (gpio));
+	snprintf(tmpstr, sizeof(tmpstr), "0x%x", ret_data);
+	sw_data[2] = tmpstr;
+	dbg2("%s %s %s\n", sw_data[0], sw_data[1], sw_data[2]);
+	_memaccess(3, sw_data);
+}
+
+void init_switch_mxl(void)
+{
+	eval("mknod", "/dev/mxlswitch", "c", "207", "0");
+#if 0
+#if defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
+	f_write_string("/sys/class/leds/led_gpio_28/brightness", "255", 0, 0);
+#else
+	f_write_string("/sys/class/leds/led_gpio_27/brightness", "255", 0, 0);
+#endif
+	usleep(40*1000);
+#if defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
+	f_write_string("/sys/class/leds/led_gpio_28/brightness", "0", 0, 0);
+#else
+	f_write_string("/sys/class/leds/led_gpio_27/brightness", "0", 0, 0);
+#endif
+#else
+	reset_mxl_switch();
+#endif
+	eval("insmod", "mxl");
+	sleep(3);
+	mxlswitch_LanPort_linkDown();
 }
 #endif
 
@@ -9145,9 +10894,12 @@ void adjust_txbf_bfe_cap(int unit, char *orig_txbf_bfe_cap)
 #if defined(RTAX95Q) || defined(XT8PRO) || defined(XT12)
 	/* wl2 */
 	int band_to_config[] = {2};
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12)
 	/* wl0 */
 	int band_to_config[] = {WLIF_6G};
+#elif defined(BN12X)
+	/* wl0 */
+	int band_to_config[] = {WLIF_5G2};
 #elif defined(BT12)
 	/* wl0, wl1, wl2 */
 	int band_to_config[] = {0, 1, 2};
@@ -9163,7 +10915,7 @@ void adjust_txbf_bfe_cap(int unit, char *orig_txbf_bfe_cap)
 #elif defined(RTBE95U)
 	/* wl0 */
 	int band_to_config[] = {0};
-#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	/* wl0 */
 	int band_to_config[] = {0};
 #else
@@ -9197,6 +10949,41 @@ void adjust_txbf_bfe_cap(int unit, char *orig_txbf_bfe_cap)
 			}
 		}
 	}
+}
+
+/* Rewrite a legacy AKM found on a 6G profile: open becomes owe, anything
+ * else becomes sae. Shared by the wl<unit>[.<subunit>]_ AP profiles
+ * (auth_mode_x) and the wlc<M>_ uplink profile (auth_mode) that feeds them
+ * through the wlcsuffix copy loop.
+ */
+static void wl_fixup_6g_auth(const char *pfx, const char *auth_var, int set_mfp)
+{
+	char tmp[128], cur[32];
+	const char *newval = NULL;
+
+	snprintf(cur, sizeof(cur), "%s", nvram_safe_get(strcat_r(pfx, auth_var, tmp)));
+	if (!strcmp(cur, "open"))
+		newval = "owe";
+	else if (strlen(cur) > 0 &&
+		strcmp(cur, "sae") &&
+#ifdef RTCONFIG_WPA3_ENTERPRISE
+		strcmp(cur, "wpa3") &&
+		strcmp(cur, "suite-b") &&
+#endif
+#ifdef RTCONFIG_WPA3_COMP_MODE
+		strcmp(cur, "saecomp") &&
+#endif
+		strcmp(cur, "owe"))
+		newval = "sae";
+
+	if (!newval)
+		return;
+
+	nvram_set(strcat_r(pfx, auth_var, tmp), newval);
+	nvram_set(strcat_r(pfx, "crypto", tmp), "aes");
+	if (set_mfp && !strcmp(newval, "owe"))
+		nvram_set(strcat_r(pfx, "mfp", tmp), "2");
+	_dprintf("%s: 6G auth fixup, %s%s [%s] -> [%s]\n", __func__, pfx, auth_var, cur, newval);
 }
 
 void generate_wl_para(char *ifname, int unit, int subunit)
@@ -9236,6 +11023,18 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 	char buf[8];
 	int bss_opmode_cap_reqd = 0;
 #endif
+
+#if defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+#if defined(RTCONFIG_HND_ROUTER_AX)
+	int cap_11ax = wl_cap_by_ifname(ifname, "11ax");
+	int ax_en = 0;
+#endif
+	int cap_11be = wl_cap_by_ifname(ifname, "11be");
+	int eht_feats = 0;
+#if defined(RTCONFIG_BW320M)
+	int cap_320m = wl_cap_by_ifname(ifname, "320");
+#endif
+#else	/* not WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804 */
 #if defined(RTCONFIG_HND_ROUTER_AX)
 	int cap_11ax = wl_cap(unit, "11ax");
 	int ax_en = 0;
@@ -9245,25 +11044,29 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 #if defined(RTCONFIG_BW320M)
 	int cap_320m = wl_cap(unit, "320");
 #endif
+#endif
+	int cap_11bn = wl_cap(unit, "11bn");
 
 #ifdef GTAXE16000
 	int wlc_idx_align[4] = {1, 2, 3, 0}; // wl0(wlc1), w1(wlc2), wl2(wlc3), wl3(wlc0);
-#elif defined(GTBE98) || defined(BQ16) || defined(BQ16_PRO)
+#elif defined(GTBE98) || defined(BQ16) || defined(BQ16_PRO) || defined(GTBN98)
 	int wlc_idx_align[4] = {1, 2, 3, 0}; // wl0(wlc1), w1(wlc2), wl2(wlc3), wl3(wlc0);
-#elif defined(GTBE98_PRO)
+#elif defined(GTBE98_PRO) || defined(GTBN98_PRO)
 	int wlc_idx_align[4] = {1, 2, 3, 0}; // wl0(wlc1), w1(wlc2), wl2(wlc3), wl3(wlc0);
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12)
 	int wlc_idx_align[3] = {WLIF_2G, WLIF_5G1, WLIF_6G};    // wl0(wlc2), wl1(wlc1), wl2(wlc0);
+#elif defined(BN12X)
+	int wlc_idx_align[3] = {WLIF_2G, WLIF_5G1, WLIF_5G2};    // wl0(wlc2), wl1(wlc1), wl2(wlc0);
 #elif defined(GT10) || defined(RTAX9000)
 	int wlc_idx_align[3] = {1, 2, 0};    // wl0(wlc1), wl1(wlc2), wl2(wlc0);
 #elif defined(RTBE95U)
 	int wlc_idx_align[3] = {1, 2, 0};    // wl0(wlc1), wl1(wlc2), wl2(wlc0);
-#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	int wlc_idx_align[3] = {2, 1, 0};    // wl0(wlc1), wl1(wlc2), wl2(wlc0);
 #endif
 	char *p;
 
-	_dprintf("%s, [%s: unit:%d, subunit:%d], cap_11be=%d\n", __func__, ifname, unit, subunit, cap_11be);
+	_dprintf("%s, [%s: unit:%d, subunit:%d], cap_11be=%d cap_11bn=%d\n", __func__, ifname, unit, subunit, cap_11be, cap_11bn);
 
 	if (subunit == -1)
 	{
@@ -9280,20 +11083,34 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 #if defined(RTCONFIG_WIFI6E) || defined(RTCONFIG_WIFI7)
 		if (nvram_get_int(strcat_r(prefix, "nband", tmp)) == 4) { // 6G band
 			nvram_set(strcat_r(prefix, "wps_mode", tmp), "disabled");
-			if (!strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "open")) {
-				nvram_set(strcat_r(prefix, "auth_mode_x", tmp), "owe");
-				nvram_set(strcat_r(prefix, "crypto", tmp), "aes");
-				nvram_set(strcat_r(prefix, "mfp", tmp), "2");
-			}
-			else if(strlen(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp))) > 0 &&
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "sae") &&
-#ifdef RTCONFIG_WPA3_ENTERPRISE
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "wpa3") &&
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "suite-b") &&
+			wl_fixup_6g_auth(prefix, "auth_mode_x", 1);
+			/* The wlcsuffix copy loop below feeds wl<unit>_ from the matching
+			 * wlc uplink profile, so sanitizing wl<unit>_ alone is not enough:
+			 * a legacy credential left in the wlc profile gets copied back over
+			 * it. Sanitize the source as well. Index mapping mirrors the copy
+			 * loop below.
+			 */
+			{
+				char wlc_pfx[16];
+
+#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(BT10) || defined(GT10) || defined(RTAX9000) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(RTBE95U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBN98_PRO) || defined(GTBN98)
+				snprintf(wlc_pfx, sizeof(wlc_pfx), "wlc%d_", wlc_idx_align[unit]);
+#else
+				snprintf(wlc_pfx, sizeof(wlc_pfx), "wlc%d_", unit);
 #endif
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "owe")) {
-				nvram_set(strcat_r(prefix, "auth_mode_x", tmp), "sae");
-				nvram_set(strcat_r(prefix, "crypto", tmp), "aes");
+				wl_fixup_6g_auth(wlc_pfx, "auth_mode", 0);
+#if defined(RTCONFIG_WIFI_MODE)
+				{
+					char wlc_old[32];
+
+					snprintf(wlc_old, sizeof(wlc_old), "%s", nvram_safe_get(strcat_r(wlc_pfx, "wifi_mode", tmp)));
+					if (strcmp(wlc_old, "bn") && strcmp(wlc_old, "be")) {
+						nvram_set(strcat_r(wlc_pfx, "wifi_mode", tmp), cap_11bn ? "bn" : cap_11be ? "be" : "ax");
+						_dprintf("%s: 6G wifi_mode fixup, %swifi_mode [%s] -> [%s]\n", __func__, wlc_pfx, wlc_old,
+							cap_11bn ? "bn" : cap_11be ? "be" : "ax");
+					}
+				}
+#endif
 			}
 		}
 		else {	// for 2.4G & 5G band, enable oob discovery
@@ -9318,12 +11135,21 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 #endif
 		nvram_set(strcat_r(p, "wps_mode", tmp), (nvram_match("wps_enable", "1") && (is_ap(unit)
 #ifdef RTCONFIG_PROXYSTA
-			|| (((unit == WL_2G_BAND) || unit == nvram_get_int("wps_band_x")) && (is_dpsr(unit)
+			|| (!nvram_get_int("x_Setting") &&
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+			(nvram_get_int(strcat_r(prefix, "nband", tmp)) != 4)
+#if (defined(RTCONFIG_HAS_5G_2) && !defined(RTCONFIG_WIFI6E)) || (defined(RTCONFIG_QUADBAND) && !defined(RTCONFIG_HAS_6G_2))
+			&& (unit != WL_5G_BAND)
+#endif
+#else
+			((unit == WL_2G_BAND) || unit == nvram_get_int("wps_band_x"))
+#endif
+			&& (is_dpsr(unit)
 #ifdef RTCONFIG_DPSTA
 				|| is_dpsta(unit)
 #endif
 #ifdef RTCONFIG_AMAS
-				|| (is_router_mode() && !nvram_get_int("x_Setting") && nvram_get_int("amesh_wps_enr"))
+				|| (is_router_mode() && nvram_get_int("amesh_wps_enr"))
 #endif
 			))
 #endif
@@ -9387,6 +11213,9 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 					nvram_set_int(strcat_r(prefix, "ofdma", tmp), cap_11ax ? 3 : 0);
 #ifdef RTCONFIG_WIFI7
 					nvram_set_int(strcat_r(prefix, "11be", tmp), cap_11be ? 1 : 0);
+#endif
+#if defined(RTCONFIG_WIFI_MODE)
+					nvram_set(strcat_r(prefix, "wifi_mode", tmp), cap_11bn ? "bn" : cap_11be ? "be" : "ax");
 #endif
 				}
 #endif
@@ -9474,21 +11303,7 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 		snprintf(prefix2, sizeof(prefix2), "wl%d_", unit);
 #if defined(RTCONFIG_WIFI6E) || defined(RTCONFIG_WIFI7)
 		if (nvram_get_int(strcat_r(prefix2, "nband", tmp)) == 4) { // 6G band
-			if (!strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "open")) {
-				nvram_set(strcat_r(prefix, "auth_mode_x", tmp), "owe");
-				nvram_set(strcat_r(prefix, "crypto", tmp), "aes");
-				nvram_set(strcat_r(prefix, "mfp", tmp), "2");
-			}
-			else if(strlen(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp))) > 0 &&
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "sae") &&
-#ifdef RTCONFIG_WPA3_ENTERPRISE
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "wpa3") &&
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "suite-b") &&
-#endif
-				strcmp(nvram_safe_get(strcat_r(prefix, "auth_mode_x", tmp)), "owe")) {
-				nvram_set(strcat_r(prefix, "auth_mode_x", tmp), "sae");
-				nvram_set(strcat_r(prefix, "crypto", tmp), "aes");
-			}
+			wl_fixup_6g_auth(prefix, "auth_mode_x", 1);
 		}
 #endif
 
@@ -9506,7 +11321,15 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 				nvram_set(strcat_r(prefix, "bss_enabled", tmp), "1");
 				}
 #ifdef RTCONFIG_AMAS
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+				if (nvram_get_int(strcat_r(prefix2, "nband", tmp)) != 4
+#if (defined(RTCONFIG_HAS_5G_2) && !defined(RTCONFIG_WIFI6E)) || (defined(RTCONFIG_QUADBAND) && !defined(RTCONFIG_HAS_6G_2))
+					&& (unit != WL_5G_BAND)
+#endif
+				)
+#else
 				if ((unit == WL_2G_BAND) && nvram_match("re_mode", "1") && nvram_match("wps_enable", "1"))
+#endif
 					nvram_set(strcat_r(prefix, "wps_mode", tmp), "enabled");
 #endif
 			}
@@ -9579,7 +11402,7 @@ void generate_wl_para(char *ifname, int unit, int subunit)
 	if (is_psta(unit) || is_psr(unit)) {
 #if defined(RTCONFIG_AMAS)
 		if ((dpsta_mode() || dpsr_mode()) && nvram_get_int("re_mode") == 1)
-#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(BT10) || defined(GT10) || defined(RTAX9000) || defined(BQ16) || defined(BQ16_PRO) || defined(RTBE95U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(BT10) || defined(GT10) || defined(RTAX9000) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(RTBE95U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBN98_PRO) || defined(GTBN98)
 			snprintf(prefix2, sizeof(prefix2), "wlc%d_", wlc_idx_align[unit]);
 #else
 			snprintf(prefix2, sizeof(prefix2), "wlc%d_", unit);
@@ -10801,6 +12624,17 @@ set_wan_tag(char *interface) {
 	int br_idx;
 #endif
 
+#ifdef IPVLAN3
+	if (!nvram_match("no_ipvlan", "1")) {
+#ifdef HND_ROUTER
+		char wan0_if[IFNAMSIZ];
+		get_wan0_ifname_phymap(wan0_if, sizeof(wan0_if));
+		logmessage("ipvlan", "%s(%s): go apply iptv profile; nv_wan is %s\n", __func__, interface, wan0_if);
+#endif
+		return apply_iptv_profile();
+	}
+#endif
+
 	model = get_model();
 	wan_vid = nvram_get_int("switch_wan0tagid") & 0x0fff;
 	iptv_vid = nvram_get_int("switch_wan1tagid") & 0x0fff;
@@ -11820,6 +13654,11 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 				/* eth0 eth1 eth2 eth3 eth4						  */
 				/* WAN  L1   L2   L3 L4						  */
 
+	case MODEL_BN12:
+	case MODEL_BN12X:
+				/* eth0 eth1 eth2 eth3 eth4						  */
+				/* WAN  L1   L2   L3 L4						  */
+
 	case MODEL_RTAX56_XD4:
 	case MODEL_XD4PRO:
 	case MODEL_CTAX56_XD4:
@@ -11887,6 +13726,12 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 	case MODEL_RTBE58_GO:
 				/* eth1 eth0 */
 				/* WAN  L1   */
+	case MODEL_GTBN98_PRO:
+	case MODEL_GTBN96X:
+	case MODEL_GTBN98:
+	case MODEL_GTBN96:
+				/* eth0 eth1 eth2 eth3 eth4 eth5 eth6 */
+				/* WAN  L1   L2   L3   L4   L5   L6   */
 		/* GT-AC5300 pairing ports: L1 & L2 and L5 & L6 */
 		if (model == MODEL_GTAC5300) {
 			if (nvram_match("iptv_port_settings", "12")) {
@@ -12006,6 +13851,17 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 		}
 		/* Spefici net devices order for BQ16_PRO */
 		else if (model == MODEL_BQ16_PRO) {
+			sprintf(ethPort1, "eth4");
+			sprintf(ethPort2, "eth3");
+			sprintf(ethPort3, "eth2");
+			sprintf(ethPort4, "eth1");
+			sprintf(vlanDev1, "eth4.v0");
+			sprintf(vlanDev2, "eth3.v0");
+			sprintf(vlanDev3, "eth2.v0");
+			sprintf(vlanDev4, "eth1.v0");
+		}
+		/* Spefici net devices order for BN12, BN12X */
+		else if (model == MODEL_BN12 || model == MODEL_BN12X) {
 			sprintf(ethPort1, "eth4");
 			sprintf(ethPort2, "eth3");
 			sprintf(ethPort3, "eth2");
@@ -12233,6 +14089,19 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 			sprintf(vlanDev3, "eth2.v0");
 			sprintf(vlanDev4, "eth1.v0");
 		}
+		/* Specific net devices order for GT-BN98 PRO / GT-BN96X / GT-BN98 / GT-BN96
+		 * LANx <-> ethx map (from broadcom.c): L1=eth1, L2=eth2, L3=eth3, L4=eth4
+		 * Convention: ethPort1=LAN4, ethPort2=LAN3, ethPort3=LAN2, ethPort4=LAN1 */
+		else if (model == MODEL_GTBN98_PRO || model == MODEL_GTBN96X || model == MODEL_GTBN98 || model == MODEL_GTBN96) {
+			sprintf(ethPort1, "eth4");	/* LAN4 */
+			sprintf(ethPort2, "eth3");	/* LAN3 */
+			sprintf(ethPort3, "eth2");	/* LAN2 */
+			sprintf(ethPort4, "eth1");	/* LAN1 */
+			sprintf(vlanDev1, "eth4.v0");
+			sprintf(vlanDev2, "eth3.v0");
+			sprintf(vlanDev3, "eth2.v0");
+			sprintf(vlanDev4, "eth1.v0");
+		}
 
 #ifdef RTCONFIG_MULTISERVICE_WAN
 		if (switch_stb && nvram_match("switch_wantag", "none") && !wan_vid && !iptv_vid && !voip_vid) {
@@ -12278,6 +14147,456 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 		sprintf(wanVlanDev, "%s.v0", wan_if_eth());
 
 		_dprintf("%s:: wan_if=%s, wanVlanDev=%s\n", __func__, wan_if, wanVlanDev);
+
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+		/* GT-BN series (wifi8): vlanctl not available, use ip link + brctl */
+		if ((!nvram_match("switch_wantag", "") && (wan_vid || switch_stb > 0))
+		 && !nvram_match("switch_wantag", "hinet_mesh")
+		) {
+			sprintf(port_id, "%d", wan_vid);
+			if (nvram_match("switch_wantag", "movistar") ||
+			    (switch_stb == 0 && wan_vid)) {
+				/* WAN-only VLAN, no STB bridge: use ip link VLAN sub-interface.
+				 * Includes google_fiber: a single tagged WAN needs no bridge.
+				 * movistar: use "vlanX" naming to match the non-GT-BN vconfig path. */
+				if (nvram_match("switch_wantag", "movistar"))
+					snprintf(wanVlanDev, sizeof(wanVlanDev), "vlan%d", wan_vid);
+				eval("ip", "link", "set", wan_if, "up");
+				eval("ip", "link", "add", "link", wan_if, "name", wanVlanDev,
+				     "type", "vlan", "id", port_id);
+				eval("ifconfig", wanVlanDev, "allmulti", "up");
+				if (!nvram_match("switch_wan0prio", "0")) {
+					char prio_map[16];
+					snprintf(prio_map, sizeof(prio_map), "0:%s", nvram_get("switch_wan0prio"));
+					eval("ip", "link", "set", "dev", wanVlanDev, "type", "vlan",
+					     "egress-qos-map", prio_map);
+				}
+				set_wan_phy("");
+				add_wan_phy(wanVlanDev);
+				nvram_set("wan0_ifname", wanVlanDev);
+				nvram_set("wan0_gw_ifname", wanVlanDev);
+				nvram_set("switch_wantag_ifname", wanVlanDev);
+			} else {
+				/* IPTV bridge: create br101 and add WAN + LAN STB port(s) */
+				sprintf(br_dev, "br%d", IPTV_BR_INDEX);
+				if ((!wan_vid || nvram_match("switch_wantag", "none")) && switch_stb > 0) {
+					/* Untagged bridge: use WAN interface directly (no VLAN sub-interface) */
+					snprintf(wanVlanDev, sizeof(wanVlanDev), "%s", wan_if);
+				} else {
+					/* Tagged WAN: create ip link VLAN sub-interface */
+					eval("ip", "link", "set", wan_if, "up");
+					eval("ip", "link", "add", "link", wan_if, "name", wanVlanDev,
+					     "type", "vlan", "id", port_id);
+					eval("ifconfig", wanVlanDev, "allmulti", "up");
+				}
+				/* For "free": skip creating an empty br101 here; vlan_forwarding()
+				 * will create the real WAN+LAN bridge at IPTV_BR_INDEX (br101). */
+				if (!nvram_match("switch_wantag", "free")) {
+					eval("brctl", "addbr", br_dev);
+					eval("bcmmcastctl", "mode", "-i", br_dev, "-p", "1", "-m", "0");
+					eval("bcmmcastctl", "mode", "-i", br_dev, "-p", "2", "-m", "0");
+					eval("brctl", "stp", br_dev, "off");
+					eval("ifconfig", br_dev, "up");
+					eval("brctl", "addif", br_dev, wanVlanDev);
+					set_wan_phy("");
+					add_wan_phy(br_dev);
+					nvram_set("wan0_ifname", br_dev);
+					nvram_set("wan0_gw_ifname", br_dev);
+					nvram_set("switch_wantag_ifname", br_dev);
+				}
+				/* For "free": switch_wantag_ifname points to br101, which
+				 * vlan_forwarding() creates in the STB section below. */
+				else
+					nvram_set("switch_wantag_ifname", br_dev);
+
+				/* STB LAN port(s) setup using brctl (untagged) or
+				 * vlan_forwarding() (tagged; ip link handled inside). */
+				if (nvram_match("switch_stb_x", "1") &&
+				    nvram_match("switch_wantag", "none")) {
+					/* LAN1 = ethPort4 = eth1 */
+					eval("brctl", "delif", "br0", ethPort4);
+					eval("brctl", "addif", br_dev, ethPort4);
+				} else if (nvram_match("switch_stb_x", "2") &&
+					   nvram_match("switch_wantag", "none")) {
+					/* LAN2 = ethPort3 = eth2 */
+					eval("brctl", "delif", "br0", ethPort3);
+					eval("brctl", "addif", br_dev, ethPort3);
+				} else if (nvram_match("switch_stb_x", "3")) {
+					if (nvram_match("switch_wantag", "none")) {
+						/* LAN3 = ethPort2 = eth3 */
+						eval("brctl", "delif", "br0", ethPort2);
+						eval("brctl", "addif", br_dev, ethPort2);
+					} else if (nvram_match("switch_wantag", "unifi_biz_voip")) {
+						/* unifi_biz_voip: WAN=VID500 (br101), VoIP=VID400.
+						 * LAN3 (eth3) is a non-tag (untagged) VoIP host port.
+						 * Create br102: WAN VIF (VID 400) + eth3 raw (untagged). */
+						eval("brctl", "delif", "br0", ethPort2);
+						vlan_forwarding(voip_vid, voip_prio, switch_stb, 1);
+					} else if (nvram_match("switch_wantag", "vodafone")) {
+						/* vodafone: WAN=VID100 (br101 = eth0.v0 already done by outer block).
+						 * Consolidate per-VID into 3 bridges:
+						 *   br101 (VID100): eth0.v0 + eth4.100  [WAN + LAN4 tagged VoIP]
+						 *   br102 (VID101): eth0.v1 + eth4.101  [LAN4 tagged VoIP]
+						 *   br103 (VID105): eth0.v2 + eth3(LAN3 untagged) + eth4.105 [LAN4 tagged] */
+						char wanv[16], lan4v[16], br102[8], br103[8], vid_s[8];
+						sprintf(br102, "br%d", IPTV_BR_INDEX + 1);
+						sprintf(br103, "br%d", IPTV_BR_INDEX + 2);
+						/* Remove LAN3 (eth3) and LAN4 (eth4) from br0 */
+						eval("brctl", "delif", "br0", ethPort2);
+						eval("brctl", "delif", "br0", ethPort1);
+						eval("ip", "link", "set", ethPort1, "up");
+						eval("ip", "link", "set", ethPort2, "up");
+						/* VID100: add eth4.100 to existing br101 (WAN bridge) */
+						sprintf(vid_s, "%d", wan_vid);
+						snprintf(lan4v, sizeof(lan4v), "%s.%d", ethPort1, wan_vid);
+						eval("ip", "link", "add", "link", ethPort1, "name", lan4v, "type", "vlan", "id", vid_s);
+						eval("ifconfig", lan4v, "allmulti", "up");
+						eval("brctl", "addif", br_dev, lan4v);
+						/* VID101: br102 = eth0.v1(VID101) + eth4.101 */
+						eval("brctl", "addbr", br102);
+						eval("bcmmcastctl", "mode", "-i", br102, "-p", "1", "-m", "0");
+						eval("bcmmcastctl", "mode", "-i", br102, "-p", "2", "-m", "0");
+						eval("brctl", "stp", br102, "off");
+						eval("ifconfig", br102, "up");
+						snprintf(wanv, sizeof(wanv), "%s.v1", wan_if);
+						eval("ip", "link", "add", "link", wan_if, "name", wanv, "type", "vlan", "id", "101");
+						eval("ifconfig", wanv, "allmulti", "up");
+						snprintf(lan4v, sizeof(lan4v), "%s.101", ethPort1);
+						eval("ip", "link", "add", "link", ethPort1, "name", lan4v, "type", "vlan", "id", "101");
+						eval("ifconfig", lan4v, "allmulti", "up");
+						eval("brctl", "addif", br102, wanv);
+						eval("brctl", "addif", br102, lan4v);
+						/* VID105: br103 = eth0.v2(VID105) + eth3(LAN3 untagged) + eth4.105(LAN4 tagged) */
+						eval("brctl", "addbr", br103);
+						eval("bcmmcastctl", "mode", "-i", br103, "-p", "1", "-m", "0");
+						eval("bcmmcastctl", "mode", "-i", br103, "-p", "2", "-m", "0");
+						eval("brctl", "stp", br103, "off");
+						eval("ifconfig", br103, "up");
+						sprintf(vid_s, "%d", voip_vid);
+						snprintf(wanv, sizeof(wanv), "%s.v2", wan_if);
+						eval("ip", "link", "add", "link", wan_if, "name", wanv, "type", "vlan", "id", vid_s);
+						eval("ifconfig", wanv, "allmulti", "up");
+						snprintf(lan4v, sizeof(lan4v), "%s.%d", ethPort1, voip_vid);
+						eval("ip", "link", "add", "link", ethPort1, "name", lan4v, "type", "vlan", "id", vid_s);
+						eval("ifconfig", lan4v, "allmulti", "up");
+						eval("brctl", "addif", br103, wanv);
+						eval("brctl", "addif", br103, ethPort2); /* eth3 raw: untagged LAN3 */
+						eval("brctl", "addif", br103, lan4v);
+						/* LAN4 has VLAN subs on multiple VIDs; raw eth4 stays out of br0 */
+					} else if (voip_vid) {
+						/* VoIP on LAN3: host receives tagged frames (default).
+						 * switch_wan2tagid may hold multiple comma-separated VIDs
+						 * (e.g. maxis_fiber "821,822").
+						 * Create a separate bridge for each VID; raw eth3 is NOT
+						 * re-added to br0 since voip_vid > 0 (LAN3 is dedicated to VoIP).
+						 * "manual": LAN3 is a raw IPTV switch port — the switch handles
+						 * VLAN tag stripping, so eth3 is untagged toward the CPU. */
+						char wan2tag_buf[32], *p2, *tok2;
+						strlcpy(wan2tag_buf, nvram_safe_get("switch_wan2tagid"),
+							sizeof(wan2tag_buf));
+						p2 = wan2tag_buf;
+						eval("brctl", "delif", "br0", ethPort2);
+						while ((tok2 = strsep(&p2, ",")) != NULL) {
+							int vid2 = atoi(tok2) & 0x0fff;
+							if (!vid2)
+								continue;
+							if (nvram_match("switch_wantag", "manual") && vid2 == wan_vid) {
+								/* "manual": LAN3 VID matches WAN VID — add raw eth3 to br101. */
+								eval("brctl", "addif", br_dev, ethPort2);
+							} else if (nvram_match("switch_wantag", "manual")) {
+								/* "manual": LAN3 is raw IPTV switch port — create bridge
+								 * with WAN VIF + raw LAN3 (switch strips the VLAN tag). */
+								vlan_forwarding(vid2, voip_prio, switch_stb, 1);
+							} else {
+								vlan_forwarding(vid2, voip_prio, switch_stb, 0);
+							}
+						}
+						/* voip_vid > 0: LAN3 raw stays out of br0 */
+					}
+				} else if (nvram_match("switch_stb_x", "4")) {
+					if (nvram_match("switch_wantag", "none") ||
+					    nvram_match("switch_wantag", "hinet")) {
+						/* LAN4 = ethPort1 = eth4 (untagged IPTV) */
+						eval("brctl", "delif", "br0", ethPort1);
+						eval("brctl", "addif", br_dev, ethPort1);
+					} else if (iptv_vid) {
+						/* IPTV on LAN4: "free" delivers tagged frames to host; others untagged.
+						 * Exception ("manual"): if iptv_vid == wan_vid, add raw LAN4 directly
+						 * to br101 so only one bridge is created per unique VID. */
+						eval("brctl", "delif", "br0", ethPort1);
+						if (nvram_match("switch_wantag", "free")) {
+							/* "free": eth4.<iptv_vid> in IPTV bridge; LAN4 removed from br0 */
+							vlan_forwarding(iptv_vid, iptv_prio, switch_stb, 0);
+						} else if (nvram_match("switch_wantag", "manual") && iptv_vid == wan_vid) {
+							/* "manual": IPTV shares WAN VID — add LAN4 (untagged)
+							 * to existing br101 instead of creating a duplicate bridge. */
+							eval("brctl", "addif", br_dev, ethPort1);
+						} else {
+							/* Normal: raw eth4 in IPTV bridge (untagged to host) */
+							vlan_forwarding(iptv_vid, iptv_prio, switch_stb, 1);
+						}
+					}
+				} else if (nvram_match("switch_stb_x", "5") &&
+					   nvram_match("switch_wantag", "none")) {
+					/* LAN1+LAN2 = ethPort4(eth1) + ethPort3(eth2) */
+					eval("brctl", "delif", "br0", ethPort4);
+					eval("brctl", "addif", br_dev, ethPort4);
+					eval("brctl", "delif", "br0", ethPort3);
+					eval("brctl", "addif", br_dev, ethPort3);
+				} else if (nvram_match("switch_stb_x", "6")) {
+					if (nvram_match("switch_wantag", "none")) {
+						/* LAN3+LAN4 = ethPort2(eth3) + ethPort1(eth4) */
+						eval("brctl", "delif", "br0", ethPort2);
+						eval("brctl", "addif", br_dev, ethPort2);
+						eval("brctl", "delif", "br0", ethPort1);
+						eval("brctl", "addif", br_dev, ethPort1);
+					} else if (nvram_match("switch_wantag", "meo_br")) {
+						/* meo_br bridge mode: WAN, IPTV, and VoIP all use VID 12.
+						 * br101 was already created by set_wan_tag with eth0.v0 (WAN VID 12).
+						 * Add both LAN ports to that same bridge — do NOT call vlan_forwarding
+						 * (which would create additional bridges with duplicate VID-12 WAN VIFs).
+						 *
+						 * IPTV: LAN3 (eth3) is untagged → add raw eth3 to br101.
+						 * VoIP: LAN4 (eth4) is tagged  → create eth4.<vid> sub-interface,
+						 *        add it to br101; keep raw eth4 in br0. */
+						if (iptv_vid) {
+							eval("brctl", "delif", "br0", ethPort2);
+							eval("brctl", "addif", br_dev, ethPort2);
+						}
+						if (voip_vid) {
+							char voipVlanDev[16], vid_str[8];
+							snprintf(vid_str, sizeof(vid_str), "%d", voip_vid);
+							snprintf(voipVlanDev, sizeof(voipVlanDev), "%s.%d",
+								 ethPort1, voip_vid);
+							/* Remove LAN4 (ethPort1) from br0; VoIP VLAN sub-interface
+							 * is added to the bridge. Raw eth4 stays out of br0 since
+							 * LAN4 is the VoIP port for meo_br. */
+							eval("brctl", "delif", "br0", ethPort1);
+							eval("ip", "link", "add", "link", ethPort1, "name",
+							     voipVlanDev, "type", "vlan", "id", vid_str);
+							eval("ifconfig", voipVlanDev, "allmulti", "up");
+							eval("brctl", "addif", br_dev, voipVlanDev);
+						}
+					} else if (nvram_match("switch_wantag", "meo_iptv")) {
+						/* meo_iptv: WAN and IPTV both use VID 12; no VoIP service.
+						 * br101 was already created by set_wan_tag with eth0.v0 (WAN VID 12).
+						 * Both IPTV ports LAN3 (eth3) and LAN4 (eth4) receive untagged frames.
+						 * switch_wan2tagid is set to 12 by web config but carries no VoIP;
+						 * add both ports directly to br101 (untagged), same as stb_x=6 "none". */
+						eval("brctl", "delif", "br0", ethPort2);
+						eval("brctl", "addif", br_dev, ethPort2);
+						eval("brctl", "delif", "br0", ethPort1);
+						eval("brctl", "addif", br_dev, ethPort1);
+					} else if (nvram_match("switch_wantag", "singtel_mstb")) {
+						/* singtel_mstb: WAN=VID10 (br101), IPTV/VoIP share VID20.
+						 * LAN3 (eth3) and LAN4 (eth4) are both untagged IPTV ports.
+						 * Create one bridge (br102): WAN VIF (VID20) + eth3 + eth4. */
+						if (iptv_vid) {
+							eval("brctl", "delif", "br0", ethPort2);	/* eth3 */
+							vlan_forwarding(iptv_vid, iptv_prio, 3, 1);
+							sprintf(br_dev, "br%d", IPTV_BR_INDEX + 1);
+							eval("brctl", "delif", "br0", ethPort1);	/* eth4 */
+							eval("brctl", "addif", br_dev, ethPort1);
+						}
+					} else if (nvram_match("switch_wantag", "manual")) {
+						/* "manual" STB6: LAN3 and LAN4 are both raw IPTV switch ports.
+						 * Process LAN4 (iptv_vid = switch_wan1tagid) first, then LAN3
+						 * (voip_vid = switch_wan2tagid).
+						 * - Same VID (switch_wan2tagid == switch_wan1tagid): both ports
+						 *   join the same bridge (raw eth3 added to LAN4's bridge).
+						 * - Different VIDs: create a new bridge (br103) for LAN3 with
+						 *   raw eth3 + WAN VIF(voip_vid). */
+						if (iptv_vid) {
+							eval("brctl", "delif", "br0", ethPort1);
+							if (iptv_vid == wan_vid)
+								eval("brctl", "addif", br_dev, ethPort1);
+							else
+								vlan_forwarding(iptv_vid, iptv_prio, 4, 1);
+						}
+						if (voip_vid) {
+							eval("brctl", "delif", "br0", ethPort2);
+							if (voip_vid == iptv_vid) {
+								/* Same VID as LAN4: add raw LAN3 to the same bridge */
+								char lan3_br[8];
+								if (iptv_vid == wan_vid)
+									strlcpy(lan3_br, br_dev, sizeof(lan3_br));
+								else
+									snprintf(lan3_br, sizeof(lan3_br), "br%d", IPTV_BR_INDEX + 1);
+								eval("brctl", "addif", lan3_br, ethPort2);
+							} else if (voip_vid == wan_vid) {
+								/* LAN3 VID matches WAN VID: raw LAN3 to br101 */
+								eval("brctl", "addif", br_dev, ethPort2);
+							} else {
+								/* Different VID: new bridge with raw LAN3 + WAN VIF */
+								vlan_forwarding(voip_vid, voip_prio, 3, 1);
+							}
+						}
+					} else {
+						/* Tagged STB6: VoIP on LAN3 (stb=3), IPTV on LAN4 (stb=4). */
+						if (voip_vid) {
+							/* VoIP: tagged LAN side; eth3.<vid> in VoIP bridge.
+							 * switch_wan2tagid may hold multiple comma-separated VIDs. */
+							char wan2tag_buf[32], *p2, *tok2;
+							strlcpy(wan2tag_buf, nvram_safe_get("switch_wan2tagid"),
+								sizeof(wan2tag_buf));
+							p2 = wan2tag_buf;
+							eval("brctl", "delif", "br0", ethPort2);
+							while ((tok2 = strsep(&p2, ",")) != NULL) {
+								int vid2 = atoi(tok2) & 0x0fff;
+								if (!vid2)
+									continue;
+								vlan_forwarding(vid2, voip_prio, 3, 0);
+							}
+							/* voip_vid > 0: LAN3 raw stays out of br0 */
+						}
+						if (iptv_vid) {
+							eval("brctl", "delif", "br0", ethPort1);
+							/* "free" only sets stb_x=4, never stb_x=6; always untagged to host */
+							vlan_forwarding(iptv_vid, iptv_prio, 4, 1);
+						}
+					}
+				}
+			}
+		}
+		/* Set iptv_ifname for mcpd proxy (wifi8, switch_stb_x 1-6 bridge IPTV cases) */
+		nvram_set("iptv_ifname", "");
+		if (switch_stb > 0 && switch_stb < 7) {
+			if (nvram_match("switch_wantag", "vodafone")) {
+				/* vodafone: IPTV stream is in br103 (VID105 bridge) */
+				nvram_set("iptv_ifname", "br103");
+			} else if (iptv_vid == 0) {
+				/* No IPTV VID: proxy upstream is the WAN interface */
+				nvram_set("iptv_ifname", nvram_safe_get("wan0_ifname"));
+			} else if (nvram_match("switch_wantag", "meo_br") ||
+				   nvram_match("switch_wantag", "meo_iptv")) {
+				/* meo_br / meo_iptv: IPTV LAN ports bridged directly into br101 */
+				nvram_set("iptv_ifname", "br101");
+			} else {
+				/* General case: IPTV bridge created by vlan_forwarding().
+				 * For "free", set_wan_tag skips br101, so vlan_forwarding starts at br101.
+				 * For others, set_wan_tag consumes br101, so vlan_forwarding starts at br102. */
+				char iptv_br[8];
+				int base_br = nvram_match("switch_wantag", "free") ? IPTV_BR_INDEX : IPTV_BR_INDEX + 1;
+
+				/* stb==6 with voip_vid (non-"manual"): VoIP consumes base bridge, IPTV gets next.
+				 * "manual" stb_x=6: LAN4 (IPTV) is processed first → base bridge (br102). */
+				if (voip_vid > 0 && switch_stb == 6 && !nvram_match("switch_wantag", "manual"))
+					snprintf(iptv_br, sizeof(iptv_br), "br%d", base_br + 1);
+				else
+					snprintf(iptv_br, sizeof(iptv_br), "br%d", base_br);
+
+				nvram_set("iptv_ifname", iptv_br);
+			}
+		}
+#ifdef RTCONFIG_MULTICAST_IPTV
+		if (switch_stb >= 7) {
+			if (iptv_vid) {
+				char ip_iptv_if[16];
+				if (nvram_match("switch_wantag", "movistar"))
+					snprintf(ip_iptv_if, sizeof(ip_iptv_if), "vlan%d", iptv_vid);
+				else
+					snprintf(ip_iptv_if, sizeof(ip_iptv_if), "%s.%d", wan_if, iptv_vid);
+				sprintf(port_id, "%d", iptv_vid);
+				eval("ip", "link", "add", "link", wan_if, "name", ip_iptv_if,
+				     "type", "vlan", "id", port_id);
+				eval("ifconfig", ip_iptv_if, "allmulti", "up");
+				nvram_set("wan10_ifname", ip_iptv_if);
+				nvram_set("wan10_proto", "dhcp");
+				nvram_set("wan10_enable", "1");
+				nvram_set("iptv_ifname", ip_iptv_if);
+				eval("bcmmcastctl", "mode", "-i", "br0", "-p", "1", "-m", "0");
+				eval("bcmmcastctl", "mode", "-i", "br0", "-p", "2", "-m", "0");
+			}
+			else if (nvram_match("switch_wantag", "hinet_mesh")) {
+#ifdef RTCONFIG_HINET_MESH_SNOOPER
+				int iptv_unit = WAN_UNIT_IPTV;
+				char prefix[sizeof("wanXXX_")];
+				char br_iptv[16];
+				char real_mac[18] = {0}; /* eth0 MAC, used later for wan10_hwaddr */
+
+				eval("ip", "link", "set", wan_if, "up");
+
+				/* br101 */
+				snprintf(br_iptv, sizeof(br_iptv), "br%d", IPTV_BR_INDEX);
+
+				/* setup br101 and join eth0 */
+				eval("brctl", "addbr", br_iptv);
+				eval("brctl", "addif", br_iptv, wan_if);
+
+				/* copy eth0 MAC to br101 so DHCP/PPPoE packets keep the
+				 * original WAN MAC and are not dropped by ebtables FORWARD */
+				{
+					char mac_path[64];
+					FILE *fp;
+
+					snprintf(mac_path, sizeof(mac_path),
+					         "/sys/class/net/%s/address", wan_if);
+					if ((fp = fopen(mac_path, "r")) != NULL) {
+						if (fgets(real_mac, sizeof(real_mac), fp)) {
+							real_mac[strcspn(real_mac, "\n")] = 0;
+							eval("ifconfig", br_iptv, "hw", "ether", real_mac);
+						}
+						fclose(fp);
+					}
+				}
+
+				eval("ifconfig", br_iptv, "allmulti", "up");
+
+				eval("bcmmcastctl", "mode", "-i", br_iptv, "-p", "1", "-m", "1");
+				eval("bcmmcastctl", "mode", "-i", br_iptv, "-p", "2", "-m", "1");
+
+				strncpy(wanVlanDev, br_iptv, sizeof(wanVlanDev));
+
+				/* assign wan to be br101 */
+				set_wan_phy("");
+				add_wan_phy(wanVlanDev);
+				nvram_set("wan0_ifname", wanVlanDev);
+				nvram_set("wan0_gw_ifname", wanVlanDev);
+				nvram_set("switch_wantag_ifname", wanVlanDev);
+
+				/* setup iptv wan10 */
+				snprintf(prefix, sizeof(prefix), "wan%d_", iptv_unit);
+				nvram_pf_set(prefix, "ifname", br_iptv);
+				nvram_set("iptv_ifname", br_iptv);
+				if (real_mac[0] != '\0')
+					nvram_pf_set(prefix, "hwaddr", real_mac);
+
+				/* wan10_proto=bridge so dhcpfwd runs */
+				nvram_pf_set(prefix, "proto", "bridge");
+				nvram_pf_set(prefix, "enable", "1");
+#elif defined(RTCONFIG_HINET_MESH_BRIDGE)
+				config_hinet_mesh(wan_if);
+#endif
+			}
+		}
+		if (switch_stb >= 8) {
+			if (voip_vid) {
+				char ip_voip_if[16];
+				if (nvram_match("switch_wantag", "movistar"))
+					snprintf(ip_voip_if, sizeof(ip_voip_if), "vlan%d", voip_vid);
+				else
+					snprintf(ip_voip_if, sizeof(ip_voip_if), "%s.%d", wan_if, voip_vid);
+				sprintf(port_id, "%d", voip_vid);
+				eval("ip", "link", "add", "link", wan_if, "name", ip_voip_if,
+				     "type", "vlan", "id", port_id);
+				eval("ifconfig", ip_voip_if, "allmulti", "up");
+				nvram_set("wan11_ifname", ip_voip_if);
+				nvram_set("wan11_proto", "dhcp");
+				nvram_set("wan11_enable", "1");
+			}
+		}
+#endif	/* RTCONFIG_MULTICAST_IPTV */
+		/* Fallback for iptv_ifname: if still empty (e.g. switch_stb==0, nowtv),
+		 * fall back to wan0_ifname (raw WAN, no IPTV/VoIP tagging needed). */
+		if (strcmp(nvram_safe_get("iptv_ifname"), "") == 0)
+			nvram_set("iptv_ifname", nvram_safe_get("wan0_ifname"));
+		/* All VLAN sub-interfaces and bridge members are now in place.
+		 * Bounce the WAN PHY so the upstream link re-negotiates cleanly. */
+		doSystem("ethctl %s phy-power down", wan_if);
+		sleep(1);
+		doSystem("ethctl %s phy-power up", wan_if);
+		break;
+#endif	/* GTBN98_PRO || GTBN96X || GTBN98 || GTBN96 */
 
 		/* Using vlanctl to handle vlan forwarding */
 		if ((!nvram_match("switch_wantag", "") && (wan_vid || switch_stb > 0))
@@ -12459,7 +14778,7 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 					}
 				}
 				/* 3 ports based model switch switch_wan_tag==3 to LAN3 */
-				else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GT10) {
+				else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BN12 || model == MODEL_BN12X || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GT10) {
 					sprintf(ethPort2, "eth3");
 					sprintf(vlanDev2, "eth3.v0");
 				}
@@ -12655,7 +14974,7 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 				sprintf(ethPort2, "eth4");
 				sprintf(vlanDev2, "eth4.v0");
 			}
-			else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GTAX6000 || model == MODEL_GTAX11000_PRO || model == MODEL_GTAXE16000 || model == MODEL_RTAX86U_PRO || model == MODEL_RTAX88U_PRO || model == MODEL_GTBE98 || model == MODEL_RTBE96U || model == MODEL_RTBE88U || model == MODEL_RTBE86U) {
+			else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BN12 || model == MODEL_BN12X || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GTAX6000 || model == MODEL_GTAX11000_PRO || model == MODEL_GTAXE16000 || model == MODEL_RTAX86U_PRO || model == MODEL_RTAX88U_PRO || model == MODEL_GTBE98 || model == MODEL_RTBE96U || model == MODEL_RTBE88U || model == MODEL_RTBE86U) {
 				/* exclude ET12/XT12 due to GPY211 LAN port can't be iptv/voip port */
 				sprintf(ethPort1, "eth1");
 				sprintf(vlanDev1, "eth1.v0");
@@ -12759,7 +15078,7 @@ _dprintf("*** Multicast IPTV: config Singtel TR069 on wan port ***\n");
 					sprintf(ethPort4, "eth2");
 					sprintf(vlanDev4, "eth2.v0");
 				}
-				else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GTAX6000 || model == MODEL_GTAX11000_PRO || model == MODEL_GTAXE16000 || model == MODEL_RTAX86U_PRO || model == MODEL_GT10 || model == MODEL_RTAX88U_PRO || model == MODEL_GTBE98 || model == MODEL_RTBE96U || model == MODEL_RTBE88U || model == MODEL_RTBE86U) {
+				else if (model == MODEL_RTAX95Q || model == MODEL_XT8PRO || model == MODEL_BT12 || model == MODEL_BQ16 || model == MODEL_BQ16_PRO || model == MODEL_BN12 || model == MODEL_BN12X || model == MODEL_BM68 || model == MODEL_XT8_V2 || model == MODEL_RTAXE95Q || model == MODEL_ET8PRO || model == MODEL_ET8_V2 || model == MODEL_GTAX6000 || model == MODEL_GTAX11000_PRO || model == MODEL_GTAXE16000 || model == MODEL_RTAX86U_PRO || model == MODEL_GT10 || model == MODEL_RTAX88U_PRO || model == MODEL_GTBE98 || model == MODEL_RTBE96U || model == MODEL_RTBE88U || model == MODEL_RTBE86U) {
 				/* exclude ET12/XT12 due to GPY211 LAN port can't be iptv/voip port */
 					sprintf(ethPort3, "eth2");
 					sprintf(vlanDev3, "eth2.v0");
@@ -12974,11 +15293,12 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 #endif
 		break;
 
-#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
-#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(RTAX55) || defined(RTAX1800) || defined(RTAX58U_V2) || defined(RTAX3000N) || defined(BR63) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX)
+#ifdef RTCONFIG_MXL_826XX
 	case MODEL_RTBE82M:
 	case MODEL_GSBE18000:
 	case MODEL_GT7:
+	case MODEL_GS7_PRO_MAX:
 		if (switch_stb==0 || switch_stb>=7 || is_mxl_dual_serdes_war()) {
 			printf("%s:: skip mxls_init due no need to setup_vlan due stb(%d)\n", __func__, switch_stb);
 		} else {
@@ -13032,11 +15352,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 		 && !nvram_match("switch_wantag", "maxis_cts") && !nvram_match("switch_wantag", "maxis_sacofa") && !nvram_match("switch_wantag", "maxis_tnb")
 #if !defined(RTBE82M) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO)
 		 && !nvram_match("switch_wantag", "free")
-#if !defined(GT7)
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
 		 && !nvram_match("switch_wantag", "meo_br")
 #endif
 #endif
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 		 && !nvram_match("switch_wantag", "singtel_mio")
 		 && !nvram_match("switch_wantag", "singtel_mstb")
 		 && !nvram_match("switch_wantag", "vodafone")
@@ -13059,7 +15379,7 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				nvram_set("switch_wantag_ifname", wan_dev);
 			}
 			else {
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 				if (!nvram_match("switch_wantag", "meo_br") && !nvram_match("switch_wantag", "meo_iptv")
 		 		 && !(nvram_match("switch_wantag", "manual") && nvram_match("switch_stb_x", "6")))
 #else
@@ -13097,18 +15417,28 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 					eval("bcmmcastctl", "mode", "-i",  br_dev,  "-p", "2",  "-m", "0");
 					eval("brctl", "stp", br_dev, "on");
 					eval("ifconfig", br_dev, "up");
-#if defined(GT7)
-					if (!nvram_match("switch_wantag", "meo_br") && !nvram_match("switch_wantag", "meo_iptv")
+#if defined(GT7) || defined(GS7_PRO_MAX)
+					if (!nvram_match("switch_wantag", "meo_br") && !nvram_match("switch_wantag", "meo_iptv") 
+					 && !nvram_match("switch_wantag", "kpn_nl") 
+					 && !nvram_match("switch_wantag", "singtel_others") 
 		 		 	 && !(nvram_match("switch_wantag", "manual") && nvram_match("switch_stb_x", "6")))
 #endif
 					{
 						eval("brctl", "addif", br_dev, wanVlanDev);
 					}
+#if defined(GT7) || defined(GS7_PRO_MAX)
+					if (!nvram_match("switch_wantag", "kpn_nl")
+					 && !nvram_match("switch_wantag", "singtel_others")
+					)
+#endif
+					{
 					set_wan_phy("");
 					add_wan_phy(br_dev);
 					nvram_set("wan0_ifname", br_dev);
 					nvram_set("wan0_gw_ifname", br_dev);
 					nvram_set("switch_wantag_ifname", br_dev);
+					}
+				      }
 				} else {
 					set_wan_phy("");
 					sprintf(wan_dev, is_mxl_dual_serdes_war() ? wan_if : wanVlanDev);
@@ -13174,8 +15504,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 			__setup_vlan(0, 0, 0x00380038); //no-tag fwd mask except LAN1
 			__setup_vlan(1, 0, 0x00040004); //LAN1
 #elif defined(GT7)
-			__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN1
+			__setup_vlan(0, 0, 0x021C021C); //no-tag fwd mask except LAN1
 			__setup_vlan(1, 0, 0x00020002); //LAN1
+#elif defined(GS7_PRO_MAX)
+			__setup_vlan(0, 0, 0x203A203A); //no-tag fwd mask except LAN1
+			__setup_vlan(1, 0, 0x00040004); //LAN1
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 			__setup_vlan(0, 0, 0x01CE01CE); //no-tag fwd mask except LAN1
 			__setup_vlan(1, 0, 0x00200020); //LAN1
@@ -13241,8 +15574,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 			__setup_vlan(0, 0, 0x00340034); //no-tag fwd mask except LAN2
 			__setup_vlan(1, 0, 0x00080008); //LAN2
 #elif defined(GT7)
-			__setup_vlan(0, 0, 0x001A001A); //no-tag fwd mask except LAN2
+			__setup_vlan(0, 0, 0x021A021A); //no-tag fwd mask except LAN2
 			__setup_vlan(1, 0, 0x00040004); //LAN2
+#elif defined(GS7_PRO_MAX)
+			__setup_vlan(0, 0, 0x203C203C); //no-tag fwd mask except LAN2
+			__setup_vlan(1, 0, 0x00020002); //LAN2
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 			__setup_vlan(0, 0, 0x01AE01AE); //no-tag fwd mask except LAN2
 			__setup_vlan(1, 0, 0x00400040); //LAN2
@@ -13257,14 +15593,14 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 
 			}
 		} else if (nvram_match("switch_stb_x", "3")) {
-#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#ifdef RTCONFIG_MXL_826XX
 			if (nvram_match("switch_wantag", "vodafone")) {	// mxl vodfone
 				if (nvram_match("switch_wantag", "vodafone")) {
 					wan_vid = 100;
 					iptv_vid = 101;
 				}
 
-#if !defined(GT7)
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
                                 sprintf(br_dev, "br%d", IPTV_BR_INDEX);
                                 /* wan0 is br101 */
                                 set_wan_phy("");
@@ -13309,7 +15645,22 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 					__setup_vlan(voip_vid, 0, 0x00080018); // LAN3 untag, LAN4 tag, need to br vlan.wan
 					bridge_wan_lan_vif(wan_if, voip_vid, br_idx++, 0);
 				}
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
 
+				br_idx = IPTV_BR_INDEX;
+				__setup_vlan(100, 0, 0x00000008); // LAN4 tag, wan-port-cpu mbr, need to br vlan.wan
+				bridge_wan_lan_vif(wan_if, wan_vid, br_idx++, 1);
+
+				if (iptv_vid) { // 101
+					__setup_vlan(iptv_vid, 0, 0x00000008); // LAN4 tag, wan-port-cpu mbr, need to br vlan.wan
+					bridge_wan_lan_vif(wan_if, iptv_vid, br_idx++, 0);
+				}
+
+				if (voip_vid && voip_vid != iptv_vid) { // 105
+					__setup_vlan(voip_vid, 0, 0x00100018); // LAN3 untag, LAN4 tag, need to br vlan.wan
+					bridge_wan_lan_vif(wan_if, voip_vid, br_idx++, 0);
+				}
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x006E006E); //no-tag fwd mask except LAN3 and LAN4
 				if (nvram_match("voip_untag", "1") || nvram_match("switch_wantag", "vodafone")) {
@@ -13342,8 +15693,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x000C000C); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(100, nvram_get_int("switch_wan0prio"), 0x00000020); //LAN4 leave tag
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(0, 0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(100, nvram_get_int("switch_wan0prio"), 0x00000010); //LAN4 leave tag
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(100, nvram_get_int("switch_wan0prio"), 0x00000008); //LAN4 leave tag
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x006E006E); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(100, nvram_get_int("switch_wan0prio"), 0x00000100); //LAN4 leave tag
@@ -13379,7 +15733,7 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				nvram_set("wan0_gw_ifname", wan_dev);
 				nvram_set("switch_wantag_ifname", wan_dev);
 
-#if (!defined(RTBE82M) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO)) || defined(GT7)
+#if (!defined(RTBE82M) && !defined(GSBE18000) && !defined(GSBE12000) && !defined(GS7_PRO)) || defined(GT7) || defined(GS7_PRO_MAX)
 				sprintf(port_id, "%d", voip_vid);
 				eval("vconfig", "add", wan_if, port_id);
 				sprintf(vlanDev1, "eth0.%d", voip_vid);
@@ -13412,8 +15766,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x002C002C); //no-tag fwd mask except LAN3
 				__setup_vlan(voip_vid, 0, 0x00000052); //LAN3 leave tag
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x00160016); //no-tag fwd mask except LAN3
+				__setup_vlan(0, 0, 0x02160216); //no-tag fwd mask except LAN3
 				__setup_vlan(voip_vid, 0, 0x00000008); //LAN3 leave tag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x202E202E); //no-tag fwd mask except LAN3
+				__setup_vlan(voip_vid, 0, 0x00000010); //LAN3 leave tag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x016E016E); //no-tag fwd mask except LAN3
 				__setup_vlan(voip_vid, 0, 0x00000290); //LAN3 leave tag
@@ -13491,9 +15848,13 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(821, 0, 0x00000052); //LAN3 leave tag
 				__setup_vlan(822, 0, 0x00000052); //LAN3 leave tag
 #elif defined(GT7)
-				__setup_vlan(0,   0, 0x00160016); //no-tag fwd mask except LAN3
+				__setup_vlan(0,   0, 0x02160216); //no-tag fwd mask except LAN3
 				__setup_vlan(821, 0, 0x00000008); //LAN3 leave tag, need to br vlan.wan
 				__setup_vlan(822, 0, 0x00000008); //LAN3 leave tag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0,   0, 0x202E202E); //no-tag fwd mask except LAN3
+				__setup_vlan(821, 0, 0x00000010); //LAN3 leave tag, need to br vlan.wan
+				__setup_vlan(822, 0, 0x00000010); //LAN3 leave tag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0,   0, 0x016E016E); //no-tag fwd mask except LAN3
 				__setup_vlan(821, 0, 0x00000290); //LAN3 leave tag
@@ -13560,8 +15921,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x002C002C); //no-tag fwd mask except LAN3
 				__setup_vlan(400, 0, 0x00100052); //LAN3 untag
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x00160016); //no-tag fwd mask except LAN3
+				__setup_vlan(0, 0, 0x02160216); //no-tag fwd mask except LAN3
 				__setup_vlan(400, 0, 0x00080008); //LAN3 untag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x202E202E); //no-tag fwd mask except LAN3
+				__setup_vlan(400, 0, 0x00100010); //LAN3 untag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x016E016E); //no-tag fwd mask except LAN3
 				__setup_vlan(400, 0, 0x00800290); //LAN3 untag
@@ -13625,8 +15989,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x002C002C); //no-tag fwd mask except LAN3
 				__setup_vlan(1, 0, 0x00100010); //LAN3
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x00160016); //no-tag fwd mask except LAN3
+				__setup_vlan(0, 0, 0x02160216); //no-tag fwd mask except LAN3
 				__setup_vlan(1, 0, 0x00080008); //LAN3
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x202E202E); //no-tag fwd mask except LAN3
+				__setup_vlan(1, 0, 0x00100010); //LAN3
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x016E016E); //no-tag fwd mask except LAN3
 				__setup_vlan(1, 0, 0x00800080); //LAN3
@@ -13662,14 +16029,17 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 					__setup_vlan(0, 0, 0x002C002C); //no-tag fwd mask except LAN3
 					__setup_vlan(voip_vid, 0, 0x00100052); //LAN3 untag
 #elif defined(GT7)
-					__setup_vlan(0, 0, 0x00160016); //no-tag fwd mask except LAN3
+					__setup_vlan(0, 0, 0x02160216); //no-tag fwd mask except LAN3
 					__setup_vlan(voip_vid, 0, 0x00080008); //LAN3 untag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+					__setup_vlan(0, 0, 0x202E202E); //no-tag fwd mask except LAN3
+					__setup_vlan(voip_vid, 0, 0x00100010); //LAN3 untag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 					__setup_vlan(0, 0, 0x016E016E); //no-tag fwd mask except LAN3
 					__setup_vlan(voip_vid, 0, 0x00800290); //LAN3 untag
 #endif
 				}
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 				if (nvram_match("switch_wantag", "vodafone")) {	// non-mxl
 					// done.
 				} else {
@@ -13690,7 +16060,8 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 						eval("vlanctl", "--if", wan_if, "--tx", "--tags", "0", "--filter-txif", vlanDev1, "--push-tag", "--set-vid", vlan_entry, "0", "--rule-append");
 					}
 				}
-#endif	// ~GT7
+
+#endif	// ~GT7 || GS7_PRO_MAX
 
 #else
 				if (nvram_match("switch_wantag", "vodafone")) {	// non-mxl
@@ -13810,8 +16181,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN4
 				__setup_vlan(1, 0, 0x00200020); //LAN4
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x000E000E); //no-tag fwd mask except LAN4
+				__setup_vlan(0, 0, 0x020E020E); //no-tag fwd mask except LAN4
 				__setup_vlan(1, 0, 0x00100010); //LAN4
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20362036); //no-tag fwd mask except LAN4
+				__setup_vlan(1, 0, 0x00080008); //LAN4
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x00EE00EE); //no-tag fwd mask except LAN4
 				__setup_vlan(1, 0, 0x01000100); //LAN4
@@ -13862,8 +16236,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN4
 				__setup_vlan(iptv_vid, 0, 0x00200062); //LAN4 untag
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x000E000E); //no-tag fwd mask except LAN4
+				__setup_vlan(0, 0, 0x020E020E); //no-tag fwd mask except LAN4
 				__setup_vlan(iptv_vid, 0, 0x00100010); //LAN4 untag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20362036); //no-tag fwd mask except LAN4
+				__setup_vlan(iptv_vid, 0, 0x00080008); //LAN4 untag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x00EE00EE); //no-tag fwd mask except LAN4
 				__setup_vlan(iptv_vid, 0, 0x01000310); //LAN4 untag
@@ -13935,8 +16312,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN4
 				__setup_vlan(600, 0, 0x00200062); //LAN4 untag
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x000E000E); //no-tag fwd mask except LAN4
+				__setup_vlan(0, 0, 0x020E020E); //no-tag fwd mask except LAN4
 				__setup_vlan(600, 0, 0x00100010); //LAN4 untag, need to br vlan.wan
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20362036); //no-tag fwd mask except LAN4
+				__setup_vlan(600, 0, 0x00080008); //LAN4 untag, need to br vlan.wan
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x00EE00EE); //no-tag fwd mask except LAN4
 				__setup_vlan(600, 0, 0x01000310); //LAN4 untag
@@ -13960,13 +16340,16 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				eval("ifconfig", vlanDev1, "allmulti", "up");
 				sprintf(br_dev, "br%d", IPTV_BR_INDEX+1);
 
+#if defined(GT7) || defined(GS7_PRO_MAX)			
+				// don't reset wan due it's no-tag wan
+#else
 				/* wan0 is br102 */
 				set_wan_phy("");
 				add_wan_phy(br_dev);
 				nvram_set("wan0_ifname", br_dev);
 				nvram_set("wan0_gw_ifname", br_dev);
 				nvram_set("switch_wantag_ifname", br_dev);
-
+#endif
 				eval("brctl", "addbr", br_dev);
 				eval("bcmmcastctl", "mode", "-i",  br_dev,  "-p", "1",  "-m", "0");
 				eval("bcmmcastctl", "mode", "-i",  br_dev,  "-p", "2",  "-m", "0");
@@ -13986,8 +16369,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(iptv_vid, 0, 0x00000002); // LAN4 tag
 				__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN4
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x000E000E); //no-tag fwd mask except LAN4
+				__setup_vlan(0, 0, 0x020E020E); //no-tag fwd mask except LAN4
 				__setup_vlan(iptv_vid, 0, 0x00000010); // LAN4 tag
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20362036); //no-tag fwd mask except LAN4
+				__setup_vlan(iptv_vid, 0, 0x00000008); // LAN4 tag
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x00EE00EE); //no-tag fwd mask except LAN4
 				__setup_vlan(iptv_vid, 0, 0x00000100); // LAN4 tag
@@ -14001,21 +16387,56 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				eval("brctl", "addif", "br0", "eth1");
 			}
 #endif
-#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#ifdef RTCONFIG_MXL_826XX
 			//else if (nvram_match("mxl_test", "1")) {
 			else {	// mxl norm/manual case 
 				eval("vconfig", "set_name_type", "DEV_PLUS_VID_NO_PAD");
 
+#if defined(GT7) || defined(GS7_PRO_MAX)			
+				// wan-if shall be eth0 in "free"
+				if (nvram_match("switch_wantag", "free")) {
+					// do nothing
+				} 
+				else if (nvram_match("switch_wantag", "kpn_nl") ||
+					 nvram_match("switch_wantag", "singtel_others")
+				) {
+                                	set_wan_phy("");
+                                	add_wan_phy(wanVlanDev);
+                                	nvram_set("wan0_ifname", wanVlanDev);
+                                	nvram_set("wan0_gw_ifname", wanVlanDev);	
+					nvram_set("switch_wantag_ifname", wanVlanDev);
+				} 
+				else 
+#elif defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
+				if (nvram_match("switch_wantag", "free")) {
+					set_wan_phy("");
+					add_wan_phy(wanVlanDev);
+					nvram_set("wan0_ifname", wanVlanDev);
+					nvram_set("wan0_gw_ifname", wanVlanDev);
+					nvram_set("switch_wantag_ifname", wanVlanDev);
+				}
+				else
+#endif
+				{
                                 /* wan0 is br101 */
                                 set_wan_phy("");
                                 add_wan_phy(br_dev);
                                 nvram_set("wan0_ifname", br_dev);
                                 nvram_set("wan0_gw_ifname", br_dev);
+				}
 
+#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
+				if (nvram_match("switch_wantag", "free")) {
+					// do nothing
+				}
+				else
+#endif
+				{
 				eval("brctl", "addbr", br_dev);
 				eval("bcmmcastctl", "mode", "-i",  br_dev,  "-p", "1",  "-m", "0");
 				eval("bcmmcastctl", "mode", "-i",  br_dev,  "-p", "2",  "-m", "0");
 				eval("ifconfig", br_dev, "allmulti", "up");
+				}
 
 #if defined(RTBE82M)
 				__setup_vlan(0, 0, 0x001C001C); //no-tag fwd mask except LAN4
@@ -14024,13 +16445,20 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				} else {
 					__setup_vlan(iptv_vid, 0, 0x00200062); // LAN4 untag
 				}
-#elif defined(GT7)
-				__setup_vlan(0, 0, 0x000E000E); //no-tag fwd mask except LAN4
+#elif defined(GT7) || defined(GS7_PRO_MAX)
+#ifdef GT7
+				__setup_vlan(0, 0, 0x020E020E); //no-tag fwd mask except LAN4
 				if (nvram_match("switch_wantag", "free")) {
 					__setup_vlan(iptv_vid, 0, 0x00000010); // LAN4 tag, (need to br vlan.wan)
 				} else {
 					__setup_vlan(iptv_vid, 0, 0x00100010); // LAN4 untag, need to br vlan.wan
-
+#else
+				__setup_vlan(0, 0, 0x20362036); //no-tag fwd mask except LAN4
+				if (nvram_match("switch_wantag", "free")) {
+					__setup_vlan(iptv_vid, 0, 0x00000008); // LAN4 tag, (need to br vlan.wan)
+				} else {
+					__setup_vlan(iptv_vid, 0, 0x00080008); // LAN4 untag, need to br vlan.wan
+#endif
 					sprintf(port_id, "%d", iptv_vid);
 					eval("vconfig", "add", wan_if, port_id);
 					sprintf(vlanDev3, "%s.%d", wan_if, iptv_vid);
@@ -14150,7 +16578,10 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 			__setup_vlan(0, 0, 0x00300030); //no-tag fwd mask except LAN1 and LAN2
 			__setup_vlan(1, 0, 0x000C000C); //LAN1 and LAN2
 #elif defined(GT7)
-			__setup_vlan(0, 0, 0x00180018); //no-tag fwd mask except LAN1 and LAN2
+			__setup_vlan(0, 0, 0x02180218); //no-tag fwd mask except LAN1 and LAN2
+			__setup_vlan(1, 0, 0x00060006); //LAN1 and LAN2
+#elif defined(GS7_PRO_MAX)
+			__setup_vlan(0, 0, 0x20382038); //no-tag fwd mask except LAN1 and LAN2
 			__setup_vlan(1, 0, 0x00060006); //LAN1 and LAN2
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 			__setup_vlan(0, 0, 0x018E018E); //no-tag fwd mask except LAN1 and LAN2
@@ -14245,7 +16676,10 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0, 0, 0x000C000C); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(1, 0, 0x00300030); //LAN3 and LAN4
 #elif defined(GT7)
-				__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(0, 0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(1, 0, 0x00180018); //LAN3 and LAN4
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(1, 0, 0x00180018); //LAN3 and LAN4
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0, 0, 0x006E006E); //no-tag fwd mask except LAN3 and LAN4
@@ -14284,8 +16718,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0,  0, 0x000C000C); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00100030); // LAN3 untag, LAN4 tag
 #elif defined(GT7) 
-				__setup_vlan(0,  0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(0,  0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00080018); // LAN3 untag, LAN4 tag
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0,  0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(12, 0, 0x00100018); // LAN3 untag, LAN4 tag
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0,  0, 0x006E006E); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00800180); // LAN3 untag, LAN4 tag
@@ -14297,7 +16734,7 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				eval("brctl", "addif", br_dev, vlanDev2);
 				eval("brctl", "addif", "br0", "eth1");
 			}
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 			else if (nvram_match("switch_wantag", "meo_iptv")) 
 			{
 				eval("vconfig", "set_name_type", "DEV_PLUS_VID_NO_PAD");
@@ -14315,9 +16752,13 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				eval("ifconfig", br_dev, "allmulti", "up");
 				eval("brctl", "addif", br_dev, vlanDev1);
 				eval("brctl", "delif", "br0", "eth1");
-
-				__setup_vlan(0,  0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+#ifdef GS7_PRO_MAX
+				__setup_vlan(0,  0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00180018); // LAN3 untag, LAN4 untag
+#else
+				__setup_vlan(0,  0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(12, 0, 0x00180018); // LAN3 untag, LAN4 untag
+#endif
 
 				eval("vconfig", "add", "eth1", port_id);
 				sprintf(vlanDev2, "eth1.%d", iptv_vid);
@@ -14396,8 +16837,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 				__setup_vlan(0,  0, 0x000C000C); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00200030); // LAN3 tag, LAN4 untag
 #elif defined(GT7) 
-				__setup_vlan(0,  0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(0,  0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x00100018); // LAN3 tag, LAN4 untag
+#elif defined(GS7_PRO_MAX)
+				__setup_vlan(0,  0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+				__setup_vlan(12, 0, 0x00080018); // LAN3 tag, LAN4 untag
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
 				__setup_vlan(0,  0, 0x006E006E); //no-tag fwd mask except LAN3 and LAN4
 				__setup_vlan(12, 0, 0x01000180); // LAN3 tag, LAN4 untag
@@ -14407,9 +16851,9 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 #endif
 			}
 #endif
-#if defined(RTBE82M) || defined(GSBE18000) ||defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#ifdef RTCONFIG_MXL_826XX
 			else {	// norm case
-#if !defined(GT7)
+#if !defined(GT7) && !defined(GS7_PRO_MAX)
 				eval("vconfig", "set_name_type", "DEV_PLUS_VID_NO_PAD");
 				sprintf(br_dev, "br%d", IPTV_BR_INDEX);
                                 /* wan0 is br101 */
@@ -14453,7 +16897,7 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 					__setup_vlan(0, 0, 0x000C000C); //no-tag fwd mask except LAN3 and LAN4
 					__setup_vlan(iptv_vid, 0, 0x00300072); // LAN3, LAN4 are same vid(iptv)
 				}
-#elif defined(GT7)
+#elif defined(GT7) || defined(GS7_PRO_MAX)
 				if (nvram_match("switch_wantag", "singtel_mio")) {
 					__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
 
@@ -14470,17 +16914,28 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 
 					br_idx = IPTV_BR_INDEX;
 
-					__setup_vlan(iptv_vid, 0, 0x00100010); // LAN4 untag, need to br vlan.wan
+#ifdef GS7_PRO_MAX
+					__setup_vlan(iptv_vid, 0, 0x00080008); // LAN4 untag, need to br vlan.wan
+#else
+#endif					__setup_vlan(iptv_vid, 0, 0x00100010); // LAN4 untag, need to br vlan.wan
+
 					bridge_wan_lan_vif(wan_if, iptv_vid, br_idx++, 0);
 
+#ifdef GS7_PRO_MAX
+					__setup_vlan(voip_vid, 0, 0x00000010); // LAN3 tag, need to br vlan.wan
+#else
 					__setup_vlan(voip_vid, 0, 0x00000008); // LAN3 tag, need to br vlan.wan
+#endif
 					bridge_wan_lan_vif(wan_if, voip_vid, br_idx, 0);
 
 				} else if (nvram_match("switch_wantag", "singtel_mstb")) {
 					//__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4, need to br vlan.wan
 					//__setup_vlan(iptv_vid, 0, 0x00180018); // LAN3 & LAN4 untag, need to br vlan.wan
-
-					__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+#ifdef GS7_PRO_MAX
+					__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+#else
+					__setup_vlan(0, 0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
+#endif
 
 					eval("vconfig", "set_name_type", "DEV_PLUS_VID_NO_PAD");
 					sprintf(port_id, "%d", wan_vid);
@@ -14499,7 +16954,11 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 					bridge_wan_lan_vif(wan_if, iptv_vid, br_idx++, 0);
 
 				} else if (nvram_match("switch_wantag", "manual")) {
-					__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+#ifdef GS7_PRO_MAX
+					__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+#else
+					__setup_vlan(0, 0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
+#endif
 
 					br_idx = IPTV_BR_INDEX;
 					// wan
@@ -14520,19 +16979,31 @@ _dprintf("*** Multicast IPTV: config VOIP on wan port ***\n");
 						if (voip_vid && iptv_vid == voip_vid)
 							__setup_vlan(iptv_vid, 0, 0x00180018); // LAN3, LAN4 untag, need to br vlan.wan
 						else
+#ifdef GS7_PRO_MAX
+							__setup_vlan(iptv_vid, 0, 0x00080008); // LAN4 untag, need to br vlan.wan
+#else
 							__setup_vlan(iptv_vid, 0, 0x00100010); // LAN4 untag, need to br vlan.wan
+#endif
 
 						 bridge_wan_lan_vif(wan_if, iptv_vid, br_idx++, 0);
 					}
 
 					// voip
 					if (voip_vid && voip_vid != iptv_vid) {
+#ifdef GS7_PRO_MAX
+						__setup_vlan(voip_vid, 0, 0x00100010); // LAN3 untag, need to br vlan.wan
+#else
 						__setup_vlan(voip_vid, 0, 0x00080008); // LAN3 untag, need to br vlan.wan
+#endif
 						 bridge_wan_lan_vif(wan_if, voip_vid, br_idx, voip_vid==wan_vid);
 					}
 
 				} else {
-					__setup_vlan(0, 0, 0x00060006); //no-tag fwd mask except LAN3 and LAN4
+#ifdef GS7_PRO_MAX
+					__setup_vlan(0, 0, 0x20262026); //no-tag fwd mask except LAN3 and LAN4
+#else
+					__setup_vlan(0, 0, 0x02060206); //no-tag fwd mask except LAN3 and LAN4
+#endif
 					__setup_vlan(iptv_vid, 0, 0x00180018); // LAN3, LAN4 are same vid(iptv), need to br vlan.wan
 				}
 #elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
@@ -16393,7 +18864,7 @@ void set_acs_ifnames()
         int acs_5g_unit = 2;
 #elif defined(BQ16)
 		int acs_5g_unit = 1;	/* 5G high */
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12) || defined(BN12X)
 		int acs_5g_unit = WLIF_5G1;	/* 5G */
 #elif defined(BQ16_PRO)
 		int acs_5g_unit = 0;	/* 5G all band */
@@ -16473,7 +18944,7 @@ void set_acs_ifnames()
 	foreach (word, "eth8 eth6 eth7", next) {
 #elif defined(RTBE95U)
 	foreach (word, "wl2 wl0 wl1", next) {
-#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#elif defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	foreach (word, "wl2 wl1 wl0", next) {
 #else
 	foreach (word, nvram_safe_get("wl_ifnames"), next) {
@@ -16780,7 +19251,7 @@ void set_acs_ifnames()
 	}
 #endif
 
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XD4PRO)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XD4PRO) || defined(BN12) || defined(BN12X)
 	if(nvram_match("location_code", "EU")){
 		acs_excl_list_eu_10min(acs_5g_unit);
 	}else{

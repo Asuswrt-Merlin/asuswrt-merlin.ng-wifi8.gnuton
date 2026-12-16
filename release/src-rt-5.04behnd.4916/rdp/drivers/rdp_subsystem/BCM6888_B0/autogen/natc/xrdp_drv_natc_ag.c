@@ -148,8 +148,8 @@ bdmf_error_t ag_drv_natc_ctrl_status_get(natc_ctrl_status *ctrl_status)
     }
 #endif
 
-    RU_REG_READ(0, NATC, CONTROL_STATUS, reg_control_status);
-    RU_REG_READ(0, NATC, CONTROL_STATUS2, reg_control_status2);
+    RU_REG_READ_IN_PLACE(0, NATC, CONTROL_STATUS, reg_control_status);
+    RU_REG_READ_IN_PLACE(0, NATC, CONTROL_STATUS2, reg_control_status2);
 
     ctrl_status->ddr_enable = RU_FIELD_GET(0, NATC, CONTROL_STATUS, DDR_ENABLE, reg_control_status);
     ctrl_status->natc_add_command_speedup_mode = RU_FIELD_GET(0, NATC, CONTROL_STATUS, NATC_ADD_COMMAND_SPEEDUP_MODE, reg_control_status);
@@ -292,7 +292,7 @@ bdmf_error_t ag_drv_natc_table_control_get(natc_table_control *table_control)
     }
 #endif
 
-    RU_REG_READ(0, NATC, TABLE_CONTROL, reg_table_control);
+    RU_REG_READ_IN_PLACE(0, NATC, TABLE_CONTROL, reg_table_control);
 
     table_control->smem_dis_tbl7 = RU_FIELD_GET(0, NATC, TABLE_CONTROL, SMEM_DIS_TBL7, reg_table_control);
     table_control->smem_dis_tbl6 = RU_FIELD_GET(0, NATC, TABLE_CONTROL, SMEM_DIS_TBL6, reg_table_control);
@@ -359,7 +359,7 @@ bdmf_error_t ag_drv_natc_stat_counter_control_0_get(uint8_t *ddr_evict_count_en,
     }
 #endif
 
-    RU_REG_READ(0, NATC, STAT_COUNTER_CONTROL_0, reg_stat_counter_control_0);
+    RU_REG_READ_IN_PLACE(0, NATC, STAT_COUNTER_CONTROL_0, reg_stat_counter_control_0);
 
     *ddr_evict_count_en = RU_FIELD_GET(0, NATC, STAT_COUNTER_CONTROL_0, DDR_EVICT_COUNT_EN, reg_stat_counter_control_0);
     *ddr_request_count_en = RU_FIELD_GET(0, NATC, STAT_COUNTER_CONTROL_0, DDR_REQUEST_COUNT_EN, reg_stat_counter_control_0);
@@ -401,7 +401,7 @@ bdmf_error_t ag_drv_natc_stat_counter_control_1_get(bdmf_boolean *counter_wrapar
     }
 #endif
 
-    RU_REG_READ(0, NATC, STAT_COUNTER_CONTROL_1, reg_stat_counter_control_1);
+    RU_REG_READ_IN_PLACE(0, NATC, STAT_COUNTER_CONTROL_1, reg_stat_counter_control_1);
 
     *counter_wraparound_dis = RU_FIELD_GET(0, NATC, STAT_COUNTER_CONTROL_1, COUNTER_WRAPAROUND_DIS, reg_stat_counter_control_1);
     *ddr_block_count_en = RU_FIELD_GET(0, NATC, STAT_COUNTER_CONTROL_1, DDR_BLOCK_COUNT_EN, reg_stat_counter_control_1);
@@ -438,7 +438,7 @@ bdmf_error_t ag_drv_natc_regfile_fifo_start_addr_0_get(uint8_t *regfile_fifo_sta
     }
 #endif
 
-    RU_REG_READ(0, NATC, REGFILE_FIFO_START_ADDR_0, reg_regfile_fifo_start_addr_0);
+    RU_REG_READ_IN_PLACE(0, NATC, REGFILE_FIFO_START_ADDR_0, reg_regfile_fifo_start_addr_0);
 
     *regfile_fifo_start_addr_3 = RU_FIELD_GET(0, NATC, REGFILE_FIFO_START_ADDR_0, REGFILE_FIFO_START_ADDR_3, reg_regfile_fifo_start_addr_0);
     *regfile_fifo_start_addr_2 = RU_FIELD_GET(0, NATC, REGFILE_FIFO_START_ADDR_0, REGFILE_FIFO_START_ADDR_2, reg_regfile_fifo_start_addr_0);
@@ -477,7 +477,7 @@ bdmf_error_t ag_drv_natc_regfile_fifo_start_addr_1_get(uint8_t *regfile_fifo_sta
     }
 #endif
 
-    RU_REG_READ(0, NATC, REGFILE_FIFO_START_ADDR_1, reg_regfile_fifo_start_addr_1);
+    RU_REG_READ_IN_PLACE(0, NATC, REGFILE_FIFO_START_ADDR_1, reg_regfile_fifo_start_addr_1);
 
     *regfile_fifo_start_addr_7 = RU_FIELD_GET(0, NATC, REGFILE_FIFO_START_ADDR_1, REGFILE_FIFO_START_ADDR_7, reg_regfile_fifo_start_addr_1);
     *regfile_fifo_start_addr_6 = RU_FIELD_GET(0, NATC, REGFILE_FIFO_START_ADDR_1, REGFILE_FIFO_START_ADDR_6, reg_regfile_fifo_start_addr_1);
@@ -541,7 +541,7 @@ bdmf_error_t ag_drv_natc_flow_cntr_cntl_get(natc_flow_cntr_cntl *flow_cntr_cntl)
     }
 #endif
 
-    RU_REG_READ(0, NATC, FLOW_CNTR_CNTL, reg_flow_cntr_cntl);
+    RU_REG_READ_IN_PLACE(0, NATC, FLOW_CNTR_CNTL, reg_flow_cntr_cntl);
 
     flow_cntr_cntl->flow_cntr_clr_on_rd_en = RU_FIELD_GET(0, NATC, FLOW_CNTR_CNTL, FLOW_CNTR_CLR_ON_RD_EN, reg_flow_cntr_cntl);
     flow_cntr_cntl->flow_cntr_en_tbl7 = RU_FIELD_GET(0, NATC, FLOW_CNTR_CNTL, FLOW_CNTR_EN_TBL7, reg_flow_cntr_cntl);
@@ -1069,7 +1069,7 @@ static int ag_drv_natc_cli_address(bdmf_session_handle session, const bdmfmon_cm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1077,9 +1077,9 @@ static int ag_drv_natc_cli_address(bdmf_session_handle session, const bdmfmon_cm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1092,11 +1092,11 @@ static int ag_drv_natc_cli_address(bdmf_session_handle session, const bdmfmon_cm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

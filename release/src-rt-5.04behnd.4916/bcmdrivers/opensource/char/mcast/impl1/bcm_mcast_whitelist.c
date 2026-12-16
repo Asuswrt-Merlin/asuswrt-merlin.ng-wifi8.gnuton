@@ -28,8 +28,6 @@ written consent.
 */
 
 #include "bcm_mcast_priv.h"
-#include <linux/blog_rule.h>
-#include "bcm_mcast_blogrule.h"
 #include "bcm_mcast_whitelist.h"
 
 #if defined(CC_MCAST_WHITELIST_SUPPORT)
@@ -382,51 +380,36 @@ int bcm_mcast_whitelist_nodes_add(struct net_device *from_dev,
                                   bcm_mcast_whitelist_info_t *info_p)
 {
     int idx;
-    int ret = 0;
 
-    /*
-     * If grpVid is not valid and this is bcmvlan device, merge the vlanctl rules to find out the vlan;
-     * else take use of grpVid which is from management.
-     */
-    if ((BCM_MCAST_INVALID_VID == grpVid) && (is_netdev_vlan(from_dev)))
-    {
-        ret = bcm_mcast_blogrule_get_whitelist_vlan_info(from_dev, info_p);    
-    }
-    else
-    {
-        info_p->num_entries = 1;
-        info_p->outervlan[0] = grpVid;        
-    }
+    info_p->num_entries = 1;
+    info_p->outervlan[0] = grpVid;        
 
-    if ( ret == 0 )
+    for (idx = 0; idx < info_p->num_entries; idx++)
     {
-        for (idx = 0; idx < info_p->num_entries; idx++)
+        if (grp->is_ipv4)
         {
-            if (grp->is_ipv4)
-            {
-                __logInfo("Adding whitelist node num_entries %d idx %d grp %pI4 src %pI4 vlan 0x%x",
-                          info_p->num_entries,
-                          idx,
-                          &grp->ipv4_addr,
-                          &src->ipv4_addr,
-                          info_p->outervlan[idx]);
-            }
-            else
-            {
-               __logInfo("Adding whitelist node num_entries %d idx %d grp %pI6 src %pI6 vlan 0x%x",
-                         info_p->num_entries,
-                         idx,
-                         &grp->ipv6_addr,
-                         &src->ipv6_addr,
-                         info_p->outervlan[idx]);
-            }
+            __logInfo("Adding whitelist node num_entries %d idx %d grp %pI4 src %pI4 vlan 0x%x",
+                      info_p->num_entries,
+                      idx,
+                      &grp->ipv4_addr,
+                      &src->ipv4_addr,
+                      info_p->outervlan[idx]);
+        }
+        else
+        {
+            __logInfo("Adding whitelist node num_entries %d idx %d grp %pI6 src %pI6 vlan 0x%x",
+                      info_p->num_entries,
+                      idx,
+                      &grp->ipv6_addr,
+                      &src->ipv6_addr,
+                      info_p->outervlan[idx]);
+        }
 
-            if ((info_p->node_p[idx] = bcm_mcast_whitelist_node_add(info_p->outervlan[idx], 
-                                                                    grp, src)) == NULL)
-            {
-                __logError("Error adding whitelist node");
-                return -1;
-            }
+        if ((info_p->node_p[idx] = bcm_mcast_whitelist_node_add(info_p->outervlan[idx], 
+                                                                grp, src)) == NULL)
+        {
+            __logError("Error adding whitelist node");
+            return -1;
         }
     }
     return 0;

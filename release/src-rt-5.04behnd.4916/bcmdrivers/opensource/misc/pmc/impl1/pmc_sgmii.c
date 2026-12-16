@@ -31,6 +31,7 @@ written consent.
 #include "pmc_wan.h"
 #include "BPCM.h"
 
+int sgmii_bpcm_init(void);
 int sgmii_bpcm_init(void)
 {
     uint32_t data;

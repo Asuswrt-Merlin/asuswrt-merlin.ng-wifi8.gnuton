@@ -44,7 +44,6 @@ const ru_field_rec RNR_CNTXT_MEM_ENTRY_CONTEXT_ENTRY_FIELD =
     "Context mem entry\n",
 #endif
     { RNR_CNTXT_MEM_ENTRY_CONTEXT_ENTRY_FIELD_MASK },
-    0,
     { RNR_CNTXT_MEM_ENTRY_CONTEXT_ENTRY_FIELD_WIDTH },
     { RNR_CNTXT_MEM_ENTRY_CONTEXT_ENTRY_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec RNR_CNTXT_MEM_ENTRY_REG =
     "CONTEXT_MEM_ENTRY Register",
     "Context mem entry\n",
 #endif
+    32,
     { RNR_CNTXT_MEM_ENTRY_REG_OFFSET },
-    RNR_CNTXT_MEM_ENTRY_REG_RAM_CNT,
-    4,
+    { RNR_CNTXT_MEM_ENTRY_REG_RAM_CNT, 4 },
+    { 0, 0 },
     837,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -108,8 +108,11 @@ static const ru_reg_rec *RNR_CNTXT_REGS[] =
 const ru_block_rec RNR_CNTXT_BLOCK =
 {
     "RNR_CNTXT",
-    RNR_CNTXT_ADDRS,
-    14,
+#if RU_INCLUDE_SIZE
+    { 0x00000800 },
+#endif
+    { RNR_CNTXT_ADDRS },
+    { 14 },
     1,
     RNR_CNTXT_REGS,
 };

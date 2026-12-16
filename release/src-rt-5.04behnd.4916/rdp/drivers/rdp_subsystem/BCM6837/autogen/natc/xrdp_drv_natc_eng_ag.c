@@ -103,7 +103,7 @@ bdmf_error_t ag_drv_natc_eng_command_status_get(uint8_t eng_idx, natc_eng_comman
     }
 #endif
 
-    RU_REG_READ(eng_idx, NATC_ENG, COMMAND_STATUS, reg_command_status);
+    RU_REG_READ_IN_PLACE(eng_idx, NATC_ENG, COMMAND_STATUS, reg_command_status);
 
     command_status->command = RU_FIELD_GET(eng_idx, NATC_ENG, COMMAND_STATUS, COMMAND, reg_command_status);
     command_status->unused5 = RU_FIELD_GET(eng_idx, NATC_ENG, COMMAND_STATUS, UNUSED5, reg_command_status);
@@ -141,7 +141,7 @@ bdmf_error_t ag_drv_natc_eng_hash_get(uint8_t eng_idx, uint32_t *hash)
     }
 #endif
 
-    RU_REG_READ(eng_idx, NATC_ENG, HASH, reg_hash);
+    RU_REG_READ_IN_PLACE(eng_idx, NATC_ENG, HASH, reg_hash);
 
     *hash = RU_FIELD_GET(eng_idx, NATC_ENG, HASH, HASH, reg_hash);
 
@@ -165,7 +165,7 @@ bdmf_error_t ag_drv_natc_eng_hit_count_get(uint8_t eng_idx, uint32_t *hit_count)
     }
 #endif
 
-    RU_REG_READ(eng_idx, NATC_ENG, HIT_COUNT, reg_hit_count);
+    RU_REG_READ_IN_PLACE(eng_idx, NATC_ENG, HIT_COUNT, reg_hit_count);
 
     *hit_count = RU_FIELD_GET(eng_idx, NATC_ENG, HIT_COUNT, HIT_COUNT, reg_hit_count);
 
@@ -189,7 +189,7 @@ bdmf_error_t ag_drv_natc_eng_byte_count_get(uint8_t eng_idx, uint32_t *byte_coun
     }
 #endif
 
-    RU_REG_READ(eng_idx, NATC_ENG, BYTE_COUNT, reg_byte_count);
+    RU_REG_READ_IN_PLACE(eng_idx, NATC_ENG, BYTE_COUNT, reg_byte_count);
 
     *byte_count = RU_FIELD_GET(eng_idx, NATC_ENG, BYTE_COUNT, BYTE_COUNT, reg_byte_count);
 
@@ -233,7 +233,7 @@ bdmf_error_t ag_drv_natc_eng_pkt_len_get(uint8_t eng_idx, uint16_t *pkt_len, uin
     }
 #endif
 
-    RU_REG_READ(eng_idx, NATC_ENG, PKT_LEN, reg_pkt_len);
+    RU_REG_READ_IN_PLACE(eng_idx, NATC_ENG, PKT_LEN, reg_pkt_len);
 
     *pkt_len = RU_FIELD_GET(eng_idx, NATC_ENG, PKT_LEN, PKT_LEN, reg_pkt_len);
     *unused = RU_FIELD_GET(eng_idx, NATC_ENG, PKT_LEN, UNUSED, reg_pkt_len);
@@ -295,24 +295,24 @@ bdmf_error_t ag_drv_natc_eng_key_result_get(uint8_t eng_idx, uint8_t zero, natc_
     }
 #endif
 
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 0, NATC_ENG, KEY_RESULT, key_result->data[0]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 1, NATC_ENG, KEY_RESULT, key_result->data[1]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 2, NATC_ENG, KEY_RESULT, key_result->data[2]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 3, NATC_ENG, KEY_RESULT, key_result->data[3]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 4, NATC_ENG, KEY_RESULT, key_result->data[4]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 5, NATC_ENG, KEY_RESULT, key_result->data[5]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 6, NATC_ENG, KEY_RESULT, key_result->data[6]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 7, NATC_ENG, KEY_RESULT, key_result->data[7]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 8, NATC_ENG, KEY_RESULT, key_result->data[8]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 9, NATC_ENG, KEY_RESULT, key_result->data[9]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 10, NATC_ENG, KEY_RESULT, key_result->data[10]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 11, NATC_ENG, KEY_RESULT, key_result->data[11]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 12, NATC_ENG, KEY_RESULT, key_result->data[12]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 13, NATC_ENG, KEY_RESULT, key_result->data[13]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 14, NATC_ENG, KEY_RESULT, key_result->data[14]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 15, NATC_ENG, KEY_RESULT, key_result->data[15]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 16, NATC_ENG, KEY_RESULT, key_result->data[16]);
-    RU_REG_RAM_READ(eng_idx, zero * 18 + 17, NATC_ENG, KEY_RESULT, key_result->data[17]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 0, NATC_ENG, KEY_RESULT, key_result->data[0]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 1, NATC_ENG, KEY_RESULT, key_result->data[1]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 2, NATC_ENG, KEY_RESULT, key_result->data[2]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 3, NATC_ENG, KEY_RESULT, key_result->data[3]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 4, NATC_ENG, KEY_RESULT, key_result->data[4]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 5, NATC_ENG, KEY_RESULT, key_result->data[5]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 6, NATC_ENG, KEY_RESULT, key_result->data[6]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 7, NATC_ENG, KEY_RESULT, key_result->data[7]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 8, NATC_ENG, KEY_RESULT, key_result->data[8]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 9, NATC_ENG, KEY_RESULT, key_result->data[9]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 10, NATC_ENG, KEY_RESULT, key_result->data[10]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 11, NATC_ENG, KEY_RESULT, key_result->data[11]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 12, NATC_ENG, KEY_RESULT, key_result->data[12]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 13, NATC_ENG, KEY_RESULT, key_result->data[13]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 14, NATC_ENG, KEY_RESULT, key_result->data[14]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 15, NATC_ENG, KEY_RESULT, key_result->data[15]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 16, NATC_ENG, KEY_RESULT, key_result->data[16]);
+    RU_REG_RAM_READ_IN_PLACE(eng_idx, zero * 18 + 17, NATC_ENG, KEY_RESULT, key_result->data[17]);
 
     return BDMF_ERR_OK;
 }
@@ -792,7 +792,7 @@ static int ag_drv_natc_eng_cli_address(bdmf_session_handle session, const bdmfmo
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -800,9 +800,9 @@ static int ag_drv_natc_eng_cli_address(bdmf_session_handle session, const bdmfmo
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -815,11 +815,11 @@ static int ag_drv_natc_eng_cli_address(bdmf_session_handle session, const bdmfmo
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

@@ -30,7 +30,9 @@
 #include <linux/io.h>
 #include <linux/leds.h>
 #include <linux/of_device.h>
+#include <linux/of_platform.h>
 #include <linux/of_address.h>
+#include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/version.h>
 
@@ -84,6 +86,18 @@ struct bcm_bca_cled_ctrl {
 };
 
 static struct bcm_bca_cled_ctrl *bca_cled = NULL;
+
+int bca_cled_set_flash_rate(unsigned int led_num, unsigned int value);
+int bca_cled_set_brightness(unsigned int led_num, unsigned int value);
+int bca_cled_get_brightness(unsigned int led_num, bool is_hw, unsigned int *value);
+int bca_hw_cled_set_value(unsigned int led_num, unsigned int value);
+int bca_cled_set_value(unsigned int led_num, unsigned int value);
+int bca_cled_setup_parallel(unsigned int led_num, int polarity, int is_hw, const struct device_node *np, 
+    bool is_crossbar);
+int bca_cled_setup_serial(unsigned int led_num, unsigned int polarity, unsigned int is_hw, 
+    const struct device_node *np, bool is_crossbar);
+int bca_cled_pattern_clear(unsigned int led_num);
+int bca_cled_pattern_set(unsigned int led_num, uint8_t mode, struct led_pattern *pattern, u32 len, int repeat);
 
 static void cled_sw_led_set(int led_num)
 {
@@ -735,6 +749,184 @@ int bca_cled_set_flash_rate(unsigned int led_num, unsigned int value)
     return 0;
 }
 
+int bca_cled_pattern_clear(unsigned int led_num)
+{
+    unsigned long flags;
+    uint32_t led_mask = 1 << led_num;
+    volatile struct cled_cfg *led_config;
+    volatile uint32_t count;
+
+    if(!bca_cled)
+        return -ENODEV;
+
+    if (led_num > bca_cled->max_supported_leds)
+    {
+        dev_err(&bca_cled->pdev->dev,"requested LED %d is out of supported range(%d)\n", led_num,
+            bca_cled->max_supported_leds);
+        return -EINVAL;
+    }
+
+    led_config = (volatile struct cled_cfg *)(bca_cled->led_regs[CLED_XX_CONFIG]);
+
+    spin_lock_irqsave(&bca_cled->lock, flags);
+    led_config[led_num].cfg0.Bits.mode = 0;
+    led_config[led_num].cfg0.Bits.init_delay = 0;
+    led_config[led_num].cfg0.Bits.final_delay = 0;
+    led_config[led_num].cfg0.Bits.repeat_cycle = 0; 
+    led_config[led_num].cfg1.Reg = 0;
+    led_config[led_num].cfg2.Reg = 0;
+    *(volatile uint32_t *)(bca_cled->led_regs[CLED_CH_ACT]) = led_mask;
+    spin_unlock_irqrestore(&bca_cled->lock, flags);
+
+    /* Wait till activate commad is complete */
+    count = 1000;
+    while (count && ((*(volatile uint32_t *)(bca_cled->led_regs[CLED_CH_ACT]) & led_mask) == led_mask))
+        count--;
+    
+    return 0;
+}
+
+static void find_params(uint32_t br_change, uint32_t t_delta, uint8_t *b_step, uint8_t *t_step, uint8_t *n_step)
+{
+    int n, b, t;
+
+    *b_step = 0;
+    *t_step = 0;
+    *n_step = 0;
+
+    for (n = 1; n < 0x10; n++)
+    {
+        int b_, t_;
+
+        t = t_delta/n;
+        t_ = t_delta%n;
+        if (t_ > 0x8)
+            t++;
+        if (t > 0xf)
+        {
+            continue;
+        }
+
+        if (br_change)
+        {
+            b = br_change/t;
+            b_ = br_change%t;
+        }
+        else
+        {
+            b = 0;
+            b_= 0;
+        }
+
+        if (b_ >= 0x8)
+            b++;
+
+        if (b < 0x10)
+        {
+            *b_step = b; 
+            *t_step = t;
+            *n_step = n;
+            if ((b_ == 0 && b != 0) || (br_change == 0 && t_ == 0))
+            {
+                /* Found best match .*/
+                break;
+            }
+        }
+    }
+    dev_info(&bca_cled->pdev->dev,"For br_change %d and t_delta %d params b_step = %d, t_step= %d n_step = %d\n",
+        br_change, t_delta, *b_step, *t_step, *n_step);
+}
+
+int bca_cled_pattern_set(unsigned int led_num, uint8_t mode, struct led_pattern *pattern, u32 len, int repeat)
+{
+    unsigned long flags;
+    uint32_t led_mask = 1 << led_num;
+    volatile struct cled_cfg *led_config;
+    volatile uint32_t count;
+    uint32_t br_change;
+    uint8_t b_step;
+    uint8_t t_step;
+    uint8_t n_step;
+    uint32_t delay_ms;
+    int is_increase = 1;
+
+    if(!bca_cled)
+        return -ENODEV;
+
+    if (led_num > bca_cled->max_supported_leds)
+    {
+        dev_err(&bca_cled->pdev->dev,"requested LED %d is out of supported range(%d)\n", led_num,
+            bca_cled->max_supported_leds);
+        return -EINVAL;
+    }
+
+    if (len != 2)
+    {
+        dev_err(&bca_cled->pdev->dev,"Wrong number of paterns\nCorrect format is :\n");
+        dev_err(&bca_cled->pdev->dev,"<max_brightness> <pulsating_on time(ms)> <low_brightness>"
+            " <pulsating_off time(ms)>\n");
+        return -EINVAL;
+    }
+
+    led_config = (volatile struct cled_cfg *)(bca_cled->led_regs[CLED_XX_CONFIG]);
+
+    spin_lock_irqsave(&bca_cled->lock, flags);
+    if (mode == 1)
+        led_config[led_num].cfg0.Bits.mode = 1;
+    else 
+        led_config[led_num].cfg0.Bits.mode = 2;
+    led_config[led_num].cfg0.Bits.repeat_cycle = (repeat == -1) ? 1:0;
+
+    br_change = pattern[0].brightness;
+    br_change++;
+    br_change /=2;
+
+    led_config[led_num].cfg0.Bits.init_delay = 1;
+    led_config[led_num].cfg0.Bits.final_delay = 1;
+    led_config[led_num].cfg0.Bits.bright_ctrl = br_change;
+
+    if (pattern[1].brightness < pattern[0].brightness)
+    {
+        is_increase = 0;
+        br_change = pattern[0].brightness - pattern[1].brightness;
+    }
+    else
+    {
+        br_change = pattern[1].brightness - pattern[0].brightness;
+    }
+
+    led_config[led_num].cfg0.Bits.change_dir = is_increase;
+
+    br_change++;
+    br_change /=2;
+
+    delay_ms = pattern[0].delta_t;
+    delay_ms /= 20;
+    find_params(br_change, delay_ms, &b_step, &t_step, &n_step);
+
+    led_config[led_num].cfg1.Bits.b_step_1 = b_step;
+    led_config[led_num].cfg1.Bits.t_step_1 = t_step;
+    led_config[led_num].cfg1.Bits.n_step_1 = n_step;
+
+    delay_ms = pattern[1].delta_t;
+    delay_ms /= 20;
+    find_params(0, delay_ms, &b_step, &t_step, &n_step);
+
+    led_config[led_num].cfg1.Bits.b_step_2 = b_step;
+    led_config[led_num].cfg1.Bits.t_step_2 = t_step;
+    led_config[led_num].cfg1.Bits.n_step_2 = n_step;
+
+    *(volatile uint32_t *)(bca_cled->led_regs[CLED_CH_ACT]) = led_mask;
+    spin_unlock_irqrestore(&bca_cled->lock, flags);
+
+    /* Wait till activate commad is complete */
+    count = 1000;
+    while (count && ((*(volatile uint32_t *)(bca_cled->led_regs[CLED_CH_ACT]) & led_mask) == led_mask))
+        count--;
+    
+    return 0;
+}
+
 EXPORT_SYMBOL(bca_cled_setup_serial);
 EXPORT_SYMBOL(bca_cled_setup_parallel);
 EXPORT_SYMBOL(bca_cled_set_value);
@@ -742,6 +934,8 @@ EXPORT_SYMBOL(bca_hw_cled_set_value);
 EXPORT_SYMBOL(bca_cled_get_brightness);
 EXPORT_SYMBOL(bca_cled_set_brightness);
 EXPORT_SYMBOL(bca_cled_set_flash_rate);
+EXPORT_SYMBOL(bca_cled_pattern_clear);
+EXPORT_SYMBOL(bca_cled_pattern_set);
     
 static int __init bcmbca_cled_ctrl_drv_reg(void)
 {

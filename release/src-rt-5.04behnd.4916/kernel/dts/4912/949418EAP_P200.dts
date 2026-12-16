@@ -7,7 +7,7 @@
 	phy_cascade1 {
 		reg = <0x1d>;
 		enet-phy-lane-swap;
-		phy-reset = <&gpioc 3 GPIO_ACTIVE_LOW>;
+		phy-reset-gpio = <&gpioc 3 GPIO_ACTIVE_LOW>;
 		status = "okay";
 	};
 

@@ -58,3 +58,13 @@ in 4.19 to 2 in 5.15
 #endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 20, 0))
 
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,17,0)
+#define pde_data PDE_DATA
+#else
+#define PDE_DATA pde_data
+#endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,15,0)
+#define timer_container_of(var, callback_timer, timer_fieldname)	\
+	from_timer(var, callback_timer, timer_fieldname) 
+#endif

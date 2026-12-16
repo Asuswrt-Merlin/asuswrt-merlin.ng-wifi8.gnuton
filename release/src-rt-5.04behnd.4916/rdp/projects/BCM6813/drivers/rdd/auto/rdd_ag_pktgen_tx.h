@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -53,14 +53,6 @@ int rdd_ag_pktgen_tx_pktgen_curr_sbpm_hdr_ptr_set(uint32_t _entry, uint16_t bits
 int rdd_ag_pktgen_tx_pktgen_curr_sbpm_hdr_ptr_set_core(uint32_t _entry, uint16_t bits, int core_id);
 int rdd_ag_pktgen_tx_pktgen_curr_sbpm_hdr_ptr_get(uint32_t _entry, uint16_t *bits);
 int rdd_ag_pktgen_tx_pktgen_curr_sbpm_hdr_ptr_get_core(uint32_t _entry, uint16_t *bits, int core_id);
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_set(uint32_t bits);
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_set_core(uint32_t bits, int core_id);
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_get(uint32_t *bits);
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_get_core(uint32_t *bits, int core_id);
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_set(uint32_t bits);
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_set_core(uint32_t bits, int core_id);
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_get(uint32_t *bits);
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_get_core(uint32_t *bits, int core_id);
 int rdd_ag_pktgen_tx_pktgen_num_of_avail_sbpm_hdrs_set(uint32_t _entry, uint16_t bits);
 int rdd_ag_pktgen_tx_pktgen_num_of_avail_sbpm_hdrs_set_core(uint32_t _entry, uint16_t bits, int core_id);
 int rdd_ag_pktgen_tx_pktgen_num_of_avail_sbpm_hdrs_get(uint32_t _entry, uint16_t *bits);
@@ -81,9 +73,5 @@ int rdd_ag_pktgen_tx_pktgen_session_data_set(uint32_t bbmsg_sbpm_mcast_inc_req_0
 int rdd_ag_pktgen_tx_pktgen_session_data_set_core(uint32_t bbmsg_sbpm_mcast_inc_req_0, uint32_t bbmsg_sbpm_mcast_inc_req_1, uint32_t ref_pd_0, uint32_t ref_pd_1, uint32_t ref_pd_2, uint32_t ref_pd_3, uint8_t task_num, uint16_t bad_tx_num_of_bns, int core_id);
 int rdd_ag_pktgen_tx_pktgen_session_data_get(uint32_t *bbmsg_sbpm_mcast_inc_req_0, uint32_t *bbmsg_sbpm_mcast_inc_req_1, uint32_t *ref_pd_0, uint32_t *ref_pd_1, uint32_t *ref_pd_2, uint32_t *ref_pd_3, uint8_t *task_num, uint16_t *bad_tx_num_of_bns);
 int rdd_ag_pktgen_tx_pktgen_session_data_get_core(uint32_t *bbmsg_sbpm_mcast_inc_req_0, uint32_t *bbmsg_sbpm_mcast_inc_req_1, uint32_t *ref_pd_0, uint32_t *ref_pd_1, uint32_t *ref_pd_2, uint32_t *ref_pd_3, uint8_t *task_num, uint16_t *bad_tx_num_of_bns, int core_id);
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_set(uint32_t bits);
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_set_core(uint32_t bits, int core_id);
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_get(uint32_t *bits);
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_get_core(uint32_t *bits, int core_id);
 
 #endif /* _RDD_AG_PKTGEN_TX_H_ */

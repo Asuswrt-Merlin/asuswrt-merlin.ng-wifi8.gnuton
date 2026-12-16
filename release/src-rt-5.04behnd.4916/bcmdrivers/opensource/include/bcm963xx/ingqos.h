@@ -92,6 +92,7 @@ typedef struct {
 	uint8_t inner_pbit;
 	uint16_t l2_proto;
 	uint16_t l3_proto;
+	uint16_t ppp_proto;
 	uint8_t ip_proto;
 	uint8_t is_ipv6;
 	uint32_t src_ip[4];
@@ -117,7 +118,7 @@ typedef enum {
 } iq_action_type_t;
 
 
-#if defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(RDP_UFC)
+#if defined(RDP_UFC)
 #define IQ_ACTION_DEFAULT_DNS_RULE  IQ_ACTION_TYPE_TRAP
 #else
 #define IQ_ACTION_DEFAULT_DNS_RULE  IQ_ACTION_TYPE_PRIO

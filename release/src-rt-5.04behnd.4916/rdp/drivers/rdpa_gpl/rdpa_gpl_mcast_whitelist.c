@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_mcast_whitelist_drv);
  * order to create a mcast_whitelist object.
  * \return mcast_whitelist type handle
  */
+bdmf_type_handle rdpa_mcast_whitelist_drv(void);
 bdmf_type_handle rdpa_mcast_whitelist_drv(void)
 {
    if (!f_rdpa_mcast_whitelist_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_mcast_whitelist_get);
  * \param[out] mcast_whitelist_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_mcast_whitelist_get(bdmf_object_handle *mcast_whitelist_obj);
 int rdpa_mcast_whitelist_get(bdmf_object_handle *mcast_whitelist_obj)
 {
    if (!f_rdpa_mcast_whitelist_get)

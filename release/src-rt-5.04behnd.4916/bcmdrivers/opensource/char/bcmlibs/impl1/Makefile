@@ -3,10 +3,10 @@
 #
 
 ifneq ($(strip $(CONFIG_BCM_PKTFWD)),)
-    EXTRA_CFLAGS += -DBCM_PKTFWD
+    ccflags-y += -DBCM_PKTFWD
 	# Enable credit based Host Flow Control
 	ifneq ($(strip $(CONFIG_BCM_PKTFWD_FLCTL)),)
-		EXTRA_CFLAGS += -DBCM_PKTFWD_FLCTL
+		ccflags-y += -DBCM_PKTFWD_FLCTL
 	endif
 endif # CONFIG_BCM_PKTFWD
 
@@ -17,12 +17,11 @@ bcmlibs-objs   += bcm_bitmap_pool_utils.o
 
 obj-$(CONFIG_BCM_LIBS) += bcmlibs.o
 
-EXTRA_CFLAGS += -I. -I$(src)/../include/
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMSHARED_PUB_PATH)/$(BRCM_BOARD)
+ccflags-y += -I. -I$(src)/../include/
+ccflags-y += -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
 
-EXTRA_CFLAGS += -Werror -Wfatal-errors
+ccflags-y += -Werror -Wfatal-errors
 
 clean:
 	rm -f core *.ko *.o *.a *.s

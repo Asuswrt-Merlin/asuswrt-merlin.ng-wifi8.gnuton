@@ -1,4 +1,3 @@
-#if defined(CONFIG_BCM_KF_DPI)
 #ifndef _LINUX_DPI_H
 #define _LINUX_DPI_H
 
@@ -6,6 +5,7 @@
 #include <linux/list.h>
 #include <linux/if.h>
 #include <linux/in.h>
+#include <linux/spinlock.h>
 
 #define DPI_APPID_IDENTIFIED_BIT	0
 #define DPI_APPID_FINAL_BIT		1
@@ -112,6 +112,8 @@ struct dpi_ct_hooks {
 			    int report);
 };
 
+extern spinlock_t dpi_ct_lock;
+
 /* ----- dpi functions ----- */
 struct dpi_info *dpi_info_get(struct nf_conn *conn);
 u32 dpi_app_id(struct dpi_app *app);
@@ -129,15 +131,26 @@ int dpi_nf_ct_event_report(struct nf_conn *ct, u32 portid);
 void dpi_conntrack_init(void);
 void dpi_conntrack_cleanup(void);
 
+#define DPI_DECLARE_REFCOUNT_OPS(name, type) \
+	type *dpi_##name##_get_ct(struct nf_conn *ct); \
+	type *dpi_##name##_get(type *data); \
+	int dpi_##name##_put(type *data);
+DPI_DECLARE_REFCOUNT_OPS(app, struct dpi_app);
+DPI_DECLARE_REFCOUNT_OPS(dev, struct dpi_dev);
+DPI_DECLARE_REFCOUNT_OPS(appinst, struct dpi_appinst);
+DPI_DECLARE_REFCOUNT_OPS(url, struct dpi_url);
+
 /* dpi notification chain */
 struct notifier_block;
 enum {
 	DPI_NOTIFY_DEVICE,
 };
+
 int dpi_register_notifier(struct notifier_block *nb);
 int dpi_unregister_notifier(struct notifier_block *nb);
 int dpi_notify(long event, void *data);
 
+extern int (*dpi_tdts_shell_dpi_l2_eth)(void *p);
 extern int (*dpi_tdts_shell_dpi_l3_skb)(struct sk_buff *skb, void *p);
 extern int (*dpi_tdts_shell_system_setting_tcp_conn_max_get)(unsigned *p);
 extern int (*dpi_tdts_shell_system_setting_tcp_conn_timeout_get)(unsigned *p);
@@ -147,4 +160,3 @@ extern int (*dpi_tdts_shell_tcp_conn_remove)(uint8_t ip_ver, uint8_t *sip,
 extern int (*dpi_tdts_shell_udp_conn_remove)(uint8_t ip_ver, uint8_t *sip,
 		uint8_t *dip, uint16_t sport, uint16_t dport);
 #endif /* _LINUX_DPI_H */
-#endif /* defined(CONFIG_BCM_KF_DPI) */

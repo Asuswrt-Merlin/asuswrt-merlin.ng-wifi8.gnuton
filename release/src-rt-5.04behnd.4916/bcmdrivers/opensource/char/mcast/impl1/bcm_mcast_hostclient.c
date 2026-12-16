@@ -206,7 +206,7 @@ t_hostclient_entry *bcm_mcast_hostclient_entry_lookup(bcm_mcast_ipaddr_t *grp,
     return NULL;
 }
 
-void bcm_mcast_hostclient_entry_dump(t_hostclient_entry *hc_entry_p)
+static void bcm_mcast_hostclient_entry_dump(t_hostclient_entry *hc_entry_p)
 {
 #if defined(CC_MCAST_WHITELIST_SUPPORT)
     int i;
@@ -256,12 +256,12 @@ void bcm_mcast_hostclient_entries_dump(void)
     }
     if (hc_cnt == 0)
     {
-        printk("No Host Client Entries found\n");
+        __logDebug("No Host Client Entries found\n");
     }
     spin_unlock_bh(&mcast_ctrl->hostclient_lock);
 }
 
-void bcm_mcast_hostclient_fill_blog(Blog_t *blog_p, 
+static void bcm_mcast_hostclient_fill_blog(Blog_t *blog_p, 
                                     BlogTraffic_t proto, 
                                     t_hostclient_entry *hc_entry_p)
 {
@@ -281,7 +281,7 @@ void bcm_mcast_hostclient_fill_blog(Blog_t *blog_p,
 }
 
 #if defined(CC_MCAST_WHITELIST_SUPPORT)
-int bcm_mcast_hostclient_check_if_whitelist_exists_for_ifidx(t_hostclient_entry *hc_entry_p,
+static int bcm_mcast_hostclient_check_if_whitelist_exists_for_ifidx(t_hostclient_entry *hc_entry_p,
                                                              unsigned int ifidx)
 {
     int i = 0;
@@ -297,7 +297,7 @@ int bcm_mcast_hostclient_check_if_whitelist_exists_for_ifidx(t_hostclient_entry 
     return 0;
 }
 
-int bcm_mcast_hostclient_whitelist_entry_add(bcm_mcast_ipaddr_t *grp,
+static int bcm_mcast_hostclient_whitelist_entry_add(bcm_mcast_ipaddr_t *grp,
                                              bcm_mcast_ipaddr_t *src,
                                              t_BCM_MCAST_WAN_INFO *waninfo_p,
                                              t_hostclient_entry *hc_entry_p)
@@ -356,7 +356,7 @@ int bcm_mcast_hostclient_whitelist_entry_add(bcm_mcast_ipaddr_t *grp,
 }
 #endif
 
-void bcm_mcast_hostclient_update_flow(t_hostclient_entry *hc_entry_p,
+static void bcm_mcast_hostclient_update_flow(t_hostclient_entry *hc_entry_p,
                                       int isAdd)
 {
     Blog_t blog;

@@ -47,6 +47,9 @@ struct bcm_pstn_relay_data {
 
 static struct bcm_pstn_relay_data *priv;
 
+// function prototype
+void voice_pstn_relay_set(int enable);
+
 static int pstn_relay_probe(struct platform_device *pdev)
 {
 	struct device_node *np = pdev->dev.of_node;

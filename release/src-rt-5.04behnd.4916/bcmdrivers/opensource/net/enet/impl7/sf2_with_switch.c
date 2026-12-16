@@ -43,23 +43,12 @@
 #include "shared_utils.h"   // for UtilGetChipRev()
 #include <linux/bcm_skb_defines.h>
 
+
 // =========== sf2 port ops =============================
 static int _port_sf2_port_init(enetx_port_t *self)
 {
-#ifdef CONFIG_BLOG
-    if (self->has_interface) {
-        int blog_chnlX = root_sw->n.blog_chnl++;
-        blog_chnl_set(BLOG_ENETPHY, blog_chnlX, blog_chnlX, self);
-
-        if (mux_set_rx_index(self->p.parent_sw, self->n.blog_chnl, self))
-            return -1;
-
-        /* also register demux at root for receive processing if port not on root sw */
-        if (!PORT_ON_ROOT_SW(self))
-            if (mux_set_rx_index(root_sw, self->n.blog_chnl, self))
-                return -1;
-    }
-#endif
+    if (port_sf2_port_init(self))
+        return -1;
 
     if (self->p.child_sw) {
         int unit = PORT_ON_ROOT_SW(self)?0:1;
@@ -99,6 +88,15 @@ static int _port_sf2_port_init(enetx_port_t *self)
         self->p.phy = NULL;
     }
     return 0;
+}
+
+static int dispatch_dg_pkt_sf2_lan(dispatch_info_t *dispatch_info)
+{
+    int rc;
+    /* TODO : hardcode the dispatch is through LAN interface for now */
+    rc = cpu_queues_tx_send_dg (LAN_CPU_TX, dispatch_info);
+
+    return rc;
 }
 
 // based on impl5\bcmenet_runner_inline.h:bcmeapi_pkt_xmt_dispatch()
@@ -147,8 +145,16 @@ static int _port_sw_port_role_set(enetx_port_t *self, port_netdev_role_t role)
 
 int ext_sw_imp_port = IMP_PORT_ID;
 // =========== sf2 switch ops ===========================
-int _port_sf2_sw_init(enetx_port_t *self)
+static int _port_sf2_sw_init(enetx_port_t *self)
 {
+    if (sf2_sw_ext && self != sf2_sw_ext) {
+        // workaournd: clear 53134 SW_FWDG_EN when init root_sw
+        uint8_t val8;
+        extsw_rreg_wrap(1,PAGE_CONTROL, REG_SWITCH_MODE, &val8, sizeof(val8));
+        val8 &=~REG_SWITCH_MODE_SW_FWDG_EN;
+        extsw_wreg_wrap(1,PAGE_CONTROL, REG_SWITCH_MODE, &val8, sizeof(val8));
+    }
+
     // if ext_sw (53134) has p5 and P8_SGMII_SEL==0, IMP port is p5
     if (self == sf2_sw_ext && unit_port_array[1][5]) {
         uint32_t val32;
@@ -192,6 +198,7 @@ port_ops_t port_sf2_port =
 {
     .init = _port_sf2_port_init,
     .dispatch_pkt = dispatch_pkt_sf2_lan,
+    .dispatch_dg_pkt = dispatch_dg_pkt_sf2_lan,
     .stats_clear = port_generic_stats_clear,
 #ifdef EMBEDDED_BRCMTAG_TX_INSERT
     .tx_pkt_mod = port_sf2_tx_pkt_mod,  /* insert brcm tag for port on external switch */
@@ -242,20 +249,45 @@ static int _rx_pkt_swtag_mod(enetx_port_t *port, struct sk_buff *skb)
     return 0;
 }
 
+/* insert vlan tag in fkb.  based on __vlan_insert_inner_tag() */
+static inline int __fkb_vlan_insert_tag(FkBuff_t *fkb,
+					  __be16 vlan_proto, u16 vlan_tci,
+					  unsigned int mac_len)
+{
+    struct vlan_ethhdr *veth;
+
+    fkb_push(fkb, VLAN_HLEN);
+    memmove(fkb->data, fkb->data + VLAN_HLEN, mac_len - ETH_TLEN);
+
+    veth = (struct vlan_ethhdr *)(fkb->data + mac_len - ETH_HLEN);
+    veth->h_vlan_proto = vlan_proto;
+    veth->h_vlan_TCI = htons(vlan_tci);
+
+    return 0;
+}
+
 static int _tx_pkt_swtag_mod(enetx_port_t *port, pNBuff_t pNBuff)
 {
     int ret = 0;
+    uint16_t vlan_id = EXT_SW_VLAN_TAG_PREFIX | port->n.blog_chnl | ((nbuff_bcmmark_get_q_prio(pNBuff)) << VLAN_PRIO_SHIFT);
 #if defined(SW53134_USE_VLAN_TAG)
     if (!port->port_info.swtag_use_pvid) return 0;
 #endif
-    if (IS_SKBUFF_PTR(pNBuff))
+    if (IS_FKBUFF_PTR(pNBuff) && (PNBUFF_2_FKBUFF(pNBuff)->gdx_egress))
     {
-        struct sk_buff *skb = PNBUFF_2_SKBUFF(pNBuff);
-        uint32_t mark = nbuff_get_mark(pNBuff);
-        uint16_t vlan_id = EXT_SW_VLAN_TAG_PREFIX | port->n.blog_chnl_rx | ((SKBMARK_GET_Q_PRIO(mark)) << VLAN_PRIO_SHIFT);
-        int ret;
-        ret = __vlan_insert_inner_tag(skb, htons(ETH_P_8021Q), vlan_id, ETH_HLEN);
-    }
+        ret = __fkb_vlan_insert_tag(PNBUFF_2_FKBUFF(pNBuff), htons(ETH_P_8021Q),
+                vlan_id, ETH_HLEN);
+
+    } else if (IS_SKBUFF_PTR(pNBuff) && (!(PNBUFF_2_SKBUFF(pNBuff)->bcm_ext.skb_fc_accel)
+                ||(PNBUFF_2_SKBUFF(pNBuff)->bcm_ext.gdx_egress))) {
+#if defined(CONFIG_BLOG)
+        Blog_t *blog_p = PNBUFF_2_SKBUFF(pNBuff)->blog_p;
+        if (blog_p)
+            blog_p->non_brcm_swtag = 1;
+#endif
+        ret = __vlan_insert_inner_tag(PNBUFF_2_SKBUFF(pNBuff), htons(ETH_P_8021Q),
+                vlan_id, ETH_HLEN);
+    } 
     return ret;
 }
 
@@ -285,6 +317,7 @@ int enetxapi_post_config(void)
 
             if (!port || !port->dev) continue;
 
+            netdev_hw_switch_unset(port->dev);
             port->port_info.swtag_use_pvid = 1;
             port->p.ops->rx_pkt_swtag_mod = _rx_pkt_swtag_mod;
             port->p.ops->tx_pkt_swtag_mod = _tx_pkt_swtag_mod;
@@ -321,11 +354,11 @@ int enetxapi_post_config(void)
             SF2SW_WREG(1, PAGE_CONTROL, REG_MCST_LOOKUP_FAIL, &val16, sizeof(val16));
             SF2SW_WREG(1, PAGE_CONTROL, REG_IPMC_LOOKUP_FAIL, &val16, sizeof(val16));
         }
-        // * disable learning on p8
+        // * disable learning on imp port
         {
             uint16_t val16;
             SF2SW_RREG(1, PAGE_CONTROL, REG_DISABLE_LEARNING, &val16, sizeof(val16));
-            val16 |= 0x100;
+            val16 |= (1<<ext_sw_imp_port);
             SF2SW_WREG(1, PAGE_CONTROL, REG_DISABLE_LEARNING, &val16, sizeof(val16));
         }
         // * EN_MAN2WAN = 1
@@ -349,113 +382,5 @@ int enetxapi_post_config(void)
 }
 
 #if defined(SF2_DUAL)
-int port_nonbrcm_sw_init(enetx_port_t *self)
-{
-    return 0;
-}
-
-int port_nonbrcm_sw_uninit(enetx_port_t *self)
-{
-    return 0;
-}
-
-static int port_nonbrcm_sw_port_id_on_sw(port_info_t *port_info, int *port_id, port_type_t *port_type)
-{
-    *port_type = PORT_TYPE_NONBRCM_PORT;
-    *port_id = port_info->port;
-
-    return 0;
-}
-
-int sw_config_trunk_chnl_rx(enetx_port_t *sw, enetx_port_t *port, int grp_no, int add);
-
-sw_ops_t port_nonbrcm_sw =
-{
-    .init = port_nonbrcm_sw_init,
-    .uninit = port_nonbrcm_sw_uninit,
-    .mux_port_rx = mux_get_rx_index,    // external switch does not have demux
-    .stats_get = port_generic_stats_get,
-    .port_id_on_sw = port_nonbrcm_sw_port_id_on_sw,
-    .config_trunk = sw_config_trunk_chnl_rx,
-};
-
-
-int port_nonbrcm_port_init(enetx_port_t *self)
-{
-#ifdef CONFIG_BLOG
-    if (self->has_interface) {
-        int blog_chnlX = root_sw->n.blog_chnl++;
-        blog_chnl_set(BLOG_ENETPHY, blog_chnlX, blog_chnlX, self);
-
-        if (mux_set_rx_index(self->p.parent_sw, self->n.blog_chnl, self))
-            return -1;
-
-        /* also register demux at root for receive processing if port not on root sw */
-        if (!PORT_ON_ROOT_SW(self))
-            if (mux_set_rx_index(root_sw, self->n.blog_chnl, self))
-                return -1;
-    }
-#endif
-
-    enet_dbg("Initialized %s role %s\n", self->obj_name, (self->n.port_netdev_role==PORT_NETDEV_ROLE_WAN)?"wan":"lan" );
-
-    return 0;
-}
-
-void port_nonbrcm_port_open(enetx_port_t *self)
-{
-    self->port_info.swtag_use_pvid = 1;
-    self->p.ops->rx_pkt_swtag_mod = _rx_pkt_swtag_mod;
-    self->p.ops->tx_pkt_swtag_mod = _tx_pkt_swtag_mod;
-    port_sf2_generic_open(self);
-}
-
-int port_nonbrcm_mib_dump(enetx_port_t *self, int all)
-{
-    /* based on impl5\bcmsw_runner.c bcmeapi_ethsw_dump_mib() */
-    mac_stats_t         *mac_stats = &(self->p.mac->stats);
-    int                 port = self->port_info.port;
-
-    if (mac_dev_stats_get(self->p.mac, mac_stats))
-        return -1;
-
-    printk("\nnonBrcm port Stats : Port# %d  TBD...\n",port);
-
-    return 0;
-}
-
-int port_nonbrcm_port_role_set(enetx_port_t *self, port_netdev_role_t role)
-{
-    bcmFun_t *enet_port_role_notify = bcmFun_get(BCM_FUN_ID_ENET_PORT_ROLE_NOTIFY);
-
-    /* registered modules need to be aware of port role changes */
-    if (enet_port_role_notify)
-    {
-        BCM_EnetPortRole_t port_role;
-
-        port_role.sysport = 0;
-        port_role.switch_id = 1;
-        port_role.port = self->port_info.port;
-        port_role.is_wan = (role == PORT_NETDEV_ROLE_WAN);
-
-        enet_port_role_notify(&port_role);
-    }
-
-    return 0;
-}
-
-port_ops_t port_nonbrcm_port =
-{
-    .init = port_nonbrcm_port_init,
-    .open = port_nonbrcm_port_open,
-    .dispatch_pkt = dispatch_pkt_sf2_lan,
-    .stats_get = port_generic_stats_get,
-    .stats_clear = port_generic_stats_clear,
-    .pause_get = port_generic_pause_get,
-    .pause_set = port_generic_pause_set,
-    .mtu_set = port_generic_mtu_set,
-    .mib_dump = port_nonbrcm_mib_dump,
-    .print_status = port_print_status_verbose,
-    .role_set = port_nonbrcm_port_role_set,
-};
+#include "sw_nonbrcm.h"
 #endif // SF2_DUAL

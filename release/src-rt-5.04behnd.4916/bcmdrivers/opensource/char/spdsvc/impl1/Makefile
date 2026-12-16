@@ -5,12 +5,10 @@
 obj-$(CONFIG_BCM_SPDSVC) += bcm_spdsvc_gpl.o
 bcm_spdsvc_gpl-objs += spdsvc_gpl.o
 
-EXTRA_CFLAGS += -I$(obj)
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMBOARDPARMS_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMSHARED_PUB_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += $(EXTRA_INCLUDES)
-EXTRA_CFLAGS += -Werror -Wall
+ccflags-y += -I$(obj)
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
+ccflags-y += $(EXTRA_INCLUDES)
+ccflags-y += -Werror -Wall
 
 -include $(TOPDIR)/Rules.make
 

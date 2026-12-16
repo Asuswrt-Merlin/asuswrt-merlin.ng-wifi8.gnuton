@@ -129,7 +129,7 @@ int32_t mdio_read_c22_register(uint32_t addr, uint32_t reg, uint16_t *val)
     int ret = MDIO_OK;
 
     spin_lock_bh(&mdio_access);
-    ret =  mdio_cmd_read_22(MDIO_CMD, addr, reg, val);
+    ret = mdio_cmd_read_22(MDIO_CMD, addr, reg, val);
     spin_unlock_bh(&mdio_access);
 
     return ret;
@@ -160,27 +160,6 @@ int32_t mdio_read_c45_register(uint32_t addr, uint32_t dev, uint16_t reg, uint16
 }
 EXPORT_SYMBOL(mdio_read_c45_register);
 
-int32_t mdio_comp_read_c45_register(uint32_t addr, uint32_t dev, uint16_t reg, uint16_t *val, int regIn[], int regOut[])
-{
-    int ret = MDIO_OK;
-    int i;
-
-    spin_lock_bh(&mdio_access);
-
-    for (i=0; regIn[i] != -1; i += 3)
-        ret += mdio_cmd_write_45(MDIO_CMD, addr, regIn[i], regIn[i+1], regIn[i+2]);
-
-    ret += mdio_cmd_read_45(MDIO_CMD, addr, dev, reg, val);
-
-    for (i=0; regOut[i] != -1; i += 3)
-        ret += mdio_cmd_write_45(MDIO_CMD, addr, regOut[i], regOut[i+1], regOut[i+2]);
-
-    spin_unlock_bh(&mdio_access);
-
-    return ret;
-}
-EXPORT_SYMBOL(mdio_comp_read_c45_register);
-
 int32_t mdio_write_c45_register(uint32_t addr, uint32_t dev, uint16_t reg, uint16_t val)
 {
     int ret = MDIO_OK;
@@ -192,26 +171,3 @@ int32_t mdio_write_c45_register(uint32_t addr, uint32_t dev, uint16_t reg, uint1
     return ret;
 }
 EXPORT_SYMBOL(mdio_write_c45_register);
-
-int32_t mdio_comp_write_c45_register(uint32_t addr, uint32_t dev, uint16_t reg, uint16_t val, int regIn[], int regOut[])
-{
-    int ret = MDIO_OK;
-    int i;
-
-    spin_lock_bh(&mdio_access);
-
-    for (i=0; regIn[i] != -1; i += 3)
-        ret += mdio_cmd_write_45(MDIO_CMD, addr, regIn[i], regIn[i+1], regIn[i+2]);
-
-    ret += mdio_cmd_write_45(MDIO_CMD, addr, dev, reg, val);
-
-    for (i=0; regOut[i] != -1; i += 3)
-        ret += mdio_cmd_write_45(MDIO_CMD, addr, regOut[i], regOut[i+1], regOut[i+2]);
-
-    spin_unlock_bh(&mdio_access);
-
-    return ret;
-}
-EXPORT_SYMBOL(mdio_comp_write_c45_register);
-
-

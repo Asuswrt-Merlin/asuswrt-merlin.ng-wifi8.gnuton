@@ -44,7 +44,6 @@ const ru_field_rec RNR_PRED_MEM_ENTRY_PRED_MEM_FIELD =
     "MEM_PRED_MAIN\n",
 #endif
     { RNR_PRED_MEM_ENTRY_PRED_MEM_FIELD_MASK },
-    0,
     { RNR_PRED_MEM_ENTRY_PRED_MEM_FIELD_WIDTH },
     { RNR_PRED_MEM_ENTRY_PRED_MEM_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec RNR_PRED_MEM_ENTRY_REG =
     "PREDICTION_MEMORY_CORE 0..511 Register",
     "Prediction memory MAIN core\n",
 #endif
+    16,
     { RNR_PRED_MEM_ENTRY_REG_OFFSET },
-    RNR_PRED_MEM_ENTRY_REG_RAM_CNT,
-    2,
+    { RNR_PRED_MEM_ENTRY_REG_RAM_CNT, 2 },
+    { 0, 0 },
     848,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -101,8 +101,11 @@ static const ru_reg_rec *RNR_PRED_REGS[] =
 const ru_block_rec RNR_PRED_BLOCK =
 {
     "RNR_PRED",
-    RNR_PRED_ADDRS,
-    7,
+#if RU_INCLUDE_SIZE
+    { 0x00000400 },
+#endif
+    { RNR_PRED_ADDRS },
+    { 7 },
     1,
     RNR_PRED_REGS,
 };

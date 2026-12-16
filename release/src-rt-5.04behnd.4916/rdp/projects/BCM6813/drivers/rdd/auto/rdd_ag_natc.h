@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -35,17 +35,5 @@
 #ifndef _RDD_AG_NATC_H_
 #define _RDD_AG_NATC_H_
 
-int rdd_ag_natc_natc_l2_tos_mask_set(uint8_t bits);
-int rdd_ag_natc_natc_l2_tos_mask_set_core(uint8_t bits, int core_id);
-int rdd_ag_natc_natc_l2_tos_mask_get(uint8_t *bits);
-int rdd_ag_natc_natc_l2_tos_mask_get_core(uint8_t *bits, int core_id);
-int rdd_ag_natc_natc_l2_vlan_key_mask_set(uint16_t bits);
-int rdd_ag_natc_natc_l2_vlan_key_mask_set_core(uint16_t bits, int core_id);
-int rdd_ag_natc_natc_l2_vlan_key_mask_get(uint16_t *bits);
-int rdd_ag_natc_natc_l2_vlan_key_mask_get_core(uint16_t *bits, int core_id);
-int rdd_ag_natc_nat_cache_key0_mask_set(uint32_t bits);
-int rdd_ag_natc_nat_cache_key0_mask_set_core(uint32_t bits, int core_id);
-int rdd_ag_natc_nat_cache_key0_mask_get(uint32_t *bits);
-int rdd_ag_natc_nat_cache_key0_mask_get_core(uint32_t *bits, int core_id);
 
 #endif /* _RDD_AG_NATC_H_ */

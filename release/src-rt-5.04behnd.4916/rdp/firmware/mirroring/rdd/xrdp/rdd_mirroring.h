@@ -31,16 +31,16 @@ written consent.
 #ifndef _RDD_MIRRORING_H
 #define _RDD_MIRRORING_H
 
+/* coverity[include_recursion:SUPPRESS] */
 #include "rdd.h"
-#include "rdd_common.h"
 #include "rdpa_types.h"
 #include "rdp_platform.h"
 
 #if defined(BCM_DSL_XRDP)
 #define RDD_MIRRORING_GET_TM_LAN_TASK(lan_port) IMAGE_0_DS_TM_TX_TASK_THREAD_NUMBER
-#elif !defined(G9991_COMMON)
+#else
 #define RDD_MIRRORING_GET_TM_LAN_TASK(lan_port) (IMAGE_0_DS_TM_LAN0_THREAD_NUMBER + lan_port)
-#endif /* G9991_COMMON */
+#endif
 #define IS_MIRRORING_CFG(qm_queue) (qm_queue <= QM_QUEUE_LAST) 
 #define ALL_DS_CORES (-1)
 
@@ -48,7 +48,7 @@ written consent.
 typedef enum tx_mirror_type_e
 {
     MIRROR_OF_LAN = 0,  /* true if port being mirrored is emac port */
-    MIRROR_OF_WAN = 1,  /* WAN including AE in 6888\6837 */
+    MIRROR_OF_WAN = 1,  /* WAN including AE in 6888\6837\68375 */
     MIRROR_OF_WLAN = 2, /* WLAN handle in processing */
 } tx_mirror_type_e;
 

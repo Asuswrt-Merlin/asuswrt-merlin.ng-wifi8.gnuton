@@ -146,7 +146,10 @@ typedef struct
     uint32_t bbh_queue_descriptor_table_size;
     uint8_t *bbh_queue_descriptor_table_p;
     uint8_t *probability_calc_desc_table_p;
-    uint8_t *laqm_debug_table_p;
+    uint8_t *flush_table_p;
+    uint8_t *enabled_queues_table_p;
+    uint8_t *pi2_stats_table_p;
+    uint8_t *lq_stats_table_p;
     uint32_t queue_descriptor_table_size;
     uint8_t *queue_descriptor_table_p;
     uint8_t *aqm_queue_descriptor_table_p;
@@ -154,6 +157,7 @@ typedef struct
     uint32_t qm_queue_start;
     uint32_t qm_queue_end;
     uint8_t  bbh_bound;
+    uint8_t *cbcm_p;
     uint8_t *rl_force_wakeup_p;
 } rdd_tm_entity_info;
 
@@ -165,9 +169,18 @@ bdmf_error_t rdd_scheduler_descriptor_get(tm_identifier_e tm_identity, uint8_t s
 bdmf_error_t rdd_bbh_queue_descriptor_get(tm_identifier_e tm_identity, uint8_t bbh_q_index, BBH_QUEUE_DESCRIPTOR_STRUCT *bbh_queue_descriptor);
 bdmf_error_t rdd_bbh_queue_descriptor_set(tm_identifier_e tm_identity, uint8_t bbh_q_index, BBH_QUEUE_DESCRIPTOR_STRUCT *bbh_queue_descriptor);
 
+#if CHIP_VER >= RDP_GEN_62
+/* generic API to reset ingress counters for all bbh queues for tm_identity */
+bdmf_error_t rdd_wan_bbh_queue_init_counters(bdmf_boolean restore_old_values);
+bdmf_error_t rdd_wan_bbh_queue_store_counters(void);
+#endif
+
 /* initlize scheduler - to be called on create, init sched structure and bbh queue descriptor */
 bdmf_error_t rdd_scheduler_init(tm_identifier_e tm_identity, int16_t channel_id, uint8_t scheduler_index, 
     rdpa_rdd_sched_type_t scheduler_type, scheduler_cfg_t *cfg, rdpa_port_type port_type);
+
+/* reset scheduler - clean up scheduler memory */
+void rdd_scheduler_reset(uint8_t *scheduler_address, rdpa_rdd_sched_type_t scheduler_type);
 
 /* configure\remove scheduler queue */
 bdmf_error_t rdd_scheduler_queue_cfg(tm_identifier_e tm_identity, int16_t channel_id, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type, scheduler_queue_t *queue);
@@ -187,15 +200,13 @@ bdmf_error_t rdd_rate_limiter_params_descriptor_get(tm_identifier_e tm_identity,
 void rdd_set_queue_enable(uint32_t qm_queue_index, bdmf_boolean enable);
 void rdd_scheduler_aqm_stats_write(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type, int enable);
 
-/* Internal RDD init function */
-/* init bbh queues */
-void rdd_bbh_queue_init(void);
 
 /* initialize a general timer action */
 void rdd_general_timer_set(uint16_t core_index, uint16_t func_pointer, uint32_t timer_period, uint32_t timer_action);
 
 /* init epon in case epon active */
 bdmf_error_t rdd_tm_epon_cfg(void);
+void rdd_tm_pon_reset_enabled_queues(void);
 
 /* get drop count */
 bdmf_error_t rdd_tx_queue_drop_count_get(uint16_t queue_index, uint32_t *p_packets, uint32_t *p_bytes, bdmf_boolean reset);
@@ -228,10 +239,54 @@ static inline rdpa_traffic_dir channel_to_dir(tm_identifier_e tm_identity)
 }
 
 void rdd_scheduling_conf_init(void);
+bdmf_error_t rdd_service_queue_timestamp_set(uint16_t queue_index, uint8_t enable);
 
-#if defined(G9991_FC)
-int rdd_g9991_vport_to_emac_mapping_cfg(rdd_rdd_vport vport, rdpa_emac emac);
-int rdd_g9991_control_sid_set(rdd_rdd_vport vport, rdpa_emac emac);
-#endif
+void *get_schedulers_info_flush_table_p(int tm_identity);
+void *get_schedulers_info_enabled_queues_table_p(int tm_identity);
+void *get_schedulers_info_probability_calc_desc_table_p(int tm_identity);
+void *get_pi2_stats_table_p(int tm_identity);
+void *get_lq_stats_table_p(int tm_identity);
+tm_identifier_e get_tm_identity_from_qm_queue(uint32_t qm_queue);
+void *get_schedulers_info_cbcm_p(int tm_identity);
+uint32_t get_schedulers_info_qm_queue_start(int tm_identity);
+uint32_t get_schedulers_info_qm_queue_end(int tm_identity);
 
+uint8_t *get_scheduler_address(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type);
+uint32_t rdd_primary_scheduler_descriptor_get_secondary_scheduler_vector(tm_identifier_e tm_identity, uint8_t scheduler_index);
+void rdd_primary_scheduler_descriptor_set_secondary_scheduler_vector(tm_identifier_e tm_identity, uint8_t scheduler_index, uint32_t secondary_scheduler_vector);
+uint32_t rdd_primary_scheduler_descriptor_get_slot_budget_bit_vector_1(tm_identifier_e tm_identity, uint8_t scheduler_index);
+void rdd_common_scheduler_descriptor_set_sir_dwrr_offset(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type, uint8_t sir_dwrr_offset);
+void rdd_common_scheduler_descriptor_set_pir_dwrr_offset(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type, uint8_t pir_dwrr_offset);
+void rdd_common_scheduler_descriptor_set_dwrr_offsets(tm_identifier_e tm_identity, uint8_t scheduler_index,
+        rdpa_rdd_sched_type_t scheduler_type, rdpa_tm_rl_rate_mode rl_rate_mode, uint8_t dwrr_offset);
+uint16_t rdd_common_scheduler_descriptor_get_queue_offset(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type);
+void rdd_secondary_scheduler_descriptor_set_quatnum_number(tm_identifier_e tm_identity, uint8_t scheduler_index, uint8_t quatnum_number);
+void queue_pool_write(tm_identifier_e tm_identity, uint8_t scheduler_index, rdpa_rdd_sched_type_t scheduler_type, uint8_t entry, uint8_t val);
+
+bdmf_error_t rdd_rate_limiter_budget_descriptor_get(tm_identifier_e tm_identity, uint8_t budget_index, RATE_LIMITER_BUDGET_DESCRIPTOR_STRUCT *budget_descriptor);
+bdmf_error_t rdd_rate_limiter_budget_descriptor_set(tm_identifier_e tm_identity, uint8_t budget_index, RATE_LIMITER_BUDGET_DESCRIPTOR_STRUCT *budget_descriptor);
+bdmf_error_t rdd_rate_limiter_budget_valid_set(tm_identifier_e tm_identity, uint8_t budget_index, uint32_t enable);
+bdmf_error_t rdd_scheduler_queue_set_rate_limits_fields(tm_identifier_e tm_identity, uint16_t queue_index, SCHEDULING_QUEUE_DESCRIPTOR_STRUCT *queue_descriptor);
+bdmf_error_t rdd_scheduler_queue_set(tm_identifier_e tm_identity, uint16_t queue_index, SCHEDULING_QUEUE_DESCRIPTOR_STRUCT *queue_descriptor);
+bdmf_error_t rdd_scheduler_queue_get(tm_identifier_e tm_identity, uint16_t queue_index, SCHEDULING_QUEUE_DESCRIPTOR_STRUCT *queue_descriptor);
+
+void rdd_rate_limiter_profile_change_ref(int cur_profile_index, int ref_change);
+int rdd_rate_limiter_profile_set(rdd_rl_float_t alloc, rdd_rl_float_t limit, uint8_t alloc_residue);
+void _rdd_rate_limit_scheduler_status_update_set(RATE_LIMITER_PARAMS_DESCRIPTOR_STRUCT *rl_params_descriptor,
+        rdpa_tm_rl_rate_mode rl_rate_mode, void *p_scheduler_address, int bit);
+uint32_t rdd_get_scheduler_descriptor_is_positive_bit_loc(void);
+int32_t rdd_rate_limiter_budget_alloc(tm_identifier_e tm_identity);
+void rdd_rate_limiter_budget_descriptor_remove_desc(tm_identifier_e tm_identity, uint32_t budget_desc_id, uint32_t rl_id);
+void *get_pi2_calc_desc_ptr(tm_identifier_e tm_identity);
+
+#ifdef TM_C_CODE
+void _set_queue_enable_per_tx_core(uint32_t qm_queue_index, bdmf_boolean enable);
+/* init bbh queues */
+bdmf_error_t rdd_bbh_queue_init(tm_identifier_e tm_identity, uint32_t bb_dest);
+#else
+/* init bbh queues */
+void rdd_bbh_queue_init(void);
 #endif
+uint16_t rdd_get_bbh_queue_from_qm_queue(uint16_t qm_queue_index);
+
+#endif /* _SCHEDULING_H*/

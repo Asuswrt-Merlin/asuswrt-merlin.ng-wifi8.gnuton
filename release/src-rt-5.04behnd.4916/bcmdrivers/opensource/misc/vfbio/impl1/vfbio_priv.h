@@ -30,8 +30,8 @@ written consent.
  * Author: Tim Ross <tim.ross@broadcom.com>
  * Author: Venky Selvaraj <venky.selvaraj@broadcom.com>
  *****************************************************************************/
-#ifndef _VFBIO_H_
-#define _VFBIO_H_
+#ifndef _VFBIO_PRIV_H_
+#define _VFBIO_PRIV_H_
 
 #include <linux/version.h>
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0))

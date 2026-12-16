@@ -198,7 +198,7 @@
  };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_112>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -207,7 +207,7 @@
 		reset-gpio = <&gpioc 13 GPIO_ACTIVE_LOW>;
 		spi-index = <0>;/* voice header index */
 	};
-	voice1 {
+	voice@4 {
 		pinctrl-0 = <&a_spim_ss4_b_pin_8>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

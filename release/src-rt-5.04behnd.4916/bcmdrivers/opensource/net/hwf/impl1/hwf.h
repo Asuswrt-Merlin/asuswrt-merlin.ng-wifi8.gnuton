@@ -125,6 +125,12 @@ typedef struct {
 	} rate;
 } bcm_host_obj_t;
 
+typedef struct {
+	uint32_t addr[4];
+	uint8_t prefix_len;
+	uint8_t is_ipv6;
+} allowed_host_subnets_t;
+
 /* 512 hash buckets */
 #define HOST_HASH_EXP 9
 #define HOST_HASHTBL_SIZE (1<<HOST_HASH_EXP)
@@ -148,6 +154,9 @@ struct bcm_hosts {
 	uint32_t nohost_pkt_count;
 	unsigned long nohost_rate_refresh;
 	bool allow_dynamic_hosts;
+	bool limit_subnets;
+	allowed_host_subnets_t allowed_subnets[HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS];
+	uint32_t cnt_limit_subnets_rejected_hosts;
 };
 
 struct hosts_iter_state {
@@ -177,7 +186,16 @@ int bcm_hwf_vserver_add(hwfctl_vserver_t *ctl_vserver);
 int bcm_hwf_vserver_update(hwfctl_vserver_t *ctl_vserver);
 int bcm_hwf_vserver_delete(const char *name);
 
-void static inline hwf_swap_ipaddr(union nf_inet_addr *addr)
+int hwf_cdev_init(void);
+int bcm_hwf_limit_ct_event_process(enum ip_conntrack_events events, 
+		const struct nf_conn *ct, struct sk_buff *skb);
+bool bcm_hwf_limit_pkt_rcv(union nf_inet_addr *l3addr, uint16_t l3proto);
+int __init bcm_ct_limit_init(void);
+void __exit bcm_ct_limit_exit(void);
+
+void hwf_cdev_deinit(void);
+
+inline static void hwf_swap_ipaddr(union nf_inet_addr *addr)
 {
 	addr->all[0] = ntohl(addr->all[0]);
 	addr->all[1] = ntohl(addr->all[1]);

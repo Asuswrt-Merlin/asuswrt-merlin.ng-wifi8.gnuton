@@ -50,9 +50,3 @@ int rdpa_mw_pkt_based_qos_set(rdpa_traffic_dir dir,
                             rdpa_mw_qos_type type, 
                             BOOL *enable);
 
-struct rdpa_mw_drop_precedence_args {
-    rdpa_traffic_dir rdpa_dir;
-    rdpadrv_dp_code dp_code;
-};
-
-int rdpa_mw_drop_precedence_set(rdpa_traffic_dir dir, rdpadrv_dp_code code);

@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_xtmchannel_drv);
  * order to create a xtmchannel object.
  * \return xtmchannel type handle
  */
+bdmf_type_handle rdpa_xtmchannel_drv(void);
 bdmf_type_handle rdpa_xtmchannel_drv(void)
 {
    if (!f_rdpa_xtmchannel_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_xtmchannel_get);
  * \param[out] xtmchannel_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_xtmchannel_get(bdmf_number index_, bdmf_object_handle *xtmchannel_obj);
 int rdpa_xtmchannel_get(bdmf_number index_, bdmf_object_handle *xtmchannel_obj)
 {
    if (!f_rdpa_xtmchannel_get)

@@ -1,5 +1,10 @@
 #include "inc/55040.dtsi"
 
+
+/ {
+    model = "965430X_XFI";
+};
+
 / {
     memory_controller {
         memcfg = <(BP_DDR_SPEED_1067_14_14_14 | \
@@ -196,7 +201,7 @@
     #address-cells = <1>;
     #size-cells = <0>;
 
-    dsl_dsp0 {
+    dsl_dsp@1 {
         compatible = "bcm-spi-rev2";
         reg = <1>; /* chip select 1 */
         spi-max-frequency = <20000000>;
@@ -204,7 +209,7 @@
         spi-cpha;
         spi-cpol;
     };
-    dsl_dsp1 {
+    dsl_dsp@2 {
         compatible = "bcm-spi-rev2";
         reg = <2>; /* chip select 2 */
         spi-max-frequency = <20000000>;

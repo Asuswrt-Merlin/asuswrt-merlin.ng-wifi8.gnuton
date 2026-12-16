@@ -44,7 +44,6 @@ const ru_field_rec NATC_CTRS_CACHE_HIT_COUNT_CACHE_HIT_COUNT_FIELD =
     "32-bit total cache hit count value for statistics collection\n",
 #endif
     { NATC_CTRS_CACHE_HIT_COUNT_CACHE_HIT_COUNT_FIELD_MASK },
-    0,
     { NATC_CTRS_CACHE_HIT_COUNT_CACHE_HIT_COUNT_FIELD_WIDTH },
     { NATC_CTRS_CACHE_HIT_COUNT_CACHE_HIT_COUNT_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec NATC_CTRS_CACHE_HIT_COUNT_REG =
     "NAT Cache Hit Count",
     "NATC CACHE HIT COUNT\n",
 #endif
+    32,
     { NATC_CTRS_CACHE_HIT_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     605,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec NATC_CTRS_CACHE_MISS_COUNT_CACHE_MISS_COUNT_FIELD =
     "32-bit total cache miss count value for statistics collection\n",
 #endif
     { NATC_CTRS_CACHE_MISS_COUNT_CACHE_MISS_COUNT_FIELD_MASK },
-    0,
     { NATC_CTRS_CACHE_MISS_COUNT_CACHE_MISS_COUNT_FIELD_WIDTH },
     { NATC_CTRS_CACHE_MISS_COUNT_CACHE_MISS_COUNT_FIELD_SHIFT },
     0,
@@ -121,9 +120,10 @@ const ru_reg_rec NATC_CTRS_CACHE_MISS_COUNT_REG =
     "NAT Cache Miss Count",
     "NATC CACHE MISS COUNT\n",
 #endif
+    32,
     { NATC_CTRS_CACHE_MISS_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     606,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec NATC_CTRS_DDR_REQUEST_COUNT_DDR_REQUEST_COUNT_FIELD =
     "32-bit total DDR request count value for statistics collection\n",
 #endif
     { NATC_CTRS_DDR_REQUEST_COUNT_DDR_REQUEST_COUNT_FIELD_MASK },
-    0,
     { NATC_CTRS_DDR_REQUEST_COUNT_DDR_REQUEST_COUNT_FIELD_WIDTH },
     { NATC_CTRS_DDR_REQUEST_COUNT_DDR_REQUEST_COUNT_FIELD_SHIFT },
     0,
@@ -173,9 +172,10 @@ const ru_reg_rec NATC_CTRS_DDR_REQUEST_COUNT_REG =
     "DDR Request Count",
     "NATC DDR REQUEST COUNT\n",
 #endif
+    32,
     { NATC_CTRS_DDR_REQUEST_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     607,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -200,7 +200,6 @@ const ru_field_rec NATC_CTRS_DDR_EVICT_COUNT_DDR_EVICT_COUNT_FIELD =
     "32-bit total DDR evict count value for statistics collection.\nIt does not include the flush command evict count.\n",
 #endif
     { NATC_CTRS_DDR_EVICT_COUNT_DDR_EVICT_COUNT_FIELD_MASK },
-    0,
     { NATC_CTRS_DDR_EVICT_COUNT_DDR_EVICT_COUNT_FIELD_WIDTH },
     { NATC_CTRS_DDR_EVICT_COUNT_DDR_EVICT_COUNT_FIELD_SHIFT },
     0,
@@ -225,9 +224,10 @@ const ru_reg_rec NATC_CTRS_DDR_EVICT_COUNT_REG =
     "NAT DDR Evict Count",
     "NATC DDR EVICT COUNT\n",
 #endif
+    32,
     { NATC_CTRS_DDR_EVICT_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     608,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -252,7 +252,6 @@ const ru_field_rec NATC_CTRS_DDR_BLOCK_COUNT_DDR_BLOCK_COUNT_FIELD =
     "32-bit total DDR blocked access count value for statistics collection\n",
 #endif
     { NATC_CTRS_DDR_BLOCK_COUNT_DDR_BLOCK_COUNT_FIELD_MASK },
-    0,
     { NATC_CTRS_DDR_BLOCK_COUNT_DDR_BLOCK_COUNT_FIELD_WIDTH },
     { NATC_CTRS_DDR_BLOCK_COUNT_DDR_BLOCK_COUNT_FIELD_SHIFT },
     0,
@@ -277,9 +276,10 @@ const ru_reg_rec NATC_CTRS_DDR_BLOCK_COUNT_REG =
     "NAT DDR Block Count",
     "DDR BLOCK COUNT\n",
 #endif
+    32,
     { NATC_CTRS_DDR_BLOCK_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     609,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -307,8 +307,11 @@ static const ru_reg_rec *NATC_CTRS_REGS[] =
 const ru_block_rec NATC_CTRS_BLOCK =
 {
     "NATC_CTRS",
-    NATC_CTRS_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x0000036C },
+#endif
+    { NATC_CTRS_ADDRS },
+    { 1 },
     5,
     NATC_CTRS_REGS,
 };

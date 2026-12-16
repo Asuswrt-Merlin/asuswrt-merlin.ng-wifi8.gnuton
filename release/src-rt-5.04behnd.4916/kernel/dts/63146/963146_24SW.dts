@@ -7,15 +7,14 @@
 			BP_DDR_TOTAL_SIZE_512MB    | \
 			BP_DDR_DEVICE_WIDTH_16     | \
 			BP_DDR_TOTAL_WIDTH_16BIT   | \
-			BP_DDR_63146_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;	
+			BP_DDR_63146_DEFAULT)>;
 	};
 
 };
 
 &nand {
 	pinctrl-0 = <&data_pins &nand_ctrl_pins &nand_wpb_pin_27>;
-	write-protect = <1>;
+	/delete-property/ brcm,wp-not-connected;
 	status = "okay";
 };
 
@@ -26,9 +25,9 @@
 };
 
 &mdio {
-    /* Port PHY mapping:
-            port_gphy4 <----> phy_gphy4
-     */
+	/* Port PHY mapping:
+	   port_gphy4 <----> phy_gphy4
+	 */
 	phy_gphy4 {
 		status = "okay";
 	};
@@ -43,52 +42,52 @@
 		};
 	};
 };
+
 &led_ctrl {
-    led0: parallel-port_4-led_0 {
-       	pinctrl-names = "default";
-	pinctrl-0 = <&a_per_led_31_pin_31>;
-	active_high;
-        activity = <LED_SPEED_GBE>;
-        link = <LED_SPEED_GBE>;
-        status = "okay";
-    };
-    led1: sw_parallel_led_17 {
-       	pinctrl-names = "default";
-	pinctrl-0 = <&a_per_led_17_pin_17>;
-	active_high;
-        status = "okay";
-	label = "POST Fail";
-    };
-    led2: led_power {
-	compatible = "brcm,gpio-led";
-	active_high;
-        software_led;
-	status = "okay";
-	label = "Power";
-        init_high;
-        pin=<86>;
-    };
+	led0: parallel-port_4-led_0 {
+		pinctrl-names = "default";
+		pinctrl-0 = <&a_per_led_31_pin_31>;
+		active_high;
+		activity = <LED_SPEED_GBE>;
+		link = <LED_SPEED_GBE>;
+		status = "okay";
+	};
+	led1: sw_parallel_led_17 {
+		pinctrl-names = "default";
+		pinctrl-0 = <&a_per_led_17_pin_17>;
+		active_high;
+		status = "okay";
+		label = "POST Fail";
+	};
+	led2: led_power {
+		compatible = "brcm,gpio-led";
+		active_high;
+		software_led;
+		status = "okay";
+		label = "Power";
+		init_high;
+		pin=<86>;
+	};
 };
 
 &vreg_sync {
-		pinctrl-0 = <&vreg_sync_pin_10>;
-		pinctrl-names = "default";
-		vreg_sync_gpio = <10>;
+	pinctrl-0 = <&vreg_sync_pin_10>;
+	pinctrl-names = "default";
+	vreg_sync_gpio = <10>;
 };
 
 &gpioc {
-
-        pinctrl-names = "default";
-        cpe-data {
-                gpio-hog-uboot;
-                gpios = <12 GPIO_ACTIVE_LOW>, <13 GPIO_ACTIVE_LOW>, <14 GPIO_ACTIVE_LOW>, <15 GPIO_ACTIVE_LOW>,
-               		<16 GPIO_ACTIVE_LOW>,<17 GPIO_ACTIVE_LOW>,
-		        <56 GPIO_ACTIVE_LOW>, <57 GPIO_ACTIVE_LOW>, <58 GPIO_ACTIVE_LOW>,
-			<59 GPIO_ACTIVE_LOW>, <60 GPIO_ACTIVE_LOW>;
-                output-low;
-        };
-
+	pinctrl-names = "default";
+	cpe-data {
+		gpio-hog-uboot;
+		gpios = <&gpioc 12 GPIO_ACTIVE_LOW>, <&gpioc 13 GPIO_ACTIVE_LOW>, <&gpioc 14 GPIO_ACTIVE_LOW>, <&gpioc 15 GPIO_ACTIVE_LOW>,
+			<&gpioc 16 GPIO_ACTIVE_LOW>,<&gpioc 17 GPIO_ACTIVE_LOW>,
+			<&gpioc 56 GPIO_ACTIVE_LOW>, <&gpioc 57 GPIO_ACTIVE_LOW>, <&gpioc 58 GPIO_ACTIVE_LOW>,
+			<&gpioc 59 GPIO_ACTIVE_LOW>, <&gpioc 60 GPIO_ACTIVE_LOW>;
+			output-low;
+	};
 };
+
 &i2s
 {
 	status = "disabled";

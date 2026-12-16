@@ -379,6 +379,28 @@ const ru_field_rec EPN_CONTROL_0_RESERVED2_FIELD =
 };
 
 /******************************************************************************
+ * Field: EPN_CONTROL_0_CFGENAQMSUP
+ ******************************************************************************/
+const ru_field_rec EPN_CONTROL_0_CFGENAQMSUP_FIELD =
+{
+    "CFGENAQMSUP",
+#if RU_INCLUDE_DESC
+    "",
+    "Enable Active Queue Management (AQM) support, allowing Ghost length"
+    "to be added/subtracted from UVA/SVA, respectively."
+    "0: Disable AQM support."
+    "1: Enable AQM support.",
+#endif
+    EPN_CONTROL_0_CFGENAQMSUP_FIELD_MASK,
+    0,
+    EPN_CONTROL_0_CFGENAQMSUP_FIELD_WIDTH,
+    EPN_CONTROL_0_CFGENAQMSUP_FIELD_SHIFT,
+#if RU_INCLUDE_ACCESS
+    ru_access_rw
+#endif
+};
+
+/******************************************************************************
  * Field: EPN_CONTROL_0_PRVDROPUNMAPPPEDLLID
  ******************************************************************************/
 const ru_field_rec EPN_CONTROL_0_PRVDROPUNMAPPPEDLLID_FIELD =
@@ -26426,6 +26448,7 @@ static const ru_field_rec *EPN_CONTROL_0_FIELDS[] =
     &EPN_CONTROL_0_CFGVLANMAX_FIELD,
     &EPN_CONTROL_0_FCSERRONLYDATAFR_FIELD,
     &EPN_CONTROL_0_RESERVED2_FIELD,
+    &EPN_CONTROL_0_CFGENAQMSUP_FIELD,
     &EPN_CONTROL_0_PRVDROPUNMAPPPEDLLID_FIELD,
     &EPN_CONTROL_0_PRVSUPPRESSLLIDMODEBIT_FIELD,
     &EPN_CONTROL_0_MODDISCOVERYDAFILTEREN_FIELD,
@@ -26457,7 +26480,7 @@ const ru_reg_rec EPN_CONTROL_0_REG =
     ru_access_rw,
 #endif
 #if RU_INCLUDE_FIELD_DB
-    28,
+    29,
     EPN_CONTROL_0_FIELDS,
 #endif /* RU_INCLUDE_FIELD_DB */
     ru_reg_size_32

@@ -36,11 +36,10 @@
 #include <linux/kernel.h>
 
 #include "bcmtypes.h"
-#include "bcm_hwdefs.h"
 #include "flash_api.h"
 #include <bcm_strap_drv.h>
 
-#if defined(CONFIG_MTD_BCM_SPI_NAND) || defined(CONFIG_MTD_SPI_NAND)
+#if defined(CONFIG_MTD_SPI_NAND)
 extern int spi_nand_init(flash_device_info_t **flash_info);
 #else
 #define spi_nand_init(x)           FLASH_API_ERROR
@@ -64,14 +63,10 @@ static flash_device_info_t flash_dummy_dev =
         NULL
     };
 
-#if defined(CONFIG_MTD_BCM_SPI_NAND) || defined(CONFIG_MTD_SPI_NAND)
+#if defined(CONFIG_MTD_SPI_NAND)
 static int strap_check_spinand(void)
 {
-#if !defined(CONFIG_BCM963148)
     return (bcm_get_boot_device() == SPI_NAND);
-#else
-    return 0;
-#endif
 }
 #endif
 
@@ -139,7 +134,7 @@ int flash_init(void)
     boot_dev_t boot_dev = bcm_get_boot_device();
 
     /* If available, use bootstrap to decide which flash to use */
-#if defined(CONFIG_MTD_BCM_SPI_NAND) || defined(CONFIG_MTD_SPI_NAND)
+#if defined(CONFIG_MTD_SPI_NAND)
     if(strap_check_spinand())
         type = FLASH_IFC_SPINAND;
     else
@@ -298,7 +293,7 @@ int flash_get_flash_type(void)
     if(g_flash_info)
        return(g_flash_info->flash_type);
     /* For Linux */
-#if defined(CONFIG_MTD_BCM_SPI_NAND) || defined(CONFIG_MTD_SPI_NAND)
+#if defined(CONFIG_MTD_SPI_NAND)
     if (strap_check_spinand())
         return(FLASH_IFC_SPINAND);
 #endif

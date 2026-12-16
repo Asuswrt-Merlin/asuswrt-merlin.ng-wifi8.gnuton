@@ -39,14 +39,22 @@
 #include <rdpa_api.h>
 #include "enet_dbg.h"
 #include <net_port.h>
+#include <linux/if_vlan.h>
+#if defined(CONFIG_BCM_ENET_EGRESS_TC)
+#include "runner_egress_tc.h"
+#endif
+#include "mac_drv_epon_ae.h"
 
+/* 1G MAX EPON PKT size is 2024(include CRC) */
+#define EPON_1G_MAX_MTU  2020 - ETH_HLEN - 2*VLAN_HLEN;
+#define EPON_10G_MAX_MTU 9900 - ETH_HLEN - 2*VLAN_HLEN;
 
 static void port_runner_epon_stats(enetx_port_t *self, struct rtnl_link_stats64 *net_stats)
 {
     port_generic_stats_get(self, net_stats);
 }
 
-static bdmf_object_handle create_epon_rdpa_port(char* interface_name, mac_dev_t *mac_dev, uint32_t enet_index, int is_wan)
+static bdmf_object_handle create_epon_rdpa_port(char *epon_dev_name, mac_dev_t *mac_dev, uint32_t enet_index, int is_wan)
 {
     BDMF_MATTR_ALLOC(rdpa_port_attrs, rdpa_port_drv());
     bdmf_object_handle port_obj = NULL;
@@ -99,6 +107,12 @@ static bdmf_object_handle create_epon_rdpa_port(char* interface_name, mac_dev_t 
     if ((rc = rdpa_port_is_wan_set(rdpa_port_attrs, is_wan)))
     {
         enet_err("Failed to set RDPA port is_wan. rc=%d\n", rc);
+        goto Exit;
+    }
+
+    if ((rc = rdpa_port_name_set(rdpa_port_attrs, epon_dev_name)))
+    {
+        enet_err("Failed to set RDPA port name %s. rc=%d\n", epon_dev_name, rc);
         goto Exit;
     }
 
@@ -172,14 +186,28 @@ Exit:
 static int port_runner_epon_init(enetx_port_t *self)
 {
     int is_ae = self->p.mac->mac_drv->mac_type == MAC_TYPE_EPON_AE;
-    int rc;
+    int rc = 0;
 
     self->p.port_cap = is_ae ? PORT_CAP_LAN_WAN : PORT_CAP_WAN_ONLY;
     self->n.port_netdev_role = self->port_info.is_wan ? PORT_NETDEV_ROLE_WAN : PORT_NETDEV_ROLE_LAN;
+#if defined(CONFIG_BCM_ENET_EGRESS_TC)
+    hash_init(self->nodes_hash_table);
+    if (self->port_info.is_epon_ae) {
+        self->tc_setup_egress_tm = port_runner_tc_config_egress_tm;
+        self->tc_ets_update_stat = port_runner_update_queues_stat;
+    } else {
+        self->tc_setup_egress_tm = runner_pon_tc_config_egress_tm;
+        self->tc_ets_update_stat = port_runner_pon_update_queues_stat;
+    }
+    self->tc_remove_egress_tm = runner_tc_remove_egress_tm;
+    self->tc_get_egress_tm_caps = runner_tc_get_caps;
+#endif
+
     if (mux_set_rx_index(self->p.parent_sw, self->p.port_id, self))
         return -1;
 
-    if (!(self->priv = create_epon_rdpa_port(self->name, self->p.mac, self->p.port_id, self->n.port_netdev_role == PORT_NETDEV_ROLE_WAN)))
+    if (!(self->priv = create_epon_rdpa_port(self->dev->name,
+        self->p.mac, self->p.port_id, self->n.port_netdev_role == PORT_NETDEV_ROLE_WAN)))
     {
         enet_err("Failed to create EPON rdpa port object for %s\n", self->obj_name);
         return -1;
@@ -250,19 +278,91 @@ static int port_runner_epon_role_set(enetx_port_t *self, port_netdev_role_t role
     return rc;
 }
 
+static int max_epon_mtu = -1;
+static int epon_mtu = -1;
+
+static int epon_real_mtu_get(enetx_port_t *self, int mtu) 
+{
+    int real_mtu = mtu;
+    
+    if (self->p.phy->speed == PHY_SPEED_1000)
+    {
+        max_epon_mtu = EPON_1G_MAX_MTU;
+    }
+    else if (self->p.phy->speed == PHY_SPEED_2500 && 
+        !(self->p.phy->inter_phy_types & INTER_PHY_TYPE_2P5GBASE_R_M))
+    {
+        max_epon_mtu = EPON_1G_MAX_MTU;
+    }
+    else
+    {
+        max_epon_mtu = EPON_10G_MAX_MTU;
+    }
+    
+    if (max_epon_mtu  < mtu)
+    {
+        real_mtu = max_epon_mtu;
+        enet_err("current mtu exceeds EPON range, supported mtu %d\n", max_epon_mtu);
+    }
+
+    return real_mtu;
+}
+
+static int port_epon_link_change(enetx_port_t *self, int up)
+{
+    if (self->p.phy && self->dev)
+    {
+        if (up)
+        {
+            self->dev->mtu = epon_real_mtu_get(self, epon_mtu);
+            port_runner_mtu_set(self, self->dev->mtu);
+        }
+    }
+
+    /* Optical AE mode will do the runner port open in the epon_ae_mac_cfg_set. Ignore 
+         * the runner operation here. */
+    if (self->port_info.is_epon_ae)
+    {
+        phy_dev_t *phy_dev = ((mac_priv_epon_ae_t *)self->p.mac->priv)->phy_dev;
+        if (phy_dev && phy_dev->phy_drv && (phy_dev->phy_drv->phy_type == PHY_TYPE_PON))
+            return 0;
+    }
+
+    return port_runner_link_change(self, up);
+}
+
+static
+int port_epon_mtu_set(enetx_port_t *self, int mtu)
+{
+    epon_mtu = mtu;
+        
+    if (max_epon_mtu == -1)
+    {
+        enet_err("epon max mtu needs to be initialized\n");
+        return 0;
+    }
+
+    if (max_epon_mtu < mtu)
+    {
+        enet_err("supported epon mtu %d, setting mtu %d\n", max_epon_mtu, mtu);
+        return -1;
+    }
+
+    return port_runner_mtu_set(self, mtu);
+}
+
 port_ops_t port_runner_epon =
 {
     .init = port_runner_epon_init,
-    .post_init = port_runner_port_post_init,
     .uninit = port_runner_epon_uninit,
     .dispatch_pkt = dispatch_pkt_epon,
     .stats_get = port_runner_epon_stats,
-    .mtu_set = port_runner_mtu_set,
+    .mtu_set = port_epon_mtu_set,
     /* TODO: stats_clear */
     .mib_dump = port_runner_mib_dump,
     .print_status = port_runner_print_status,
     .print_priv = port_runner_print_priv,
-    .link_change = port_runner_link_change,
+    .link_change = port_epon_link_change,
     .role_set = port_runner_epon_role_set,
 #if (defined(CONFIG_BCM_PON_XRDP) && defined(CONFIG_NET_SWITCHDEV) && (LINUX_VERSION_CODE < KERNEL_VERSION(5,1,0)))
     .switchdev_ops =

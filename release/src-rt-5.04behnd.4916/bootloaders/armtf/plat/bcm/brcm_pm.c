@@ -47,6 +47,8 @@ extern void pmc_initmode(void);
 extern void sp_min_warm_entrypoint(void);
 extern void a9_gic_secure_init(void);
 
+extern unsigned char wake_intr[];
+
 /*
  * set specified CPU start address in the BIUCFG address space.
  */
@@ -129,16 +131,19 @@ static void brcm_cpu_standby(plat_local_state_t cpu_state)
 static int brcm_pwr_domain_on(u_register_t mpidr)
 {
 	int rc = PSCI_E_SUCCESS;
-
+    
 	/*
 	 * here it is assumed that boot loader didn't start the CPUs. Set the
 	 * CPU entry point and power the CPU up.
 	 */
 #if defined PLATFORM_USING_SMC
 	u32 jump_addr;
+	int core;
 
 	jump_addr = (u32)(long)bl31_warm_entrypoint;
 	ba_svc_boot_secondary(1 << ((mpidr >> MPIDR_AFF1_SHIFT) & 0xFF), jump_addr);
+	core = (mpidr >> MPIDR_AFF1_SHIFT) & 0xFF;
+	wake_intr[core] = 1;
 #else
 #ifdef AARCH32
 	biu_set_cpu_ep(mpidr & 0xff, (long)sp_min_warm_entrypoint);
@@ -148,6 +153,7 @@ static int brcm_pwr_domain_on(u_register_t mpidr)
 	if (pmc_cpu_core_power_up(mpidr & 0xff) < 0)
 		rc = PSCI_E_INTERN_FAIL;
 #endif
+    
 	return rc;
 }
 
@@ -157,11 +163,7 @@ static int brcm_pwr_domain_on(u_register_t mpidr)
  ******************************************************************************/
 void brcm_pwr_domain_off(const psci_power_state_t *target_state)
 {
-#if defined (PLATFORM_FLAVOR_63138)
-	assert(0);
-#else
 	gicv2_cpuif_disable();
-#endif
 }
 
 /*******************************************************************************
@@ -183,15 +185,11 @@ void brcm_pwr_domain_on_finish(const psci_power_state_t *target_state)
 	assert(target_state->pwr_domain_state[MPIDR_AFFLVL0] ==
 					PLAT_LOCAL_STATE_OFF);
 
-#if defined (PLATFORM_FLAVOR_63138)
-	a9_gic_secure_init();
-#else
 	/* TODO: This setup is needed only after a cold boot */
 	gicv2_pcpu_distif_init();
 
 	/* Enable the gic cpu interface */
 	gicv2_cpuif_enable();
-#endif
 }
 
 /*******************************************************************************
@@ -204,17 +202,34 @@ void brcm_pwr_domain_suspend_finish(const psci_power_state_t *target_state)
 	assert(0);
 }
 
+#if defined PLATFORM_USING_SMC
+#define CORTEX_A55_CPUPWRCTLR_EL1   S3_0_C15_C2_7
+#define CORTEX_A55_CPUECTLR_EL1     S3_0_C15_C1_4
+static void power_down_core(void)
+{
+    uint64_t ctrl;
+
+    __asm__ volatile ("mrs %0, " __XSTRING(CORTEX_A55_CPUPWRCTLR_EL1) : "=r" (ctrl));
+    ctrl |= 0x01;
+    __asm__ volatile ("msr " __XSTRING(CORTEX_A55_CPUPWRCTLR_EL1) ", %0" : : "r" (ctrl));
+    isb();
+}
+#endif
 /*******************************************************************************
  * Platform handler called when a power domain is about to be turned off. The
  * target_state encodes the power state that each level should transition to.
  ******************************************************************************/
 __dead2 void brcm_pwr_domain_pwr_down_wfi(const psci_power_state_t *target_state)
 {
-#if defined PLATFORM_USING_SMC
-	//TODO: Power down core
-#else
 	int idx = plat_my_core_pos();
-
+#if defined PLATFORM_USING_SMC   
+	u_register_t mpidr = read_mpidr_el1();  // Get current CPU's MPIDR
+	int cpu_idx = plat_core_pos_by_mpidr(mpidr);
+    
+	power_down_core();
+	wake_intr[idx] = 0;
+	ba_svc_core_shutdown(cpu_idx);
+#else
 	pmc_cpu_core_power_down(idx);
 #endif
 	psci_power_down_wfi();
@@ -236,10 +251,12 @@ static void __dead2 brcm_system_reset(void)
 #if defined(WDTIMR0_BASE)
 	INFO("performing system reset from PSCI.\n");
 
-#if defined(AARCH32) && ! defined(PLATFORM_FLAVOR_6846)
+#if defined(AARCH32)
 	WDTIMER0->WDTimerCtl = SOFT_RESET;
 #else
 #if defined PLATFORM_USING_SMC
+	WDTIMER0->WatchDogCtl = WDT_STOP_1;
+	WDTIMER0->WatchDogCtl = WDT_STOP_2;
 	WDTIMER0->WatchDogDefCount = MICROSECS_TO_WDOG_TICKS(1);
 	WDTIMER0->WatchDogCtl = WDT_START_1;
 	WDTIMER0->WatchDogCtl = WDT_START_2;
@@ -276,7 +293,7 @@ static const plat_psci_ops_t plat_brcm_psci_pm_ops = {
 int plat_setup_psci_ops(uintptr_t sec_entrypoint,
 			const plat_psci_ops_t **psci_ops)
 {
-#if defined(PLATFORM_FLAVOR_63138) || defined (PMB_ADDR_ORION_CPU0)
+#if defined (PMB_ADDR_ORION_CPU0)
 	pmc_initmode();
 #endif
 

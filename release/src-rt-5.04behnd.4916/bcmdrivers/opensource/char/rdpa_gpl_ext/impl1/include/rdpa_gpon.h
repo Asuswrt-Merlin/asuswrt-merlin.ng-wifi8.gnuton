@@ -411,6 +411,9 @@ typedef enum
 /** GPON MAC Operational Mode */
 typedef enum 
 {
+    rdpa_stack_mode_hsp_50g,          /**< ITU-  G.9804.2 HSP 50G */
+    rdpa_stack_mode_hsp_25g,          /**< ITU-  G.9804.2 HSP 25G */
+    rdpa_stack_mode_hsp_12_5g,        /**< ITU-  G.9804.2 HSP 12.5G */
     rdpa_stack_mode_xgpon,            /**< ITU-T G.987 XGPON */
     rdpa_stack_mode_ngpon2_10g,       /**< ITU-T G.989 NGPON2 10Gbps US */
     rdpa_stack_mode_ngpon2_2_5g,      /**< ITU-T G.989 NGPON2 10Gbps DS - 2.5Gbps US */

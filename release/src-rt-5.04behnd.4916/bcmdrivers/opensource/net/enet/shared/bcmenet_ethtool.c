@@ -34,6 +34,9 @@ written consent.
 
 #if defined(CONFIG_BCM_ETHTOOL)
 
+
+void bcm63xx_ethtool_dummy(void);
+
 /* Implementation specific Ethernet Driver private ethtool_ops
  * Driver should register private ethtool_ops here for any
  * functionality that differs from generic implementation */
@@ -95,7 +98,11 @@ static char ethtool_pflags_strings[ET_PF_MAX][ETH_GSTRING_LEN] = {
     [ET_PF_LIVE_RENAME_OK]          = "LIVE_RENAME_OK       ",
 };
 
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(6,10,0))
 static int bcm63xx_get_ts_info(struct net_device *dev, struct ethtool_ts_info *info)
+#else
+static int bcm63xx_get_ts_info(struct net_device *dev, struct kernel_ethtool_ts_info *info)
+#endif
 {
     if (bcmenet_private_ethtool_ops && bcmenet_private_ethtool_ops->get_ts_info) {
         return bcmenet_private_ethtool_ops->get_ts_info(dev, info);
@@ -181,7 +188,11 @@ static int bcm63xx_ethtool_set_pauseparam(struct net_device *dev, struct ethtool
 }
 
 #if defined(CONFIG_BCM_ENERGY_EFFICIENT_ETHERNET)
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(6,8,0))
 static int bcm63xx_ethtool_get_eee(struct net_device *dev, struct ethtool_eee *info)
+#else
+static int bcm63xx_ethtool_get_eee(struct net_device *dev, struct ethtool_keee *info)
+#endif
 {
     if (bcmenet_private_ethtool_ops && bcmenet_private_ethtool_ops->get_eee) {
         return bcmenet_private_ethtool_ops->get_eee(dev, info);
@@ -189,7 +200,11 @@ static int bcm63xx_ethtool_get_eee(struct net_device *dev, struct ethtool_eee *i
     return -EOPNOTSUPP;
 }
 
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(6,8,0))
 static int bcm63xx_ethtool_set_eee(struct net_device *dev, struct ethtool_eee *info)
+#else
+static int bcm63xx_ethtool_set_eee(struct net_device *dev, struct ethtool_keee *info)
+#endif
 {
     if (bcmenet_private_ethtool_ops && bcmenet_private_ethtool_ops->set_eee) {
         return bcmenet_private_ethtool_ops->set_eee(dev, info);
@@ -197,6 +212,26 @@ static int bcm63xx_ethtool_set_eee(struct net_device *dev, struct ethtool_eee *i
     return -EOPNOTSUPP;
 }
 #endif
+
+static int bcm63xx_ethtool_get_phy_tunable(struct net_device *dev,
+                                           const struct ethtool_tunable *tuna,
+                                           void *data)
+{
+    if (bcmenet_private_ethtool_ops && bcmenet_private_ethtool_ops->get_phy_tunable) {
+        return bcmenet_private_ethtool_ops->get_phy_tunable(dev, tuna, data);
+    }
+    return -EOPNOTSUPP;
+}
+
+static int bcm63xx_ethtool_set_phy_tunable(struct net_device *dev,
+                                           const struct ethtool_tunable *tuna,
+                                           const void *data)
+{
+    if (bcmenet_private_ethtool_ops && bcmenet_private_ethtool_ops->set_phy_tunable) {
+        return bcmenet_private_ethtool_ops->set_phy_tunable(dev, tuna, data);
+    }
+    return -EOPNOTSUPP;
+}
 
 static int bcm63xx_ethtool_get_module_info(struct net_device *dev, struct ethtool_modinfo *modinfo)
 {
@@ -252,8 +287,12 @@ void bcm63xx_ethtool_dummy(void)
     COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_NO_RX_HANDLER) == IFF_NO_RX_HANDLER);
     COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_FAILOVER) == IFF_FAILOVER);
     COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_FAILOVER_SLAVE) == IFF_FAILOVER_SLAVE);
-	COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_L3MDEV_RX_HANDLER) == IFF_L3MDEV_RX_HANDLER);
+    COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_L3MDEV_RX_HANDLER) == IFF_L3MDEV_RX_HANDLER);
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(6,2,0))
     COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_LIVE_RENAME_OK) == IFF_LIVE_RENAME_OK);
+#else
+    COMPILE_TIME_CHECK(ET_PF_2_IFF(ET_PF_LIVE_RENAME_OK) == IFF_NO_ADDRCONF);
+#endif
 }
 
 const struct ethtool_ops bcm63xx_enet_ethtool_ops = {
@@ -272,6 +311,8 @@ const struct ethtool_ops bcm63xx_enet_ethtool_ops = {
     .get_eee =              bcm63xx_ethtool_get_eee,
     .set_eee =              bcm63xx_ethtool_set_eee,
 #endif
+    .get_phy_tunable =      bcm63xx_ethtool_get_phy_tunable,
+    .set_phy_tunable =      bcm63xx_ethtool_set_phy_tunable,
     .get_module_info =      bcm63xx_ethtool_get_module_info,
     .get_module_eeprom =    bcm63xx_ethtool_get_module_eeprom,
 };

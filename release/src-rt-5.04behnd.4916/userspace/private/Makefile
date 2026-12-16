@@ -1,11 +1,3 @@
-#***********************************************************************
-#
-#  Copyright (c) 2013  Broadcom Corporation
-#  All Rights Reserved
-#
-#***********************************************************************/
-
-#
 # THIS MAKEFILE IS NOT CALLED DURING A NORMAL BUILD!
 # this makefile is a convinience which allows you to run make from the
 # userspace/private directory.

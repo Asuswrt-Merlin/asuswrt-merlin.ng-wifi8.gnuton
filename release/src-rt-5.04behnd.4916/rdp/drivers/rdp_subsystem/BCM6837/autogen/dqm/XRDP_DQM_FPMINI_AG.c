@@ -44,7 +44,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_DATA_FIELD =
     "data\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_DATA_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_DATA_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_DATA_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_REG =
     "MEM_ENTRY 0..511 Register",
     "mem_entry\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_REG_OFFSET },
-    DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_REG_RAM_CNT,
-    4,
+    { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_2_MEM_L2_REG_RAM_CNT, 4 },
+    { 0, 0 },
     315,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_L1_FIELD =
     "data\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_L1_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_L1_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_L1_FIELD_SHIFT },
     0,
@@ -121,9 +120,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_REG =
     "MEM_ENTRY 0..15 Register",
     "mem_entry\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_REG_OFFSET },
-    DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_REG_RAM_CNT,
-    4,
+    { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_1_REGS_L1_REG_RAM_CNT, 4 },
+    { 0, 0 },
     316,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_DATA_FIELD =
     "data\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_DATA_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_DATA_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_DATA_FIELD_SHIFT },
     0,
@@ -173,9 +172,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_REG =
     "MEM_ENTRY Register",
     "mem_entry\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_LVL_0_REG_L0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     317,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -200,7 +200,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_INIT_FIELD =
     "init\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_INIT_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_INIT_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_INIT_FIELD_SHIFT },
     1,
@@ -225,9 +224,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_REG =
     "L2_MEM_INIT Register",
     "initialization for l2 memory.\nwr 1 to start init, poll for 0 for done.\n\nL0/L1 have reset value, that will propagate to L2 when enabling l2_mem_init bit\nChange in configuration value of L0 will automatically change also value of L1, and then this will propagate to L2 when enabling l2_mem_init bit\n\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_L2_INIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     318,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -252,7 +252,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_EN_FIELD =
     "0: dis\n1: en\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_EN_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_EN_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_EN_FIELD_SHIFT },
     0,
@@ -277,9 +276,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_REG =
     "ALLC_FAST_ACK Register",
     "alloc fast ack.\n0: nack when L0 indicates no tokens\n1: nack when no tokens in prealloc fifo\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     319,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -304,7 +304,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_VAL_
     "value\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_VAL_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_VAL_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_VAL_FIELD_SHIFT },
     16384,
@@ -329,9 +328,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_REG =
     "NUM_AVAIL_TOKENS Register",
     "number of available tokens.\ndecrement when allocating by client (not pre-fetch fifo),\nincrement when freed by client.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     320,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -356,7 +356,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_
     "value\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM_VAL_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM_VAL_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM_VAL_FIELD_SHIFT },
     16384,
@@ -381,9 +380,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM
     "NUM_AVAIL_TOKENS_LOW_WM Register",
     "number of available tokens low watermark.\nstart from max value, and decremented when getting lower value of available tokens.\nThis register allows software to read the lowest value the NUM_AVAIL_TOKENS count reached since the last time it was cleared. Any write to this register will reset the value back to the maximum number of tokens.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     321,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -408,7 +408,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_VAL_FIELD 
     "value\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_VAL_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_VAL_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_VAL_FIELD_SHIFT },
     0,
@@ -433,9 +432,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_REG =
     "FREE_ERR_CNTR Register",
     "free cmd for unallocated token\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     322,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -460,7 +460,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_RD_CLR_FIEL
     "read clear bit\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_RD_CLR_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_RD_CLR_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_RD_CLR_FIELD_SHIFT },
     1,
@@ -480,7 +479,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_WRAP_FIELD 
     "read clear bit\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_WRAP_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_WRAP_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_WRAP_FIELD_SHIFT },
     1,
@@ -500,7 +498,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_FREE_ER
     "mask_fpmini_free error\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_FREE_ERR_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_FREE_ERR_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_FREE_ERR_FIELD_SHIFT },
     1,
@@ -520,7 +517,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_INC_
     "mask_fpmcast_mc_inc error\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_INC_ERR_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_INC_ERR_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_INC_ERR_FIELD_SHIFT },
     1,
@@ -540,7 +536,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_DEC_
     "mask_fpmcast_mc_dec error\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_DEC_ERR_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_DEC_ERR_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_MSK_MC_DEC_ERR_FIELD_SHIFT },
     1,
@@ -569,9 +564,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_REG =
     "GENERAL_CONFIG Register",
     "bits rd_clr and wrap for the pm counters(above), masks for error counters.\nRelevant also for fpmcast performance counters.\n\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     323,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -596,7 +592,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_VS_FIELD =
     "selects th debug vector\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_VS_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_VS_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_VS_FIELD_SHIFT },
     0,
@@ -621,9 +616,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_REG =
     "DBG_MUX_SEL Register",
     "selects the debug vector.\nFirst 32 addresses dedicated to cmd fifo, next 32 addresses dedicated to alloc fifo, and from 0x40 debug of internal signals.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     324,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -648,7 +644,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_VB_FIELD =
     "debug vector\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_VB_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_VB_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_VB_FIELD_SHIFT },
     0,
@@ -673,9 +668,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_REG =
     "DBG_BUS Register",
     "the debug bus\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     325,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -700,7 +696,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_DATA_FIELD =
     "data\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_DATA_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_DATA_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_DATA_FIELD_SHIFT },
     0,
@@ -725,9 +720,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_REG =
     "MEM_ENTRY 0..2047 Register",
     "mem_entry\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_REG_OFFSET },
-    DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_REG_RAM_CNT,
-    4,
+    { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_MC_MEM_MC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     326,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -752,7 +748,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_INIT_FIELD =
     "init\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_INIT_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_INIT_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_INIT_FIELD_SHIFT },
     1,
@@ -777,9 +772,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_REG =
     "MC_MEM_INIT Register",
     "initialization for mc memory.\nwr 1 to start init, poll for 0 for done.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     327,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -804,7 +800,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_EN_FIELD =
     "0: dis\n1: en\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_EN_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_EN_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_EN_FIELD_SHIFT },
     0,
@@ -829,9 +824,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_REG =
     "FREE_BYPASS_MC Register",
     "free commands bypass mc logic.\n0: free first accesses mc mem, and if needed frees the token\n1: dqm debug mode: free directly accesses free token logic. no access to mc mem.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     328,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -856,7 +852,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_VAL_FIE
     "value\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_VAL_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_VAL_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_VAL_FIELD_SHIFT },
     0,
@@ -881,9 +876,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_REG =
     "MC_INC_ERR_CNTR Register",
     "mc inc cmd new value is above 15.\nnew value will not be written.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     329,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -908,7 +904,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_VAL_FIE
     "value\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_VAL_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_VAL_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_VAL_FIELD_SHIFT },
     0,
@@ -933,9 +928,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_REG =
     "MC_DEC_ERR_CNTR Register",
     "mc dec cmd new value is below 0.\nnew value will not be written.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     330,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -960,7 +956,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_VS_FIELD =
     "selects th debug vector\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_VS_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_VS_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_VS_FIELD_SHIFT },
     0,
@@ -985,9 +980,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_REG =
     "DBG_MUX_SEL Register",
     "selects the debug vector.\nFirst 32 addresses dedicated to cmd fifo, and from 0x40 debug of internal signals.\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     331,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1012,7 +1008,6 @@ const ru_field_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_VB_FIELD =
     "debug vector\n",
 #endif
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_VB_FIELD_MASK },
-    0,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_VB_FIELD_WIDTH },
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_VB_FIELD_SHIFT },
     0,
@@ -1037,9 +1032,10 @@ const ru_reg_rec DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_REG =
     "DBG_BUS Register",
     "the debug bus\n",
 #endif
+    32,
     { DQM_FPMINI_FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     332,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1080,8 +1076,11 @@ static const ru_reg_rec *DQM_FPMINI_REGS[] =
 const ru_block_rec DQM_FPMINI_BLOCK =
 {
     "DQM_FPMINI",
-    DQM_FPMINI_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x00008408 },
+#endif
+    { DQM_FPMINI_ADDRS },
+    { 1 },
     18,
     DQM_FPMINI_REGS,
 };

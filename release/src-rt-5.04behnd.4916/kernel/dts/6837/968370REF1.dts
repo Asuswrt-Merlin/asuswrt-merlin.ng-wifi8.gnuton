@@ -26,6 +26,9 @@
             };
             release {
                 reset = <0>;
+                /* only for uboot: uboot button driver demends 
+                   definition of release action command in dts */
+                reset_cmd = "reset";
             };
         };
         ses_button {
@@ -148,7 +151,7 @@
     serdes00 {
         pinctrl-names = "default";
         pinctrl-0 = <&d_slan_sd_rx_los_pin_11 &d_slan_sd_mod_abs_pin_12>;
-        tx-disable = <&gpioc 55 GPIO_ACTIVE_HIGH>;
+        tx-disable-gpio = <&gpioc 55 GPIO_ACTIVE_HIGH>;
         caps-no-10000;
         caps-no-5000;
         2500-Base-X;
@@ -161,7 +164,7 @@
         caps-no-10000;
         caps-no-5000;
         USXGMII-S;
-        phy-reset = <&gpioc 14 GPIO_ACTIVE_LOW>;
+        phy-reset-gpio = <&gpioc 14 GPIO_ACTIVE_LOW>;
         status = "okay";
     };
     serdes12_xphy {
@@ -170,8 +173,8 @@
         caps-no-10000;
         caps-no-5000;
         USXGMII-S;
-        phy-power = <&gpioc 16 GPIO_ACTIVE_HIGH>;
-        phy-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;
+        phy-power-gpio = <&gpioc 16 GPIO_ACTIVE_HIGH>;
+        phy-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;
         phy-magic = <&bca_extintr 7 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
         phy-link  = <&bca_extintr 3 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
         status = "okay";

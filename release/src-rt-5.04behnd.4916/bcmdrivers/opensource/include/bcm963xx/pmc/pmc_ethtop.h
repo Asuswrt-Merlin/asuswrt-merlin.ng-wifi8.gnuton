@@ -35,13 +35,13 @@ written consent.
 
 #if defined(CONFIG_BRCM_SMC_BOOT)
 typedef enum {
-    ETHTOP_COMMON,
-    ETHTOP_MDIO, 
-    ETHTOP_QGPHY,
-    ETHTOP_XPORT0,
-    ETHTOP_XPORT1,
-    ETHTOP_XPORT2,
-    ETHTOP_LAST, //Must be last
+	ETHTOP_COMMON,
+	ETHTOP_XPORT0,
+	ETHTOP_XPORT1,
+#if defined(CONFIG_BCM968880) || defined (CONFIG_BCM96837)
+	ETHTOP_XPORT2,
+#endif
+	ETHTOP_LAST, //Must be last
 } eth_block_t;
 
 int pmc_ethtop_power_up(eth_block_t block_id);

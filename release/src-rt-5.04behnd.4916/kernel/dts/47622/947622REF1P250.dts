@@ -43,7 +43,7 @@
 		phy-type = "MAC2MAC";
 		reg = <1>;
 		status = "okay";
-		phy-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;  /* external switch reset */
+		phy-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;  /* external switch reset */
 		phy-extswitch;
 	};
 
@@ -204,7 +204,7 @@
 };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_76>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -213,7 +213,7 @@
 		reset-gpio = <&gpioc 26 GPIO_ACTIVE_LOW>;
 		spi-index = <0>;/* voice header index */
 	};
-	voice1 {
+	voice@2 {
 		pinctrl-0 = <&spim_ss2_b_pin_10>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

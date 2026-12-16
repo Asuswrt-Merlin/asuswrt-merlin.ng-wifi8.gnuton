@@ -27,6 +27,7 @@ written consent.
 :>
 */
 
+#include <linux/version.h>
 #include <linux/gfp.h>
 #include <linux/kobject.h>
 #include <linux/slab.h>
@@ -310,6 +311,8 @@ static int pmc_sysfs_init_block(const struct bpcm_device *dev, struct kobject *k
                         pmcattr[r].zoneno = -1;
                         pmcattr[r].regno = -1;
                         error = sysfs_create_file(blkobj, (struct attribute *)&pmcattr[r]);
+                        if(error)
+                            printk("sysfs_create_file error %s:%d %d\n", __func__, __LINE__, error);
                 }
         }
 
@@ -325,6 +328,8 @@ static int pmc_sysfs_init_block(const struct bpcm_device *dev, struct kobject *k
                 pmcattr[r].zoneno = -1;
                 pmcattr[r].regno = r;
                 error = sysfs_create_file(blkobj, (struct attribute *)&pmcattr[r]);
+                if(error)
+                    printk("sysfs_create_file error %s:%d %d\n", __func__, __LINE__, error);
         }
 
         return pmc_sysfs_init_zones(dev, blkobj);
@@ -712,7 +717,9 @@ static const struct bpcm_attribute root_attrs[] = {
 #ifdef PMC_LOG_IN_DTCM
 #define PMC_LOG_BUF_SZ	CFG_BOOT_PMC_LOG_SIZE
 #define get_pmc_log_start()  phys_to_virt(CFG_BOOT_PMC_LOG_ADDR)
+#ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
 #ifndef time_is_after_jiffies64
 #define time_is_after_jiffies64(a) time_before64(get_jiffies_64(), a)
 #endif
@@ -723,8 +730,13 @@ char *get_pmc_log_start(void);
 #define get_pmc_log_start() NULL
 #define PMC_LOG_BUF_SZ	128
 #endif // #ifdef PMC_LOG_IN_DTCM
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,15,0))
 static ssize_t pmc_log_read(struct file *file, struct kobject *kobj,
 		struct bin_attribute *battr, char *buf, loff_t pos, size_t cnt)
+#else
+static ssize_t pmc_log_read(struct file *file, struct kobject *kobj,
+		const struct bin_attribute *battr, char *buf, loff_t pos, size_t cnt)
+#endif
 {
 	char *virt = get_pmc_log_start();
 
@@ -770,8 +782,13 @@ log_not_enabled:
 #if defined(PMC_ON_HOSTCPU)
 void set_console_output(int value);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,15,0)
 static ssize_t pmc_log_write(struct file *file, struct kobject *kobj,
 		struct bin_attribute *battr, char *buf, loff_t pos, size_t cnt)
+#else
+static ssize_t pmc_log_write(struct file *file, struct kobject *kobj,
+		const struct bin_attribute *battr, char *buf, loff_t pos, size_t cnt)
+#endif
 {
         unsigned console_en;
         if (kstrtouint(buf, 0, &console_en)) {

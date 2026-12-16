@@ -50,7 +50,7 @@
 #ifdef BCM_PKTFWD
 #include <bcm_pktfwd.h>
 #include <dhd_pktfwd.h>
-#include <wl_pktc.h>
+#include <wl_pktfwd.h>
 #endif /* BCM_PKTFWD */
 
 #if defined(BCM_AWL)
@@ -103,6 +103,7 @@ dhd_handle_wfd_blog(dhd_pub_t * dhdp, struct net_device *net, int ifidx,
 		b_skb_fc_unhandled = (DHD_PKT_GET_FKB_FLOW_UNHANDLED(pktbuf) ||
 			flowid >= (dhdp->num_flow_rings));
 	} else {
+		ASSERT(IS_SKBUFF_PTR(pktbuf));
 		skb = PNBUFF_2_SKBUFF(pktbuf);
 		blog_p = skb->blog_p;
 		b_skb_fc_unhandled = !DHD_PKT_GET_SKB_FLOW_HANDLED(pktbuf);
@@ -196,7 +197,7 @@ dhd_handle_wfd_blog(dhd_pub_t * dhdp, struct net_device *net, int ifidx,
 				if (!b_pkt_mc) {
 #ifdef BCM_PKTFWD
 					/* Insert D3lut element */
-					pktfwd_key = dhd_pktc_req_hook(PKTC_TBL_UPDATE,
+					pktfwd_key = dhd_pktfwd_req_hook(wl_pktfwd_req_ins_symbol_e,
 						(unsigned long)&eh->ether_dhost,
 						(unsigned long)net, (unsigned long)TRUE);
 					if (pktfwd_key != DHD_PKTFWD_KEY_INVALID_UL) {
@@ -255,7 +256,7 @@ dhd_handle_wfd_blog(dhd_pub_t * dhdp, struct net_device *net, int ifidx,
 			 */
 			if (!(b_pkt_mc || b_wmf_unicast)) {
 				/* Insert D3lut element */
-				pktfwd_key = dhd_pktc_req_hook(PKTC_TBL_UPDATE,
+				pktfwd_key = dhd_pktfwd_req_hook(wl_pktfwd_req_ins_symbol_e,
 						(unsigned long)&eh->ether_dhost,
 						(unsigned long)net, (unsigned long)TRUE);
 				if (pktfwd_key != DHD_PKTFWD_KEY_INVALID_UL) {
@@ -337,7 +338,7 @@ int dhd_wfd_get_fpi_metadata(struct net_device *net, u8 *sa, u8 *da, u8 prio,
 
 	/* Broadcast/multicast DA is not supported */
 	if (ETHER_ISMULTI(da)) {
-		DHD_ERROR(("%s: ["MACDBG"] is not unicast address\n",
+		DHD_INFO(("%s: ["MACDBG"] is not unicast address\n",
 			__FUNCTION__, MAC2STRDBG(da)));
 		return BCME_UNSUPPORTED;
 	}
@@ -350,7 +351,7 @@ int dhd_wfd_get_fpi_metadata(struct net_device *net, u8 *sa, u8 *da, u8 prio,
 	rc = dhd_get_flowid(dhdp, ifidx, prio, sa, da, &flowid);
 	DHD_UNLOCK(dhdp);
 	if (rc != BCME_OK) {
-		DHD_ERROR(("wl[%d.%d]: Failed to get flow ring id, rc = (%d)\n",
+		DHD_INFO(("wl[%d.%d]: Failed to get flow ring id, rc = (%d)\n",
 			dhdp->unit, ifidx, rc));
 		return BCME_NOTASSOCIATED;
 	}
@@ -381,11 +382,11 @@ int dhd_wfd_get_fpi_metadata(struct net_device *net, u8 *sa, u8 *da, u8 prio,
 		/* Hardware accelerated */
 		/* Insert D3lut element first */
 		DHD_LOCK(dhdp);
-		pktfwd_key = dhd_pktc_req_hook(PKTC_TBL_UPDATE,
+		pktfwd_key = dhd_pktfwd_req_hook(wl_pktfwd_req_ins_symbol_e,
 			(unsigned long)da, (unsigned long)net, (unsigned long)TRUE);
 		DHD_UNLOCK(dhdp);
 		if (pktfwd_key == DHD_PKTFWD_KEY_INVALID_UL) {
-			DHD_ERROR(("wl[%d.%d]: %s PKTFWD key is invalid\n", dhdp->unit,
+			DHD_INFO(("wl[%d.%d]: %s PKTFWD key is invalid\n", dhdp->unit,
 				ifidx, __FUNCTION__));
 			return BCME_NORESOURCE;
 		}
@@ -405,7 +406,7 @@ int dhd_wfd_get_fpi_metadata(struct net_device *net, u8 *sa, u8 *da, u8 prio,
 
 		goto valid_metadata;
 	} else {
-		DHD_ERROR(("wl[%d.%d]: %s nonDoL, nonWFD mode not supported\n",
+		DHD_INFO(("wl[%d.%d]: %s nonDoL, nonWFD mode not supported\n",
 				dhdp->unit, ifidx, __FUNCTION__));
 		/* non-DoL, non-WFD software acceleration is not supported */
 		return BCME_UNSUPPORTED;
@@ -414,7 +415,7 @@ int dhd_wfd_get_fpi_metadata(struct net_device *net, u8 *sa, u8 *da, u8 prio,
 valid_metadata:
 	*data = metadata.wl;
 
-	DHD_ERROR(("wl[%d.%d]: %s(0x%px, "MACDBG" , "MACDBG" , %d) = 0x%x\n",
+	DHD_INFO(("wl[%d.%d]: %s(0x%px, "MACDBG" , "MACDBG" , %d) = 0x%x\n",
 		dhdp->unit, ifidx, __FUNCTION__, net, MAC2STRDBG(sa), MAC2STRDBG(da),
 		prio, *data));
 
@@ -453,8 +454,9 @@ dhd_wfd_forward(unsigned int pkt_cnt, void **pkts, unsigned long wl_radio_idx,
 			dhd_if_inc_txpkt_drop_cnt(dhdp, ifidx);
 			continue;
 		}
+
 		/* for unicast, it is master fkb, to clear dhdhdr bit */
-		dhd_clr_fkb_dhdhdr_flag(fkb_p);
+		DHD_PKT_CLR_DATA_DHDHDR(FKBUFF_2_PNBUFF(fkb_p));
 #endif /* DSLCPE && BCM_NBUFF || BCM_NBUFF_WLMCAST */
 
 		flowid = fkb_p->wl.ucast.dhd.flowring_idx;
@@ -584,6 +586,9 @@ _dhd_wfd_mcasthandler(uint32_t wl_radio_idx, uint32_t ifidx, void *fkb)
 	}
 #endif /* DHD_WMF */
 	DHD_PKT_CLR_WFD_BUF(pNBuf);
+#ifdef MLO_BCMC
+	DHD_PKT_CLR_MLO_BCMC(pNBuf);
+#endif /* MLO_BCMC */
 	ret = dhd_flowid_update(dhdp, ifidx, dhdp->flow_prio_map[(PKTPRIO(pNBuf))], pNBuf);
 	if (ret == BCME_OK) {
 #if defined(DSLCPE) && defined(BCM_COUNTER_EXTSTATS)
@@ -616,7 +621,7 @@ unlock:
 }
 
 static void BCMFASTPATH
-dhd_wfd_mcasthandler(uint32_t wl_radio_idx, unsigned long fkb, qunsigned long p_ssid_vector)
+dhd_wfd_mcasthandler(uint32_t wl_radio_idx, unsigned long fkb, unsigned long p_ssid_vector)
 {
 
 	uint32_t wl_if_index;
@@ -625,7 +630,7 @@ dhd_wfd_mcasthandler(uint32_t wl_radio_idx, unsigned long fkb, qunsigned long p_
 	uint16_t ssid_vector = *(uint16_t *) p_ssid_vector;
 
 	/* clear fkb dhdhdr,all fkb is master fkb here */
-	dhd_clr_fkb_dhdhdr_flag((void *)fkb);
+	DHD_PKT_CLR_DATA_DHDHDR(FKBUFF_2_PNBUFF(fkb));
 
 	while (ssid_vector) {
 		map_ssid_vector_to_ssid_index(&ssid_vector, &wl_if_index);
@@ -684,7 +689,7 @@ void dhd_wfd_unbind(int wfd_idx)
 	}
 	wfd_unbind(wfd_idx, WFD_WL_FWD_HOOKTYPE_FKB);
 }
-#else
+#else /* BCM_PKTFWD */
 int dhd_wfd_bind(struct net_device *net, unsigned int unit)
 {
 	int wfd_idx = WLAN_WFD_INVALID_IDX;
@@ -703,15 +708,37 @@ int dhd_wfd_bind(struct net_device *net, unsigned int unit)
 		DHD_ERROR(("%s: dhd<%d> dhd_pktlist_context NULL\n", __FUNCTION__, unit));
 		goto dhd_wfd_bind_failure;
 	}
+
+	dhd_pktlist_context->wlan_oper_mode = PKTLIST_CONTEXT_WLAN_OPER_MODE_DHD;
+
 #if defined(BCM_AWL)
-	/* On Archer based platforms, Archer driver directly provides WFD services */
-	wfd_idx = dhd_awl_wfd_bind(net, dhd_pktlist_context, ARCHER_WLAN_RADIO_MODE_FKB,
-			(HOOK32) dhd_pktfwd_xfer_callback, unit);
-#else
-	wfd_idx = wfd_bind(net, dhd_pktlist_context, WFD_WL_FWD_HOOKTYPE_FKB, true,
-			(HOOK4PARM) NULL, (HOOK32) dhd_pktfwd_xfer_callback,
-			(HOOK3PARM) NULL, (HOOK3PARM) NULL, unit);
-#endif /* !BCM_AWL */
+	{
+		archer_wlan_radio_mode_t mode;
+
+#if defined(BCM_WKB)
+		mode = ARCHER_WLAN_RADIO_MODE_WKB;
+#else /* !BCM_WKB */
+		mode = ARCHER_WLAN_RADIO_MODE_FKB;
+#endif /* !BCM_WKB */
+		/* On Archer based platforms, Archer driver directly provides WFD services */
+		wfd_idx = dhd_awl_wfd_bind(net, dhd_pktlist_context, mode,
+				(HOOK32)(void *)dhd_pktfwd_xfer_callback, unit);
+	}
+#else /* ! BCM_AWL */
+	{
+		enumWFD_WlFwdHookType FwdHook;
+
+#if defined(BCM_WKB)
+		FwdHook = WFD_WL_FWD_HOOKTYPE_WKB;
+#else /* ! BCM_WKB */
+		FwdHook = WFD_WL_FWD_HOOKTYPE_FKB;
+#endif /* ! BCM_WKB */
+
+		wfd_idx = wfd_bind(net, dhd_pktlist_context, FwdHook, true,
+				(HOOK4PARM) NULL, (HOOK32)(void *)dhd_pktfwd_xfer_callback,
+				(HOOK3PARM) NULL, (HOOK3PARM) NULL, unit);
+	}
+#endif /* ! BCM_AWL */
 
 	if (wfd_idx == WFD_NOT_SUPPORTED) {
 		/* Radio is not supported by WFD, lets disable WFD */

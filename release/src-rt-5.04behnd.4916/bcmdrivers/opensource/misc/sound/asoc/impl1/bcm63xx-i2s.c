@@ -238,7 +238,7 @@ static int bcm63xx_i2s_dev_probe(struct platform_device *pdev)
       return PTR_ERR(i2s_clk);
    }
 #endif
- 
+
    r_mem = platform_get_resource(pdev, IORESOURCE_MEM, 0);
    if (!r_mem)
    {

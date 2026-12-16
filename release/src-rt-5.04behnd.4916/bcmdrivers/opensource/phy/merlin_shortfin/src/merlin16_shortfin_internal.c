@@ -52,7 +52,7 @@
 #include "merlin16_shortfin_prbs.h"
 #include "merlin16_shortfin_debug_functions.h"
 
-
+static int merlin16_shortfin_osr_mode_enum_to_int_x1000(uint8_t osr_mode);
 
 /* If SERDES_EVAL is defined, then is_ate_log_enabled() is queried to *\
 \* know whether to log ATE.  merlin16_shortfin_access.h provides that function.  */
@@ -611,7 +611,8 @@ err_code_t merlin16_shortfin_INTERNAL_wrw_uc_var(srds_access_t *sa__, uint16_t a
 /***********************/
 /*  Event Log Display  */
 /***********************/
-err_code_t merlin16_shortfin_INTERNAL_event_log_dump_callback(void *arg, uint8_t byte_count, uint16_t data) {
+err_code_t merlin16_shortfin_INTERNAL_event_log_dump_callback(srds_access_t *sa__,
+                                                        void *arg, uint8_t byte_count, uint16_t data) {
     merlin16_shortfin_INTERNAL_event_log_dump_state_t * const state_ptr = (merlin16_shortfin_INTERNAL_event_log_dump_state_t *)arg;
     const uint8_t bytes_per_row=16;
 
@@ -642,8 +643,9 @@ err_code_t merlin16_shortfin_INTERNAL_read_event_log_with_callback(srds_access_t
                                                         uint8_t micro_num,
                                                         uint8_t bypass_micro,
                                                         void *arg,
-                                                        err_code_t (*callback)(void *, uint8_t, uint16_t)) {
-    uint16_t rd_idx;
+                                                        err_code_t (*callback)(srds_access_t *sa__, void *, uint8_t, uint16_t)) {
+    uint16_t rd_idx, rd_idx0;
+    int      rd_size;
     uint8_t current_lane;
 
     srds_info_t * merlin16_shortfin_info_ptr = merlin16_shortfin_INTERNAL_get_merlin16_shortfin_info_ptr_with_check(sa__);
@@ -656,13 +658,32 @@ err_code_t merlin16_shortfin_INTERNAL_read_event_log_with_callback(srds_access_t
     }
     /* Read Current lane so that it can be restored at the end of function */
     current_lane = merlin16_shortfin_get_lane(sa__);
-    EFUN_PRINTF(("\n\n********************************************\n"));
-    EFUN_PRINTF((    "**** SERDES UC TRACE MEMORY DUMP ***********\n"));
-    EFUN_PRINTF((    "********************************************\n"));
+    if (0 == (bypass_micro & 2)) {
+        EFUN_PRINTF(("\n\n********************************************\n"));
+        EFUN_PRINTF((    "**** SERDES UC TRACE MEMORY DUMP ***********\n"));
+        EFUN_PRINTF((    "********************************************\n"));
+    }
 
-    if (bypass_micro) {
+	rd_size = merlin16_shortfin_info_ptr->trace_mem_ram_size;
+    if (bypass_micro & 1) {
         ESTM(rd_idx = rdcv_trace_mem_wr_idx());
-        if (merlin16_shortfin_info_ptr->trace_memory_descending_writes) {
+        rd_idx0 = rd_idx;
+        if (merlin16_shortfin_info_ptr->trace_memory_concurrent_read) {
+            uint16_t rd_end;
+            ESTM(rd_end = rdcv_trace_mem_rd_idx());
+            if (rd_end < merlin16_shortfin_info_ptr->trace_mem_ram_size) {
+              rd_size = (int) rd_end - (int) rd_idx;
+              if (0 == rd_size)
+                  return(ERR_CODE_NONE);
+              if (rd_size < 0)
+                  rd_size = merlin16_shortfin_info_ptr->trace_mem_ram_size + rd_size;
+            }
+            /* supporting only trace_memory_descending_writes */
+            ++rd_idx;
+            if (rd_idx >= merlin16_shortfin_info_ptr->trace_mem_ram_size)
+                rd_idx = 0;
+        }
+        else if (merlin16_shortfin_info_ptr->trace_memory_descending_writes) {
             ++rd_idx;
             if (rd_idx >= merlin16_shortfin_info_ptr->trace_mem_ram_size) {
                 rd_idx = 0;
@@ -679,9 +700,11 @@ err_code_t merlin16_shortfin_INTERNAL_read_event_log_with_callback(srds_access_t
         ESTM(rd_idx = rdcv_trace_mem_rd_idx());
     }
     
-    EFUN_PRINTF(( "\n  DEBUG INFO: trace memory read index = 0x%04x\n", rd_idx));
+    if (0 == (bypass_micro & 2)) {
+        EFUN_PRINTF(( "\n  DEBUG INFO: trace memory read index = 0x%04x\n", rd_idx));
     
-    EFUN_PRINTF(("  DEBUG INFO: trace memory size = 0x%04x\n\n", merlin16_shortfin_info_ptr->trace_mem_ram_size));
+        EFUN_PRINTF(("  DEBUG INFO: trace memory size = 0x%04x\n\n", merlin16_shortfin_info_ptr->trace_mem_ram_size));
+    }
 
     if (merlin16_shortfin_info_ptr->trace_memory_descending_writes) {
         /* Micro writes trace memory using descending addresses.
@@ -691,7 +714,7 @@ err_code_t merlin16_shortfin_INTERNAL_read_event_log_with_callback(srds_access_t
                                                   merlin16_shortfin_info_ptr->trace_mem_ram_base + (uint32_t)(merlin16_shortfin_info_ptr->grp_ram_size*micro_num),
                                                   (uint16_t)merlin16_shortfin_info_ptr->trace_mem_ram_size,
                                                   rd_idx,
-                                                  (uint16_t)merlin16_shortfin_info_ptr->trace_mem_ram_size,
+                                                  (uint16_t) rd_size,
                                                   arg,
                                                   callback));
     } else {
@@ -707,10 +730,16 @@ err_code_t merlin16_shortfin_INTERNAL_read_event_log_with_callback(srds_access_t
                                                              callback));
     }
 
-    if (!bypass_micro) {
+    if (0 == (bypass_micro & 1)) {
         /* Read Done to resume logging  */
         EFUN(merlin16_shortfin_pmd_uc_cmd(sa__, CMD_EVENT_LOG_READ, CMD_EVENT_LOG_READ_DONE, 50));
     }
+    else if (merlin16_shortfin_info_ptr->trace_memory_concurrent_read) {
+        /* Update read pointer */
+        reg_wr_DSC_A_DSC_SCRATCH(rd_idx0);
+        EFUN(merlin16_shortfin_pmd_uc_cmd(sa__, CMD_EVENT_LOG_READ, CMD_EVENT_LOG_SET_READ_IDX, 50));
+    }
+
     EFUN(merlin16_shortfin_set_lane(sa__,current_lane));
     return(ERR_CODE_NONE);
 }
@@ -2087,11 +2116,10 @@ int merlin16_shortfin_INTERNAL_get_endian_offset(uint8_t *addr) {
         : 0;
 }
 
-err_code_t merlin16_shortfin_INTERNAL_rdblk_callback(void *arg, uint8_t byte_count, uint16_t data) {
-    srds_access_t *sa__;
+err_code_t merlin16_shortfin_INTERNAL_rdblk_callback(srds_access_t *sa__,
+                                                void *arg, uint8_t byte_count, uint16_t data) {
     merlin16_shortfin_INTERNAL_rdblk_callback_arg_t * const cast_arg = (merlin16_shortfin_INTERNAL_rdblk_callback_arg_t *)arg;
     int endian_offset = 0;
-    sa__ = cast_arg->sa;
 
     ESTM(endian_offset = merlin16_shortfin_INTERNAL_get_endian_offset(cast_arg->mem_ptr));
     *(cast_arg->mem_ptr + endian_offset) = (uint8_t)(data & 0xFF);
@@ -2110,7 +2138,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(srds_access_t *sa__,
                                                 uint16_t start_offset,
                                                 uint16_t cnt,
                                                 void *arg,
-                                                err_code_t (*callback)(void *, uint8_t, uint16_t)) {
+                                                err_code_t (*callback)(srds_access_t *sa__, void *, uint8_t, uint16_t)) {
     uint32_t read_val = 0;
     uint8_t defecit = 0;
     uint32_t addr = block_addr + start_offset;
@@ -2139,7 +2167,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(srds_access_t *sa__,
             if ((addr & 1) == 1) {
                 ESTM(read_val |= (uint32_t)((rdc_micro_ra_rddata_lsw() >> 8) << defecit));
                 if (defecit == 8) {
-                    EFUN(callback(arg, 2, (uint16_t)read_val));
+                    EFUN(callback(sa__, arg, 2, (uint16_t)read_val));
                     read_val = 0;
                 }
                 /* We just read a byte.  This toggles the defecit from 0 to 8 or from 8 to 0. */
@@ -2150,7 +2178,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(srds_access_t *sa__,
             /* Read the whole words, and call the callback with two bytes at a time. */
             while (block_cnt >= 2) {
                 ESTM(read_val |= (uint32_t)(rdc_micro_ra_rddata_lsw() << defecit));
-                EFUN(callback(arg, 2, (uint16_t)read_val));
+                EFUN(callback(sa__, arg, 2, (uint16_t)read_val));
                 read_val >>= 16;
                 /* We just read two bytes.  This preserves whatever defecit (8 or 0) is there. */
                 block_cnt = (uint16_t)(block_cnt - 2);
@@ -2160,7 +2188,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(srds_access_t *sa__,
             if (block_cnt > 0) {
                 ESTM(read_val |= (uint32_t)((rdc_micro_ra_rddata_lsw() & 0xFF) << defecit));
                 if (defecit == 8) {
-                    EFUN(callback(arg, 2, (uint16_t)read_val));
+                    EFUN(callback(sa__, arg, 2, (uint16_t)read_val));
                     read_val = 0;
                 }
                 /* We just read a byte.  This toggles the defecit from 0 to 8 or from 8 to 0. */
@@ -2171,7 +2199,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(srds_access_t *sa__,
 
     /* If a final byte is left behind, then call the callback with it. */
     if (defecit > 0) {
-        EFUN(callback(arg, 1, (uint16_t)read_val));
+        EFUN(callback(sa__, arg, 1, (uint16_t)read_val));
     }
 
     return(ERR_CODE_NONE);
@@ -2182,7 +2210,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram_descending(srds_acces
                                                            uint16_t start_offset,
                                                            uint16_t cnt,
                                                            void *arg,
-                                                           err_code_t (*callback)(void *, uint8_t, uint16_t)) {
+                                                           err_code_t (*callback)(srds_access_t *sa__, void *, uint8_t, uint16_t)) {
     uint32_t read_val = 0;
     uint8_t defecit = 0;
     uint32_t addr = block_addr + start_offset;
@@ -2220,7 +2248,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram_descending(srds_acces
                 /* Reading two bytes.  Since we're reading in descending address order, they
                  * will be reversed before they are sent out. */
                 read_val = read_val | (uint32_t)((((read_val2 & 0xFF) << 8) | (read_val2 >> 8)) << defecit);
-                EFUN(callback(arg, 2, (uint16_t)read_val));
+                EFUN(callback(sa__, arg, 2, (uint16_t)read_val));
                 read_val >>= 16;
                 /* We just read two bytes.  This preserves whatever defecit (8 or 0) is there. */
                 block_cnt = (uint16_t)(block_cnt - 2);
@@ -2234,7 +2262,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram_descending(srds_acces
                     read_val = read_val | (uint32_t)((read_val2 & 0xFF) << defecit);
                 }
                 if (defecit == 8) {
-                    EFUN(callback(arg, 2, (uint16_t)read_val));
+                    EFUN(callback(sa__, arg, 2, (uint16_t)read_val));
                     read_val = 0;
                 }
                 /* We just read a byte.  This toggles the defecit from 0 to 8 or from 8 to 0. */
@@ -2250,7 +2278,7 @@ err_code_t merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram_descending(srds_acces
 
     /* If a final byte is left behind, then call the callback with it. */
     if (defecit > 0) {
-        EFUN(callback(arg, 1, (uint16_t)read_val));
+        EFUN(callback(sa__, arg, 1, (uint16_t)read_val));
     }
 
     return(ERR_CODE_NONE);

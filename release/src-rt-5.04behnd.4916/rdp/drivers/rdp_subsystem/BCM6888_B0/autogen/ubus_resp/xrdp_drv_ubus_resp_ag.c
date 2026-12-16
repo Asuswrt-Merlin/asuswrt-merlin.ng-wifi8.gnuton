@@ -60,7 +60,7 @@ bdmf_error_t ag_drv_ubus_resp_vpb_start_get(uint32_t *start)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, VPB_START, reg_vpb_start);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, VPB_START, reg_vpb_start);
 
     *start = RU_FIELD_GET(0, UBUS_RESP, VPB_START, START, reg_vpb_start);
 
@@ -93,7 +93,7 @@ bdmf_error_t ag_drv_ubus_resp_vpb_end_get(uint32_t *end)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, VPB_END, reg_vpb_end);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, VPB_END, reg_vpb_end);
 
     *end = RU_FIELD_GET(0, UBUS_RESP, VPB_END, END, reg_vpb_end);
 
@@ -126,7 +126,7 @@ bdmf_error_t ag_drv_ubus_resp_apb_start_get(uint32_t *start)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, APB_START, reg_apb_start);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, APB_START, reg_apb_start);
 
     *start = RU_FIELD_GET(0, UBUS_RESP, APB_START, START, reg_apb_start);
 
@@ -159,7 +159,7 @@ bdmf_error_t ag_drv_ubus_resp_apb_end_get(uint32_t *end)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, APB_END, reg_apb_end);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, APB_END, reg_apb_end);
 
     *end = RU_FIELD_GET(0, UBUS_RESP, APB_END, END, reg_apb_end);
 
@@ -192,7 +192,7 @@ bdmf_error_t ag_drv_ubus_resp_device_0_start_get(uint32_t *start)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_0_START, reg_device_0_start);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_0_START, reg_device_0_start);
 
     *start = RU_FIELD_GET(0, UBUS_RESP, DEVICE_0_START, START, reg_device_0_start);
 
@@ -225,7 +225,7 @@ bdmf_error_t ag_drv_ubus_resp_device_0_end_get(uint32_t *end)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_0_END, reg_device_0_end);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_0_END, reg_device_0_end);
 
     *end = RU_FIELD_GET(0, UBUS_RESP, DEVICE_0_END, END, reg_device_0_end);
 
@@ -258,7 +258,7 @@ bdmf_error_t ag_drv_ubus_resp_device_1_start_get(uint32_t *start)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_1_START, reg_device_1_start);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_1_START, reg_device_1_start);
 
     *start = RU_FIELD_GET(0, UBUS_RESP, DEVICE_1_START, START, reg_device_1_start);
 
@@ -291,7 +291,7 @@ bdmf_error_t ag_drv_ubus_resp_device_1_end_get(uint32_t *end)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_1_END, reg_device_1_end);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_1_END, reg_device_1_end);
 
     *end = RU_FIELD_GET(0, UBUS_RESP, DEVICE_1_END, END, reg_device_1_end);
 
@@ -324,7 +324,7 @@ bdmf_error_t ag_drv_ubus_resp_device_2_start_get(uint32_t *start)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_2_START, reg_device_2_start);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_2_START, reg_device_2_start);
 
     *start = RU_FIELD_GET(0, UBUS_RESP, DEVICE_2_START, START, reg_device_2_start);
 
@@ -357,7 +357,7 @@ bdmf_error_t ag_drv_ubus_resp_device_2_end_get(uint32_t *end)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, DEVICE_2_END, reg_device_2_end);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, DEVICE_2_END, reg_device_2_end);
 
     *end = RU_FIELD_GET(0, UBUS_RESP, DEVICE_2_END, END, reg_device_2_end);
 
@@ -390,7 +390,7 @@ bdmf_error_t ag_drv_ubus_resp_rnr_intr_ctrl_isr_get(uint32_t *ist)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, RNR_INTR_CTRL_ISR, reg_rnr_intr_ctrl_isr);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, RNR_INTR_CTRL_ISR, reg_rnr_intr_ctrl_isr);
 
     *ist = RU_FIELD_GET(0, UBUS_RESP, RNR_INTR_CTRL_ISR, IST, reg_rnr_intr_ctrl_isr);
 
@@ -409,7 +409,7 @@ bdmf_error_t ag_drv_ubus_resp_rnr_intr_ctrl_ism_get(uint32_t *ism)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, RNR_INTR_CTRL_ISM, reg_rnr_intr_ctrl_ism);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, RNR_INTR_CTRL_ISM, reg_rnr_intr_ctrl_ism);
 
     *ism = RU_FIELD_GET(0, UBUS_RESP, RNR_INTR_CTRL_ISM, ISM, reg_rnr_intr_ctrl_ism);
 
@@ -442,7 +442,7 @@ bdmf_error_t ag_drv_ubus_resp_rnr_intr_ctrl_ier_get(uint32_t *iem)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, RNR_INTR_CTRL_IER, reg_rnr_intr_ctrl_ier);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, RNR_INTR_CTRL_IER, reg_rnr_intr_ctrl_ier);
 
     *iem = RU_FIELD_GET(0, UBUS_RESP, RNR_INTR_CTRL_IER, IEM, reg_rnr_intr_ctrl_ier);
 
@@ -475,7 +475,7 @@ bdmf_error_t ag_drv_ubus_resp_rnr_intr_ctrl_itr_get(uint32_t *ist)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, RNR_INTR_CTRL_ITR, reg_rnr_intr_ctrl_itr);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, RNR_INTR_CTRL_ITR, reg_rnr_intr_ctrl_itr);
 
     *ist = RU_FIELD_GET(0, UBUS_RESP, RNR_INTR_CTRL_ITR, IST, reg_rnr_intr_ctrl_itr);
 
@@ -519,7 +519,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_cfg_get(bdmf_boolean *counter_enable, bd
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_CFG, reg_profiling_cfg);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_CFG, reg_profiling_cfg);
 
     *counter_enable = RU_FIELD_GET(0, UBUS_RESP, PROFILING_CFG, COUNTER_ENABLE, reg_profiling_cfg);
     *profiling_start = RU_FIELD_GET(0, UBUS_RESP, PROFILING_CFG, PROFILING_START, reg_profiling_cfg);
@@ -541,7 +541,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_status_get(bdmf_boolean *profiling_on, u
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_STATUS, reg_profiling_status);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_STATUS, reg_profiling_status);
 
     *profiling_on = RU_FIELD_GET(0, UBUS_RESP, PROFILING_STATUS, PROFILING_ON, reg_profiling_status);
     *cycles_counter = RU_FIELD_GET(0, UBUS_RESP, PROFILING_STATUS, CYCLES_COUNTER, reg_profiling_status);
@@ -561,7 +561,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_counter_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_COUNTER, reg_profiling_counter);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_COUNTER, reg_profiling_counter);
 
     *val = RU_FIELD_GET(0, UBUS_RESP, PROFILING_COUNTER, VAL, reg_profiling_counter);
 
@@ -580,7 +580,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_start_value_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_START_VALUE, reg_profiling_start_value);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_START_VALUE, reg_profiling_start_value);
 
     *val = RU_FIELD_GET(0, UBUS_RESP, PROFILING_START_VALUE, VAL, reg_profiling_start_value);
 
@@ -599,7 +599,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_stop_value_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_STOP_VALUE, reg_profiling_stop_value);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_STOP_VALUE, reg_profiling_stop_value);
 
     *val = RU_FIELD_GET(0, UBUS_RESP, PROFILING_STOP_VALUE, VAL, reg_profiling_stop_value);
 
@@ -632,7 +632,7 @@ bdmf_error_t ag_drv_ubus_resp_profiling_cycle_num_get(uint32_t *profiling_cycles
     }
 #endif
 
-    RU_REG_READ(0, UBUS_RESP, PROFILING_CYCLE_NUM, reg_profiling_cycle_num);
+    RU_REG_READ_IN_PLACE(0, UBUS_RESP, PROFILING_CYCLE_NUM, reg_profiling_cycle_num);
 
     *profiling_cycles_num = RU_FIELD_GET(0, UBUS_RESP, PROFILING_CYCLE_NUM, PROFILING_CYCLES_NUM, reg_profiling_cycle_num);
 
@@ -1433,7 +1433,7 @@ static int ag_drv_ubus_resp_cli_address(bdmf_session_handle session, const bdmfm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1441,9 +1441,9 @@ static int ag_drv_ubus_resp_cli_address(bdmf_session_handle session, const bdmfm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1456,11 +1456,11 @@ static int ag_drv_ubus_resp_cli_address(bdmf_session_handle session, const bdmfm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

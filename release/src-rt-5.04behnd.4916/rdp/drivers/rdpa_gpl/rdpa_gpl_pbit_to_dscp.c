@@ -24,6 +24,7 @@
 // written consent.
 // 
 // :>
+
 /*
  * pbit_to_dscp object GPL shim file.
  * This file is generated automatically. Do not edit!
@@ -39,6 +40,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_dscp_drv);
  * order to create a pbit_to_dscp object.
  * \return pbit_to_dscp type handle
  */
+bdmf_type_handle rdpa_pbit_to_dscp_drv(void);
 bdmf_type_handle rdpa_pbit_to_dscp_drv(void)
 {
    if (!f_rdpa_pbit_to_dscp_drv)
@@ -57,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_dscp_get);
  * \param[out] pbit_to_dscp_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_pbit_to_dscp_get(bdmf_object_handle *pbit_to_dscp_obj);
 int rdpa_pbit_to_dscp_get(bdmf_object_handle *pbit_to_dscp_obj)
 {
    if (!f_rdpa_pbit_to_dscp_get)

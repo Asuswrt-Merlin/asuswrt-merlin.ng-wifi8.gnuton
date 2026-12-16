@@ -1,0 +1,113 @@
+Copyright 2026 Broadcom Corp.  Proprietary and confidential.
+--------------
+
+8.1-rc2-readme :
+--------------
+    - 8.1-rc2 release is the follow up of 8.1-rc1 release from our production
+      release branch intended for retail customers
+    
+    - The release tag is KUDU_REL_26_522_24
+    
+    - This release supports the following chips :
+        - WiFi Radio  : 6718a0
+        - SoCs        : 4916
+    
+    - This WiFi release is paired with the 6.4.0 SDK release
+    
+    - Functional Improvements 
+        - This release contains stability, performance and certification fixes
+	- Customers should integrate and start full functional and stability tests
+
+    - Additional Settings 
+        - CMA memory
+	    - Please switch the CMA alloction to 128MB for Tri-band 6718 products
+              => env delete bootargs_append  /* to remove previous settings */
+              => setenv wlan_cma 128
+              => saveenv
+
+        - Bufmem settings - Recommend to reserve 512MB for bufmem in uboot,
+	  this is needed for BA512/BA1024 support
+            => setenv bufmem 512
+            => saveenv
+    
+        - Important Notes :
+            - These settings are our recommendations for the current release. 
+            - These values may change in the future as we go through
+	      optimizations
+ 
+
+
+8.1-rc1 readme :
+--------------
+    - 8.1-rc1 release is the follow up of 8.1-ea1 release from our production
+      release branch intended for retail customers
+    
+    - The release tag is KUDU_REL_26_522_15
+    
+    - This release supports the following chips :
+        - WiFi Radio  : 6718a0
+        - SoCs        : 4916
+    
+    - This WiFi release is paired with the 6.4.0 SDK release
+    
+    - Functional Improvements 
+        - This release contains stability, performance and certification fixes
+	- The release also includes the initial implementation of NPCA
+	  (Non Primary Channel Access) for SU operations
+
+    - Additional Settings 
+        - CMA memory - Please reserve 160MB CMA memory in uboot for Tri-band
+	  6718 support
+	    - In the past, this was done by adding "cma=160M" to 
+	      bootargs_append uboot variable.
+	    - Starting this release, please remove previous settings and
+	      use these new settings.
+
+              => env delete bootargs_append  /* to remove previous settings */
+              => setenv wlan_cma 160
+              => saveenv
+
+        - Bufmem settings - Recommend to reserve 512MB for bufmem in uboot,
+	  this is needed for BA512/BA1024 support
+            => setenv bufmem 512
+            => saveenv
+    
+        - Important Notes :
+            - Thexise settings are our recommendations for the current release. 
+            - These values may change in the future as we go through
+	      optimizations
+ 
+
+8.1-ea1 readme :
+--------------
+    - 8.1-ea1 release is the first EA release from our production release
+      branch intended for retail customers
+    
+    - The release tag is KUDU_REL_26_522_5
+    
+    - This release supports the following chips :
+        - WiFi Radio  : 6718a0
+        - SoCs        : 4916
+    
+    - This WiFi release is paired with the 6.4.0rc SDK release
+    
+    - Functional Improvements 
+        - BA1024 is supported with this release. Additional tunings are
+	  expected in upcoming releases.
+
+    - Additional Settings 
+        - CMA memory - Please reserve 160MB CMA memory in uboot for Tri-band
+	  6718 support
+            => setenv bootargs_append cma=160M
+            => saveenv
+    
+        - Bufmem settings - Recommend to reserve 512MB for bufmem in uboot,
+	  this is needed for BA512/BA1024 support
+            => setenv bufmem 512
+            => saveenv
+    
+        - Important Notes :
+            - These settings are our recommendations for the current release. 
+            - These values may change in the future as we go through
+	      optimizations
+    

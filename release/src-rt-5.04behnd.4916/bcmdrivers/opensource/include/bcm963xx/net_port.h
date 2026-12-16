@@ -42,6 +42,7 @@ typedef struct net_port_t
     int is_wan;
     int speed;
     char ifname[32];
+    int port_group;
 } net_port_t;
 
 #define _FOREACH_NET_PORT_TYPE(TYPE, TYPE0) \
@@ -64,7 +65,6 @@ typedef struct net_port_t
     TYPE(NET_PORT_SPEED_0101) \
     TYPE(NET_PORT_SPEED_0201) \
     TYPE(NET_PORT_SPEED_0202) \
-    TYPE(NET_PORT_SPEED_2501) \
     TYPE(NET_PORT_SPEED_1001) \
     TYPE(NET_PORT_SPEED_1025) \
     TYPE(NET_PORT_SPEED_1010) \

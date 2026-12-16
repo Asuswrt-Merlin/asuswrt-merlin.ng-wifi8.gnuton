@@ -387,6 +387,7 @@ typedef enum skp_hw_content_id {
 	SKP_CONT_ID_KEY_SECT_4,
 	SKP_CONT_ID_KEY_SECT_5,
 	SKP_CONT_ID_ANTI_ROLLBACK,
+	SKP_CONT_ID_UNUSED_0,
 	SKP_CONT_ID_UNUSED_1,
 	SKP_CONT_ID_UNUSED_2,
 	SKP_CONT_ID_UNUSED_3,
@@ -394,6 +395,10 @@ typedef enum skp_hw_content_id {
 	SKP_CONT_ID_UNUSED_5,
 	SKP_CONT_ID_UNUSED_6,
 	SKP_CONT_ID_UNUSED_7,
+	SKP_CONT_ID_RESERVED_0,
+	SKP_CONT_ID_RESERVED_1,
+	SKP_CONT_ID_RESERVED_6,
+	SKP_CONT_ID_RESERVED_7,
 	SKP_CONT_ID_MAX
 } skp_hw_content_id_t;
 
@@ -429,7 +434,7 @@ typedef struct skp_hw_cmn_row_s {
 } skp_hw_cmn_row_t;
 
 /* Basic Functions */
-int skp_get_keyslot_data( int section_num, char* skp_data, int data_len, int * result );
+int skp_get_keyslot_data( int section_num, char* skp_data, int * data_len, int * result );
 int skp_set_keyslot_data( int section_num, char* skp_data, int data_len, int * result );
 int skp_set_keyslot_readlock(int section_num, int * result);
 int skp_get_keyslot_readlock_status(int section_num, int * result );

@@ -31,3 +31,7 @@
 6813/dpfe_6813_hpk1_32_ddr4_5.bin      5
 6813/dpfe_6813_hpk1_32_ddr4_6.bin      6
 6813/dpfe_6813_hpk1_32_ddr4_7.bin      87
+683750/dpfe_683750_ddr4_0.bin        0
+683750/dpfe_683750_ddr4_1.bin        81
+68375/dpfe_68375_ddr4_0.bin          0
+68375/dpfe_68375_ddr4_1.bin          81

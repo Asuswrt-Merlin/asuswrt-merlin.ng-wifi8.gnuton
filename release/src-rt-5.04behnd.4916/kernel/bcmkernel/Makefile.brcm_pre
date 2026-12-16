@@ -4,32 +4,43 @@ BRCMDRIVERS_DIR_RELATIVE = ../../bcmdrivers
 LINUXINCLUDE += -I$(BRCMDRIVERS_DIR_RELATIVE)/opensource/include/bcm963xx/ -I$(BRCMDRIVERS_DIR_RELATIVE)/broadcom/include/bcm963xx
 export LINUXINCLUDE
 
+ifneq ($(strip $(CONFIG_BCM_HEATMAP)),)
+export HEATMAP_CFLAGS := -fsanitize=address --param=asan-instrumentation-with-call-threshold=0 \
+  --param asan-stack=0 --param asan-instrument-allocas=0 --param asan-globals=0 -Wframe-larger-than=3072
+endif
 
 ifdef BCM_KF # defined(CONFIG_BCM_KF_MISC_MAKEFILE)
 # Read in config
 -include include/config/auto.conf
 export HPATH 	:= $(TOPDIR)/include
 export CONFIG_SYSTEM := linux
-ifeq ($(strip $(CONFIG_BRCM_IKOS)),$(strip $(CONFIG_BRCM_QEMU)))
 brcmdrivers-y	:= $(BRCMDRIVERS_DIR_RELATIVE)/ ../bcmkernel/
+
+ifeq ($(strip $(CONFIG_BRCM_IKOS)),$(strip $(CONFIG_BRCM_QEMU)))
+checkmore := 1
+endif
+
+ifneq ($(strip $(CONFIG_BCM_QEMU_SIM)),)
+checkmore := 1
+endif
+
+ifneq ($(checkmore),)
 # Other chip specific compilations
 ifneq ($(findstring _$(strip $(CONFIG_BCM_ENET))_,_m_y_),)
-brcmdrivers-y += $(BRCMDRIVERS_DIR)/opensource/phy/
+brcmdrivers-y += $(BRCMDRIVERS_DIR_RELATIVE)/opensource/phy/
 endif
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_63138_63148_4908_63158_6846_6856_6878_63146_4912_6813_6855_6888_6837_68880_),)
-ifneq "$(wildcard $(PROJECT_DIR)/target )" ""
-brcmdrivers-y += $(PROJECT_DIR)/target/bdmf/ $(PROJECT_DIR)/target/rdpa/ $(PROJECT_DIR)/target/rdpa_gpl/ $(PROJECT_DIR)/target/rdpa_user/
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_63138_63148_4908_63158_6856_63146_4912_6813_6855_6888_6837_68880_68375_68850_4918_),)
+ifneq "$(wildcard $(RDP_PROJECT_DIR_RELATIVE)/target )" ""
+brcmdrivers-y += $(RDP_PROJECT_DIR_RELATIVE)/target/bdmf/ $(RDP_PROJECT_DIR_RELATIVE)/target/rdpa/ $(RDP_PROJECT_DIR_RELATIVE)/target/rdpa_gpl/ $(RDP_PROJECT_DIR_RELATIVE)/target/rdpa_user/
 endif
 ifneq ($(RDP_PROJECT2),)
 brcmdrivers-y += $(subst FC,PRV,$(PROJECT_DIR))/target/rdpa/
 endif
 endif
-else
-brcmdrivers-y	:= $(BRCMDRIVERS_DIR_RELATIVE)/ ../bcmkernel/
 endif
 
 LINUXINCLUDE  += -I$(BUILD_DIR)/kernel/bcmkernel/include
-LINUXINCLUDE  += -I$(SHARED_DIR)/opensource/include/bcm963xx
+LINUXINCLUDE  += -I$(BCM_FSBUILD_DIR)/shared/opensource/include/bcm963xx
 LINUXINCLUDE  += -I$(BUILD_DIR)/kernel/bcmkernel/include/uapi
 USERINCLUDE  += -I$(BUILD_DIR)/kernel/bcmkernel/include/uapi
 
@@ -41,6 +52,10 @@ endif
 
 ifneq ($(CONFIG_BRIDGE),)
 LINUXINCLUDE  += -I$(KERNEL_DIR)/net/bridge
+endif
+
+ifneq ($(CONFIG_OPENVSWITCH),)
+LINUXINCLUDE  += -I$(KERNEL_DIR)/net/openvswitch
 endif
 
 ifneq ($(CONFIG_BUZZZ),)
@@ -56,20 +71,18 @@ endif
 BRCMDRIVERS	:= $(brcmdrivers-y)
 endif # BCM_KF # CONFIG_BCM_KF_MISC_MAKEFILE
 
-ext=o
-ifeq ("$(VERSION)$(PATCHLEVEL)","419")
 ext=a
-endif 
-ifeq ("$(VERSION)$(PATCHLEVEL)","515")
-ext=a
-endif
 
 
 brcmdrv-dirs        := $(patsubst %/,%,$(filter %/, \
                     $(brcmdrivers-y) $(brcmdrivers-m)))
 
 vmlinux-dirs += $(brcmdrv-dirs)
+ifeq ("$(VERSION)","5")
 build-dirs += $(brcmdrv-dirs)
+endif
+
+export ARCH_DRIVERS += $(brcmdrivers-y) $(brcmdrivers-m)
 
 
 brcmdriver-dirs := $(patsubst %/,%,$(filter %/, \
@@ -82,11 +95,12 @@ brcmdrivers-y   := $(patsubst %/, %/built-in.$(ext), $(brcmdrivers-y))
 subdir-modorder += $(addsuffix /modules.order, $(brcmdrv-dirs))
 
 
+ifeq ("$(VERSION)$(PATCHLEVEL)","515")
 KBUILD_VMLINUX_MAIN += $(brcmdrivers-y)
 export KBUILD_VMLINUX_MAIN
 KBUILD_VMLINUX_OBJS += $(brcmdrivers-y)
 export KBUILD_VMLINUX_OBJS
-
+endif
 
 PHONY += $(brcmdriver-dirs)
 
@@ -145,6 +159,9 @@ bcmdrivers_clean:
 	       -o -name modules.builtin -o -name '.tmp_*.o.*' \
 	       -o -name '*.mod' \
 	       -o -name '*.gcno' \) -type f -print | xargs rm -f
+
+
+bcmlinks_clean: clean
 	@echo Cleaning bcmlinks
 	$(Q)$(MAKE) -C $(BRCMDRIVERS_DIR) cleanlinks
 
@@ -157,9 +174,8 @@ bcmkernel_headers_install:
 
 
 ifeq ($(strip $(CONFIG_ARM)),y)
-# always use LINUX_START_ADDR defined in bcm_mem_reserve.h
 ifeq ($(CONFIG_OPTEE),y)
-KERNEL_TEXT_OFFSET := 0x01008000
+KERNEL_TEXT_OFFSET := 0x00008000
 else
 KERNEL_TEXT_OFFSET := 0x00108000
 endif
@@ -183,7 +199,7 @@ endif
 #
 # INSTALL_MOD_PATH specifies a prefix to MODLIB for module directory
 # relocations required by build roots. MODLIB is a recursively expanded
-# variable which is exported before Makefile.brcm_pre is included. So 
+# variable which is exported before Makefile.brcm_pre is included. So
 # our definition of INSTALL_MOD_PATH here should be picked up properly
 #
 INSTALL_MOD_PATH := $(PROFILE_DIR)/modules

@@ -1,5 +1,7 @@
 config BCM_ENET
 	tristate "Support for Ethernet"
+	depends on BCM_KF_NBUFF && BCM_KF_SKB_EXT && BCM_KF_NETDEV_EXT
+    
 
 config BCM_ENET_IMPL
 	int "Implementation index for Ethernet"
@@ -9,6 +11,9 @@ config BCM_ENET_TC_OFFLOAD
 	bool "Hardware offload traffic control rules"
 	depends on BCM_ENET
 
+config BCM_ENET_EGRESS_TC
+	bool "Hardware offload traffic control egress rules"
+	depends on BCM_ENET
 
 config BCM_XDP
     bool "Allow XDP execution from enet driver"

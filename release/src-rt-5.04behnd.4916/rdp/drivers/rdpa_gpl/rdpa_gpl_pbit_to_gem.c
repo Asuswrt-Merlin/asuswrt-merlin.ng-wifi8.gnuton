@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_gem_drv);
  * order to create a pbit_to_gem object.
  * \return pbit_to_gem type handle
  */
+bdmf_type_handle rdpa_pbit_to_gem_drv(void);
 bdmf_type_handle rdpa_pbit_to_gem_drv(void)
 {
    if (!f_rdpa_pbit_to_gem_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_gem_get);
  * \param[out] pbit_to_gem_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_pbit_to_gem_get(bdmf_number index_, bdmf_object_handle *pbit_to_gem_obj);
 int rdpa_pbit_to_gem_get(bdmf_number index_, bdmf_object_handle *pbit_to_gem_obj)
 {
    if (!f_rdpa_pbit_to_gem_get)

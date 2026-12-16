@@ -81,11 +81,11 @@ bdmf_error_t ag_drv_natc_ctrs_natc_ctrs_get(natc_ctrs_natc_ctrs *natc_ctrs)
     }
 #endif
 
-    RU_REG_READ(0, NATC_CTRS, CACHE_HIT_COUNT, reg_cache_hit_count);
-    RU_REG_READ(0, NATC_CTRS, CACHE_MISS_COUNT, reg_cache_miss_count);
-    RU_REG_READ(0, NATC_CTRS, DDR_REQUEST_COUNT, reg_ddr_request_count);
-    RU_REG_READ(0, NATC_CTRS, DDR_EVICT_COUNT, reg_ddr_evict_count);
-    RU_REG_READ(0, NATC_CTRS, DDR_BLOCK_COUNT, reg_ddr_block_count);
+    RU_REG_READ_IN_PLACE(0, NATC_CTRS, CACHE_HIT_COUNT, reg_cache_hit_count);
+    RU_REG_READ_IN_PLACE(0, NATC_CTRS, CACHE_MISS_COUNT, reg_cache_miss_count);
+    RU_REG_READ_IN_PLACE(0, NATC_CTRS, DDR_REQUEST_COUNT, reg_ddr_request_count);
+    RU_REG_READ_IN_PLACE(0, NATC_CTRS, DDR_EVICT_COUNT, reg_ddr_evict_count);
+    RU_REG_READ_IN_PLACE(0, NATC_CTRS, DDR_BLOCK_COUNT, reg_ddr_block_count);
 
     natc_ctrs->cache_hit_count = RU_FIELD_GET(0, NATC_CTRS, CACHE_HIT_COUNT, CACHE_HIT_COUNT, reg_cache_hit_count);
     natc_ctrs->cache_miss_count = RU_FIELD_GET(0, NATC_CTRS, CACHE_MISS_COUNT, CACHE_MISS_COUNT, reg_cache_miss_count);
@@ -230,7 +230,7 @@ static int ag_drv_natc_ctrs_cli_address(bdmf_session_handle session, const bdmfm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -238,9 +238,9 @@ static int ag_drv_natc_ctrs_cli_address(bdmf_session_handle session, const bdmfm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -253,11 +253,11 @@ static int ag_drv_natc_ctrs_cli_address(bdmf_session_handle session, const bdmfm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

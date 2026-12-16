@@ -32,6 +32,7 @@
 
 /* Linux header files referenced */
 #include <linux/time.h>
+#include <linux/kconfig.h>
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/types.h>
@@ -40,9 +41,13 @@
 #include <linux/string.h>
 #include <linux/spinlock.h>
 #include <linux/skbuff.h>
+#include <linux/platform_device.h>
 #include <linux/semaphore.h>
 #include <linux/interrupt.h>
 #include <linux/irqreturn.h>
+#include <linux/delay.h>
+#include <linux/slab.h>
+#include <linux/mm_types.h>
 #include <linux/irq.h>
 #include <linux/in.h>
 #include <linux/random.h>
@@ -52,6 +57,7 @@
 #include <linux/bcm_skb_defines.h>
 #include <net/ipv6.h>
 #include <net/ip.h>
+#include <linux/uaccess.h>
 #include <bdmf_data_types.h>
 #include <bdmf_queue.h>
 #include <bdmf_errno.h>
@@ -271,7 +277,7 @@ int bdmf_task_destroy(bdmf_task task);
 #define bdmf_msleep(_ms)       mdelay(_ms)
 
 const char *bdmf_task_get_name(bdmf_task task, char *name);
-const bdmf_task bdmf_task_get_current(void);
+bdmf_task bdmf_task_get_current(void);
 
 /** \defgroup bdmf_system_file Printing and file IO
  * \ingroup bdmf_system
@@ -437,7 +443,11 @@ static inline int bdmf_timer_start(bdmf_timer_t *timer, uint32_t ticks)
  */
 static inline void bdmf_timer_stop(bdmf_timer_t *timer)
 {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+    timer_delete_sync(&timer->timer);
+#else
     del_timer_sync(&timer->timer);
+#endif
 }
 
 /** stop timer no sync
@@ -446,7 +456,11 @@ static inline void bdmf_timer_stop(bdmf_timer_t *timer)
  */
 static inline void bdmf_timer_stop_no_sync(bdmf_timer_t *timer)
 {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+    timer_delete(&timer->timer);
+#else
     del_timer(&timer->timer);
+#endif
 }
 
 /** Delete timer
@@ -541,16 +555,6 @@ int bdmf_int_connect(int irq, int cpu, int flags,
  */
 void bdmf_int_disconnect(int irq, void *priv);
 
-/** Unmask IRQ
- * \param[in]   irq IRQ
- */
-void bdmf_int_enable(int irq);
-
-/** Mask IRQ
- * \param[in]   irq IRQ
- */
-void bdmf_int_disable(int irq);
-
 /*-----------------------------------------------------------------------
  * A few standard C library functions that are absent in linux kernel
  *----------------------------------------------------------------------*/
@@ -580,7 +584,11 @@ static inline const char *strerror(int rc)
  */
 static inline uint16_t bdmf_rand16(void)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0)
+    return __get_random_u32_below(0xffff);
+#else
     return prandom_u32() & 0xFFFF;
+#endif
 }
 
 /** Seed random number generation
@@ -588,7 +596,9 @@ static inline uint16_t bdmf_rand16(void)
  */
 static inline void bdmf_srand(unsigned int seed)
 {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 19, 0)
     prandom_seed(seed);
+#endif
 }
 /** @} end of bdmf_rand group */
 

@@ -53,7 +53,7 @@
 #include "rdp_drv_xpm.h"
 #include "bdmf_system.h"
 #ifndef RDP_SIM
-#include "xrdp_drv_rnr_regs_ag.h"
+#include "xrdp_autogens.h"
 #endif
 
 bdmf_fastlock feed_ring_lock;    
@@ -66,7 +66,7 @@ void rdp_recycle_buf_to_feed(void *pFkb)
     int rc = 0;
 
     bdmf_fastlock_lock(&feed_ring_lock);
-    rc = __rdp_recycle_buf_to_feed((void *)(PFKBUFF_TO_PDATA(pFkb, BCM_PKT_HEADROOM)));
+    rc = __rdp_recycle_buf_to_feed((void *)BCM_PFKBUFF_TO_PDATA(pFkb));
     if (rc == 0)
     {
        threshold_recycle++;

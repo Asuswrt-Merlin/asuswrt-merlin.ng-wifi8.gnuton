@@ -102,38 +102,38 @@ bdmf_error_t ag_drv_psram_mem_memory_data_get(uint8_t psram_mem_id, uint32_t psr
     }
 #endif
 
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 0, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[0]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 1, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[1]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 2, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[2]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 3, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[3]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 4, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[4]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 5, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[5]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 6, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[6]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 7, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[7]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 8, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[8]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 9, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[9]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 10, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[10]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 11, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[11]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 12, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[12]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 13, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[13]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 14, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[14]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 15, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[15]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 16, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[16]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 17, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[17]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 18, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[18]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 19, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[19]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 20, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[20]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 21, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[21]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 22, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[22]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 23, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[23]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 24, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[24]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 25, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[25]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 26, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[26]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 27, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[27]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 28, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[28]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 29, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[29]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 30, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[30]);
-    RU_REG_RAM_READ(psram_mem_id, psram_enrty * 32 + 31, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[31]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 0, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[0]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 1, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[1]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 2, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[2]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 3, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[3]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 4, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[4]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 5, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[5]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 6, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[6]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 7, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[7]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 8, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[8]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 9, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[9]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 10, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[10]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 11, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[11]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 12, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[12]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 13, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[13]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 14, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[14]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 15, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[15]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 16, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[16]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 17, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[17]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 18, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[18]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 19, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[19]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 20, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[20]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 21, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[21]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 22, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[22]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 23, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[23]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 24, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[24]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 25, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[25]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 26, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[26]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 27, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[27]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 28, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[28]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 29, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[29]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 30, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[30]);
+    RU_REG_RAM_READ_IN_PLACE(psram_mem_id, psram_enrty * 32 + 31, PSRAM_MEM, MEMORY_DATA, memory_data->memory_data[31]);
 
     return BDMF_ERR_OK;
 }
@@ -501,7 +501,7 @@ static int ag_drv_psram_mem_cli_address(bdmf_session_handle session, const bdmfm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -509,9 +509,9 @@ static int ag_drv_psram_mem_cli_address(bdmf_session_handle session, const bdmfm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -524,11 +524,11 @@ static int ag_drv_psram_mem_cli_address(bdmf_session_handle session, const bdmfm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

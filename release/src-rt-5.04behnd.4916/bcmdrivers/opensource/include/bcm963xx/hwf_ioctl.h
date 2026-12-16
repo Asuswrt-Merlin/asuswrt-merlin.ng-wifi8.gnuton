@@ -41,6 +41,7 @@ written consent.
 #define HWF_DRV_DEV_NAME	"/dev/" HWF_DEV_NAME
 
 #define HWF_MAX_KEY_NAME_LEN 24
+#define HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS 4
 /*
  * Ioctl definitions.
  */
@@ -76,6 +77,11 @@ typedef enum {
 	hwfctl_op_max
 } hwfctl_op_t;
 
+typedef struct {
+	uint32_t addr[4];
+	uint8_t prefix_len;
+	uint8_t is_ipv6;
+} subnet_t;
 
 typedef struct {
 	uint32_t ct_max;
@@ -96,6 +102,7 @@ typedef struct {
 	uint32_t hosts_default_ct_burst;
 	uint32_t nohost_pkt_rate;
 	uint32_t after_max_ct_rate;
+	subnet_t allowed_subnets[HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS];
 
 	struct {
 		uint16_t hwf_enable     : 1;
@@ -103,7 +110,8 @@ typedef struct {
 		uint16_t wan_miss_ratelimit  : 1;
 		uint16_t lan_ct_limit   : 1;
 		uint16_t allow_dynamic_hosts  : 1;
-		uint16_t unused         : 11;
+		uint16_t limit_subnets  : 1;
+		uint16_t unused         : 10;
 	} config;
 
 	struct {
@@ -114,8 +122,11 @@ typedef struct {
 		uint16_t after_max_ct_rate   : 1;
 		uint16_t lan_ct_limit   : 1;
 		uint16_t allow_dynamic_hosts  : 1;
-		uint16_t unused         : 9;
-	} valid;	
+		uint16_t limit_subnets  : 1;
+		uint16_t add_allowed_subnet : 1;
+		uint16_t delete_allowed_subnet : 1;
+		uint16_t unused         : 6;
+	} valid;
 
 }hwfctl_info_t;
 

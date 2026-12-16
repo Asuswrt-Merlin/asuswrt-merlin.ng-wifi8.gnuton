@@ -61,6 +61,10 @@ enum pmc_svc_data_idx
     k_VIN_1p8,
     k_VIN_3p3,
     k_VIN_1p2,
+    k_VIN_1p88,
+    k_VIN_VDDM,
+    k_VIN_ANALOG,
+    k_SENSE_MAX,
 };
 
 typedef struct {
@@ -125,6 +129,7 @@ typedef struct {
 	uint32_t command_p24;   /*53:RW */
 } avs_host_cmd_t;
 
+#define CMD_GET_RESCAL          0x21
 #define CMD_GET_P_MAP           0x30
 #define CMD_SET_P_MAP           0x31
 #define CMD_GET_P_STATE         0x40 
@@ -169,9 +174,10 @@ typedef struct {
                                     
 int bcm68xx_get_pmap(uint32_t *mode, uint32_t *pmap, uint32_t *cur_pstate, uint32_t *total_pstates, uint32_t *status);
 int bcm68xx_set_pmap(uint32_t mode, uint32_t init_pstate, uint32_t *status);
-int bcm68xx_get_pstate(uint32_t *cur_pstate, uint32_t *total_pstates, uint32_t *status);
-int bcm68xx_set_pstate(uint32_t new_pstate, uint32_t *status);
+int bcm68xx_get_pstate(uint32_t core_idx, uint32_t *cur_pstate, uint32_t *total_pstates, uint32_t *status);
+int bcm68xx_set_pstate(uint32_t new_pstate, uint32_t core_idx, uint32_t *status);
 int bcm68xx_get_cpu_freq(uint32_t for_pstate, uint32_t *cpu_freq, uint32_t *status);
 int bcm68xx_get_sensor(uint32_t sensor, uint32_t *val, uint32_t *status);
+int bcm68xx_get_rescal(uint32_t *val, uint32_t *status);
 
 #endif

@@ -8,8 +8,7 @@
 			BP_DDR_TOTAL_SIZE_4096MB      | \
 			BP_DDR_DEVICE_WIDTH_16        | \
 			BP_DDR_TOTAL_WIDTH_32BIT      | \
-			BP_DDR_6813_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;
+			BP_DDR_6813_DEFAULT)>;
 	};
 
 	buttons: buttons {
@@ -49,7 +48,7 @@
 
 &nand {
 	pinctrl-0 = <&nand_data_pins &nand_ctrl_pins &nand_wp_b_pin_25>;
-	write-protect = <1>;
+	/delete-property/ brcm,wp-not-connected;
 	status = "okay";
 };
 
@@ -59,11 +58,15 @@
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
 #define PCIE0_REG_GPIO    1     /* SLEEP_0 for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE1_REG_GPIO    12    /* SLEEP_1 for vreg_pcie1 node */
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE2_REG_GPIO    77    /* SLEEP_2 for vreg_pcie2 node */
+#define PCIE2_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE3_REG_GPIO    76    /* SLEEP_3 for vreg_pcie3 node */
+#define PCIE3_REG_POLARITY GPIO_ACTIVE_HIGH
 
-#include "../bcm_wlan_regulator.dtsi"
+#include "../bcm_pcie_regulator.dtsi"
 
 /**********************************************************************/
 /* Shared: Add brcm,supply-names = "vreg-pcieX" for shared PCIe nodes */
@@ -258,7 +261,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&hs_spim_ss_2_b_pin_52>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -467,3 +470,7 @@
         status = "okay";
 };
 
+&sdhci {
+	brcm,sdhci-pll-baseclk-mhz = <5200>;
+	status = "okay";
+};

@@ -452,6 +452,7 @@ typedef struct uaddr {
 extern uaddr *uaddr_ston(const usockaddr *u, uaddr *uip);
 extern uaddr *uaddr_pton(const char *src, uaddr *uip);
 extern char *uaddr_ntop(const uaddr *uip, char *dst, size_t cnt);
+extern char *safe_uaddr_ntop(const uaddr *uip, char *dst, size_t cnt);
 extern unsigned int uaddr_addr(uaddr *uip);
 extern int uaddr_is_unspecified(uaddr *uip);
 extern int uaddr_is_localhost(uaddr *uip);
@@ -518,7 +519,9 @@ extern unsigned int login_ip; // the logined ip
 extern unsigned int app_login_ip; // the app logined ip
 extern char cookies_buf[4096];
 extern unsigned int login_ip_tmp; /* IPv6 compat */
+extern uaddr login_uip;
 extern uaddr login_uip_tmp;
+extern uaddr app_login_uip; // the app log ip
 extern time_t login_timestamp_cache;
 extern int hook_get_json;
 extern char wl_band_list[8][8];
@@ -669,4 +672,11 @@ extern void do_ai_board_slm_cgi(char *url, FILE *stream);
 extern void do_set_AI_board_EULA_cgi(char *url, FILE *stream);
 #endif
 extern void band_id_to_bandwidth(char *band_id, char *band, int len);
+
+#if defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+#define WL_BSS_INFO_SDK_VER wl_bss_info_v109_1_t
+#else
+#define WL_BSS_INFO_SDK_VER wl_bss_info_107_t
+#endif
+
 #endif /* _httpd_h_ */

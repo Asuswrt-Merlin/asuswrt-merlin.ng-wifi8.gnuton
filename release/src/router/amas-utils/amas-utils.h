@@ -73,6 +73,7 @@ typedef enum
 enum MISC_INFO_TYPE {
     MISC_INFO_COBRAND = 1,
     MISC_INFO_RCSUPPORT = 2,
+    MISC_INFO_WIFI_GEN = 3,
     MISC_INFO_MAX
 };
 
@@ -151,6 +152,7 @@ typedef struct _bundle_key{
 	unsigned char bundlekey[MAX_VERSION_TEXT_LENGTH+1];
 	unsigned int  bundlekeylen;
 	int cost;
+	char ifname[IFNAMSIZ];	/* eth interface (lldpd neighbor key) that reported this bundle key candidate */
 }bundle_key,*ptr_bundle_key;
 
 

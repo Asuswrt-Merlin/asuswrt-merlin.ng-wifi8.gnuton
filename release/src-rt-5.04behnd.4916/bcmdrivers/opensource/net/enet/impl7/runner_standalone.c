@@ -36,9 +36,6 @@
 #include <rdpa_api.h>
 #include "port.h"
 #include "mux_index.h"
-#ifdef CONFIG_BCM_FTTDP_G9991
-#include "g9991.h"
-#endif
 #include "runner_common.h"
 #ifdef CONFIG_BCM_PTP_1588
 #include "ptp_1588.h"
@@ -53,6 +50,7 @@ port_ops_t port_runner_port;
 static int runner_hw_switching_state = HW_SWITCHING_DISABLED;
 
 #if defined(CONFIG_BCM_RUNNER_FLOODING) && !defined(NETDEV_HW_SWITCH)
+int runner_port_flooding_set(bdmf_object_handle port_obj, int enable);
 int runner_port_flooding_set(bdmf_object_handle port_obj, int enable)
 {
     int rc = 0;
@@ -118,7 +116,7 @@ sw_ops_t port_runner_sw =
     .mux_port_rx = mux_get_rx_index,
     .stats_get = port_generic_stats_get,
     .port_id_on_sw = port_runner_sw_port_id_on_sw,
-#if defined(CONFIG_BCM_KERNEL_BONDING)
+#if defined(CONFIG_BCM_KERNEL_BONDING) || defined(CONFIG_BCM_KERNEL_TEAM)
     .config_trunk = port_runner_sw_config_trunk,
 #endif
 #if !defined(DSL_DEVICES)
@@ -132,24 +130,7 @@ int link_pbit_tc_to_q_to_rdpa_lan_port(bdmf_object_handle port_obj)
 {
     bdmf_error_t rc = 0;
     bdmf_object_handle rdpa_pbit_to_queue_obj = NULL;
-#if defined(CONFIG_BCM_PLATFORM_RDP_PRV)
-    bdmf_object_handle rdpa_tc_to_queue_obj = NULL;
-    bdmf_number table_index = 0; 
-
-    rc = rdpa_tc_to_queue_get(table_index, &rdpa_tc_to_queue_obj);
-    if (rc != 0)
-    {
-        enet_err("Failed to get tc_to_q object. rc=%d\n", rc);
-        goto Exit;
-    }
-   
-    rc = bdmf_link(rdpa_tc_to_queue_obj, port_obj, NULL);
-    if (rc != 0)
-    {
-        enet_err("Failed to link tc_to_q table to RDPA port rc=%d\n", rc);
-        goto Exit;
-    }
-#endif    
+    
     rc = rdpa_pbit_to_queue_get(0, &rdpa_pbit_to_queue_obj);
     if (rc != 0)
     {
@@ -165,10 +146,7 @@ int link_pbit_tc_to_q_to_rdpa_lan_port(bdmf_object_handle port_obj)
     }
 
 Exit:
-#if defined(CONFIG_BCM_PLATFORM_RDP_PRV)
-    if (rdpa_tc_to_queue_obj)
-        bdmf_put(rdpa_tc_to_queue_obj);
-#endif
+
     if (rdpa_pbit_to_queue_obj)
         bdmf_put(rdpa_pbit_to_queue_obj);
 
@@ -206,7 +184,7 @@ static int __port_runner_standalone_port_init(enetx_port_t *self)
 #if defined(DSL_DEVICES)
     self->p.ops->print_status = port_print_status_verbose;
 #else
-#if defined(CONFIG_BCM_RUNNER_QOS_MAPPER) && !defined(CONFIG_BCM_FTTDP_G9991)
+#if defined(CONFIG_BCM_RUNNER_QOS_MAPPER)
     if (!self->port_info.is_wan)
     {
         if (link_pbit_tc_to_q_to_rdpa_lan_port(self->priv))
@@ -235,22 +213,6 @@ int port_runner_port_init(enetx_port_t *self)
 
     return rc;
 }
-
-#if defined(CONFIG_BCM_FTTDP_G9991) && defined(XRDP)
-void __dispatch_pkt_skb_check_bcast_mcast(dispatch_info_t *dispatch_info)
-{
-    struct sk_buff *skb = (struct sk_buff *)dispatch_info->pNBuff;
-    struct ethhdr *eth = (struct ethhdr *)skb_mac_header(skb);
-
-    if (unlikely(*eth->h_dest & 1))
-    {
-        if (is_broadcast_ether_addr(eth->h_dest))
-            skb->pkt_type=PACKET_BROADCAST;
-        else
-            skb->pkt_type=PACKET_MULTICAST;
-    }
-}
-#endif
 
 static inline void rdpa_cpu_tx_info_init(dispatch_info_t *dispatch_info, rdpa_cpu_tx_info_t *info)
 {
@@ -282,17 +244,13 @@ int port_runner_dispatch_pkt_lan(dispatch_info_t *dispatch_info)
     rdpa_cpu_tx_info_init(dispatch_info, &info);
     info.x.lan.queue_id = dispatch_info->egress_queue;
 
-    enet_dbg_tx("rdpa_cpu_send: port %s queue %d\n", dispatch_info->port->name, dispatch_info->egress_queue);
+    enet_dbg_tx("rdpa_cpu_send: port %s queue %d\n", enet_port_name(dispatch_info->port), dispatch_info->egress_queue);
 
 #ifdef CONFIG_BCM_PTP_1588
     if (unlikely(is_pkt_ptp_1588(dispatch_info->pNBuff, &info, &ptp_offset)))
         return ptp_1588_cpu_send_sysb((bdmf_sysb)dispatch_info->pNBuff, &info, ptp_offset, dispatch_info->port->p.mac->mac_id);
 #endif
 
-#if defined(CONFIG_BCM_FTTDP_G9991) && defined(XRDP)
-    if (IS_SKBUFF_PTR(dispatch_info->pNBuff))
-        __dispatch_pkt_skb_check_bcast_mcast(dispatch_info);
-#endif
     return _rdpa_cpu_send_sysb((bdmf_sysb)dispatch_info->pNBuff, &info);
 }
 
@@ -305,10 +263,6 @@ static int dispatch_pkt_gbe_wan(dispatch_info_t *dispatch_info)
 
     enet_dbg_tx("rdpa_cpu_send: port %d queue %d\n",  dispatch_info->port->port_info.port, dispatch_info->egress_queue);
 
-#if defined(CONFIG_BCM_FTTDP_G9991) && defined(XRDP)
-    if (IS_SKBUFF_PTR(dispatch_info->pNBuff))
-        __dispatch_pkt_skb_check_bcast_mcast(dispatch_info);
-#endif
     return _rdpa_cpu_send_sysb((bdmf_sysb)dispatch_info->pNBuff, &info);
 }
 
@@ -333,40 +287,9 @@ static void port_extlh_runner_open(enetx_port_t *self)
 static int port_runner_role_set(enetx_port_t *port, port_netdev_role_t role)
 {
     int rc;
-#if !defined(DSL_DEVICES) && !defined(CONFIG_BCM_FTTDP_G9991)
+#if !defined(DSL_DEVICES)
     int is_wan;
 #endif
-
-#ifdef CONFIG_BCM_FTTDP_G9991
-    /* nothing to change */
-    if (port->n.port_netdev_role == role)
-        return 0;
-
-    rc = port_runner_port_uninit(port);
-    if (rc)
-    {
-        enet_err("Failed to create uninit RDPA port object for %s\n", port->obj_name);
-        return rc;
-    }
-
-    port->port_info.is_wan = role == PORT_NETDEV_ROLE_WAN;
-
-    rc = port_runner_port_init(port);
-    if (rc)
-    {
-        enet_err("Failed to create init RDPA port object for %s\n", port->obj_name);
-        return rc;
-    }
-
-    rc = port_runner_port_post_init(port);
-    if (rc)
-    {
-        enet_err("port_runner_port_post_init failed, object %s\n", port->obj_name);
-        return rc;
-    }
-
-    return 0;
-#else
 
     rc = port_runner_wan_role_set(port, role);
     if (rc)
@@ -382,7 +305,6 @@ static int port_runner_role_set(enetx_port_t *port, port_netdev_role_t role)
     else
         port->p.ops = &port_runner_port;
 #endif
-#endif
 
     return rc;
 }
@@ -390,7 +312,6 @@ static int port_runner_role_set(enetx_port_t *port, port_netdev_role_t role)
 port_ops_t port_runner_port =
 {
     .init = port_runner_port_init,
-    .post_init = port_runner_port_post_init,
     .uninit = port_runner_port_uninit,
     .dispatch_pkt = port_runner_dispatch_pkt_lan,
     .dispatch_dg_pkt = port_runner_dispatch_dg_pkt,
@@ -420,7 +341,6 @@ port_ops_t port_runner_port =
 port_ops_t port_runner_port_wan_gbe =
 {
     .init = port_runner_port_init,
-    .post_init = port_runner_port_post_init,
     .uninit = port_runner_port_uninit,
     .dispatch_pkt = dispatch_pkt_gbe_wan,
     .dispatch_dg_pkt = port_runner_dispatch_dg_pkt,

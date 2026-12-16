@@ -1,0 +1,6 @@
+OSS_REFERENCE_Name: nat46
+OSS_REFERENCE_Version: git commit: "get rid of spurious ubsan complaint for nat46_instance_t pairs field" <adb2f72e6fb81ee11b54513d384b68e3c3d93464>
+OSS_REFERENCE_License: GPLv2
+OSS_REFERENCE_DownloadURL: https://github.com/ayourtch/nat46/archive/adb2f72e6fb81ee11b54513d384b68e3c3d93464.zip
+OSS_REFERENCE_BroadcomURL:
+OSS_Broadcom_RelativePath: ./

@@ -32,7 +32,7 @@
 #endif
 
 /* RTCONFIG_HND_ROUTER_BE_4916 */
-#if defined(WIFI7_SDK_20230426) || defined(WIFI7_SDK_20231126) || defined(WIFI7_SDK_20240103) || defined(WIFI7_SDK_20241007) || defined(WIFI7_SDK_20250122)
+#if defined(WIFI7_SDK_20230426) || defined(WIFI7_SDK_20231126) || defined(WIFI7_SDK_20240103) || defined(WIFI7_SDK_20241007) || defined(WIFI7_SDK_20250122) || defined(WIFI7_SDK_20250506) || defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
 #include <rtconfig.h>
 #else
 #include "boardparms.h"
@@ -307,7 +307,7 @@ int set_cled_value_x(bcm_cled_x_led_s *cur_led, char *val0, char *val1, char *va
 }
 #endif
 
-#if defined(ET12) || defined(XT12)
+#if defined(ET12) || defined(XT12) || defined(BN12) || defined(BN12X)
 #define CLED_RGB_NUM 3
 #else
 #define CLED_RGB_NUM 1
@@ -457,6 +457,25 @@ int _bcm_cled_ctrl(int rgb, int cled_mode)
 		 {"0xff803144", "0xff803154", "0xff803164"},
 		 {"0x00000000", "0x00000000", "0x00000000"},
 		 {"0xff803148", "0xff803158", "0xff803168"},
+		 {"0x00000000", "0x00000000", "0x00000000"}}
+#elif defined(BN12) || defined(BN12X)
+		{{"0xff803140", "0xff803150", "0xff803160"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803144", "0xff803154", "0xff803164"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803148", "0xff803158", "0xff803168"},
+		 {"0x00000000", "0x00000000", "0x00000000"}},
+		{{"0xff803040", "0xff803060", "0xff803050"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803044", "0xff803064", "0xff803054"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803048", "0xff803068", "0xff803058"},
+		 {"0x00000000", "0x00000000", "0x00000000"}},
+		{{"0xff803070", "0xff8030a0", "0xff803090"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803074", "0xff8030a4", "0xff803094"},
+		 {"0x00000000", "0x00000000", "0x00000000"},
+		 {"0xff803078", "0xff8030a8", "0xff803098"},
 		 {"0x00000000", "0x00000000", "0x00000000"}}
 #elif defined(BT10)
 		{{"0xff803150", "0xff803170", "0xff803060"},
@@ -919,7 +938,7 @@ int bcm_cled_ctrl(int rgb, int cled_mode)
 #endif
 	}
 #endif
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(RPAX56) || defined(RPAX58) || defined(RPBE58) || defined(RTBE58_GO) || defined(ET12) || defined(XT12) || defined(GT10) || defined(XD6_V2) || defined(XC5) || defined(EBA63) || defined(GT7)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(RPAX56) || defined(RPAX58) || defined(RPBE58) || defined(RTBE58_GO) || defined(ET12) || defined(XT12) || defined(GT10) || defined(XD6_V2) || defined(XC5) || defined(EBA63) || defined(GT7) || defined(BN12) || defined(BN12X)
 	state_changed = _bcm_cled_ctrl(rgb, cled_mode);
 	if(state_changed == 1){
 #if defined(RTAX82_XD6) || defined(XD6_V2)
@@ -943,6 +962,9 @@ int bcm_cled_ctrl(int rgb, int cled_mode)
 #elif defined(BQ16) || defined(BQ16_PRO)
 		/* LED18, 19, 20, 24 */
 		eval("sw", "0xff80301c", "0x011c0000");
+#elif defined(BN12) || defined(BN12X)
+		/* LED18, 19, 20, 2, 4, 3, 5, 8, 7, 21 */
+		eval("sw", "0xff80301c", "0x003C01BC");
 #elif defined(BT10)
 		/* LED 19, 21, 4 */
 		eval("sw", "0xff80301c", "0x00280010");
@@ -1052,7 +1074,7 @@ int bcm_cled_ctrl_single_white(int rgb, int cled_mode) {
 }
 #endif
 
-#if defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 #define CLED_SINGLE_NUM 1
 int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness) {
 
@@ -1066,6 +1088,19 @@ int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness) {
 	char LED_BEHAVIOR_READ[BCM_CLED_MODE_END][20] =
 			{"3e000\n", "3d000\n", "3e018\n", "3e002\n", "3e038\n", "0\n", ""};
 
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+	bcm_cled_rgb_led_s led[CLED_SINGLE_NUM] = {
+		// LED1 [cled18 - cled19 - cled20]
+                {{"0xff803140", "0xff803150", "0xff803160"},
+                 {"0x00000000", "0x00000000", "0x00000000"},
+                 {"0xff803144", "0xff803154", "0xff803164"},
+                 {"0x00000000", "0x00000000", "0x00000000"},
+                 {"0xff803148", "0xff803158", "0xff803168"},
+                 {"0x00000000", "0x00000000", "0x00000000"},
+                 {"0xff80314c", "0xff80315c", "0xff80316c"},
+                 {"0x00000000", "0x00000000", "0x00000000"}},
+	};
+#else
 	bcm_cled_rgb_led_s led[CLED_SINGLE_NUM] = {
 		// LED1 [cled9 - cled0 - cled11]
                 {{"0xff8030b0", "0xff803020", "0xff8030d0"},
@@ -1077,6 +1112,7 @@ int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness) {
                  {"0xff8030bc", "0xff80302c", "0xff8030dc"},
                  {"0x00000000", "0x00000000", "0x00000000"}},
 	};
+#endif
 
 	if(brightness < 0 || brightness > 128)
 		bright_ctrl = 128 * 64;
@@ -1087,7 +1123,7 @@ int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness) {
 	snprintf(val_READ, sizeof(val_READ), "%x\n", val);
 
 
-	for(index = 0; index < CLED_W_NUM; index++) {
+	for(index = 0; index < CLED_SINGLE_NUM; index++) {
 		read_cled_value(&led[index]);
 
 		if(rgb == BCM_CLED_RED ){
@@ -1161,7 +1197,11 @@ int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness) {
 	}
 
 	if(state_changed)
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+		eval("sw", "0xff80301c", "0x001c0000");
+#else
 		eval("sw", "0xff80301c", "0x00000a01");
+#endif
 }
 #endif
 #endif
@@ -1446,7 +1486,7 @@ uint32_t set_gpio(uint32_t gpio, uint32_t value)
 	}
 #if defined(RTAX95Q) || defined(RTAXE95Q)
 	ret = f_write_string(ledpath, active_low?(!value?"0":"255"):(!value?"255":"0"), 0, 0);
-#elif defined(BQ16) || defined(BQ16_PRO)
+#elif defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 	ret = f_write_string(ledpath, active_low?(!value?"0":"255"):(!value?"0":"255"), 0, 0);
 #elif defined(RTCONFIG_HND_ROUTER_AX_6756) && !defined(BCM4912) && !defined(RTCONFIG_HND_ROUTER_BE_4916)
 	ret = f_write_string(ledpath, active_low?(!value?"255":"0"):(!value?"255":"0"), 0, 0);
@@ -2484,6 +2524,11 @@ int get_bonding_port_status(int port)
 	int ports[lan_ports+1];
 	/* 7 3 2 1 0	W0 L1 L2 L3 L4 */
 	ports[0]=0; ports[1]=1; ports[2]=2; ports[3]=3; ports[4]=4;
+#elif defined(BN12) || defined(BN12X)
+	int lan_ports=4;
+	int ports[lan_ports+1];
+	/* 7 3 2 1 0	W0 L1 L2 L3 L4 */
+	ports[0]=0; ports[1]=1; ports[2]=2; ports[3]=3; ports[4]=4;
 #elif defined(RTAX56_XD4)
 	int lan_ports=1;
 
@@ -2593,7 +2638,7 @@ int get_bonding_port_status(int port)
 #elif defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000)
 	char *ports[7] = { "eth0", "eth1", "eth1", "eth1", "eth1", "eth2", "eth3" };
 	int ports_int[7] = { -1, 1, 2, 3, 4, -1, -1 };
-#elif defined(GTBE19000AI) || defined(GTBE96_AI)
+#elif defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 	char *ports[7] = { "eth0", "eth1", "eth2", "eth3", "eth4", "eth5", "eth6" };
 	int ports_int[7] = { -1, 1, 2, 3, 4, -1, -1 }; // reserved for rtl8372 HW
 #elif defined(RTBE88U)
@@ -3365,7 +3410,7 @@ int envram_to_wlnvram_by_unit(int wl_unit, char *wl_name, int envram_unit, char 
 {
 	int ret = 0;
 
-#if defined(BT10)
+#if defined(BT10) || defined(BN12) || defined(BN12X)
 	char tmp[100] = {0}, tmp_wlname[100] = {0}, tmp_envram[100] = {0};
 
 	snprintf(tmp_wlname, sizeof(tmp_wlname), "wl%d_%s", wl_unit, wl_name);

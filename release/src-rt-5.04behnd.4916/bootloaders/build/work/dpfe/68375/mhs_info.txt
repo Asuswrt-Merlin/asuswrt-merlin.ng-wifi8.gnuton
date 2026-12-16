@@ -1,0 +1,4 @@
+#ddr_type      dmem_code_word_size    imem_code_word_size    total_segments    fw_version    last_segment_is_persistent
+LPDDR4                2048                   8192                  2             4330000                 0
+DDR4                  2048                   8192                  2             4390000                 0 
+LPDDR5                2048                   8192                  2             43C0000                 0

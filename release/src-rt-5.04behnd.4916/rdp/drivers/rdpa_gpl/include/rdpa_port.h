@@ -31,6 +31,8 @@
 #ifndef _RDPA_PORT_H_
 #define _RDPA_PORT_H_
 
+#include "rdpa_filter.h"
+
 /** \defgroup port Port Management
  * \ingroup rdpa
  * Logical port properties.\n
@@ -243,6 +245,12 @@ typedef struct {
     int32_t             queue; /**< queue id on which wan-wan loopback will return */
     uint32_t            ic_idx; /** < IC context for wan-wan loopback */
 } rdpa_port_loopback_t;
+
+#if defined(CONFIG_DYNAMIC_LB_LAG_SUPPORT)
+int rdpa_lag_hash_stat_get(uint32_t hash_idx, uint64_t *tx_bytes);
+#endif
+
+int rdpa_port_filter_to_reason(bdmf_object_handle port_obj, rdpa_filter filter_id);
 
 /** @} end of port Doxygen group */
 #endif /* _RDPA_PORT_H_ */

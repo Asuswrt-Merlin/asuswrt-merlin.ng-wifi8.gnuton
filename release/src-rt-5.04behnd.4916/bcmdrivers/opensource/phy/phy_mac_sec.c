@@ -78,7 +78,7 @@ static int macsec_prepare_fw(phy_dev_t *phy_dev, uint16_t enable, uint16_t user_
 static int macsec_xlmac_powerup_init(phy_dev_t *phy_dev, macsec_port_loc_t port_loc);
 static int macsec_xlmac_init(phy_dev_t *phy_dev, macsec_port_loc_t port_loc);
 static int macsec_xlmac_restart(phy_dev_t *phy_dev, macsec_port_loc_t port_loc);
-static int macsec_get_xfi_serdes_mode(phy_dev_t *phy_dev, uint16_t *xfi_speed, uint16_t *mode_config, uint16_t *kr_mode);
+static int macsec_get_speed(phy_dev_t *phy_dev, uint16_t *line_spd);
 static void macsec_settings_convert(macsec_settings_t* p_settings, macsec_api_settings_t* p_api_settings);
 static int macsec_secy_init(phy_dev_t *phy_dev, macsec_settings_t* p_settings);
 static int macsec_device_init(secy_device_access_t *secy_device_access, const macsec_settings_t * const Settings_p, macsec_Capabilities_t *Capabilities);
@@ -500,14 +500,14 @@ static int phy_macsec_restart(phy_dev_t *phy_dev)
 {
     int ret = 0;
     phy_macsec_dev *macsec_dev = (phy_macsec_dev*)phy_dev->macsec_dev;
-    uint16_t xfi_spd = SPEED_10G, mode_config = 0, kr_mode = 0;
+    uint16_t line_spd = SPEED_10G;
 
     phy_macsec_log(LOG_DEBUG, "\nphy_macsec_restart\n");  
 
-    ret = macsec_get_xfi_serdes_mode(phy_dev, &xfi_spd, &mode_config, &kr_mode); 
+    ret = macsec_get_speed(phy_dev, &line_spd); 
 
     /* MACSEC_CONFIG_PORT_CTRL & MACSEC_CONFIG_MBUS */
-    phy_macsec_write(phy_dev, MACSEC_XLMAC_REG_BASE, 0x1010, (xfi_spd > SPEED_1000) ? 0x0001032D : 0x00010F2D);
+    phy_macsec_write(phy_dev, MACSEC_XLMAC_REG_BASE, 0x1010, (line_spd > SPEED_1000) ? 0x0001032D : 0x00010F2D);
 
     if (macsec_dev->initialized)
     {
@@ -1803,81 +1803,47 @@ static int macsec_xlmac_restart(phy_dev_t *phy_dev, macsec_port_loc_t port_loc)
     return 0;
 }
 
-static int macsec_get_xfi_serdes_mode(phy_dev_t *phy_dev, uint16_t *xfi_speed, uint16_t *mode_config, uint16_t *kr_mode)
+static int macsec_get_speed(phy_dev_t *phy_dev, uint16_t *line_spd)
 {
-    int ret;
-    uint16_t temp = 0;
+    int ret = 0;
+    uint16_t temp = 0, mode = 0;
 
-    PHY_WRITE(phy_dev, 0x1e, 0x4107, 0x403|(phy_dev->addr<<5));
-    PHY_WRITE(phy_dev, 0x1e, 0x4117, 0x2004);
-    PHY_READ(phy_dev, 0x03, 0xa040, &temp);
-    PHY_READ(phy_dev, 0x03, 0xa040, &temp);
-    PHY_WRITE(phy_dev, 0x1e, 0x4107, 0);
+    PHY_READ(phy_dev, 0x1e, 0x400d, &temp);
+    /* Read CORE_CFG_LINK_STS_scratch1 register bit */
+    mode = ((temp & (uint16_t)0x4) >> 2) << 2;
+    /* Read back CORE_CFG_LINK_STS register bit 4:2 and remap them */
+    mode |= (temp & (uint16_t)0x18) >> 3;
 
-    if(temp & XFIM_XFI_CTRL0_SPEED_10G) 
-    {
-        *xfi_speed = SPEED_10G;
-        phy_macsec_log(LOG_INFO, "XFI speed=10G");
-    } 
-    else if(temp & XFIM_XFI_CTRL0_SPEED_5G) 
-    {
-        *xfi_speed = SPEED_5000;
-        phy_macsec_log(LOG_INFO, "XFI speed=5G");
-    } 
-    else if(temp & XFIM_XFI_CTRL0_SPEED_2P5G) 
-    {
-        *xfi_speed = SPEED_2500;
-        phy_macsec_log(LOG_INFO, "XFI speed=2.5G");
-    } 
-    else if(temp & XFIM_XFI_CTRL0_SPEED_1G) 
-    {
-        *xfi_speed = SPEED_1000;
-        phy_macsec_log(LOG_INFO, "XFI speed=1G");
-    } 
-    else if( temp & XFIM_XFI_CTRL0_SPEED_100M) 
-    {
-        *xfi_speed = SPEED_100;
-        phy_macsec_log(LOG_INFO, "XFI speed=100M");
-    } 
-    else 
-    {
-        *xfi_speed = SPEED_UNDEFINED;
+    switch (mode) {
+    case 0:
+        *line_spd = SPEED_10;
+        phy_macsec_log(LOG_INFO, "LINE speed=10M");
+        break;
+    case 1:
+        *line_spd = SPEED_100;
+        phy_macsec_log(LOG_INFO, "LINE speed=100M");
+        break;
+    case 2:
+        *line_spd = SPEED_1000;
+        phy_macsec_log(LOG_INFO, "LINE speed=1G");
+        break;
+    case 3:
+        *line_spd = SPEED_10G;
+        phy_macsec_log(LOG_INFO, "LINE speed=10G");
+        break;
+    case 4:
+        *line_spd = SPEED_2500;
+        phy_macsec_log(LOG_INFO, "LINE speed=2.5G");
+        break;
+    case 5:
+        *line_spd = SPEED_5000;
+        phy_macsec_log(LOG_INFO, "LINE speed=5G");
+        break;
+    default:
         phy_macsec_log(LOG_ERROR, " SPEED_UNDEFINED ");
+        *line_spd = SPEED_UNDEFINED;
+        break;
     }
-
-#if 0
-    PHY_READ(phy_dev, 0x1e, 0x4011, &temp);
-    *mode_config = (temp>>1) & 0xf;
-
-    for (i = 0; i < 1000; i++)
-    {
-        /* Read status of command */
-        PHY_READ(phy_dev, 0x1e, 0x4037, &temp);
-
-        if (temp != CMD_IN_PROGRESS && temp != CMD_SYSTEM_BUSY)
-            break;
-
-        udelay(2000);
-    }
-
-    PHY_WRITE(phy_dev, 0x1e, 0x4005, 0x800E);
-
-    for (i = 0; i < 1000; i++)
-    {
-        /* Read status of command */
-        PHY_READ(phy_dev, 0x1e, 0x4037, &temp);
-
-        if (temp == CMD_PASS || temp == CMD_ERROR)
-            break;
-
-        udelay(2000);
-    }
-
-    PHY_READ(phy_dev, 0x1e, 0x4038, kr_mode);
-
-    phy_macsec_log(LOG_INFO, " mode=%u kr_enable=%u\n", *mode_config, *kr_mode);
-#endif    
-
 
 Exit:
     return ret;
@@ -4077,10 +4043,10 @@ int phy_macsec_mdo_add_secy(struct macsec_context *ctx, void *private)
 
     ret = phy_macsec_init(phy_dev, &Settings);
 
-    ret = phy_macsec_vPort_add(&(macsec_dev->secy_devices[0]), 0);
+    ret = phy_macsec_vPort_add(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0);
 
-    ret = phy_macsec_rule_add(&(macsec_dev->secy_devices[0]), 0, 0, &ruleparams);
-    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[0]), 0, 1, 1);
+    ret = phy_macsec_rule_add(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, 0, &ruleparams);
+    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, 1, 1);
 
     return ret;
 }
@@ -4104,7 +4070,7 @@ int phy_macsec_mdo_upd_secy(struct macsec_context *ctx, void *private)
 
     if (ctx->secy->tx_sc.encoding_sa != macsec_dev->tx_active_sa_index)
     {
-        ret = phy_macsec_sa_switch(&(macsec_dev->secy_devices[0]), macsec_dev->tx_active_sa_index, ctx->secy->tx_sc.encoding_sa);
+        ret = phy_macsec_sa_switch(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), macsec_dev->tx_active_sa_index, ctx->secy->tx_sc.encoding_sa);
         if (!ret)
         {
             phy_macsec_log(LOG_DEBUG, "active sa changed from: %u to: %u\n", macsec_dev->tx_active_sa_index, ctx->secy->tx_sc.encoding_sa);
@@ -4126,9 +4092,9 @@ int phy_macsec_mdo_del_secy(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[0]), 0, 0, 1);
-    ret = phy_macsec_rule_remove(&(macsec_dev->secy_devices[0]), 0, 0);
-    ret = phy_macsec_vPort_remove(&(macsec_dev->secy_devices[0]), 0);
+    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, 0, 1);
+    ret = phy_macsec_rule_remove(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, 0);
+    ret = phy_macsec_vPort_remove(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0);
 
     return ret;
 }
@@ -4145,12 +4111,12 @@ int phy_macsec_mdo_add_rxsc(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
     
-    ret = phy_macsec_vPort_add(&(macsec_dev->secy_devices[1]), 0);
+    ret = phy_macsec_vPort_add(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0);
 
     ruleparams.key.macsec_tagged = 1;
     ruleparams.mask.macsec_tagged = 1;
-    ret = phy_macsec_rule_add(&(macsec_dev->secy_devices[1]), 0, 0, &ruleparams);
-    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[1]), 0, 1, 1);
+    ret = phy_macsec_rule_add(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, 0, &ruleparams);
+    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, 1, 1);
 
     return ret;
 }
@@ -4178,10 +4144,10 @@ int phy_macsec_mdo_del_rxsc(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[1]), 0, 0, 1);
-    ret = phy_macsec_rule_remove(&(macsec_dev->secy_devices[1]), 0, 0);
+    ret = phy_macsec_rule_enable(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, 0, 1);
+    ret = phy_macsec_rule_remove(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, 0);
 
-    ret = phy_macsec_vPort_remove(&(macsec_dev->secy_devices[1]), 0);
+    ret = phy_macsec_vPort_remove(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0);
 
     return ret;
 }
@@ -4263,7 +4229,7 @@ int phy_macsec_mdo_add_rxsa(struct macsec_context *ctx, void *private)
                  
     memcpy(sa_params.transform_record, transform_record, sizeof(transform_record));
 
-    ret = phy_macsec_sa_add(&(macsec_dev->secy_devices[1]), 0, ctx->sa.assoc_num, &sa_params);
+    ret = phy_macsec_sa_add(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, ctx->sa.assoc_num, &sa_params);
 
     return ret;     
 }
@@ -4291,7 +4257,7 @@ int phy_macsec_mdo_del_rxsa(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    ret = phy_macsec_sa_remove(&(macsec_dev->secy_devices[1]), 0, ctx->sa.assoc_num);
+    ret = phy_macsec_sa_remove(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, ctx->sa.assoc_num);
 
     return ret;
 }
@@ -4372,9 +4338,9 @@ int phy_macsec_mdo_add_txsa(struct macsec_context *ctx, void *private)
                  
     memcpy(sa_params.transform_record, transform_record, sizeof(transform_record));
 
-    if (macsec_SC_SA_Count_Get(&(macsec_dev->secy_devices[0]), 0) == 0)
+    if (macsec_SC_SA_Count_Get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0) == 0)
     {
-        ret = phy_macsec_sa_add(&(macsec_dev->secy_devices[0]), 0, ctx->sa.assoc_num, &sa_params);
+        ret = phy_macsec_sa_add(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, ctx->sa.assoc_num, &sa_params);
         if (!ret)
         {
             macsec_dev->tx_active_sa_index = ctx->sa.assoc_num;
@@ -4384,7 +4350,7 @@ int phy_macsec_mdo_add_txsa(struct macsec_context *ctx, void *private)
     else
     {
         phy_macsec_log(LOG_DEBUG, "sa chaining %u to %u\n", ctx->sa.assoc_num, macsec_dev->tx_active_sa_index);
-        ret = phy_macsec_sa_chain(&(macsec_dev->secy_devices[0]), macsec_dev->tx_active_sa_index, ctx->sa.assoc_num, &sa_params);
+        ret = phy_macsec_sa_chain(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), macsec_dev->tx_active_sa_index, ctx->sa.assoc_num, &sa_params);
     }
 
     macsec_buffer_sanitize((uint8_t *)&sa_params.transform_record, sizeof(uint32) * 24);
@@ -4415,9 +4381,9 @@ int phy_macsec_mdo_del_txsa(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    ret = phy_macsec_sa_remove(&(macsec_dev->secy_devices[0]), 0, ctx->sa.assoc_num);
+    ret = phy_macsec_sa_remove(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, ctx->sa.assoc_num);
 
-    if (macsec_SC_SA_Count_Get(&(macsec_dev->secy_devices[0]), 0) == 0)
+    if (macsec_SC_SA_Count_Get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0) == 0)
         macsec_dev->tx_active_sa_index = SA_NUM_MAX;
 
     return ret;
@@ -4437,9 +4403,9 @@ int phy_macsec_mdo_get_dev_stats(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    phy_macsec_vport_e_statistics_get(&(macsec_dev->secy_devices[0]), 0, &sc_e_stats, 1);
-    phy_macsec_vport_i_statistics_get(&(macsec_dev->secy_devices[0]), 0, &sc_i_stats, 1);
-    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[0]), 0, &sa_e_stats, 1);
+    phy_macsec_vport_e_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), 0, &sc_e_stats, 1);
+    phy_macsec_vport_i_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), 0, &sc_i_stats, 1);
+    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), ctx->secy->tx_sc.encoding_sa, &sa_e_stats, 1);
 
     ctx->stats.dev_stats->OutPktsUntagged = *((uint64_t *)&(sc_e_stats.OutPktsUntagged));
     ctx->stats.dev_stats->InPktsUntagged = *((uint64_t *)&(sc_i_stats.InPktsUntagged));
@@ -4465,7 +4431,7 @@ int phy_macsec_mdo_get_tx_sc_stats(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[0]), 0, &stats, 1);
+    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), ctx->secy->tx_sc.encoding_sa, &stats, 1);
 
     ctx->stats.tx_sc_stats->OutPktsProtected = *((uint64_t *)&(stats.OutPktsEncryptedProtected));
     ctx->stats.tx_sc_stats->OutPktsEncrypted = *((uint64_t *)&(stats.OutPktsEncryptedProtected));
@@ -4487,7 +4453,7 @@ int phy_macsec_mdo_get_tx_sa_stats(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[0]), 0, &stats, 1);
+    phy_macsec_sa_e_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_EGRESS]), ctx->sa.assoc_num, &stats, 1);
 
     ctx->stats.tx_sa_stats->OutPktsProtected = *((uint64_t *)&(stats.OutPktsEncryptedProtected));
     ctx->stats.tx_sa_stats->OutPktsEncrypted = *((uint64_t *)&(stats.OutPktsEncryptedProtected));
@@ -4497,7 +4463,7 @@ int phy_macsec_mdo_get_tx_sa_stats(struct macsec_context *ctx, void *private)
 
 int phy_macsec_mdo_get_rx_sc_stats(struct macsec_context *ctx, void *private)
 {
-    int ret = 0;
+    int i, ret = 0;
     phy_dev_t *phy_dev = (phy_dev_t*)private;
     phy_macsec_dev *macsec_dev = (phy_macsec_dev*)phy_dev->macsec_dev;
     macsec_api_secy_sa_i_stats stats;
@@ -4507,18 +4473,24 @@ int phy_macsec_mdo_get_rx_sc_stats(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    phy_macsec_sa_i_statistics_get(&(macsec_dev->secy_devices[1]), 0, &stats, 1);
+    for (i = 0; i < 4; i++)
+    { 
+        if (!macsec_dev->secy_devices[SECY_ROLE_INGRESS].sa_handlers[i].p)
+            continue;
 
-    ctx->stats.rx_sc_stats->InOctetsValidated = *((uint64_t *)&(stats.InOctetsValidated));
-    ctx->stats.rx_sc_stats->InOctetsDecrypted = *((uint64_t *)&(stats.InOctetsDecrypted));
-    ctx->stats.rx_sc_stats->InPktsUnchecked = *((uint64_t *)&(stats.InPktsUnchecked));
-    ctx->stats.rx_sc_stats->InPktsDelayed = *((uint64_t *)&(stats.InPktsDelayed));
-    ctx->stats.rx_sc_stats->InPktsOK = *((uint64_t *)&(stats.InPktsOK));
-    ctx->stats.rx_sc_stats->InPktsInvalid = *((uint64_t *)&(stats.InPktsInvalid));
-    ctx->stats.rx_sc_stats->InPktsLate = *((uint64_t *)&(stats.InPktsLate));
-    ctx->stats.rx_sc_stats->InPktsNotValid = *((uint64_t *)&(stats.InPktsNotValid));
-    ctx->stats.rx_sc_stats->InPktsNotUsingSA = *((uint64_t *)&(stats.InPktsNotUsingSA));
-    ctx->stats.rx_sc_stats->InPktsUnusedSA = *((uint64_t *)&(stats.InPktsUnusedSA));
+        phy_macsec_sa_i_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), i, &stats, 1);
+
+        ctx->stats.rx_sc_stats->InOctetsValidated += *((uint64_t *)&(stats.InOctetsValidated));
+        ctx->stats.rx_sc_stats->InOctetsDecrypted += *((uint64_t *)&(stats.InOctetsDecrypted));
+        ctx->stats.rx_sc_stats->InPktsUnchecked += *((uint64_t *)&(stats.InPktsUnchecked));
+        ctx->stats.rx_sc_stats->InPktsDelayed += *((uint64_t *)&(stats.InPktsDelayed));
+        ctx->stats.rx_sc_stats->InPktsOK += *((uint64_t *)&(stats.InPktsOK));
+        ctx->stats.rx_sc_stats->InPktsInvalid += *((uint64_t *)&(stats.InPktsInvalid));
+        ctx->stats.rx_sc_stats->InPktsLate += *((uint64_t *)&(stats.InPktsLate));
+        ctx->stats.rx_sc_stats->InPktsNotValid += *((uint64_t *)&(stats.InPktsNotValid));
+        ctx->stats.rx_sc_stats->InPktsNotUsingSA += *((uint64_t *)&(stats.InPktsNotUsingSA));
+        ctx->stats.rx_sc_stats->InPktsUnusedSA += *((uint64_t *)&(stats.InPktsUnusedSA));
+    }
 
     return ret;
 }
@@ -4535,7 +4507,7 @@ int phy_macsec_mdo_get_rx_sa_stats(struct macsec_context *ctx, void *private)
     if (!ctx->prepare)
         return 0;
 
-    phy_macsec_sa_i_statistics_get(&(macsec_dev->secy_devices[1]), 0, &stats, 1);
+    phy_macsec_sa_i_statistics_get(&(macsec_dev->secy_devices[SECY_ROLE_INGRESS]), ctx->sa.assoc_num, &stats, 1);
 
     ctx->stats.rx_sa_stats->InPktsOK = *((uint64_t *)&(stats.InPktsOK));
     ctx->stats.rx_sa_stats->InPktsInvalid = *((uint64_t *)&(stats.InPktsInvalid));

@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_l2_class_drv);
  * order to create a l2_class object.
  * \return l2_class type handle
  */
+bdmf_type_handle rdpa_l2_class_drv(void);
 bdmf_type_handle rdpa_l2_class_drv(void)
 {
    if (!f_rdpa_l2_class_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_l2_class_get);
  * \param[out] l2_class_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_l2_class_get(bdmf_object_handle *l2_class_obj);
 int rdpa_l2_class_get(bdmf_object_handle *l2_class_obj)
 {
    if (!f_rdpa_l2_class_get)

@@ -201,7 +201,7 @@
  };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_112>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -211,7 +211,7 @@
 		spi-index = <0>;/* voice header index */
 	};
 	/* reset not connected to 963158D piggyback board */
-	voice1 { 
+	voice@0 { 
 		pinctrl-0 = <&spim_ss0_b_pin_111>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

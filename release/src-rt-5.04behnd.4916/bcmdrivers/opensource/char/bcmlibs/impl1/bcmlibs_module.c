@@ -42,6 +42,8 @@ written consent.
 #define BCMLIBS_VER_STR              "v" BCMLIBS_VERSION
 #define BCMLIBS_MODDES              "Broadcom Library of Utilities (bcmlibs)"
 
+int bcm_of_address_to_resource(struct device_node *dev, int index, struct resource *r);
+
 int bcm_of_address_to_resource(struct device_node *dev, int index,
                 struct resource *r)
 {

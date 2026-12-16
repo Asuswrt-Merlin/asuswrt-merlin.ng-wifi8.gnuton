@@ -56,10 +56,12 @@ struct debug_stats
    unsigned int tx_underflow_counter;
    unsigned int rx_overflow_counter;
    unsigned int secondDescUsed;
+   unsigned int secDescOwnSet;
 #define TX_RX_CHANS_PCM 2
    unsigned int repin_error[TX_RX_CHANS_PCM];
    unsigned int rxdma_error[TX_RX_CHANS_PCM];
    unsigned int notvld[TX_RX_CHANS_PCM];
+   unsigned int notvldNoBdone[TX_RX_CHANS_PCM];
    unsigned int pdone[TX_RX_CHANS_PCM];
    unsigned int bdone[TX_RX_CHANS_PCM];
 

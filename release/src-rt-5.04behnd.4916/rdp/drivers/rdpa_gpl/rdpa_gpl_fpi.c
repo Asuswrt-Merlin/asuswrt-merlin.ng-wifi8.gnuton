@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_fpi_drv);
  * order to create a fpi object.
  * \return fpi type handle
  */
+bdmf_type_handle rdpa_fpi_drv(void);
 bdmf_type_handle rdpa_fpi_drv(void)
 {
    if (!f_rdpa_fpi_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_fpi_get);
  * \param[out] fpi_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_fpi_get(bdmf_object_handle *fpi_obj);
 int rdpa_fpi_get(bdmf_object_handle *fpi_obj)
 {
    if (!f_rdpa_fpi_get)

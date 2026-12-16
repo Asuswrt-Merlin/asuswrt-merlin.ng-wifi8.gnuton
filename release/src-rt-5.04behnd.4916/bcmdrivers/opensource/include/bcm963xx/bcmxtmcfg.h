@@ -536,6 +536,14 @@ typedef struct XtmInterfaceLinkInfo
     UINT32 ulLinkTrafficType;
 } XTM_INTERFACE_LINK_INFO, *PXTM_INTERFACE_LINK_INFO;
 
+typedef struct AtmInterfaceLinkInfo
+{
+    UINT32 ulStructureId;
+    UINT32 ulLinkState;
+    UINT32 ulLineRate;
+    UINT32 ulReserved[2];
+} ATM_INTERFACE_LINK_INFO, *PATM_INTERFACE_LINK_INFO;
+
 typedef struct XtmOamCellInfo
 {
     UINT8 ucCircuitType;
@@ -645,6 +653,9 @@ BCMXTM_STATUS BcmXtm_GetInterfaceStatistics( UINT32 ulPortId,
     PXTM_INTERFACE_STATS pStatistics, UINT32 ulReset );
 BCMXTM_STATUS BcmXtm_SetInterfaceLinkInfo( UINT32 ulPortId,
     PXTM_INTERFACE_LINK_INFO pLinkInfo );
+BCMXTM_STATUS BcmAtm_SetInterfaceLinkInfo( UINT32 ulInterfaceId,
+    PATM_INTERFACE_LINK_INFO pInterfaceLinkInfo );
+BCMXTM_STATUS BcmAtm_GetInterfaceId( UINT8 ucPhyPort, UINT32 *pulInterfaceId );
 BCMXTM_STATUS BcmXtm_SendOamCell( PXTM_ADDR pConnAddr,
     PXTM_OAM_CELL_INFO pOamCellInfo);
 BCMXTM_STATUS BcmXtm_CreateNetworkDevice( PXTM_ADDR pConnAddr,
@@ -664,7 +675,7 @@ BCMXTM_STATUS BcmXtm_GetXTMPStatus( PXTM_XTMP_STATUS pXTMPStatus );
 
 #define XTM_SUPPORT_DSL_SRA
 
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM963146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM963146)
 #define XTM_USE_DSL_SYSCTL    /* needed for XTM traffic/mode sensing functionality */
 
 /* Support for non bonding connection on port 1*/
@@ -718,7 +729,7 @@ BCMXTM_STATUS BcmXtm_GetXTMPStatus( PXTM_XTMP_STATUS pXTMPStatus );
 /* in ms */
 
 /* Minimum Buffer Reservation Configurations */
-#define XTM_TXQ_DEFAULT_MBR                   100 /* per every 100Mbps traffic served in bursts */
+#define XTM_TXQ_DEFAULT_MBR                   10 /* per every 100Mbps traffic served in bursts */
 
 #if !defined(CONFIG_BCM963146)
 #define XTM_MAX_MBS                           16383 /* Ref Errata - 158/178 */

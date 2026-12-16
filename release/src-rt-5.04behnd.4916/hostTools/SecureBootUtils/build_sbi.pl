@@ -41,7 +41,7 @@ sub run {
     $args{'sec_mode'} = _unqt($sec_mode);
     $args{'chip'}     = _unqt($chip);
 
-    #	$args{'sec_arch'} = _unqt($sec_arch);
+    $args{'sec_arch'}  = _unqt($sec_arch);
     $args{'sec_opt'}   = _unqt($sec_opt);
     $args{'byteorder'} = _unqt($byteorder);
     $args{'cred_dir'}  = _unqt($cred_dir);

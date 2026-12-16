@@ -210,6 +210,7 @@ int setWanIfFlag(char *name)
 	 }
 }
 
+#if defined(CONFIG_IPV6)
 /*
  * updating tos field before pulling ipv6 header leads checksum error
  * Fix: pull header before tos update and push after tos update
@@ -223,6 +224,7 @@ static void set_ipv6_dsfield(struct sk_buff *skb, struct ipv6hdr *ipv6h, __u8 ma
 
 	skb_postpush_rcsum(skb, ipv6h, 4);
 }
+#endif
 
 /* Entry point into dyndscp module at pre-routing
  * this  function is the core engine of this module
@@ -268,7 +270,7 @@ static unsigned int nf_dyndscp_in(void *priv,
 
 			pktDscp = ipv4_get_dsfield(ip_hdr(skb)) >> DYNDSCP_DSCP_SHIFT;
 
-			if(!SKBMARK_GET_IFFWAN_MARK(skb->mark)) {
+			if(!skb_bcmmark_get_iffwan_mark(skb)) {
 				 /* LAN -> WAN packet */
 
 				 DEBUG_DSCP1((" %s: initializing case lan->wan packet \n",__FUNCTION__));
@@ -439,7 +441,7 @@ static unsigned int nf_dyndscp_in6(void *priv,
 
 			pktDscp = ipv6_get_dsfield(ipv6_hdr(skb)) >> DYNDSCP_DSCP_SHIFT;
 
-			if(!SKBMARK_GET_IFFWAN_MARK(skb->mark)) {
+			if(!skb_bcmmark_get_iffwan_mark(skb)) {
 				 /* LAN -> WAN packet */
 
 				 DEBUG_DSCP1((" %s: initializing case lan->wan packet \n",__FUNCTION__));

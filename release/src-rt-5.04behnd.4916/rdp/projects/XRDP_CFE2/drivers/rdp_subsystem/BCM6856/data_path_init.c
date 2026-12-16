@@ -70,7 +70,7 @@ extern void cfe_usleep(int);
 #include "bdmf_data_types.h"
 #include "bdmf_errno.h"
 
-#include "bcm_misc_hw_init.h"
+
 
 dpi_params_t *p_dpi_cfg;
 
@@ -86,7 +86,6 @@ pd_fifo_size_t g_lan_pd_fifo_size[LAN_QUEUE_PAIRS] = {
           {BBH_TX_DS_PD_FIFO_SIZE_0, BBH_TX_DS_PD_FIFO_SIZE_1}, {BBH_TX_DS_PD_FIFO_SIZE_0, BBH_TX_DS_PD_FIFO_SIZE_1} };
 queue_to_rnr_t g_lan_queue_to_rnr[BBH_TX_NUM_OF_LAN_QUEUES_PAIRS] = { {RNR0,RNR0}, {RNR0,RNR0}, {RNR0,RNR0}, {RNR0,RNR0} };
 pd_bytes_threshold_t g_lan_pd_bytes_threshold[BBH_TX_NUM_OF_LAN_QUEUES_PAIRS] = { {0,0}, {0,0}, {0,0}, {0,0} };
-dma_id_e g_dma_source[] = {BB_ID_DMA0, BB_ID_DMA1, BB_ID_SDMA0, BB_ID_SDMA1};
 
 pd_fifo_base_t g_lan_fe_fifo_base[BBH_TX_NUM_OF_LAN_QUEUES_PAIRS] = {
           {BBH_TX_LAN_FE_FIFO_BASE_0, BBH_TX_LAN_FE_FIFO_BASE_1}, {BBH_TX_LAN_FE_FIFO_BASE_2, BBH_TX_LAN_FE_FIFO_BASE_3},
@@ -739,6 +738,7 @@ static int dispatcher_reorder_init(void)
     rc = rc ? rc : drv_dis_reor_tasks_to_rg_init();
     rc = rc ? rc : drv_dis_reor_free_linked_list_init();
     rc = rc ? rc : drv_dis_reor_cfg(&cfg);
+    rc = rc ? rc : ag_drv_dsptchr_load_balancing_lb_cfg_set(1, 2); /*set strict task priority mode in dispatcher*/
     return rc;
 }
 

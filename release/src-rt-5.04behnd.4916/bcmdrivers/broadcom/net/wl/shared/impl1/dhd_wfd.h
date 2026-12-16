@@ -39,19 +39,6 @@
 #include <wlan_shared_defs.h>
 #include <dhd.h>
 
-/* DHD_PKT_XXX_FKB_FLOW_UNHANDLED will be defined only in Kudu (dhd.h) */
-#if !defined(DHD_PKT_GET_FKB_FLOW_UNHANDLED)
-#define DHD_PKT_GET_FKB_FLOW_UNHANDLED(pkt)       FALSE
-#endif
-
-#if !defined(DHD_PKT_SET_FKB_FLOW_UNHANDLED)
-#define DHD_PKT_SET_FKB_FLOW_UNHANDLED(pkt)       ({ BCM_REFERENCE(pkt); })
-#endif
-
-#if !defined(DHD_PKT_CLR_FKB_FLOW_UNHANDLED)
-#define DHD_PKT_CLR_FKB_FLOW_UNHANDLED(pkt)       ({ BCM_REFERENCE(pkt); })
-#endif
-
 extern dhd_pub_t *g_dhd_info[];
 
 int dhd_handle_wfd_blog(dhd_pub_t *dhdp, struct net_device *net, int ifidx,
@@ -82,8 +69,11 @@ extern int dhd_wfd_unregisterdevice(int wfd_idx, struct net_device *dev);
 
 #endif /* BCM_WFD */
 
-#if (defined(DSLCPE) && defined(BCM_DHD_RUNNER)) || defined(BCM_NBUFF_WLMCAST)
+#if defined(BCM_DHD_RUNNER) || defined(BCM_NBUFF_WLMCAST)
 extern int g_multicast_priority;
-#endif /* (DSLCPE && BCM_DHD_RUNNER) || BCM_NBUFF_WLMCAST */
+#endif /* BCM_DHD_RUNNER || BCM_NBUFF_WLMCAST */
+
+extern int (*send_nbuff_to_wfd)(pNBuff_t pNBuff, struct net_device * dev);
+extern int (*send_packet_to_upper_layer)(struct sk_buff * skb);
 
 #endif /* __DHD_WFD_H__ */

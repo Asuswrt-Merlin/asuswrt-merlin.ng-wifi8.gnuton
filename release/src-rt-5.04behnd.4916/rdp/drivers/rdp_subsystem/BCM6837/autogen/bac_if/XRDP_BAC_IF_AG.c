@@ -44,7 +44,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_THR_F
     "threshold\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_THR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_THR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_THR_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_REG =
     "RSLT_FIFO_FULL_THR Register",
     "FULL threshold of result fifo for rdy indication to engine:  If there are less words than thr left - there will be !rdy indication to engine, even if there is antry empty, and result will not be pushed into fifo.\n- NOT USED ANYMORE!\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     0,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_EN_FI
     "en override route address\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_EN_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_EN_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_EN_FIELD_SHIFT },
     0,
@@ -116,7 +115,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ID_FI
     "id to override route address\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ID_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ID_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ID_FIELD_SHIFT },
     0,
@@ -136,7 +134,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ADDR_
     "addr to override route address\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ADDR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ADDR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_ADDR_FIELD_SHIFT },
     0,
@@ -163,9 +160,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_REG =
     "DEC_ROUTE_OVERIDE Register",
     "route override info for the route address decoder\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -190,7 +188,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BA_FIELD 
     "base_address (in 8B resolution).\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BA_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BA_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BA_FIELD_SHIFT },
     0,
@@ -210,7 +207,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BT_FIELD 
     "first task the base address refers to.\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BT_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BT_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_BT_FIELD_SHIFT },
     0,
@@ -230,7 +226,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_OFST_FIEL
     "offset jump for each task (in 8B resolution).\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_OFST_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_OFST_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_OFST_FIELD_SHIFT },
     0,
@@ -257,9 +252,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_REG =
     "PROGRAM_MEM_PARAMS Register",
     "base address and jump offset for program memory. All in 8B resolution.\nAddress = base + (task_number - base_task) * offset\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     2,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -284,7 +280,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -304,7 +299,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_
     "For how long should the clock stay active once all conditions for clock disable are met.\n\n\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -324,7 +318,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_A
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -344,7 +337,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_A
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -364,7 +356,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_A
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -393,9 +384,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     3,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -420,7 +412,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_ENTRY_FIELD =
     "lower 31b of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_ENTRY_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_ENTRY_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_ENTRY_FIELD_SHIFT },
     0,
@@ -440,7 +431,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_VAL_FIELD =
     "valid bit of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_VAL_FIELD_SHIFT },
     0,
@@ -466,9 +456,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_REG =
     "INGRS_FIFO 0..127 Register",
     "ingress fifo debug\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_REG_OFFSET },
-    BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_REG_RAM_CNT,
-    4,
+    { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_INGFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     4,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -493,7 +484,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_ENTRY_FIELD =
     "lower 31b of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_ENTRY_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_ENTRY_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_ENTRY_FIELD_SHIFT },
     0,
@@ -513,7 +503,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_VAL_FIELD =
     "valid bit of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_VAL_FIELD_SHIFT },
     0,
@@ -539,9 +528,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_REG =
     "CMD_FIFO 0..31 Register",
     "cmd fifo debug\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_REG_OFFSET },
-    BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_REG_RAM_CNT,
-    4,
+    { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_CMDFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     5,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -566,7 +556,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_ENTRY_FIELD =
     "lower 31b of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_ENTRY_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_ENTRY_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_ENTRY_FIELD_SHIFT },
     0,
@@ -586,7 +575,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_VAL_FIELD =
     "valid bit of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_VAL_FIELD_SHIFT },
     0,
@@ -612,9 +600,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_REG =
     "RSLT_FIFO 0..31 Register",
     "result fifo debug\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_REG_OFFSET },
-    BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_REG_RAM_CNT,
-    4,
+    { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     6,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -639,7 +628,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_ENTRY_FIELD =
     "lower 31b of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_ENTRY_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_ENTRY_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_ENTRY_FIELD_SHIFT },
     0,
@@ -659,7 +647,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_VAL_FIELD =
     "valid bit of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_VAL_FIELD_SHIFT },
     0,
@@ -685,9 +672,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_REG =
     "EGRS_FIFO 0..7 Register",
     "egress fifo debug\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_REG_OFFSET },
-    BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_REG_RAM_CNT,
-    4,
+    { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_EGFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     7,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -712,7 +700,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_ENTRY_FIELD =
     "lower 31b of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_ENTRY_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_ENTRY_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_ENTRY_FIELD_SHIFT },
     0,
@@ -732,7 +719,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_VAL_FIELD =
     "valid bit of entry\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_VAL_FIELD_SHIFT },
     0,
@@ -758,9 +744,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_REG =
     "PRLY_PARAMS_ARR_FIFO 0..7 Register",
     "reply params array debug\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_REG_OFFSET },
-    BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_REG_RAM_CNT,
-    4,
+    { BAC_IF_BACIF_BLOCK_BACIF_FIFOS_RPPRMARR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     8,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -785,7 +772,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_CNTR_FIELD =
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -810,9 +796,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_REG =
     "ING_F_CNTR Register",
     "number of bb transactions that enter the ingress fifo of accl_if\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     9,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -837,7 +824,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_CNTR_FIELD =
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -862,9 +848,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_REG =
     "CMD_F_CNTR Register",
     "number of commands (eob) that enter the command fifo of accl_if\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     10,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -889,7 +876,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_CNTR_FIELD =
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -914,9 +900,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_REG =
     "ENG_CMD_CNTR Register",
     "number of commands (eob) that enter the engine from the accl_if\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     11,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -941,7 +928,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_CNTR_FIELD 
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -966,9 +952,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_REG =
     "ENG_RSLT_CNTR Register",
     "number of results (eob) that enter the result fifo of accl_if from the engine\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     12,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -993,7 +980,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_CNTR_FIELD =
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -1018,9 +1004,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_REG =
     "RSLT_F_CNTR Register",
     "number of results (eob) that leave the result fifo of accl_if\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     13,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1045,7 +1032,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_CNTR_FIELD =
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_CNTR_FIELD_SHIFT },
     0,
@@ -1070,9 +1056,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_REG =
     "EGR_F_CNTR Register",
     "number of bb transactions that leave the egress fifo of accl_if\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     14,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1097,7 +1084,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_CNTR_FIELD 
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_CNTR_FIELD_SHIFT },
     0,
@@ -1122,9 +1108,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_REG =
     "ERR_CMD_LONG_CNTR Register",
     "number of commands that entered and were longer than the max command size for the accelerator configured in HW parameter\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     15,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1149,7 +1136,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_CNTR_FIE
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_CNTR_FIELD_SHIFT },
     0,
@@ -1174,9 +1160,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_REG =
     "ERR_PARAMS_OVERFLOW_CNTR Register",
     "reply params array is full (no free entries), and a new command has arrived\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     16,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1201,7 +1188,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_CNTR_FIE
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_CNTR_FIELD_SHIFT },
     0,
@@ -1226,9 +1212,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_REG =
     "ERR_PARAMS_UNDERFLOW_CNTR Register",
     "reply params array is empty, and a new result has arrived\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     17,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1253,7 +1240,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_CNTR
     "value of cntr\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_CNTR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_CNTR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_CNTR_FIELD_SHIFT },
     0,
@@ -1278,9 +1264,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_REG =
     "ERR_EOB_DATA_PROG_CNTR Register",
     "eob from natc-engine rslt, when still writing rslt to rnr-data mem, before writing rest of rslt to prog mem, so no wakeup\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_EOB_DATA_PROG_C_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     18,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1305,7 +1292,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD =
     "read clear bit\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_SHIFT },
     1,
@@ -1325,7 +1311,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_WRAP_FIELD =
     "read clear bit\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_WRAP_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_WRAP_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_WRAP_FIELD_SHIFT },
     1,
@@ -1351,9 +1336,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_REG =
     "GENERAL_CONFIG Register",
     "bits rd_clr and wrap for the counters\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     19,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1378,7 +1364,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_VAL_FIELD =
     "value of debug reg\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_VAL_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_VAL_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_VAL_FIELD_SHIFT },
     0,
@@ -1403,9 +1388,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_REG =
     "DEBUG0 Register",
     "debug1 register\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_DBG0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     20,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1430,7 +1416,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_RTRN_RNR_FIE
     "return runner number\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_RTRN_RNR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_RTRN_RNR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_RTRN_RNR_FIELD_SHIFT },
     0,
@@ -1450,7 +1435,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_TSK_RNR_FIEL
     "task number\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_TSK_RNR_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_TSK_RNR_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_TSK_RNR_FIELD_SHIFT },
     0,
@@ -1470,7 +1454,6 @@ const ru_field_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_VLD_FIELD =
     "capture value(for 1st error) is valid\n",
 #endif
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_VLD_FIELD_MASK },
-    0,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_VLD_FIELD_WIDTH },
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_VLD_FIELD_SHIFT },
     0,
@@ -1497,9 +1480,10 @@ const ru_reg_rec BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_REG =
     "CAPT_EOB_ERR_PARAMS Register",
     "capture rtrn_rnr_num, task_num from first time eob_data_prog error occurred\n",
 #endif
+    32,
     { BAC_IF_BACIF_BLOCK_BACIF_DEBUG_CAPT_EOB_ERR_PRMS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     21,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1551,8 +1535,11 @@ static const ru_reg_rec *BAC_IF_REGS[] =
 const ru_block_rec BAC_IF_BLOCK =
 {
     "BAC_IF",
-    BAC_IF_ADDRS,
-    8,
+#if RU_INCLUDE_SIZE
+    { 0x00000E14 },
+#endif
+    { BAC_IF_ADDRS },
+    { 8 },
     22,
     BAC_IF_REGS,
 };

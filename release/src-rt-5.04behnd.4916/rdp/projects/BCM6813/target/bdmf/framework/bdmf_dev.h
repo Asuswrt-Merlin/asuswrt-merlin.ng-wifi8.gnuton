@@ -363,7 +363,7 @@ struct bdmf_attr
 #define BDMF_ATTR_UDEF_FIND     0x04000000  /**< User-defined find() */
 #define BDMF_ATTR_UDEF_WRITE    0x08000000  /**< User-defined write() */
 #define BDMF_ATTR_HAS_DISABLE   0x10000000  /**< Numeric attribute has "disable" value */
-
+#define BDMF_ATTR_NO_PRINT_ERR_NO_MORE 0x20000000 /**< Do not print when return value is BDMF_ERR_NO_MORE */
 
 /** @} */
 
@@ -1210,6 +1210,22 @@ void bdmf_attr_help_compact(const struct bdmf_attr *attr, char *buffer, uint32_t
  *  or error code < 0 if convertion failed.
  */
 int bdmf_strhex(const char *src, uint8_t *dst, uint16_t dst_len);
+
+/** Convert hex-string to binary data
+ *
+ * The hex string must contain an even number of hexadecimal characters.
+ *
+ * \param[in]   src     0-terminated hex string
+ * \param[out]  dst     buffer for binary output
+ * \param[in]   dst_len dst buffer size
+ * \param[in]   writep  function to be used to write into the destination
+ *                      NULL ptr means use "="
+ *
+ * \return   Returns number of data bytes if conversion succeded\n
+ *  or error code < 0 if convertion failed.
+ */
+int bdmf_strhex_with_func(const char *src, uint8_t *dst, uint16_t dst_len,
+                     void (*writep)(uint8_t *src, uint8_t *dst));
 
 /** @} end of bdmf_dev_attr subgroup */
 

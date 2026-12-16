@@ -2,16 +2,17 @@
 #define __FPI_SPU_H_INCLUDED__
 
 #if defined(CONFIG_XFRM) && defined(CONFIG_BCM_SPU_HW_OFFLOAD)
-int fpi_ctx_to_blog_spu(fpi_flow_t *flow_p, Blog_t *blog_p);
-void fpi_cleanup_blog_spu(Blog_t *blog_p);
+int fpi_key_to_blog_spu(fpi_key_t *key_p, Blog_t *blog_p, int tun_id);
+int fpi_ctx_to_blog_spu(fpi_flow_t *flow_p, Blog_t *blog_p, uint8_t ipv6_tun, int tun_id);
 #else
-static int fpi_ctx_to_blog_spu(fpi_flow_t *flow_p, Blog_t *blog_p)
+static int fpi_key_to_blog_spu(fpi_key_t *key_p, Blog_t *blog_p, int tun_id)
 {
-	return -1;
+	return 0;
 }
 
-static void fpi_cleanup_blog_spu(Blog_t *blog_p)
+static int fpi_ctx_to_blog_spu(fpi_flow_t *flow_p, Blog_t *blog_p, uint8_t ipv6_tun, int tun_id)
 {
+	return -1;
 }
 #endif
 

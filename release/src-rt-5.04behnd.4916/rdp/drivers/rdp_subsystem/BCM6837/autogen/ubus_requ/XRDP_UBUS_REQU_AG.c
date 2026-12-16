@@ -44,7 +44,6 @@ const ru_field_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_EN_FIELD =
     "bridge enable\n",
 #endif
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_EN_FIELD_MASK },
-    0,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_EN_FIELD_WIDTH },
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_EN_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_REG =
     "BRDG_EN Register",
     "bridge enable\n",
 #endif
+    32,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1070,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_CMD_S
     "command space indication that controls the ARdy signal.\n\nOnce the HSPACE indication is lower than CMD_SPACE the ARdy will be deasserted\n",
 #endif
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_CMD_SPACE_FIELD_MASK },
-    0,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_CMD_SPACE_FIELD_WIDTH },
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_CMD_SPACE_FIELD_SHIFT },
     1,
@@ -116,7 +115,6 @@ const ru_field_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_DATA_
     "data space indication that controls the ARdy signal.\n\nOnce the DSPACE indication is lower than DATA_SPACE the ARdy will be deasserted\n",
 #endif
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_DATA_SPACE_FIELD_MASK },
-    0,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_DATA_SPACE_FIELD_WIDTH },
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_DATA_SPACE_FIELD_SHIFT },
     1,
@@ -142,9 +140,10 @@ const ru_reg_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_REG =
     "HYST_CTRL Register",
     "control the command / data queue full and empty indications.\n",
 #endif
+    32,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1071,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -169,7 +168,6 @@ const ru_field_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_HP_EN_FIELD 
     "enables the hp mechanism\n",
 #endif
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_HP_EN_FIELD_MASK },
-    0,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_HP_EN_FIELD_WIDTH },
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_HP_EN_FIELD_SHIFT },
     0,
@@ -194,9 +192,10 @@ const ru_reg_rec UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_REG =
     "HIGH_PRIORITY Register",
     "controls the high priority mechanism\n",
 #endif
+    32,
     { UBUS_REQU_XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1072,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -225,8 +224,11 @@ static const ru_reg_rec *UBUS_REQU_REGS[] =
 const ru_block_rec UBUS_REQU_BLOCK =
 {
     "UBUS_REQU",
-    UBUS_REQU_ADDRS,
-    4,
+#if RU_INCLUDE_SIZE
+    { 0x00000010 },
+#endif
+    { UBUS_REQU_ADDRS },
+    { 4 },
     3,
     UBUS_REQU_REGS,
 };

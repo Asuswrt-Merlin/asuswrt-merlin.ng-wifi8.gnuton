@@ -40,3 +40,8 @@ config BCM_PCIE_SWAM
 	depends on BCM_WLAN_MLO
 	depends on BCM963158 || BCM94912 || BCM96856 || BCM96858 || BCM963146
 	default y
+
+config BCM_PCIE_DGASP
+	bool "PCIe core Dying Gasp API support for WiFi drivers"
+	depends on BCM_DGASP_DRV
+	default y

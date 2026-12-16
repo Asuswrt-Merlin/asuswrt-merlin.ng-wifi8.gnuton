@@ -34,7 +34,7 @@ int drv_bac_if_config_clock_autogate(bdmf_boolean auto_gate, uint8_t timer_val, 
     bac_if_bacif_block_bacif_configurations_clk_gate_cntrl bacif_ctrl;
     uint8_t block_id = 0;
 
-    for (block_id = 0; block_id < RU_BLK(BAC_IF).addr_count; block_id++){
+    for (block_id = 0; block_id < RU_BLK(BAC_IF).addr_count[0]; block_id++){
         /* DO NOT auto clock gate BACIF #3 which is connected to the NATC (Nat Cache).
            Currently NATC is not supporting auto clock gating mode.
         */

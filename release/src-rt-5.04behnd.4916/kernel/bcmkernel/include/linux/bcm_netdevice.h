@@ -48,7 +48,7 @@ written consent.
 
 // only enable for these chips for now
 #if defined(CONFIG_BCM94912) || defined(CONFIG_BCM963146) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM96813) || \
-    defined(CONFIG_BCM96765) || defined(CONFIG_BM96766)
+    defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766)
 #define CONFIG_FCACHE_TX_THREAD
 #endif
 #endif
@@ -58,31 +58,32 @@ typedef int (*HardStartXmitArgsFuncP) (void *pNBuff,
                                        void *args);
 
 #define BCM_IFF_WANDEV      (1 << 0)
-#define BCM_IFF_VLAN        (1 << 1)
-#define BCM_IFF_PPP         (1 << 2)
-#define BCM_IFF_HW_FDB      (1 << 3)  // this dev is enabled for hw MAC learning
-#define BCM_IFF_HW_SWITCH   (1 << 4)
-#define BCM_IFF_WLANDEV     (1 << 5)
-#define BCM_IFF_BCM_DEV     (1 << 6)
-#define BCM_IFF_WLANDEV_NIC (1 << 7)
-#define BCM_IFF_WLANDEV_DHD (1 << 8)
-#define BCM_IFF_MCAST_ROUTER (1 << 9)
-#define BCM_IFF_VFRWD       (1 << 10)
+#define BCM_IFF_PPP         (1 << 1)
+#define BCM_IFF_HW_FDB      (1 << 2)  // this dev is enabled for hw MAC learning
+#define BCM_IFF_HW_SWITCH   (1 << 3)
+#define BCM_IFF_WLANDEV     (1 << 4)
+#define BCM_IFF_BCM_DEV     (1 << 5)
+#define BCM_IFF_WLANDEV_NIC (1 << 6)
+#define BCM_IFF_WLANDEV_DHD (1 << 7)
+#define BCM_IFF_MCAST_ROUTER (1 << 8)
+#define BCM_IFF_VFRWD       (1 << 9)
 
 /*bits BCM_IFF_SWACCEL_GENERIC & BCM_IFF_HWACCEL_GENERIC are 
  *used together as 2 bit value*/
-#define BCM_IFF_ACCEL_GDX_RX (1 << 11)
-#define BCM_IFF_ACCEL_GDX_TX (1 << 12)
-#define BCM_IFF_ACCEL_GDX_HW (1 << 13)
-#define BCM_IFF_ACCEL_GDX_DEBUG	(1 << 14)
-#define BCM_IFF_ACCEL_TC_EGRESS (1 << 15)
-#define BCM_IFF_ACCEL_TX_FKB (1 << 16)
-#define BCM_IFF_ACCEL_FC_TX_THREAD (1 << 17)
-#define BCM_IFF_DUMMY_DEV   (1 << 18)
-#define BCM_IFF_VFRWD_LOWER (1 << 19)
+#define BCM_IFF_ACCEL_GDX_RX (1 << 10)
+#define BCM_IFF_ACCEL_GDX_TX (1 << 11)
+#define BCM_IFF_ACCEL_GDX_HW (1 << 12)
+#define BCM_IFF_ACCEL_GDX_DEBUG	(1 << 13)
+#define BCM_IFF_ACCEL_TC_EGRESS (1 << 14)
+#define BCM_IFF_ACCEL_TX_FKB (1 << 15)
+#define BCM_IFF_ACCEL_FC_TX_THREAD (1 << 16)
+#define BCM_IFF_DUMMY_DEV   (1 << 17)
+#define BCM_IFF_VFRWD_LOWER (1 << 18)
+#define BCM_IFF_TC_ALL_PORTS (1 << 19)
+#define BCM_IFF_BCM_HOOK_SKIP (1 << 20)
 
-/* ASUS defined */
-#define BCM_IFF_SDN_IGNORE   (1 << 19)
+/* ASUS defined, change to 22 for 6.2.0 */
+#define BCM_IFF_SDN_IGNORE   (1 << 22)
 
 #define BLOG_DEV_STAT_FLAG_INCLUDE_SW_UC    (1<<0) /* Include SW accelerated Unicast stats */
 #define BLOG_DEV_STAT_FLAG_INCLUDE_HW_UC    (1<<1) /* Include HW accelerated Unicast stats */
@@ -150,8 +151,9 @@ struct bcm_netdev_ext {
 #define netdev_vfrwd_lower_unset(_dev)      (_dev)->bcm_nd_ext.iff_flags &= ~BCM_IFF_VFRWD_LOWER
 #define is_netdev_vfrwd_lower(_dev)         ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_VFRWD_LOWER)
 
-#define netdev_vlan_set(_dev)        (_dev)->bcm_nd_ext.iff_flags |= BCM_IFF_VLAN
-#define is_netdev_vlan(_dev)         ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_VLAN)
+#define netdev_tc_all_ports_set(_dev)     (_dev)->bcm_nd_ext.iff_flags |= BCM_IFF_TC_ALL_PORTS
+#define netdev_tc_all_ports_unset(_dev)   (_dev)->bcm_nd_ext.iff_flags &= ~BCM_IFF_TC_ALL_PORTS
+#define is_netdev_tc_all_ports(_dev)      ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_TC_ALL_PORTS)
 
 #define netdev_ppp_set(_dev)        (_dev)->bcm_nd_ext.iff_flags |= BCM_IFF_PPP
 #define is_netdev_ppp(_dev)         ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_PPP)
@@ -223,15 +225,16 @@ extern int (*bcm_netdev_gen_hwaccel_notfier_cb)(struct net_device *dev,
 #define netdev_dummy_dev_unset(_dev)         (_dev)->bcm_nd_ext.iff_flags &= ~BCM_IFF_DUMMY_DEV
 #define is_netdev_dummy_dev(_dev)            ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_DUMMY_DEV)
 
+#define netdev_bcm_hook_skip_set(_dev)       (_dev)->bcm_nd_ext.iff_flags |= BCM_IFF_BCM_HOOK_SKIP
+#define netdev_bcm_hook_skip_unset(_dev)     (_dev)->bcm_nd_ext.iff_flags &= ~BCM_IFF_BCM_HOOK_SKIP
+#define is_netdev_bcm_hook_skip(_dev)        ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_BCM_HOOK_SKIP)
+
 /* ASUS defined */
 #define netdev_sdn_ignore_set(_dev)        (_dev)->bcm_nd_ext.iff_flags |= BCM_IFF_SDN_IGNORE
 #define netdev_sdn_ignore_unset(_dev)      (_dev)->bcm_nd_ext.iff_flags &= ~BCM_IFF_SDN_IGNORE
 #define is_netdev_sdn_ignore(_dev)         ((_dev)->bcm_nd_ext.iff_flags & BCM_IFF_SDN_IGNORE)
 
 void bcm_netdev_ext_inherit(struct net_device *parent, struct net_device * child);
-
-int bcm_attach_vlan_hook(struct net_device *dev);
-void bcm_detach_vlan_hook(struct net_device *dev);
 
 #define BCM_NETDEVOFFSETOF(member)  ((size_t)&((struct net_device*)0)->member)
 #define BCM_NETDEV_EXTOFFSETOF(member)  ((size_t)&((struct net_device*)0)->bcm_nd_ext.member)
@@ -244,5 +247,7 @@ void bcm_put_netdev_by_id(uint16_t devid);
 char *bcm_get_netdev_name_by_id(uint16_t devid);
 int16_t bcm_get_idx_from_id(uint16_t udevid);
 bool bcm_is_devid_valid(uint16_t udevid);
+bool bcm_is_devtype_vxlan(struct net_device *dev);
+void bcm_dev_core_stats_tx_dropped_inc(struct net_device *dev);
 
 #endif /* __BCM_NETDEVICE_H_INCLUDED__ */

@@ -65,16 +65,6 @@ static int _mdio_c45_write(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t v
     return mdio_write_c45_register(addr, dev, reg, val);
 }
 
-static int _mdio_c45_comp_read(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t *val, int regIn[], int regOut[])
-{
-    return mdio_comp_read_c45_register(addr, dev, reg, val, regIn, regOut);
-}
-
-static int _mdio_c45_comp_write(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t val, int regIn[], int regOut[])
-{
-    return mdio_comp_write_c45_register(addr, dev, reg, val, regIn, regOut);
-}
-
 bus_drv_t bus_drv_mdio_v1 =
 {
     .cfg_get = _mdio_cfg_get,
@@ -83,7 +73,5 @@ bus_drv_t bus_drv_mdio_v1 =
     .c22_write = _mdio_c22_write,
     .c45_read = _mdio_c45_read,
     .c45_write = _mdio_c45_write,
-    .c45_comp_read = _mdio_c45_comp_read,
-    .c45_comp_write = _mdio_c45_comp_write,
 };
 

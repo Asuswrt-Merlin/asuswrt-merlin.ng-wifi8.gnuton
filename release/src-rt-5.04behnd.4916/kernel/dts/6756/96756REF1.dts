@@ -9,8 +9,7 @@
 			BP_DDR_TOTAL_SIZE_512MB    | \
 			BP_DDR_DEVICE_WIDTH_16     | \
 			BP_DDR_TOTAL_WIDTH_16BIT   | \
-			BP_DDR_6756_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;
+			BP_DDR_6756_DEFAULT)>;
 	};
 
 	buttons {
@@ -107,7 +106,7 @@
 	           "parent-gpio-pad-ctrl";
 	reg = <0x804800ec 0x44>,
 	      <0xff800500 0x78>;
-	switch-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;
+	switch-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;
 
 	ports {
 		#address-cells = <1>;
@@ -252,7 +251,7 @@
 };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_76>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -261,7 +260,7 @@
 		reset-gpio = <&gpioc 26 GPIO_ACTIVE_LOW>;
 		spi-index = <0>;/* voice header index */
 	};
-	voice1 {
+	voice@2 {
 		pinctrl-0 = <&spim_ss2_b_pin_10>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

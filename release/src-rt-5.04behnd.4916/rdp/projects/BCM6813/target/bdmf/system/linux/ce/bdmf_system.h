@@ -33,7 +33,7 @@
 
 #include "bdmf_system_common.h"
 #include <linux/nbuff.h>
-#if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
+#if IS_ENABLED(CONFIG_BCM_BPM)
 #include <linux/gbpm.h>
 #define BDMF_GBPM_TRACK_BUF(buf, value, info)         GBPM_TRACK_BUF(buf, GBPM_DRV_BDMF, value, info)
 #define BDMF_GBPM_TRACK_SKB(skb, value, info)         GBPM_TRACK_SKB(skb, GBPM_DRV_BDMF, value, info)
@@ -54,7 +54,7 @@
 #define BDMF_RX_CSUM_VERIFIED_MASK   0x01
 #define BDMF_RX_CSUM_VERIFIED_SHIFT  0
 
-static inline int sim_mem_init(void) {return 1;}
+static inline int sim_mem_init(uint32_t rsv_total_size) {return 1;}
 static inline void sim_mem_destroy(void) {}
 
 /*
@@ -103,12 +103,6 @@ static inline bdmf_sysb_type bdmf_sysb_typeof(bdmf_sysb sysb)
     }
 }
 
-/** Set headroom size for system buffer
- * \param[in]   sysb_type   System buffer type
- * \param[in]   headroom    Headroom size
- */
-void bdmf_sysb_headroom_size_set(bdmf_sysb_type sysb_type, uint32_t headroom);
-
 /** convert sysb to skb or fkb
  * \param[in]   sysb        System buffer
  * \return skb or fkb
@@ -129,15 +123,15 @@ bdmf_skb_header_alloc(uint32_t num_skbs)
 {
     struct sk_buff *skb;
 
-#if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
+#if IS_ENABLED(CONFIG_BCM_BPM)
     skb = gbpm_alloc_mult_skb(num_skbs);
-#else /* ! (CONFIG_BCM_BPM || CONFIG_BCM_BPM_MODULE) */
+#else /* !(IS_ENABLED(CONFIG_BCM_BPM)) */
     skb = skb_header_alloc();
     if (skb != (struct sk_buff*)NULL)
     {
         skb->next = (struct sk_buff *)NULL;
     }
-#endif /* ! (CONFIG_BCM_BPM || CONFIG_BCM_BPM_MODULE) */
+#endif 
 
     return skb;
 }
@@ -145,14 +139,14 @@ bdmf_skb_header_alloc(uint32_t num_skbs)
 static inline void
 bdmf_skb_headerinit(struct sk_buff *skb, void *data, uint32_t len)
 {
-#if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
+#if IS_ENABLED(CONFIG_BCM_BPM)
 
     gbpm_attach_skb(skb, data, len);
 
-#else /* ! (CONFIG_BCM_BPM || CONFIG_BCM_BPM_MODULE) */
+#else /* ! (IS_ENABLED(CONFIG_BCM_BPM)) */
 
     skb_headerinit(BCM_PKT_HEADROOM,
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
+#if defined(CC_VARIABLE_LENGTH_PKTBUF)
         SKB_DATA_ALIGN(len + BCM_SKB_TAILROOM),
 #else
         BCM_MAX_PKT_LEN,
@@ -162,11 +156,7 @@ bdmf_skb_headerinit(struct sk_buff *skb, void *data, uint32_t len)
     skb_trim(skb, len);
     skb->recycle_flags &= SKB_NO_RECYCLE;
 
-#endif /* ! (CONFIG_BCM_BPM || CONFIG_BCM_BPM_MODULE) */
-
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-    skb_shinfo(skb)->dirty_p = skb->data + BCM_DCACHE_LINE_LEN;
-#endif
+#endif /* ! (IS_ENABLED(CONFIG_BCM_BPM)) */
 
     bcm_prefetch(data); /* 1 BCM_DCACHE_LINE_LEN of data in cache */
 }
@@ -215,8 +205,8 @@ bdmf_sysb_header_alloc(   bdmf_sysb_type      sysb_type,
         /* initialize the skb */
 
         skb_headerinit(BCM_PKT_HEADROOM + data_offset,
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-            SKB_DATA_ALIGN(len + BCM_SKB_TAILROOM + data_offset),
+#if defined(CC_VARIABLE_LENGTH_PKTBUF)
+            SKB_DATA_ALIGN(len + BCM_SKB_TAILROOM),
 #else
             BCM_MAX_PKT_LEN - data_offset,
 #endif
@@ -256,7 +246,7 @@ static inline void bdmf_sysb_orphan_partial(const bdmf_sysb sysb)
  */
 static inline uint32_t bdmf_sysb_databuf_alloc( void **bufp, uint32_t num_buffs, uint32_t prio, unsigned long context)
 {
-#if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
+#if IS_ENABLED(CONFIG_BCM_BPM)
     if(gbpm_alloc_mult_buf_ex(num_buffs, (void**)bufp, prio) == GBPM_ERROR)
     {
         /* BPM returns either all the buffers requested or none */
@@ -265,51 +255,40 @@ static inline uint32_t bdmf_sysb_databuf_alloc( void **bufp, uint32_t num_buffs,
 
     /* No cache invalidation of buffers is needed for buffers coming from BPM */
 
-    /* BPM would have reserved space for FkBuff_t and BCM_PKT_HEADROOM */
+    /* BPM would have reserved space for WKB, FKB and BCM_PKT_HEADROOM */
 
     return num_buffs;
-#else
-    uint32_t *datap;
+#else /* ! CONFIG_BCM_BPM */
+    void * pStart;
        /* allocate from kernel directly */
-    datap = kmalloc(BCM_PKTBUF_SIZE, GFP_ATOMIC);
+    pStart = kmalloc(BCM_PKTBUF_SIZE, GFP_ATOMIC);
 
-    if(!datap)
+    if(!pStart)
     {
         return 0;
     }
 
-    /* reserve space for headroom & FKB */
-    bufp[0] = (void *)PFKBUFF_TO_PDATA((void *)(datap), BCM_PKT_HEADROOM);
+    /* reserve space for headroom, FKB & WKB */
+    bufp[0] = BCM_PSTART_TO_PDATA(pStart);
 
     /* do a cache invalidate of the DMA-seen data area */
     bdmf_dcache_inv((unsigned long)bufp[0], BCM_MAX_PKT_LEN);
 
     return 1; /* always return only one buffer when BPM is not enabled */
-#endif
+#endif /* ! CONFIG_BCM_BPM */
 }
 
-#ifdef XRDP
-extern void (*sysb_recycle_function_cb)(void *datap);
-#endif
+
+extern void (*sysb_recycle_function_cb)(void *pFkb);
+
 /** Recycle system buffer.
  * \param[in]   sysb        System buffer
  * \param[in]   context     unused
  */
 static inline void __bdmf_sysb_databuf_recycle(void *pFkb)
 {
-#ifdef XRDP
     BDMF_GBPM_TRACK_BUF( pFkb, GBPM_VAL_RECYCLE, 0 );
     (sysb_recycle_function_cb)(pFkb);
-#else
-#if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
-    BDMF_GBPM_TRACK_BUF( pFkb, GBPM_VAL_FREE, 0 );
-    /* BPM expects data buffer ptr offseted by FkBuff_t, BCM_PKT_HEADROOM */
-    gbpm_free_buf((void*)PFKBUFF_TO_PDATA(pFkb, BCM_PKT_HEADROOM));
-#else
-    /* pFkb points to start of buffer, i.e. pFkBuff */
-    kfree(pFkb);
-#endif
-#endif
 }
 
 /** Free the datap poniter actual pointer allocated(before headroom) and
@@ -317,19 +296,27 @@ static inline void __bdmf_sysb_databuf_recycle(void *pFkb)
  * \param[in]   sysb        System buffer
  * \param[in]   context     unused
  */
-static inline void bdmf_sysb_databuf_free(void *pFkb, unsigned long context)
+static inline void bdmf_sysb_databuf_free(void *pdata, unsigned long context)
 {
      /*do cache invalidate */
-      bdmf_dcache_inv((unsigned long)pFkb, BCM_MAX_PKT_LEN);
-    __bdmf_sysb_databuf_recycle((void *)PDATA_TO_PFKBUFF(pFkb, BCM_PKT_HEADROOM));
+      bdmf_dcache_inv((unsigned long)pdata, BCM_MAX_PKT_LEN);
+    __bdmf_sysb_databuf_recycle((void *)BCM_PDATA_TO_PFKBUFF(pdata));
 }
 
-/** Release system buffer.
+/** Release system buffer via thread.
  * \param[in]   sysb        System buffer
  */
 static inline void bdmf_sysb_free(bdmf_sysb sysb)
 {
         nbuff_free(sysb);
+}
+
+/** Release system buffer immediately.
+ * \param[in]   sysb        System buffer
+ */
+static inline void bdmf_sysb_free_direct(bdmf_sysb sysb)
+{
+        nbuff_free_ex(sysb, 0);
 }
 
 /** Get sysb data pointer
@@ -356,7 +343,7 @@ static inline void *bdmf_sysb_head(const bdmf_sysb sysb)
 {
     if(IS_FKBUFF_PTR(sysb))
     {
-        return (void *)PFKBUFF_TO_PHEAD(PNBUFF_2_FKBUFF(sysb));
+        return (void *)BCM_PFKBUFF_TO_PHEAD(PNBUFF_2_FKBUFF(sysb));
     }
     else
     {
@@ -368,11 +355,11 @@ static inline void *bdmf_sysb_to_pktbuf(const bdmf_sysb sysb)
 {
     if(IS_FKBUFF_PTR(sysb))
     {
-        return (void *)(PNBUFF_2_FKBUFF(sysb));
+        return (void *)BCM_PFKBUFF_TO_PSTART(PNBUFF_2_FKBUFF(sysb));
     }
     else
     {
-        return (void *)PDATA_TO_PFKBUFF((PNBUFF_2_SKBUFF(sysb))->head, 0);
+        return (void *)BCM_PHEAD_TO_PSTART((PNBUFF_2_SKBUFF(sysb))->head);
     }
 }
 
@@ -499,60 +486,41 @@ static inline int bdmf_sysb_data_hw_recycle_prep(bdmf_sysb sysb)
     return nbuff_data_hw_recycle_prep(sysb);
 }
 
-/** Check whether the sysb mark field
+/** Restore service queue information in sysb mark field
  * \param[in]   sysb        System buffer
- * \return mark field
+ * 
+ * For FKB, the mark field is overloaded with queue and when WLAN drivers
+ * queue packets mark is lost, but when service queues are enabled, the
+ * svc queue id embedded in mark is needed. As a temporary hack svc_q info
+ * is stored in separate fields, and it's restored here.
  */
-static inline unsigned long bdmf_sysb_mark(const bdmf_sysb sysb)
+static inline void bdmf_sysb_mark_svcq_restore_hack(bdmf_sysb sysb)
 {
     if (IS_FKBUFF_PTR(sysb))
     {
-        return (PNBUFF_2_FKBUFF(sysb))->mark;
-    }
-    else
-    {
-        return (PNBUFF_2_SKBUFF(sysb))->mark;
+        FkBuff_t *fkb = PNBUFF_2_FKBUFF(sysb);
+        /* Restore service queue enable and queue id from FKB separate fields to mark */
+        fkb_bcmmark_set_sq_en_mark(fkb, fkb->svc_q_en);
+        fkb_bcmmark_set_sq_id_mark(fkb, fkb->svc_q_id);
     }
 }
 
-/** Return sysb mark field 
+/** Return service queue enable bit from sysb mark
  * \param[in]   sysb        System buffer
- * \return mark field
+ * \return service queue enable bit
  */
-static inline unsigned long bdmf_sysb_mark_svcq_restore_hack(const bdmf_sysb sysb)
+static inline unsigned long bdmf_sysb_sq_en_mark_get(const bdmf_sysb sysb)
 {
-    if (IS_FKBUFF_PTR(sysb))
-    {
-        /* for fkb the mark field is overloaded with queue and when WLAN drivers
-         * queue packets mark is lost, but when service queues are enabled, the
-         * svc queue id embeded in mark is needed. As a temporary hack svc_q info
-         * is  stored in seperate fields, and it's restored here
-         */
-        struct fkbuff *fkb = PNBUFF_2_FKBUFF(sysb);
-        /*clear svcq & dpi feilds in mark */
-        fkb->mark &= ~(SKBMARK_SQ_MARK_M |SKBMARK_DPIQ_MARK_M);
-        /*reterive & and set svc en & qid from fkb */
-        fkb->mark |= ((fkb->svc_q_en << SKBMARK_SQ_MARK_S) | (fkb->svc_q_id << SKBMARK_DPIQ_MARK_S));
-        return fkb->mark;
-    }
-    else
-    {
-        return (PNBUFF_2_SKBUFF(sysb))->mark;
-    }
+    return nbuff_bcmmark_get_sq_en_mark(sysb);
 }
 
-/** Return service queue bit from mark value
+/** Return service queue id bits from sysb mark
+ * \param[in]   sysb        System buffer
+ * \return service queue id
  */
-static inline unsigned long bdmf_sysb_sq_mark_get(unsigned long mark)
+static inline unsigned long bdmf_sysb_sq_id_mark_get(const bdmf_sysb sysb)
 {
-    return SKBMARK_GET_SQ_MARK(mark);
-}
-
-/** Return service queue id bits from mark value
- */
-static inline unsigned long bdmf_sysb_dpiq_mark_get(unsigned long mark)
-{
-    return SKBMARK_GET_DPIQ_MARK(mark);
+    return nbuff_bcmmark_get_sq_id_mark(sysb);
 }
 
 static inline int buf_wifi_priority_get(void *buffer)
@@ -560,7 +528,7 @@ static inline int buf_wifi_priority_get(void *buffer)
     int wifi_priority;
 
     if (IS_SKBUFF_PTR(buffer))
-        wifi_priority = LINUX_GET_PRIO_MARK(((struct sk_buff *)buffer)->mark);
+        wifi_priority = skb_bcmmark_get_q_prio((struct sk_buff *)buffer);
     else
         wifi_priority = ((struct fkbuff *)((uintptr_t)buffer & (uintptr_t)NBUFF_PTR_MASK))->wl.ucast.dhd.wl_prio;
 
@@ -571,109 +539,6 @@ static inline void *bdmf_ioremap(bdmf_phys_addr_t phys_addr, size_t size)
 {
     return ioremap(phys_addr, size);
 }
-
-#if defined(CONFIG_BCM_PKTRUNNER_GSO)
-
-#define RUNNER_MAX_GSO_DESC 512
-
-extern void* bdmf_sysb_data_to_gsodesc(const bdmf_sysb sysb, uint32_t *is_gso_pkt_p);
-extern int bdmf_gso_desc_pool_create( uint32_t num_desc);
-extern void bdmf_gso_desc_pool_destroy(void);
-
-
-#ifdef _BYTE_ORDER_LITTLE_ENDIAN_
-typedef struct {
-    union{
-        uint32_t word0;
-        uint32_t data;
-    };
-    union{
-        uint32_t word1;
-        struct{
-            uint16_t len;
-            uint16_t linear_len; /*TODO change to total_len */
-        };
-    };
-
-    union{
-        uint32_t word2;
-        struct{
-            uint16_t mss;
-            struct {
-                uint8_t isAllocated:1;
-                uint8_t reserved0:7;
-            };
-            uint8_t nr_frags;
-        };
-    };
-
-    union{
-        uint32_t word3;
-        uint32_t reserved1;
-    };
-
-    uint32_t frag_data[RUNNER_MAX_GSO_FRAGS];
-    uint16_t frag_len[RUNNER_MAX_GSO_FRAGS];
-    uint32_t reserved2;
-}runner_gso_desc_t;
-
-#else
-typedef struct {
-    union{
-        uint32_t word0;
-        uint32_t data;
-    };
-
-    union{
-        uint32_t word1;
-        struct{
-            uint16_t len; /*TODO change to total_len */
-            uint16_t linear_len;
-        };
-    };
-
-    union{
-        uint32_t word2;
-        struct{
-            uint16_t mss;
-            struct {
-                uint8_t isAllocated:1;
-                uint8_t reserved0:7;
-            };
-            uint8_t nr_frags;
-        };
-    };
-
-    union{
-        uint32_t word3;
-        uint32_t reserved1;
-    };
-    uint32_t frag_data[RUNNER_MAX_GSO_FRAGS];
-    uint16_t frag_len[RUNNER_MAX_GSO_FRAGS];
-    uint32_t reserved2;
-}runner_gso_desc_t;
-
-#endif
-
-/** Checks if a packet needs GSO processing and convert skb to GSO Descriptor
- * \param[in]   sysb  system buffer
- * \param[out]  is_gso_pkt_p indicates to caller if sysb is a GSO packet
- * \returns for Non-GSO: sysb->data GSO: GSO Desciptor or NULL
- */
-static inline void *bdmf_sysb_gso_data(const bdmf_sysb sysb, uint32_t *is_gso_pkt_p)
-{
-    if(IS_FKBUFF_PTR(sysb))
-    {
-        *is_gso_pkt_p = 0;
-        return (PNBUFF_2_FKBUFF(sysb))->data;
-    }
-    else
-    {
-        return bdmf_sysb_data_to_gsodesc(sysb, is_gso_pkt_p);
-    }
-}
-
-#endif
 
 
 #if defined(CONFIG_RUNNER_CPU_TX_FRAG_GATHER)
@@ -695,7 +560,7 @@ static inline void *bdmf_sysb_gso_data(const bdmf_sysb sysb, uint32_t *is_gso_pk
  */
 #define RUNNER_MAX_SG_FRAGS 4
 
-typedef int (*rnr_cpu_tx_func) (pbuf_t *pbuf, const void *info, unsigned long mark);
+typedef int (*rnr_cpu_tx_func) (pbuf_t *pbuf, const void *info);
 
 #ifdef _BYTE_ORDER_LITTLE_ENDIAN_
 typedef struct {

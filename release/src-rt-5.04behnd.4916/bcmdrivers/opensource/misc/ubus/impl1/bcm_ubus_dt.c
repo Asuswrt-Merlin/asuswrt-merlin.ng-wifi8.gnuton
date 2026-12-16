@@ -44,6 +44,8 @@ written consent.
 ubus_t *ubus_sys = NULL;
 ubus_t *ubus_xrdp = NULL;
 
+int __init bcm_ubus_early_scan_dt(unsigned long node, const char *uname, int depth, void *data);
+
 static int __init fdt_get_reg_prop(unsigned long node, int index, uint64_t* base, uint64_t* size)
 {
     const __be32 *endp, *reg, *as;

@@ -76,8 +76,6 @@
 #ifdef RTCONFIG_OPENVPN
 #include "openvpn_config.h"
 #include "openvpn_control.h"
-#include "openvpn_setup.h"
-#include "amvpn_routing.h"
 #endif
 
 #ifdef RTCONFIG_PARENTALCTRL
@@ -384,6 +382,10 @@ do {					\
 #define DSL_WAN_PTM_IF	"ptm0"
 #endif
 #define STB_BR_IF		"br101"
+#define MSWAN_IF_PREFIX     "wan"
+#define MSWAN_BR_PREFIX     "br-wan"
+#define MSWAN_V_PREFIX      "vwan"
+#define MSWAN_P_PREFIX      "pwan"
 
 #ifdef RTCONFIG_DSL
 #define DSL_DIAG_DIR       "asus_diagnostic"
@@ -1011,6 +1013,9 @@ extern void wl_check_5g_band_group();
 #if defined(RTCONFIG_BCMWL6) && defined(RTCONFIG_PROXYSTA)
 extern void reset_psr_hwaddr();
 #endif
+#ifdef RTCONFIG_SEP_2G_MAC_FROM_BR0
+extern void reset_2g_hwaddr_conflict_with_br0();
+#endif
 extern int set_cb_flag(int flag);
 extern int unset_cb_flag(void);
 extern int get_cb_flag(void);
@@ -1125,13 +1130,13 @@ extern int bcm_cled_ctrl_single_white(int rgb, int cled_mode);
 extern int bcm_cled_ctrl_single_led(int rgb, int cled_mode, int brightness);
 #endif
 #endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 extern void setLEDGroupOn(void);
 extern void setLEDGroupOff(void);
 extern void cled_set(int gpio, uint32_t config0, uint32_t config1, uint32_t config2, uint32_t config3);
 extern void LEDGroupReset(int mode);
 #endif
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7) || defined(GS7_PRO_MAX)
 extern int vlan4094_enabled();
 #endif
 extern void activateLANLed();
@@ -1250,6 +1255,7 @@ typedef struct {
 	int vid;
 	int dot1p;
 	int total_config;
+	int total_vlan;
 	char base_ifname[IFNAMSIZ];
 	int base_wan_unit;
 	int mcast;
@@ -1263,10 +1269,17 @@ extern void clean_mswan_vitf(int wan_unit);
 extern void set_mswan_vitf(MSWAN_PARAM *p);
 extern void update_iptv_ifname(int wan_base_unit);
 extern char* get_mswan_ifname(int wan_unit, char* buf, size_t len);
+#if defined(RTCONFIG_MSWAN_GENERIC) || defined(RTCONFIG_HINET_MESH_BRIDGE)
+extern void config_mswan_br_rule(void);
+#endif
+#ifdef RTCONFIG_HINET_MESH_BRIDGE
+extern void config_hinet_mesh(const char *wan_if);
+#endif
 #ifdef RTCONFIG_HND_ROUTER
 extern int is_wan_port_ext_switch(int base_unit);
 extern void config_mswan_ext_switch_vlan_add(MSWAN_PARAM *p);
 extern void config_mswan_ext_switch_vlan_del(int wan_unit);
+extern void config_extwan(void);
 #endif
 #endif
 
@@ -1539,8 +1552,14 @@ extern void restore_defaults_wifi(int all);
 extern void clean_vlan_ifnames(void);
 extern int fixdmgfw_main(int argc, char *argv[]);
 #if defined(RTCONFIG_AMAS) && defined(RTCONFIG_VIF_ONBOARDING)
+extern void init_onboarding_vif_flag(void);
 extern void set_onboarding_vif_security(void);
 extern int set_onboarding_vif_bss_enabled(int unit, int subunit);
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+extern void set_onboarding_vif_bss_enabled_by_unit(int unit);
+extern void set_onboarding_vif_ifnames();
+extern void init_obvif_subunit();
+#endif
 #endif
 extern int get_urand_num(int range);
 extern void force_free_caches();
@@ -2423,6 +2442,9 @@ extern int stop_rtkmonitor(void);
 extern int start_mxlmonitor(void);
 extern int stop_mxlmonitor(void);
 #endif
+extern int cdmonitor_main(int argc, char *argv[]);
+extern int start_cdmonitor(void);
+extern int stop_cdmonitor(void);
 #if defined(RTBE92U)
 extern int start_tempsense(void);
 extern int stop_tempsense(void);
@@ -4270,7 +4292,7 @@ int nvsw_get_info(unsigned char idx, char *comment_buf, int comment_len, unsigne
 int nvsw_statuslog_clear(void);
 int nvsw_cmd(int argc, char **argv);
 #endif
-#if defined(BQ16) || defined(BQ16_PRO)
+#if defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 extern int wl_defer_conf_main(int argc, char *argv[]);
 #endif
 
@@ -4278,6 +4300,12 @@ extern int wl_defer_conf_main(int argc, char *argv[]);
 extern int csi_monitor_main(int argc, char *argv[]);
 extern void stop_csi_monitor();
 extern void start_csi_monitor();
+#endif
+
+#if defined(WIFI8_SDK_20251126) || defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+#define WL_BSS_INFO_SDK_VER wl_bss_info_v109_1_t
+#else
+#define WL_BSS_INFO_SDK_VER wl_bss_info_107_t
 #endif
 
 #ifdef RTCONFIG_CISCAN_MONITOR

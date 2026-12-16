@@ -43,6 +43,15 @@ int is_rootfs_set = 0;
 int is_ikosboot_set = 0;
 
 
+
+void *_Znwj(unsigned int sz);
+void *_Znaj(unsigned int sz);
+void *ZnwjPv(unsigned int size, void *ptr);
+void _ZdlPv(void *m);
+void _ZdaPv(void *m);
+void __init check_if_rootfs_is_set(char *cmdline);
+void __init check_if_ikosboot(char *cmdline);
+
 /***************************************************************************
  * C++ New and delete operator functions
  ***************************************************************************/

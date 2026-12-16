@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_xtm_drv);
  * order to create a xtm object.
  * \return xtm type handle
  */
+bdmf_type_handle rdpa_xtm_drv(void);
 bdmf_type_handle rdpa_xtm_drv(void)
 {
    if (!f_rdpa_xtm_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_xtm_get);
  * \param[out] xtm_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_xtm_get(bdmf_object_handle *xtm_obj);
 int rdpa_xtm_get(bdmf_object_handle *xtm_obj)
 {
    if (!f_rdpa_xtm_get)

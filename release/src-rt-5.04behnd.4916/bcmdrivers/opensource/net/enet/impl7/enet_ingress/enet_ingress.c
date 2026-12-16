@@ -85,7 +85,7 @@ inline int enetx_rx_isr(enetx_channel *chan)
     return 0;
 }
 
-netdev_tx_t enet_xmit_ingress(pNBuff_t pNBuff, bdmf_object_handle port_obj, uint32_t flow_id)
+static int enet_xmit_ingress(pNBuff_t pNBuff, bdmf_object_handle port_obj, uint32_t flow_id)
 {
     bdmf_boolean is_wan;
     rdpa_port_type type;    
@@ -122,8 +122,8 @@ static inline struct sk_buff *rx_skb(FkBuff_t *fkb, enetx_rx_info_t *rx_info)
         return NULL;
     }
     skb_headerinit((BCM_PKT_HEADROOM + rx_info->data_offset), 
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-            SKB_DATA_ALIGN(fkb->len + BCM_SKB_TAILROOM + rx_info->data_offset),
+#if defined(CC_VARIABLE_LENGTH_PKTBUF)
+            SKB_DATA_ALIGN(fkb->len + BCM_SKB_TAILROOM),
 #else
             BCM_MAX_PKT_LEN - rx_info->data_offset,
 #endif
@@ -139,7 +139,7 @@ static inline struct sk_buff *rx_skb(FkBuff_t *fkb, enetx_rx_info_t *rx_info)
     return skb;
 }
 
-static netdev_tx_t enet_xmit_egress(pNBuff_t pNBuff, bdmf_object_handle port_obj, uint32_t flow_id, int egress_queue)
+static int enet_xmit_egress(FkBuff_t *fkb, bdmf_object_handle port_obj, uint32_t flow_id, int egress_queue)
 {
     bdmf_boolean is_wan;
     rdpa_port_type type;    
@@ -166,7 +166,7 @@ static netdev_tx_t enet_xmit_egress(pNBuff_t pNBuff, bdmf_object_handle port_obj
     {
         info.x.lan.queue_id = egress_queue;
     }
-    return rdpa_cpu_send_sysb(FKBUFF_2_PNBUFF(pNBuff), &info);
+    return rdpa_cpu_send_sysb(FKBUFF_2_PNBUFF(fkb), &info);
 }
 
 static int g_proxy_egress_flow_id, g_proxy_egress_egress_queue;
@@ -179,21 +179,48 @@ static inline int proxy_egress(FkBuff_t *fkb, enetx_rx_info_t *rx_info)
     return enet_xmit_egress(fkb, g_proxy_egress_port_obj, g_proxy_egress_flow_id, g_proxy_egress_egress_queue);
 }
 
+extern int (*f_handle_cpu_mirror_packet_cb)(rdpa_cpu_rx_info_t *info);
+static int mirror_to_proxy_egress(rdpa_cpu_rx_info_t *info)
+{
+    int rc;
+    FkBuff_t *fkb = (pNBuff_t)info->data;
+    
+    /* Only handle if proxy_egress mode is active */
+    if (g_func != FUNC_PROXY_EGRESS || !g_proxy_egress_port_obj)
+        return BDMF_ERR_NOT_SUPPORTED;
+
+    fkb = fkb_init((uint8_t *)info->data , BCM_PKT_HEADROOM, (uint8_t *)(info->data + info->data_offset), info->size);
+    fkb->recycle_hook = (RecycleFuncP)bdmf_sysb_recycle;
+    fkb->iq_prio = info->iq_prio;
+    
+#if defined(CONFIG_BCM_CSO)
+    fkb->rx_csum_verified = info->rx_csum_verified;
+#endif
+    /* Forward using existing enet_xmit_egress function */
+    rc = enet_xmit_egress(fkb, 
+                          g_proxy_egress_port_obj, 
+                          g_proxy_egress_flow_id, 
+                          g_proxy_egress_egress_queue);
+    
+    /* Return OK if forwarded (packet consumed), error otherwise (resources will be cleaned in the caller function in case of error */
+    return rc;
+}
+
 /* Read up to budget packets from queue.
  * Return number of packets received on queue */
 static inline int rx_pkt_from_q(int hw_q_id, int budget)
 {
-    int rc, count = 0;
-    FkBuff_t *fkb;
-    struct sk_buff *skb;
+    int rc = 0, count = 0;
+    FkBuff_t *fkb = NULL;
+    struct sk_buff *skb = NULL;
     enetx_rx_info_t rx_info={};
     enetx_port_t *port;
 
-    do
+    while (count < budget && likely(!rc))
     {
         rc = enetxapi_rx_pkt(hw_q_id, &fkb, &rx_info);
         if (unlikely(rc))
-            continue;
+            break;
 
         rcu_read_lock();
         root_sw->s.ops->mux_port_rx(root_sw, &rx_info, fkb, &port);
@@ -236,12 +263,12 @@ static inline int rx_pkt_from_q(int hw_q_id, int budget)
                 break;
             default:
                 printk("enet_ingress: %s: cmd not supported \n", __FUNCTION__);
-                _free_fkb(fkb);
+                if (fkb)
+                    _free_fkb(fkb);
         }
 
         count++; 
     }
-    while (count < budget && likely(!rc));
 
     return count;
 }
@@ -264,6 +291,7 @@ static inline int rx_pkt(enetx_channel *chan, int budget)
     return count;
 }
 
+int chan_thread_handler(void *data);
 int chan_thread_handler(void *data)
 {
     int work = 0;
@@ -309,38 +337,6 @@ int chan_thread_handler(void *data)
             work = 0;
             yield();
         }
-    }
-
-    return 0;
-}
-
-static int enet_open(void)
-{
-    enetx_channel *chan = enetx_channels;
-
-    while (chan)
-    {
-        int i;
-        for (i = 0; i < chan->rx_q_count; i++)
-            enetxapi_queue_int_enable(chan, i);
-
-        chan = chan->next;
-    }
-
-    return 0;
-}
-
-static int enet_close(void)
-{
-    enetx_channel *chan = enetx_channels;
-
-    while (chan)
-    {
-        int i;
-        for (i = 0; i < chan->rx_q_count; i++)
-            enetxapi_queue_int_disable(chan, i);
-
-        chan = chan->next;
     }
 
     return 0;
@@ -511,6 +507,11 @@ static int proc_cmd_proxy_egress(int argc, char *argv[])
     g_proxy_egress_egress_queue = queue_id;
     g_func = FUNC_PROXY_EGRESS;
 
+    /* Register mirror callback to enable forwarding */
+    f_handle_cpu_mirror_packet_cb = mirror_to_proxy_egress;
+    
+    printk("proxy_egress: Forwarding to %s (flow=%d, queue=%d)\n", 
+           argv[1], flow_id, queue_id);
 
 Exit:
     if (g_proxy_egress_port_obj)
@@ -542,7 +543,7 @@ static struct proc_cmd_table command_table = {
     .ops = command_entries,
 };
 
-int __init proc_init(void)
+static int __init proc_init(void)
 {
     proc_dir = proc_mkdir(PROC_DIR, NULL);
     if (!proc_dir)
@@ -563,6 +564,7 @@ int __init proc_init(void)
     return 0;
 }
 
+int proc_uninit(void);
 int proc_uninit(void)
 {
     if (cmd_proc_file)
@@ -582,14 +584,16 @@ int proc_uninit(void)
 
 static void __ref bcm_enet_exit(void)
 {
+    f_handle_cpu_mirror_packet_cb = NULL;
+    
     proc_uninit();
-    enet_close();
+
     inject_uninit();
     enetxapi_queues_uninit(&enetx_channels);
 }
 module_exit(bcm_enet_exit);
 
-int __init bcm_enet_init(void)
+static int __init bcm_enet_init(void)
 {
     int rc = -1;
 
@@ -605,10 +609,6 @@ int __init bcm_enet_init(void)
     if (filter_cfg())
         goto exit;
 
-    if (enetxapi_queues_init(&enetx_channels))
-        goto exit;
-
-    enet_open();
 
     rc = inject_init();
 
@@ -627,12 +627,23 @@ module_init(bcm_enet_init);
 MODULE_DESCRIPTION("BCM internal enet testing network driver");
 MODULE_LICENSE("GPL");
 
+void phy_link_change_cb(void *ctx);
 void phy_link_change_cb(void *ctx)
 {
 }
 
 void enet_remove_netdevice(enetx_port_t *p)
 {
+}
+
+int enet_alloc_netdevice(enetx_port_t *p)
+{
+    return 0;
+}
+
+int enet_register_netdevice(enetx_port_t *p)
+{
+    return 0;
 }
 
 int enet_create_netdevice(enetx_port_t *p)
@@ -644,28 +655,24 @@ void enet_dev_role_update(enetx_port_t *self)
 {
 }
 
-void dynamic_meters_init(bdmf_object_handle cpu_obj, int watch_qid)
-{
-}
-
-void dynamic_meters_uninit(bdmf_object_handle cpu_obj)
-{
-}
-
+void ptp_1588_uninit(void);
 void ptp_1588_uninit(void)
 {
 }
 
+int ptp_1588_init(void);
 int ptp_1588_init(void)
 {
     return 0;
 }
 
+int is_pkt_ptp_1588(pNBuff_t pNBuff, rdpa_cpu_tx_info_t *info, char **ptp_offset);
 int is_pkt_ptp_1588(pNBuff_t pNBuff, rdpa_cpu_tx_info_t *info, char **ptp_offset)
 {
     return 0;
 }
 
+int ptp_1588_cpu_send_sysb(bdmf_sysb sysb, rdpa_cpu_tx_info_t *info, char *ptp_header, enetx_port_t *enetx_port_p);
 int ptp_1588_cpu_send_sysb(bdmf_sysb sysb, rdpa_cpu_tx_info_t *info, char *ptp_header, enetx_port_t *enetx_port_p)
 {
     return 0;

@@ -47,6 +47,9 @@ static int port_lport_init(mac_dev_t *mac_dev)
     uint32_t port_id = mac_dev->mac_id;
     lport_stats_cfg_s stats_cfg = {};
 
+    stats_cfg.cor_en = 1; /* Enable Clear-On-Read */
+    stats_cfg.saturate_en = 0; /* Disable saturation on max i.e. allow wrap around */
+
     if (lport_stats_cfg_set(port_id, &stats_cfg))
     {
         printk("Failed to initialize stats configuration for lport mac %d\n", port_id);
@@ -469,6 +472,51 @@ static int port_lport_loopback_get(mac_dev_t *mac_dev, mac_loopback_t *op)
     return 0;
 }
 
+static int port_lport_ipg_set(mac_dev_t *mac_dev, int ipg)
+{
+    uint32_t port_id = mac_dev->mac_id;
+    lport_port_cfg_s port_cfg = {};
+
+    if (ipg < 8 || ipg > 127)
+    {
+        printk("LPORT[%d]: Valid IPG range is 8 .. 127!\n", mac_dev->mac_id);
+        return 0;
+    }
+
+    if (lport_get_port_configuration(port_id, &port_cfg))
+    {
+        printk("Failed to get configuration for lport mac %d\n", port_id);
+        return -1;
+    }
+    
+    port_cfg.average_igp = ipg;
+    
+    if (lport_set_port_configuration(port_id, &port_cfg))
+    {
+        printk("Failed to set configuration for lport mac %d\n", port_id);
+        return -1;
+    }
+
+    printk("lport[%d] set ipg to %d bytes\n", port_id, port_cfg.average_igp);
+    return 0;
+}
+
+static int port_lport_ipg_get(mac_dev_t *mac_dev, int *ipg)
+{
+    uint32_t port_id = mac_dev->mac_id;
+    lport_port_cfg_s port_cfg = {};
+
+    if (lport_get_port_configuration(port_id, &port_cfg))
+    {
+        printk("Failed to get configuration for lport mac %d\n", port_id);
+        return -1;
+    }
+    
+    *ipg = port_cfg.average_igp;
+
+    return 0;
+}
+
 static int port_lport_dt_priv(const dt_handle_t handle, int mac_id, void **priv)
 {
     uint32_t mux_sel = PORT_UNAVAIL;
@@ -528,6 +576,8 @@ mac_drv_t mac_drv_lport =
     .drv_init = port_lport_drv_init,
     .loopback_set = port_lport_loopback_set,
     .loopback_get = port_lport_loopback_get,
+    .ipg_set = port_lport_ipg_set,
+    .ipg_get = port_lport_ipg_get,
     .dt_priv = port_lport_dt_priv,
 };
 

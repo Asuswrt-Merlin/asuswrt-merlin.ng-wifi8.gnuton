@@ -53,9 +53,17 @@ written consent.
 #include <linux/bcm_netlink.h>
 #endif
 
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+
 #ifdef WLCSM_DEBUG
 #include <stdarg.h>
 #endif
+
+static int wlcsm_sendup_response(t_WLCSM_MSGTYPES type,char *pData, int len,int topid,int frompid);
+static int wlcsm_sendup_notification(t_WLCSM_MSGTYPES type,u8 *pData, int len,u32 frompid);
+int wlcsm_module_init(void);
+void wlcsm_module_exit(void);
+
 static struct sock *nl_sk = NULL;
 static PROCESS_REG_LIST g_process_list;
 static unsigned  int g_mngr_pid=0;

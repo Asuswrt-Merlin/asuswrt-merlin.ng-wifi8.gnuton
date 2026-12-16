@@ -78,14 +78,14 @@ bdmf_error_t ag_drv_natc_key_mask_get(uint8_t tbl_idx, uint8_t zero, natc_key_ma
     }
 #endif
 
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 0, NATC_KEY, MASK, mask->data[0]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 1, NATC_KEY, MASK, mask->data[1]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 2, NATC_KEY, MASK, mask->data[2]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 3, NATC_KEY, MASK, mask->data[3]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 4, NATC_KEY, MASK, mask->data[4]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 5, NATC_KEY, MASK, mask->data[5]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 6, NATC_KEY, MASK, mask->data[6]);
-    RU_REG_RAM_READ(tbl_idx, zero * 8 + 7, NATC_KEY, MASK, mask->data[7]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 0, NATC_KEY, MASK, mask->data[0]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 1, NATC_KEY, MASK, mask->data[1]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 2, NATC_KEY, MASK, mask->data[2]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 3, NATC_KEY, MASK, mask->data[3]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 4, NATC_KEY, MASK, mask->data[4]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 5, NATC_KEY, MASK, mask->data[5]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 6, NATC_KEY, MASK, mask->data[6]);
+    RU_REG_RAM_READ_IN_PLACE(tbl_idx, zero * 8 + 7, NATC_KEY, MASK, mask->data[7]);
 
     return BDMF_ERR_OK;
 }
@@ -348,7 +348,7 @@ static int ag_drv_natc_key_cli_address(bdmf_session_handle session, const bdmfmo
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -356,9 +356,9 @@ static int ag_drv_natc_key_cli_address(bdmf_session_handle session, const bdmfmo
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -371,11 +371,11 @@ static int ag_drv_natc_key_cli_address(bdmf_session_handle session, const bdmfmo
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

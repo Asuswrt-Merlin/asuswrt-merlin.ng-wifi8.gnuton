@@ -108,7 +108,7 @@ static inline int __rdp_recycle_buf_to_feed(void *pdata_buf)
             atomic_dec(&allocated_buffers);
 #endif /* CONFIG_BCM_RUNNER_FEED_RING_DYNAMIC */
 #else
-            kfree((void *)PDATA_TO_PFKBUFF(pdata_buf, BCM_PKT_HEADROOM));
+            kfree((void *)BCM_PDATA_TO_PSTART(pdata_buf));
 #endif
 #endif
             return 1;

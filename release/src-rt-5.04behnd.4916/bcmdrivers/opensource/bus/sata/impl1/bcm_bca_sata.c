@@ -27,6 +27,7 @@ written consent.
 :> 
 */
 
+#include <linux/version.h>
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/of_device.h>
@@ -296,9 +297,18 @@ static int bcm_bca_ahci_probe(struct platform_device *pdev)
 	return 0;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,2,0)
 static int bcm_bca_ahci_remove(struct platform_device *pdev)
+#else
+static void bcm_bca_ahci_remove(struct platform_device *pdev)
+#endif
 {
-	return ata_platform_remove_one(pdev);
+	ata_platform_remove_one(pdev);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,2,0)
+	return 0;
+#else
+	return;
+#endif
 }
 
 static SIMPLE_DEV_PM_OPS(ahci_pm_ops, ahci_platform_suspend,

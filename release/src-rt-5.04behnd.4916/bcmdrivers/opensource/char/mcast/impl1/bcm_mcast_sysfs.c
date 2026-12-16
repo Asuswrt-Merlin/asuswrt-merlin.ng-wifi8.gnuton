@@ -33,7 +33,7 @@ written consent.
 #include <linux/sysfs.h>
 #include "bcm_mcast_priv.h"
 
-ssize_t bcm_mcastrouter_show(struct device *d, struct device_attribute *attr,
+static ssize_t bcm_mcastrouter_show(struct device *d, struct device_attribute *attr,
                              char *buf)
 {
     struct net_device *dev_p = to_net_dev(d);
@@ -41,7 +41,7 @@ ssize_t bcm_mcastrouter_show(struct device *d, struct device_attribute *attr,
     return sprintf(buf, "%d\n", is_netdev_mcastrouter(dev_p) ? 1 : 0);
 }
 
-ssize_t bcm_mcastrouter_store(struct device *d, struct device_attribute *attr,
+static ssize_t bcm_mcastrouter_store(struct device *d, struct device_attribute *attr,
                               const char *buf, size_t count)
 {
     struct net_device *dev_p = to_net_dev(d);
@@ -65,25 +65,6 @@ static struct device_attribute  bcm_mcastrouter_attribute = __ATTR(bcm_mcastrout
                                                                    bcm_mcastrouter_show,
                                                                    bcm_mcastrouter_store);
 
-void bcm_mcast_print_sysfs_file_path(struct net_device *dev)
-{
-    struct kobject *devkobj = &dev->dev.kobj;
-    struct kernfs_node *parent;
-    char *buf;
-
-    parent = devkobj->parent->sd;
-
-    buf = kzalloc(PATH_MAX, GFP_KERNEL);
-    if (buf)
-    {
-        kernfs_path(parent, buf, PATH_MAX);
-
-        bcm_printk("*** dev %s bcm_mcastrouter file path %s/%s ***\n", 
-                   dev->name, buf, kobject_name(devkobj) );
-
-        kfree(buf);
-    }
-}
 
 void bcm_mcast_sysfs_create_file(struct net_device *dev)
 {

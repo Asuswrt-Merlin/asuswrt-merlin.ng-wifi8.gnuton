@@ -146,7 +146,7 @@ static void _soc_mem_tcam_xy_to_dm_decode(int unit, uint32_t *key, uint32_t *mas
     uint32_t converted_key, converted_mask;
     int word_length, word;
 
-    xor_value = soc_feature(unit, soc_feature_xy_tcam_28nm) ? 0 : 0xffffffff;
+    xor_value = soc_feature(unit, soc_feature_xy_tcam_28nm) || soc_feature(unit, soc_feature_xy_tcam_8nm) ? 0 : 0xffffffff;
     word_length = (bit_length + 31) / 32;
 
     for (word = 0; word < word_length; word++)
@@ -155,13 +155,28 @@ static void _soc_mem_tcam_xy_to_dm_decode(int unit, uint32_t *key, uint32_t *mas
          * LPT -> XY
          * xy_x[1:0] = {(lpt_y[0] & lpt_x[0]), (lpt_y[1] & lpt_y[0])}
          * xy_y[1:0] = {(lpt_y[1] & lpt_x[1]), (lpt_x[1] & lpt_x[0])}
+         *
+         * 8nm
+         * xy_x[1:0] = {(lpt_x[1] & lpt_x[0]), (lpt_x[0] & lpt_y[1])}
+         * xy_y[1:0] = {(lpt_y[1] & lpt_y[0]), (lpt_x[1] & lpt_y[0])}
          */
         if (xy_lpt)
         {
-            converted_key = (((key[word] & mask[word]) << 1) & 0xaaaaaaaa) |
-                            ((mask[word] & (mask[word] >> 1)) & 0x55555555);
-            converted_mask = ((key[word] & mask[word]) & 0xaaaaaaaa) |
-                             ((key[word] & (key[word] >> 1)) & 0x55555555);
+            if (soc_feature(unit, soc_feature_xy_tcam_8nm))
+            {
+                converted_key  = ((key[word]  & (key[word] << 1))  & 0xaaaaaaaa) | // X1
+                                 ((key[word]  & (mask[word] >> 1)) & 0x55555555);  // X0
+                converted_mask = ((mask[word] & (mask[word] << 1)) & 0xaaaaaaaa) | // Y1
+                                 ((mask[word] & (key[word] >> 1))  & 0x55555555);  // Y0
+            }
+            else
+            {
+                converted_key  = (((key[word] & mask[word]) << 1)  & 0xaaaaaaaa) | // X1
+                                 ((mask[word] & (mask[word] >> 1)) & 0x55555555);  // X0
+                converted_mask = ((key[word]  & mask[word])        & 0xaaaaaaaa) | // Y1
+                                 ((key[word]  & (key[word] >> 1))  & 0x55555555);  // Y0
+            }
+            // printk("LPT decode word %02d | %08X | %08X |\n", word, converted_key, converted_mask);
             key[word] = converted_key;
             mask[word] = converted_mask;
         }
@@ -178,7 +193,7 @@ static void _soc_mem_tcam_xy_to_dm_decode(int unit, uint32_t *key, uint32_t *mas
          *     1   0     0   1     0   0  =====> info loss
          *     0   1     0   0     0   1
          *     1   1     1   1     1   1
-         * 28nm:
+         * 28nm/8nm:
          *     Encode: K0 = MASK & KEY
          *             K1 = MASK & ~KEY
          *     Decode: KEY = K0
@@ -195,6 +210,7 @@ static void _soc_mem_tcam_xy_to_dm_decode(int unit, uint32_t *key, uint32_t *mas
          *     - K1 is in MASK field of the entry
          */
         mask[word] = key[word] | (mask[word] ^ xor_value);
+        // printk("    decode word %02d | %08X | %08X |\n", word, key[word], mask[word]);
     }
 
     if ((bit_length & 0x1f) != 0)
@@ -224,7 +240,7 @@ static void _soc_mem_tcam_dm_to_xy_encode(int unit, uint32_t *key, uint32_t *mas
         /* Only clear the "don't care" key bits */
         no_trans = TRUE;
     }
-    xor_value = soc_feature(unit, soc_feature_xy_tcam_28nm) ? 0xffffffff : 0;
+    xor_value = soc_feature(unit, soc_feature_xy_tcam_28nm) || soc_feature(unit, soc_feature_xy_tcam_8nm) ? 0xffffffff : 0;
 
     word_length = (bit_length + 31) / 32;
 
@@ -243,7 +259,7 @@ static void _soc_mem_tcam_dm_to_xy_encode(int unit, uint32_t *key, uint32_t *mas
          *     1   0     0   1     0   0  =====> info loss
          *     0   1     0   0     0   1
          *     1   1     1   1     1   1
-         * 28nm:
+         * 28nm/8nm:
          *     Encode: K0 = MASK & KEY
          *             K1 = MASK & ~KEY
          *     Decode: KEY = K0
@@ -259,6 +275,8 @@ static void _soc_mem_tcam_dm_to_xy_encode(int unit, uint32_t *key, uint32_t *mas
          *     - K0 is in KEY field of the entry
          *     - K1 is in MASK field of the entry
          */
+
+        // printk("LPT encode word %02d | %08X | %08X |\n", word, key[word], mask[word]);
         converted_key = key[word] & mask[word];
 
         if (!no_trans)
@@ -267,19 +285,37 @@ static void _soc_mem_tcam_dm_to_xy_encode(int unit, uint32_t *key, uint32_t *mas
             mask[word] = converted_mask;
         }
         key[word] = converted_key;
+        // printk("           word %02d | %08X | %08X |\n", word, converted_key, converted_mask);
         /*
          * XY -> LPT
          * lpt_x[1:0] = {(xy_y[1] | xy_y[0]), (xy_x[1] | xy_y[0])}
          * lpt_y[1:0] = {(xy_y[1] | xy_x[0]), (xy_x[1] | xy_x[0])}
+         *
+         * 8nm
+         * XY -> LPT
+         * lpt_x[1:0] = {(xy_x[1] | xy_y[0]), (xy_x[1] | xy_x[0])}                           1
+         * lpt_y[1:0] = {(xy_y[1] | xy_x[0]), (xy_y[1] | xy_y[0])}
          */
         if (xy_lpt)
         {
-            converted_key = ((mask[word] | (mask[word] << 1)) & 0xaaaaaaaa) |
-                            ((mask[word] | (key[word] >> 1)) & 0x55555555);
-            converted_mask = ((mask[word] | (key[word] << 1)) & 0xaaaaaaaa) |
-                             ((key[word] | (key[word] >> 1)) & 0x55555555);
+            if (soc_feature(unit, soc_feature_xy_tcam_8nm))
+            {
+                converted_key  = ((key[word]  | (mask[word] << 1))  & 0xaaaaaaaa) | // X1
+                                 ((key[word]  | (key[word] >> 1))   & 0x55555555);  // X0
+
+                converted_mask = ((mask[word] | (key[word] << 1))   & 0xaaaaaaaa) | // Y1
+                                 ((mask[word] | (mask[word] >> 1))  & 0x55555555);  // Y0
+            }
+            else
+            {
+                converted_key  = ((mask[word] | (mask[word] << 1)) & 0xaaaaaaaa) | // X1
+                                 ((mask[word] | (key[word] >> 1))  & 0x55555555);  // X0
+                converted_mask = ((mask[word] | (key[word] << 1))  & 0xaaaaaaaa) | // Y1
+                                 ((key[word]  | (key[word] >> 1))  & 0x55555555);  // Y0
+            }
             key[word] = converted_key;
             mask[word] = converted_mask;
+            // printk("           word %02d | %08X | %08X |\n", word, converted_key, converted_mask);
         }
     }
 

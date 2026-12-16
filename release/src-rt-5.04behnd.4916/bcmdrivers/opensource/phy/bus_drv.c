@@ -36,7 +36,9 @@
 
 extern bus_drv_t bus_drv_mdio_v1;
 extern bus_drv_t bus_drv_i2c;
-extern bus_drv_t bus_drv_sf2_ethsw;
+extern bus_drv_t bus_drv_mdio_v2;
+
+bus_drv_t *bus_drv_get_by_str(char *bus_type_str);
 
 bus_drv_t *bus_drv_get(bus_type_t bus_type)
 {
@@ -57,7 +59,7 @@ bus_drv_t *bus_drv_get(bus_type_t bus_type)
         break;
 #endif
     case BUS_TYPE_DSL_ETHSW:
-        bus_drv = &bus_drv_sf2_ethsw;
+        bus_drv = &bus_drv_mdio_v2;
         break;
 #endif
     default:

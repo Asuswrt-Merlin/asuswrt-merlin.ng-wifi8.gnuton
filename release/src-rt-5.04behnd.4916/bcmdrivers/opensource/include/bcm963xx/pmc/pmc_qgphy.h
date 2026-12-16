@@ -37,12 +37,12 @@ written consent.
 #include "pmc_ethtop.h"
 static inline int pmc_qgphy_power_up(void)
 {
-    return pmc_ethtop_power_up(ETHTOP_QGPHY);
+    return pmc_ethtop_power_up(ETHTOP_COMMON);
 }
 
 static inline int pmc_qgphy_power_down(void)
 {
-    return pmc_ethtop_power_down(ETHTOP_QGPHY);
+    return pmc_ethtop_power_down(ETHTOP_COMMON);
 }
 #else
 #include "pmc_wan.h"

@@ -82,7 +82,7 @@ void drv_rnr_cores_addr_init(void)
 
     for (i = 0; i < _num_of_cores; i++)
     {
-        rdp_runner_core_addr[i] = RU_BLK(RNR_MEM).addr[i] + RU_REG_OFFSET(RNR_MEM, HIGH);
+        rdp_runner_core_addr[i] = RU_BLK(RNR_MEM).addr[0][i] + RU_REG_OFFSET(RNR_MEM, HIGH);
         ACCESS_LOG(ACCESS_LOG_OP_SET_CORE_ADDR, rdp_runner_core_addr[i], i, 0);
     }
 }
@@ -113,10 +113,10 @@ void drv_rnr_mem_init(void)
     for (rnr_idx = 0; rnr_idx < _num_of_cores; rnr_idx++)
     {
         /* reset SRAM memory */
-        MEMSET((uint32_t *)DEVICE_ADDRESS(RU_BLK(RNR_MEM).addr[rnr_idx] + RU_REG_OFFSET(RNR_MEM, HIGH)), 0, mem_byte_num);
+        MEMSET((uint32_t *)DEVICE_ADDRESS(RU_BLK(RNR_MEM).addr[0][rnr_idx] + RU_REG_OFFSET(RNR_MEM, HIGH)), 0, mem_byte_num);
 
         /* reset SRAM context memory */
-        MEMSET((uint32_t *)DEVICE_ADDRESS(RU_BLK(RNR_CNTXT).addr[rnr_idx] + RU_REG_OFFSET(RNR_CNTXT, MEM_ENTRY)), 0, mem_cntxt_byte_num);
+        MEMSET((uint32_t *)DEVICE_ADDRESS(RU_BLK(RNR_CNTXT).addr[0][rnr_idx] + RU_REG_OFFSET(RNR_CNTXT, MEM_ENTRY)), 0, mem_cntxt_byte_num);
     }
 }
 
@@ -136,12 +136,12 @@ void drv_rnr_load_microcode(void)
 #if defined(PHYS_ADDR_64BIT) && !defined(CONFIG_GPL_RDP_GEN)
         for (inst = 0; inst < mem_inst_word_num; inst += 2)
         {
-            MWRITE_I_64(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[rnr_idx]), inst >> 1,
+            MWRITE_I_64(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[0][rnr_idx]), inst >> 1,
                 *(uint64_t*)&fw_inst_binaries[rnr_idx][inst]);
         }
 #else
         /* Pre-init instruction memory with NOPs */
-        MEMSET_32(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[rnr_idx]), RNR_NOP_OPCODE, mem_inst_word_num);
+        MEMSET_32(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[0][rnr_idx]), RNR_NOP_OPCODE, mem_inst_word_num);
 
         for (inst = 0; inst < mem_inst_word_num; inst ++)
         {
@@ -162,7 +162,7 @@ void drv_rnr_load_microcode(void)
 #endif
             if (*(uint32_t*)&fw_inst_binaries[rnr_idx][inst] != RNR_NOP_OPCODE)
             {
-                MWRITE_I_32(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[rnr_idx]), inst,
+                MWRITE_I_32(DEVICE_ADDRESS(RU_BLK(RNR_INST).addr[0][rnr_idx]), inst,
                     *(uint32_t*)&fw_inst_binaries[rnr_idx][inst]);
             }
         }
@@ -187,7 +187,7 @@ void drv_rnr_load_prediction(void)
 
     for (rnr_idx = 0; rnr_idx < _num_of_cores; rnr_idx++)
     {
-        memcpyl_prediction((void *)(DEVICE_ADDRESS(RU_BLK(RNR_PRED).addr[rnr_idx] + RU_REG_OFFSET(RNR_PRED, MEM_ENTRY))), fw_pred_binaries[rnr_idx], mem_pred_byte_num);
+        memcpyl_prediction((void *)(DEVICE_ADDRESS(RU_BLK(RNR_PRED).addr[0][rnr_idx] + RU_REG_OFFSET(RNR_PRED, MEM_ENTRY))), fw_pred_binaries[rnr_idx], mem_pred_byte_num);
     }
 }
 
@@ -199,7 +199,7 @@ void rdp_rnr_write_context(void *__to, void *__from, unsigned int __n)
 
     for (i = 0; i < n; i++, src += 4, dst += 4)
     {
-/* In 68460: and 63158, context memory has logical size 96x128 */
+/* In 63158, context memory has logical size 96x128 */
 #if defined(BCM6858) || defined(BCM6836)
         if ((i & 0x3) == 3)
             continue;
@@ -214,12 +214,12 @@ int drv_rnr_config_clock_autogate(bdmf_boolean auto_gate, uint8_t timer_val)
      rnr_quad_general_config_powersave_config rnr_ctrl;
      uint8_t block_id = 0;
 
-     for (block_id = 0; block_id < RU_BLK(RNR_QUAD).addr_count; block_id++) {
+     for (block_id = 0; block_id < RU_BLK(RNR_QUAD).addr_count[0]; block_id++) {
          ag_drv_rnr_quad_general_config_powersave_config_get(block_id, &rnr_ctrl);
          rnr_ctrl.enable_powersave_core_0 = auto_gate ? 1 : 0;
          rnr_ctrl.enable_powersave_core_1 = auto_gate ? 1 : 0;
          rnr_ctrl.enable_powersave_core_2 = auto_gate ? 1 : 0;
-#if !defined(BCM6846) && !defined(BCM6878) && !defined(BCM63146) && !defined(BCM4912)
+#if !defined(BCM63146) && !defined(BCM4912)
          rnr_ctrl.enable_powersave_core_3 = auto_gate ? 1 : 0;
 #ifndef BCM6858
          rnr_ctrl.enable_powersave_core_4 = auto_gate ? 1 : 0;

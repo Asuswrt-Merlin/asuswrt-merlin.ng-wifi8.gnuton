@@ -48,8 +48,8 @@ bdmf_error_t ag_drv_natc_tbl_key_addr_set(uint8_t tbl_idx, uint32_t key_lo, uint
     }
 #endif
 
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, reg_ddr_key_base_address_lower);
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, reg_ddr_key_base_address_upper);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, reg_ddr_key_base_address_lower);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, reg_ddr_key_base_address_upper);
 
     reg_ddr_key_base_address_lower = RU_FIELD_SET(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, BAR, reg_ddr_key_base_address_lower, key_lo);
     reg_ddr_key_base_address_upper = RU_FIELD_SET(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, BAR, reg_ddr_key_base_address_upper, key_hi);
@@ -78,8 +78,8 @@ bdmf_error_t ag_drv_natc_tbl_key_addr_get(uint8_t tbl_idx, uint32_t *key_lo, uin
     }
 #endif
 
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, reg_ddr_key_base_address_lower);
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, reg_ddr_key_base_address_upper);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, reg_ddr_key_base_address_lower);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, reg_ddr_key_base_address_upper);
 
     *key_lo = RU_FIELD_GET(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_LOWER, BAR, reg_ddr_key_base_address_lower);
     *key_hi = RU_FIELD_GET(tbl_idx, NATC_TBL, DDR_KEY_BASE_ADDRESS_UPPER, BAR, reg_ddr_key_base_address_upper);
@@ -101,8 +101,8 @@ bdmf_error_t ag_drv_natc_tbl_res_addr_set(uint8_t tbl_idx, uint32_t res_lo, uint
     }
 #endif
 
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, reg_ddr_result_base_address_lower);
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, reg_ddr_result_base_address_upper);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, reg_ddr_result_base_address_lower);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, reg_ddr_result_base_address_upper);
 
     reg_ddr_result_base_address_lower = RU_FIELD_SET(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, BAR, reg_ddr_result_base_address_lower, res_lo);
     reg_ddr_result_base_address_upper = RU_FIELD_SET(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, BAR, reg_ddr_result_base_address_upper, res_hi);
@@ -131,8 +131,8 @@ bdmf_error_t ag_drv_natc_tbl_res_addr_get(uint8_t tbl_idx, uint32_t *res_lo, uin
     }
 #endif
 
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, reg_ddr_result_base_address_lower);
-    RU_REG_READ(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, reg_ddr_result_base_address_upper);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, reg_ddr_result_base_address_lower);
+    RU_REG_READ_IN_PLACE(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, reg_ddr_result_base_address_upper);
 
     *res_lo = RU_FIELD_GET(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_LOWER, BAR, reg_ddr_result_base_address_lower);
     *res_hi = RU_FIELD_GET(tbl_idx, NATC_TBL, DDR_RESULT_BASE_ADDRESS_UPPER, BAR, reg_ddr_result_base_address_upper);
@@ -308,7 +308,7 @@ static int ag_drv_natc_tbl_cli_address(bdmf_session_handle session, const bdmfmo
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -316,9 +316,9 @@ static int ag_drv_natc_tbl_cli_address(bdmf_session_handle session, const bdmfmo
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -331,11 +331,11 @@ static int ag_drv_natc_tbl_cli_address(bdmf_session_handle session, const bdmfmo
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

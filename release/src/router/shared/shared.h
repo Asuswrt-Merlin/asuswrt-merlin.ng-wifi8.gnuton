@@ -516,16 +516,30 @@ static struct mlo_band_mapping_s mlo_band_mapping_list[] __attribute__ ((unused)
 #if defined(RTCONFIG_MLO_CONFIG_556)
 	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_5GL | WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_2G | WIFI_BAND_5GH | WIFI_BAND_6G}, //2556, mlo:5-1/5-2/6
 #else
+#if defined(RTCONFIG_WIFI8)
+	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_2G | WIFI_BAND_5GH | WIFI_BAND_6G}, //2556, mlo:5-2/6
+#else
 	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_2G | WIFI_BAND_5GH | WIFI_BAND_6G,	WIFI_BAND_2G | WIFI_BAND_5GH | WIFI_BAND_6G}, //2556, mlo:2/5-2/6
+#endif
 #endif
 #if defined(RTCONFIG_MLO_CONFIG_566)
 	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL | WIFI_BAND_6GH,	WIFI_BAND_5G | WIFI_BAND_6GL | WIFI_BAND_6GH,	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL}, //2566, mlo:5/6-1/6-2
 #else
+#if defined(RTCONFIG_WIFI8)
+	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL | WIFI_BAND_6GH,	WIFI_BAND_5G | WIFI_BAND_6GL,	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL}, //2566, mlo:5/6-1
+#else
 	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL | WIFI_BAND_6GH,	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL,	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6GL}, //2566, mlo:2/5/6-1
 #endif
-	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G,					WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G, 	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G}, //256, mlo:2/5/6
-	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH,					WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH, 	WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH}, //255, mlo:2/5/5-2
+#endif
+#if defined(RTCONFIG_WIFI8)
+	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G,					WIFI_BAND_5G | WIFI_BAND_6G, 	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G}, //256, mlo:5/6
+	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH,					WIFI_BAND_5GL | WIFI_BAND_5GH, 	WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH}, //255, mlo:5-1/5-2
 	{ WIFI_BAND_2G | WIFI_BAND_5G,									WIFI_BAND_2G | WIFI_BAND_5G, 					WIFI_BAND_2G | WIFI_BAND_5G}, //25, mlo:2/5
+#else
+	{ WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G,					WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G, 	WIFI_BAND_2G | WIFI_BAND_5G | WIFI_BAND_6G}, //256, mlo:2/5/6
+	{ WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH,					WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH, 	WIFI_BAND_2G | WIFI_BAND_5GL | WIFI_BAND_5GH}, //255, mlo:2/5-1/5-2
+	{ WIFI_BAND_2G | WIFI_BAND_5G,									WIFI_BAND_2G | WIFI_BAND_5G, 					WIFI_BAND_2G | WIFI_BAND_5G}, //25, mlo:2/5
+#endif
 	{ -1, 		-1}
 };
 
@@ -1562,7 +1576,7 @@ enum led_id {
 	LED_RGB1_GREEN,
 	LED_RGB1_BLUE,
 #endif
-#if defined(BQ16) || defined(BQ16_PRO)
+#if defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 	BT_RESET,
 	BT_DISABLE,
 	LED_RGB1_RED,
@@ -1604,7 +1618,7 @@ enum led_id {
 	IND_BT,
 	IND_PA,
 #endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 	LED_GROUP1_RED,
 	LED_GROUP1_GREEN,
 	LED_GROUP1_BLUE,
@@ -1615,7 +1629,7 @@ enum led_id {
 	LED_GROUP3_RED,
 	LED_GROUP3_GREEN,
 	LED_GROUP3_BLUE,
-#if !defined(GTAX11000_PRO) && !defined(GTAXE16000) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(GTAX6000) && !defined(GT10) && !defined(GTBE96) && !defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if !defined(GTAX11000_PRO) && !defined(GTAXE16000) && !defined(GTBE98) && !defined(GTBE98_PRO) && !defined(GTAX6000) && !defined(GT10) && !defined(GTBE96) && !defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	LED_GROUP4_RED,
 	LED_GROUP4_GREEN,
 	LED_GROUP4_BLUE,
@@ -1633,7 +1647,7 @@ enum led_id {
 #endif
 #endif
 #endif
-#if defined(DSL_AX82U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if defined(DSL_AX82U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)
 	LED_WIFI,
 #endif
 #if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
@@ -1645,7 +1659,7 @@ enum led_id {
 	LED_10G_RGB_BLUE,
 	LED_10G_WHITE,
 #endif
-#if defined(RTBE96U) || defined(RTBE88U) || defined(RTBE86U)
+#if defined(RTBE96U) || defined(RTBE88U) || defined(RTBE86U) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 	LED_10G_WHITE,
 #endif
 #if defined(BC109) || defined(BC105)
@@ -1675,8 +1689,11 @@ enum led_id {
 	LED_AR3012_RST,
 	LED_POE_ALERT,
 #endif
-#if defined(RTBE96U) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(RTBE96U) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96)
 	LED_AFC,
+#endif
+#if defined(GTBN98_PRO)
+	LED_AFC2,
 #endif
 #if defined(GTBE19000AI) || defined(GSBE18000) || defined(GS7_PRO) || defined(GTBE96_AI)
 	ES_RESET,
@@ -1802,12 +1819,12 @@ static inline int max_no_mssid(void)
 /* brcm qualband machines need to re-define this table by its own case */
 /* wl_band_id must be 0, 1, 2 for 2G, 5G-1, 5G-2 on QCA/MTK platform respectively even some band don't exist. */
 enum wl_band_id {
-#if defined(GTAXE16000) || defined(GTBE98) || defined(BQ16) || defined(EBG15) || defined(EBG19) || defined(EBG19P)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(BQ16) || defined(EBG15) || defined(EBG19) || defined(EBG19P) || defined(GTBN98)
 	WL_5G_BAND = 0,
 	WL_5G_2_BAND = 1,
 	WL_6G_BAND = 2,
 	WL_2G_BAND = 3,
-#elif defined(GTBE98_PRO) || defined(BQ16_PRO)
+#elif defined(GTBE98_PRO) || defined(BQ16_PRO) || defined(GTBN98_PRO)
 	WL_5G_BAND = 0,
 	WL_5G_2_BAND = 0,
 	WL_6G_BAND = 1,
@@ -1817,7 +1834,7 @@ enum wl_band_id {
 	WL_5G_BAND = 0,
 	WL_5G_2_BAND = 1,
 	WL_2G_BAND = 2,
-#elif defined(GS7_PRO)
+#elif defined(GS7_PRO) || defined(GS7_PRO_MAX)
 	WL_5G_BAND = 1,
 	WL_5G_2_BAND = 0,
 	WL_2G_BAND = 2,
@@ -1825,7 +1842,7 @@ enum wl_band_id {
 	WL_2G_BAND = 0,
 	WL_5G_BAND = 1,
 	WL_5G_2_BAND = 2,
-#elif defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GT7)
+#elif defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GT7) || defined(BN12) || defined(BN12X)
 	WL_5G_2_BAND = 0,
 	WL_6G_BAND = 0,
 	WL_5G_BAND = 1,
@@ -1853,16 +1870,16 @@ enum wl_band_id {
 #endif
 #endif
 	WL_60G_BAND,
-#if !defined(GTBE98_PRO) && !defined(BQ16_PRO)
+#if !defined(GTBE98_PRO) && !defined(BQ16_PRO) && !defined(GTBN98_PRO)
 	WL_6G_2_BAND,
 #endif
 	WL_NR_BANDS                             /* Maximum number of Wireless bands of all models. */
 };
 
 #if defined(RTCONFIG_WIFI6E) || defined(RTCONFIG_HAS_6G)
-#if defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GT7)
+#if defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GT7) || defined(BN12)
 #define WL_UNIT_6G	0
-#elif defined(GTBE98_PRO) || defined(BQ16_PRO) || defined(RTBE95U)
+#elif defined(GTBE98_PRO) || defined(BQ16_PRO) || defined(RTBE95U) || defined(GTBN98_PRO)
 #define WL_UNIT_6G	1
 #elif defined(RTCONFIG_QCA) || defined(RTCONFIG_MTK)
 #define WL_UNIT_6G	3
@@ -1883,6 +1900,52 @@ enum wl_band_id {
 #define ENVRAM_2G_DEVPATH 0
 #define ENVRAM_5G_DEVPATH 1
 #define ENVRAM_6G_DEVPATH 2
+#elif defined(BN12)
+#define WL_2G_IFNAME "wl2"
+#define WL_5G_IFNAME "wl1"
+#define WL_6G_IFNAME "wl0"
+#define ENVRAM_2G_DEVPATH 2
+#define ENVRAM_5G_DEVPATH 0
+#define ENVRAM_6G_DEVPATH 1
+#elif defined(BN12X)
+#define WL_2G_IFNAME "wl2"
+#define WL_5G_IFNAME "wl1"
+#define WL_5G_2_IFNAME "wl0"
+#define ENVRAM_2G_DEVPATH 2
+#define ENVRAM_5G_DEVPATH 0
+#define ENVRAM_5G_2_DEVPATH 1
+#elif defined(GTBN98_PRO)
+#define WL_2G_IFNAME "wl3"
+#define WL_5G_IFNAME "wl0"
+#define WL_6G_IFNAME "wl2"
+#define WL_6G_2_IFNAME "wl1"
+#define ENVRAM_2G_DEVPATH 3
+#define ENVRAM_5G_DEVPATH 4
+#define ENVRAM_6G_DEVPATH 2
+#define ENVRAM_6G_2_DEVPATH 1
+#elif defined(GTBN98)
+#define WL_2G_IFNAME "wl3"
+#define WL_5G_IFNAME "wl0"
+#define WL_5G_2_IFNAME "wl1"
+#define WL_6G_IFNAME "wl2"
+#define ENVRAM_2G_DEVPATH 3
+#define ENVRAM_5G_DEVPATH 1
+#define ENVRAM_5G_2_DEVPATH 4
+#define ENVRAM_6G_DEVPATH 2
+#elif defined(GTBN96X)
+#define WL_2G_IFNAME "wl0"
+#define WL_5G_IFNAME "wl1"
+#define WL_5G_2_IFNAME "wl2"
+#define ENVRAM_2G_DEVPATH 3
+#define ENVRAM_5G_DEVPATH 1
+#define ENVRAM_5G_2_DEVPATH 4
+#elif defined(GTBN96)
+#define WL_2G_IFNAME "wl0"
+#define WL_5G_IFNAME "wl1"
+#define WL_6G_IFNAME "wl2"
+#define ENVRAM_2G_DEVPATH 3
+#define ENVRAM_5G_DEVPATH 1
+#define ENVRAM_6G_DEVPATH 2
 #else	/* dummy configuration to avoid compile error */
 #define WL_2G_IFNAME "wl0"
 #define WL_5G_IFNAME "wl1"
@@ -1890,6 +1953,23 @@ enum wl_band_id {
 #define ENVRAM_2G_DEVPATH 0
 #define ENVRAM_5G_DEVPATH 1
 #define ENVRAM_6G_DEVPATH 2
+#endif
+
+/* dummy configuration to avoid compile error */
+#ifndef WL_5G_2_IFNAME
+#define WL_5G_2_IFNAME "wl0"
+#endif
+
+#ifndef ENVRAM_5G_2_DEVPATH
+#define ENVRAM_5G_2_DEVPATH 0
+#endif
+
+#ifndef WL_6G_IFNAME
+#define WL_6G_IFNAME "wl0"
+#endif
+
+#ifndef ENVRAM_6G_DEVPATH
+#define ENVRAM_6G_DEVPATH 0
 #endif
 
 #if defined(RTCONFIG_WIFI6E) || defined(RTCONFIG_WIFI7)
@@ -2299,6 +2379,21 @@ static inline int client_mode(void)
 
 	return 0;
 }
+
+/* WiFi7/WiFi8 standalone MLO media bridge (plan B): built on the traditional
+ * wlc_psta==1 wet path; mld_enable==1 signals the MLO uplink is enabled. Kept
+ * separate from the A-path mlo_mb flag (bound to wlc_psta==2) to avoid polluting
+ * is_psta_mlo etc.
+ * Gated on RTCONFIG_WIFI8 (SDK 6.4.0 WIFI8_SDK_* builds) or WIFI7_SDK_20250506
+ * (SDK 6.2.0), since MLO media bridge is validated on both SDK generations. */
+#if (defined(RTCONFIG_WIFI8) || defined(WIFI7_SDK_20250506)) && defined(RTCONFIG_MLO)
+static inline int is_mlo_media_bridge(void)
+{
+	return (sw_mode() == SW_MODE_AP && nvram_get_int("wlc_psta") == 1 && nvram_get_int("mld_enable") == 1);
+}
+#else
+static inline int is_mlo_media_bridge(void) { return 0; }
+#endif
 
 #ifdef RTCONFIG_DPSTA
 static inline int dpsta_mode()
@@ -2973,6 +3068,9 @@ extern unsigned int get_uplinkports_linkrate(char *ifname, MOCA_NODE_INFO *node)
 #else
 extern unsigned int get_uplinkports_linkrate(char *ifname);
 #endif
+#ifdef HND_ROUTER
+extern int get_wan0_ifname_phymap(char *out_ifname, size_t out_len);
+#endif
 extern void trigger_opt();
 extern int gen_uplinkport_describe(char *port_def, char *type, char *subtype, int index);
 extern float cal_plc_cost(float pap_cost, int rate);
@@ -3600,6 +3698,9 @@ extern chanspec_t select_chspec_with_band_bw(char *wif, int band, int bw, chansp
 extern void wl_list_5g_chans(int unit, int band, int war, char *buf, int len, int bw);
 #endif
 extern int wl_cap(int unit, char *cap_check);
+#if defined(WIFI8_SDK_20260204) || defined(WIFI8_SDK_20260402) || defined(WIFI8_SDK_20260601) || defined(WIFI8_SDK_20260804)
+extern int wl_cap_by_ifname(char *ifname, char *cap_check);
+#endif
 #endif
 #ifdef RTCONFIG_AMAS
 //extern char *get_pap_bssid(int unit, char bssid_str[]);
@@ -5523,7 +5624,7 @@ extern void firmware_downgrade_check(uint32_t sf);
 #define ANTLED_SCHEME_RSSI              2
 #endif
 
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(TUFAX6000) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(TUFAX6000) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 enum {
 	LEDG_QIS_RUN = 1,
 	LEDG_QIS_FINISH
@@ -5659,18 +5760,18 @@ enum {
 
 /* which wlunit to set the corresponding rule */
 enum {
-#if defined(GTAXE16000) || defined(GTBE98) || defined(BQ16)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(BQ16) || defined(GTBN98)
 	WLIF_2G	 = 3,
 	WLIF_5G1 = 0,
 	WLIF_5G2 = 1,
 	WLIF_6G	 = 2,
-#elif defined(GTBE98_PRO) || defined(BQ16_PRO)
+#elif defined(GTBE98_PRO) || defined(BQ16_PRO) || defined(GTBN98_PRO)
 	WLIF_2G	 = 3,
 	WLIF_5G1 = 0,
 	WLIF_5G2 = 0,
 	WLIF_6G	 = 1,
 	WLIF_6G2 = 2,
-#elif defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#elif defined(BT10) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(BN12) || defined(BN12X)
 	WLIF_5G2 = 0,
 	WLIF_6G	 = 0,
 	WLIF_5G1 = 1,
@@ -5956,11 +6057,29 @@ static inline int is_airiq_eanbled() {
 #define AIBOARD_CONTROL_IP "169.254.0.2"
 #endif
 
+/* definition for wlX_nband_type */
+enum bandAttribute {
+	BAND_ATTR_2G = 0,
+	BAND_ATTR_5G = 1,
+	BAND_ATTR_5GL = 2,
+	BAND_ATTR_5GH = 3,
+	BAND_ATTR_6G = 4,
+	BAND_ATTR_6GL = 5,
+	BAND_ATTR_6GH = 6
+};
+
 extern int safe_do_system(const char *fmt, ...);
 extern int safe_fork_do_system(const char *fmt, ...);
 extern int safe_do_system_to_file(const char *outfile, int append, const char *fmt, ...);
+extern int safe_fork_do_system_to_file(const char *outfile, int append, const char *fmt, ...);
 
-extern int check_allow_nvram_caller(const char *name);
+extern int is_safe_app_name(const char *app_name);
+
+#if defined(RTCONFIG_OOKLA) || defined(RTCONFIG_OOKLA_LITE)
+#define OOKLA_QUOTA_PHASE1_MAX   100   /* Phase 1 free-use limit (phase1_cnt) */
+#define OOKLA_QUOTA_DAILY_MAX    3     /* Phase 2: max uses per 24-hour counting period */
+#define OOKLA_QUOTA_WINDOW_SEC   86400 /* 24-hour counting period in seconds */
+#endif
 
 #ifdef RTCONFIG_CISCAN_MONITOR
 extern int is_support_ciscan_monitor();

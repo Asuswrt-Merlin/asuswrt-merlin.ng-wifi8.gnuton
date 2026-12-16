@@ -27,6 +27,7 @@
  * :>
  */
 #include <linux/kernel.h>
+#include <linux/version.h>
 #include <linux/sched/signal.h>
 #include <linux/types.h>
 #include <linux/skbuff.h>
@@ -1083,7 +1084,9 @@ static int cap_release(struct inode *inode, struct file *file)
 
 static const struct file_operations cap_fops = {
 	.open		= cap_open,
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,12,0))
 	.llseek		= no_llseek,
+#endif
 	.read		= cap_read,
 	.poll		= cap_poll,
 	.release	= cap_release
@@ -1178,7 +1181,7 @@ void pcap_unregister(struct dentry *de)
 }
 EXPORT_SYMBOL(pcap_unregister);
 
-int __init pcap_init(void)
+static int __init pcap_init(void)
 {
 	debug_pcap_dir = debugfs_create_dir("pcap", NULL);
 	if (!debug_pcap_dir)
@@ -1187,7 +1190,7 @@ int __init pcap_init(void)
 	return 0;
 }
 
-void __exit pcap_exit(void)
+static void __exit pcap_exit(void)
 {
 	if (debug_pcap_dir)
 		debugfs_remove_recursive(debug_pcap_dir);

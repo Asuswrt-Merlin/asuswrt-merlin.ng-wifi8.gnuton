@@ -43,11 +43,17 @@
 #include <board.h>
 
 
+#include "board_util.h"
 #include "board_proc.h"
 #include "board_image.h"
 #include "board_wl.h"
-#include "bcm_mbox_map.h"
 #include "clk_rst.h"
+
+ssize_t __proc_get_param_string(char *page, int cnt, void *data);
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,17,0)
+#define pde_data PDE_DATA
+#endif
 
 #if defined(CONFIG_BCM96858)
 int proc_show_rdp_mem( struct file *file, char __user *buf, size_t len, loff_t *pos);
@@ -105,7 +111,10 @@ static ssize_t __proc_get_socinfo(char *buf, int cnt)
     } else {
 #if defined(CONFIG_BCM_PMC)
         /* try pmc driver directly */
-        biu_ch_freq_get(0, (unsigned int*)&freq);
+        /* getting only 32 least significant bits*/
+	unsigned int biu_freq = 0; 
+        biu_ch_freq_get(0, (unsigned int*)&biu_freq);
+	freq = biu_freq;
 #endif
     }
 
@@ -258,7 +267,7 @@ static ssize_t __proc_set_param(struct file *f, const char *buf, unsigned long c
 
     memset(input, '\0', sizeof(input));
 
-    if ((cnt > 32) || (copy_from_user(input, buf, cnt) != 0))
+    if ((cnt > sizeof(input)) || (copy_from_user(input, buf, cnt) != 0))
         return -EFAULT;
 
     for (i = 0; i < r; i ++)
@@ -272,9 +281,11 @@ static ssize_t __proc_set_param(struct file *f, const char *buf, unsigned long c
                     input[i]='\0'; 
                 }
             }
-            memmove(&input[i], &input[i + 1], r - i - 1);
-            r --;
-            i --;
+            if (i + 1 < sizeof(input)) { 
+                memmove(&input[i], &input[i + 1], r - i - 1);
+                r --;
+                i --;
+            }
         }
     }
 
@@ -298,7 +309,7 @@ ssize_t __proc_get_param_string(char *page, int cnt, void *data)
         r=envram_get_locked((char*)data, value, cnt);
         if ((r > 0) && !value[r-1])
             r--;
-        if(copy_to_user(page, value, r > cnt ? cnt:r))
+        if(r < 0 || copy_to_user(page, value, r > cnt ? cnt:r))
         {
             r=-EFAULT;
         }
@@ -310,7 +321,7 @@ static ssize_t __proc_set_led(struct file *f, const char *buf, unsigned long cnt
 {
     // char leddata[16];
     unsigned int leddata;
-    char input[32];
+    char input[32] = {0};
     int i;
 
     if (cnt > 31)
@@ -327,7 +338,6 @@ static ssize_t __proc_set_led(struct file *f, const char *buf, unsigned long cnt
             input[i] = 0;
         }
     }
-    input[i] = 0;
 
     if (0 != kstrtouint(input, 16, &leddata)) 
         return -EFAULT;
@@ -342,7 +352,7 @@ static ssize_t proc_get_param_string(struct file * file, char * buff, size_t len
     int ret=0;
     if(*offset == 0)
     {
-        *offset =__proc_get_param_string(buff, len, PDE_DATA(file_inode(file))); 
+        *offset =__proc_get_param_string(buff, len, pde_data(file_inode(file))); 
         if(likely(*offset != 0)) //something went wrong
             ret=*offset;
     }
@@ -350,14 +360,14 @@ static ssize_t proc_get_param_string(struct file * file, char * buff, size_t len
 }
 static ssize_t proc_set_param(struct file *file, const char *buff, size_t len, loff_t *offset)
 {
-    return __proc_set_param(file,buff,len,PDE_DATA(file_inode(file)));
+    return __proc_set_param(file,buff,len,pde_data(file_inode(file)));
 }
 static ssize_t proc_set_led(struct file *file, const char *buff, size_t len, loff_t *offset)
 {
     int ret=-1;
     if(*offset == 0)
     {
-        *offset=__proc_set_led(file, buff, len, PDE_DATA(file_inode(file)));
+        *offset=__proc_set_led(file, buff, len, pde_data(file_inode(file)));
         if(likely(*offset != 0)) //something went wrong
             ret=*offset;
     }    
@@ -431,7 +441,7 @@ static ssize_t proc_get_wl_mtdname(struct file * file, char * buff, size_t len, 
 static ssize_t proc_set_param_string(struct file *f, const char *buf, unsigned long cnt, loff_t *offset)
 {
     char input[32];
-    void *data = PDE_DATA(file_inode(f));
+    void *data = pde_data(file_inode(f));
     int ret;
 
     memset(input, '\0', sizeof(input));

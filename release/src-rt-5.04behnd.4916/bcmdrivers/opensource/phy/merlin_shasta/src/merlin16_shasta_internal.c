@@ -150,7 +150,7 @@ err_code_t merlin16_shasta_INTERNAL_get_afe_hw_version(srds_access_t *sa__, uint
   return(ERR_CODE_NONE);
 }
 
-int merlin16_shasta_osr_mode_enum_to_int_x1000(uint8_t osr_mode) {
+static int merlin16_shasta_osr_mode_enum_to_int_x1000(uint8_t osr_mode) {
     switch(osr_mode) {
     case MERLIN16_SHASTA_OSX1:      return 1000;
     case MERLIN16_SHASTA_OSX2:      return 2000;

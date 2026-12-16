@@ -75,7 +75,7 @@ bdmf_error_t ag_drv_xumac_rdp_ipg_hd_bkp_cntl_get(uint8_t xumac_id, bdmf_boolean
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, IPG_HD_BKP_CNTL, reg_ipg_hd_bkp_cntl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, IPG_HD_BKP_CNTL, reg_ipg_hd_bkp_cntl);
 
     *hd_fc_ena = RU_FIELD_GET(xumac_id, XUMAC_RDP, IPG_HD_BKP_CNTL, HD_FC_ENA, reg_ipg_hd_bkp_cntl);
     *hd_fc_bkoff_ok = RU_FIELD_GET(xumac_id, XUMAC_RDP, IPG_HD_BKP_CNTL, HD_FC_BKOFF_OK, reg_ipg_hd_bkp_cntl);
@@ -184,7 +184,7 @@ bdmf_error_t ag_drv_xumac_rdp_command_config_get(uint8_t xumac_id, xumac_rdp_com
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, COMMAND_CONFIG, reg_command_config);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, COMMAND_CONFIG, reg_command_config);
 
     command_config->tx_ena = RU_FIELD_GET(xumac_id, XUMAC_RDP, COMMAND_CONFIG, TX_ENA, reg_command_config);
     command_config->rx_ena = RU_FIELD_GET(xumac_id, XUMAC_RDP, COMMAND_CONFIG, RX_ENA, reg_command_config);
@@ -256,7 +256,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_0_get(uint8_t xumac_id, uint32_t *mac_addr0)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_0, reg_mac_0);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_0, reg_mac_0);
 
     *mac_addr0 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_0, MAC_ADDR0, reg_mac_0);
 
@@ -299,7 +299,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_1_get(uint8_t xumac_id, uint16_t *mac_addr1)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_1, reg_mac_1);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_1, reg_mac_1);
 
     *mac_addr1 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_1, MAC_ADDR1, reg_mac_1);
 
@@ -343,7 +343,7 @@ bdmf_error_t ag_drv_xumac_rdp_frm_length_get(uint8_t xumac_id, uint16_t *maxfr)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, FRM_LENGTH, reg_frm_length);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, FRM_LENGTH, reg_frm_length);
 
     *maxfr = RU_FIELD_GET(xumac_id, XUMAC_RDP, FRM_LENGTH, MAXFR, reg_frm_length);
 
@@ -386,7 +386,7 @@ bdmf_error_t ag_drv_xumac_rdp_pause_quant_get(uint8_t xumac_id, uint16_t *pause_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, PAUSE_QUANT, reg_pause_quant);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, PAUSE_QUANT, reg_pause_quant);
 
     *pause_quant = RU_FIELD_GET(xumac_id, XUMAC_RDP, PAUSE_QUANT, PAUSE_QUANT, reg_pause_quant);
 
@@ -410,7 +410,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_ts_seq_id_get(uint8_t xumac_id, uint16_t *tsts_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_TS_SEQ_ID, reg_tx_ts_seq_id);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_TS_SEQ_ID, reg_tx_ts_seq_id);
 
     *tsts_seq_id = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_TS_SEQ_ID, TSTS_SEQ_ID, reg_tx_ts_seq_id);
     *tsts_valid = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_TS_SEQ_ID, TSTS_VALID, reg_tx_ts_seq_id);
@@ -455,7 +455,7 @@ bdmf_error_t ag_drv_xumac_rdp_sfd_offset_get(uint8_t xumac_id, uint8_t *sfd_offs
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, SFD_OFFSET, reg_sfd_offset);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, SFD_OFFSET, reg_sfd_offset);
 
     *sfd_offset = RU_FIELD_GET(xumac_id, XUMAC_RDP, SFD_OFFSET, SFD_OFFSET, reg_sfd_offset);
 
@@ -479,7 +479,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_mode_get(uint8_t xumac_id, xumac_rdp_mac_mode 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_MODE, reg_mac_mode);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_MODE, reg_mac_mode);
 
     mac_mode->mac_speed = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_MODE, MAC_SPEED, reg_mac_mode);
     mac_mode->mac_duplex = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_MODE, MAC_DUPLEX, reg_mac_mode);
@@ -529,7 +529,7 @@ bdmf_error_t ag_drv_xumac_rdp_tag_0_get(uint8_t xumac_id, uint16_t *frm_tag_0, b
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TAG_0, reg_tag_0);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TAG_0, reg_tag_0);
 
     *frm_tag_0 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TAG_0, FRM_TAG_0, reg_tag_0);
     *config_outer_tpid_enable = RU_FIELD_GET(xumac_id, XUMAC_RDP, TAG_0, CONFIG_OUTER_TPID_ENABLE, reg_tag_0);
@@ -575,7 +575,7 @@ bdmf_error_t ag_drv_xumac_rdp_tag_1_get(uint8_t xumac_id, uint16_t *frm_tag_1, b
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TAG_1, reg_tag_1);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TAG_1, reg_tag_1);
 
     *frm_tag_1 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TAG_1, FRM_TAG_1, reg_tag_1);
     *config_inner_tpid_enable = RU_FIELD_GET(xumac_id, XUMAC_RDP, TAG_1, CONFIG_INNER_TPID_ENABLE, reg_tag_1);
@@ -623,7 +623,7 @@ bdmf_error_t ag_drv_xumac_rdp_rx_pause_quanta_scale_get(uint8_t xumac_id, uint16
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RX_PAUSE_QUANTA_SCALE, reg_rx_pause_quanta_scale);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RX_PAUSE_QUANTA_SCALE, reg_rx_pause_quanta_scale);
 
     *scale_value = RU_FIELD_GET(xumac_id, XUMAC_RDP, RX_PAUSE_QUANTA_SCALE, SCALE_VALUE, reg_rx_pause_quanta_scale);
     *scale_control = RU_FIELD_GET(xumac_id, XUMAC_RDP, RX_PAUSE_QUANTA_SCALE, SCALE_CONTROL, reg_rx_pause_quanta_scale);
@@ -669,7 +669,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_preamble_get(uint8_t xumac_id, uint8_t *tx_prea
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_PREAMBLE, reg_tx_preamble);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_PREAMBLE, reg_tx_preamble);
 
     *tx_preamble = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_PREAMBLE, TX_PREAMBLE, reg_tx_preamble);
 
@@ -715,7 +715,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_ipg_length_get(uint8_t xumac_id, uint8_t *tx_ip
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_IPG_LENGTH, reg_tx_ipg_length);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_IPG_LENGTH, reg_tx_ipg_length);
 
     *tx_ipg_length = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_IPG_LENGTH, TX_IPG_LENGTH, reg_tx_ipg_length);
     *tx_min_pkt_size = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_IPG_LENGTH, TX_MIN_PKT_SIZE, reg_tx_ipg_length);
@@ -759,7 +759,7 @@ bdmf_error_t ag_drv_xumac_rdp_pfc_xoff_timer_get(uint8_t xumac_id, uint16_t *pfc
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, PFC_XOFF_TIMER, reg_pfc_xoff_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, PFC_XOFF_TIMER, reg_pfc_xoff_timer);
 
     *pfc_xoff_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, PFC_XOFF_TIMER, PFC_XOFF_TIMER, reg_pfc_xoff_timer);
 
@@ -816,7 +816,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_eee_ctrl_get(uint8_t xumac_id, xumac_rdp_umac
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_EEE_CTRL, reg_umac_eee_ctrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_EEE_CTRL, reg_umac_eee_ctrl);
 
     umac_eee_ctrl->eee_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_EEE_CTRL, EEE_EN, reg_umac_eee_ctrl);
     umac_eee_ctrl->rx_fifo_check = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_EEE_CTRL, RX_FIFO_CHECK, reg_umac_eee_ctrl);
@@ -863,7 +863,7 @@ bdmf_error_t ag_drv_xumac_rdp_mii_eee_delay_entry_timer_get(uint8_t xumac_id, ui
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MII_EEE_DELAY_ENTRY_TIMER, reg_mii_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MII_EEE_DELAY_ENTRY_TIMER, reg_mii_eee_delay_entry_timer);
 
     *mii_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, MII_EEE_DELAY_ENTRY_TIMER, MII_EEE_LPI_TIMER, reg_mii_eee_delay_entry_timer);
 
@@ -906,7 +906,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_eee_delay_entry_timer_get(uint8_t xumac_id, u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_EEE_DELAY_ENTRY_TIMER, reg_gmii_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_EEE_DELAY_ENTRY_TIMER, reg_gmii_eee_delay_entry_timer);
 
     *gmii_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_EEE_DELAY_ENTRY_TIMER, GMII_EEE_LPI_TIMER, reg_gmii_eee_delay_entry_timer);
 
@@ -949,7 +949,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_eee_ref_count_get(uint8_t xumac_id, uint16_t 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_EEE_REF_COUNT, reg_umac_eee_ref_count);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_EEE_REF_COUNT, reg_umac_eee_ref_count);
 
     *eee_ref_count = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_EEE_REF_COUNT, EEE_REF_COUNT, reg_umac_eee_ref_count);
 
@@ -997,7 +997,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_timestamp_adjust_get(uint8_t xumac_id, uint16
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_TIMESTAMP_ADJUST, reg_umac_timestamp_adjust);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_TIMESTAMP_ADJUST, reg_umac_timestamp_adjust);
 
     *adjust = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_TIMESTAMP_ADJUST, ADJUST, reg_umac_timestamp_adjust);
     *en_1588 = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_TIMESTAMP_ADJUST, EN_1588, reg_umac_timestamp_adjust);
@@ -1043,7 +1043,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_rx_pkt_drop_status_get(uint8_t xumac_id, bdmf
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_RX_PKT_DROP_STATUS, reg_umac_rx_pkt_drop_status);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_RX_PKT_DROP_STATUS, reg_umac_rx_pkt_drop_status);
 
     *rx_ipg_inval = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_RX_PKT_DROP_STATUS, RX_IPG_INVAL, reg_umac_rx_pkt_drop_status);
 
@@ -1086,7 +1086,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_symmetric_idle_threshold_get(uint8_t xumac_id
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_SYMMETRIC_IDLE_THRESHOLD, reg_umac_symmetric_idle_threshold);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_SYMMETRIC_IDLE_THRESHOLD, reg_umac_symmetric_idle_threshold);
 
     *threshold_value = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_SYMMETRIC_IDLE_THRESHOLD, THRESHOLD_VALUE, reg_umac_symmetric_idle_threshold);
 
@@ -1129,7 +1129,7 @@ bdmf_error_t ag_drv_xumac_rdp_mii_eee_wake_timer_get(uint8_t xumac_id, uint16_t 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MII_EEE_WAKE_TIMER, reg_mii_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MII_EEE_WAKE_TIMER, reg_mii_eee_wake_timer);
 
     *mii_eee_wake_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, MII_EEE_WAKE_TIMER, MII_EEE_WAKE_TIMER, reg_mii_eee_wake_timer);
 
@@ -1172,7 +1172,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_eee_wake_timer_get(uint8_t xumac_id, uint16_t
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_EEE_WAKE_TIMER, reg_gmii_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_EEE_WAKE_TIMER, reg_gmii_eee_wake_timer);
 
     *gmii_eee_wake_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_EEE_WAKE_TIMER, GMII_EEE_WAKE_TIMER, reg_gmii_eee_wake_timer);
 
@@ -1196,7 +1196,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_rev_id_get(uint8_t xumac_id, uint8_t *patch, 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_REV_ID, reg_umac_rev_id);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_REV_ID, reg_umac_rev_id);
 
     *patch = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_REV_ID, PATCH, reg_umac_rev_id);
     *revision_id_minor = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_REV_ID, REVISION_ID_MINOR, reg_umac_rev_id);
@@ -1241,7 +1241,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_2p5g_eee_delay_entry_timer_get(uint8_t xumac_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_DELAY_ENTRY_TIMER, reg_gmii_2p5g_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_DELAY_ENTRY_TIMER, reg_gmii_2p5g_eee_delay_entry_timer);
 
     *gmii_2p5g_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_DELAY_ENTRY_TIMER, GMII_2P5G_EEE_LPI_TIMER, reg_gmii_2p5g_eee_delay_entry_timer);
 
@@ -1284,7 +1284,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_5g_eee_delay_entry_timer_get(uint8_t xumac_id
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_5G_EEE_DELAY_ENTRY_TIMER, reg_gmii_5g_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_5G_EEE_DELAY_ENTRY_TIMER, reg_gmii_5g_eee_delay_entry_timer);
 
     *gmii_5g_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_5G_EEE_DELAY_ENTRY_TIMER, GMII_5G_EEE_LPI_TIMER, reg_gmii_5g_eee_delay_entry_timer);
 
@@ -1327,7 +1327,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_10g_eee_delay_entry_timer_get(uint8_t xumac_i
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_10G_EEE_DELAY_ENTRY_TIMER, reg_gmii_10g_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_10G_EEE_DELAY_ENTRY_TIMER, reg_gmii_10g_eee_delay_entry_timer);
 
     *gmii_10g_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_10G_EEE_DELAY_ENTRY_TIMER, GMII_10G_EEE_LPI_TIMER, reg_gmii_10g_eee_delay_entry_timer);
 
@@ -1370,7 +1370,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_2p5g_eee_wake_timer_get(uint8_t xumac_id, uin
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_WAKE_TIMER, reg_gmii_2p5g_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_WAKE_TIMER, reg_gmii_2p5g_eee_wake_timer);
 
     *gmii_2p5g_eee_wake_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_2P5G_EEE_WAKE_TIMER, GMII_2P5G_EEE_WAKE_TIMER, reg_gmii_2p5g_eee_wake_timer);
 
@@ -1413,7 +1413,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_5g_eee_wake_timer_get(uint8_t xumac_id, uint1
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_5G_EEE_WAKE_TIMER, reg_gmii_5g_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_5G_EEE_WAKE_TIMER, reg_gmii_5g_eee_wake_timer);
 
     *gmii_5g_eee_wake_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_5G_EEE_WAKE_TIMER, GMII_5G_EEE_WAKE_TIMER, reg_gmii_5g_eee_wake_timer);
 
@@ -1456,7 +1456,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_10g_eee_wake_timer_get(uint8_t xumac_id, uint
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_10G_EEE_WAKE_TIMER, reg_gmii_10g_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_10G_EEE_WAKE_TIMER, reg_gmii_10g_eee_wake_timer);
 
     *gmii_10g_eee_wake_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_10G_EEE_WAKE_TIMER, GMII_10G_EEE_WAKE_TIMER, reg_gmii_10g_eee_wake_timer);
 
@@ -1480,7 +1480,7 @@ bdmf_error_t ag_drv_xumac_rdp_active_eee_delay_entry_timer_get(uint8_t xumac_id,
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, ACTIVE_EEE_DELAY_ENTRY_TIMER, reg_active_eee_delay_entry_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, ACTIVE_EEE_DELAY_ENTRY_TIMER, reg_active_eee_delay_entry_timer);
 
     *active_eee_lpi_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, ACTIVE_EEE_DELAY_ENTRY_TIMER, ACTIVE_EEE_LPI_TIMER, reg_active_eee_delay_entry_timer);
 
@@ -1504,7 +1504,7 @@ bdmf_error_t ag_drv_xumac_rdp_active_eee_wake_timer_get(uint8_t xumac_id, uint16
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, ACTIVE_EEE_WAKE_TIMER, reg_active_eee_wake_timer);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, ACTIVE_EEE_WAKE_TIMER, reg_active_eee_wake_timer);
 
     *active_eee_wake_time = RU_FIELD_GET(xumac_id, XUMAC_RDP, ACTIVE_EEE_WAKE_TIMER, ACTIVE_EEE_WAKE_TIME, reg_active_eee_wake_timer);
 
@@ -1547,7 +1547,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_type_get(uint8_t xumac_id, uint16_t *pfc_e
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_TYPE, reg_mac_pfc_type);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_TYPE, reg_mac_pfc_type);
 
     *pfc_eth_type = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_TYPE, PFC_ETH_TYPE, reg_mac_pfc_type);
 
@@ -1590,7 +1590,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_opcode_get(uint8_t xumac_id, uint16_t *pfc
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_OPCODE, reg_mac_pfc_opcode);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_OPCODE, reg_mac_pfc_opcode);
 
     *pfc_opcode = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_OPCODE, PFC_OPCODE, reg_mac_pfc_opcode);
 
@@ -1633,7 +1633,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_da_0_get(uint8_t xumac_id, uint32_t *pfc_m
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_DA_0, reg_mac_pfc_da_0);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_DA_0, reg_mac_pfc_da_0);
 
     *pfc_macda_0 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_DA_0, PFC_MACDA_0, reg_mac_pfc_da_0);
 
@@ -1676,7 +1676,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_da_1_get(uint8_t xumac_id, uint16_t *pfc_m
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_DA_1, reg_mac_pfc_da_1);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_DA_1, reg_mac_pfc_da_1);
 
     *pfc_macda_1 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_DA_1, PFC_MACDA_1, reg_mac_pfc_da_1);
 
@@ -1719,7 +1719,7 @@ bdmf_error_t ag_drv_xumac_rdp_macsec_prog_tx_crc_get(uint8_t xumac_id, uint32_t 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MACSEC_PROG_TX_CRC, reg_macsec_prog_tx_crc);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MACSEC_PROG_TX_CRC, reg_macsec_prog_tx_crc);
 
     *macsec_prog_tx_crc = RU_FIELD_GET(xumac_id, XUMAC_RDP, MACSEC_PROG_TX_CRC, MACSEC_PROG_TX_CRC, reg_macsec_prog_tx_crc);
 
@@ -1769,7 +1769,7 @@ bdmf_error_t ag_drv_xumac_rdp_macsec_cntrl_get(uint8_t xumac_id, bdmf_boolean *t
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MACSEC_CNTRL, reg_macsec_cntrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MACSEC_CNTRL, reg_macsec_cntrl);
 
     *tx_launch_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, MACSEC_CNTRL, TX_LAUNCH_EN, reg_macsec_cntrl);
     *tx_crc_corupt_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, MACSEC_CNTRL, TX_CRC_CORUPT_EN, reg_macsec_cntrl);
@@ -1796,7 +1796,7 @@ bdmf_error_t ag_drv_xumac_rdp_ts_status_get(uint8_t xumac_id, bdmf_boolean *tx_t
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TS_STATUS, reg_ts_status);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TS_STATUS, reg_ts_status);
 
     *tx_ts_fifo_full = RU_FIELD_GET(xumac_id, XUMAC_RDP, TS_STATUS, TX_TS_FIFO_FULL, reg_ts_status);
     *tx_ts_fifo_empty = RU_FIELD_GET(xumac_id, XUMAC_RDP, TS_STATUS, TX_TS_FIFO_EMPTY, reg_ts_status);
@@ -1822,7 +1822,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_ts_data_get(uint8_t xumac_id, uint32_t *tx_ts_d
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_TS_DATA, reg_tx_ts_data);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_TS_DATA, reg_tx_ts_data);
 
     *tx_ts_data = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_TS_DATA, TX_TS_DATA, reg_tx_ts_data);
 
@@ -1868,7 +1868,7 @@ bdmf_error_t ag_drv_xumac_rdp_pause_refresh_ctrl_get(uint8_t xumac_id, uint32_t 
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, PAUSE_REFRESH_CTRL, reg_pause_refresh_ctrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, PAUSE_REFRESH_CTRL, reg_pause_refresh_ctrl);
 
     *refresh_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, PAUSE_REFRESH_CTRL, REFRESH_TIMER, reg_pause_refresh_ctrl);
     *enable = RU_FIELD_GET(xumac_id, XUMAC_RDP, PAUSE_REFRESH_CTRL, ENABLE, reg_pause_refresh_ctrl);
@@ -1913,7 +1913,7 @@ bdmf_error_t ag_drv_xumac_rdp_flush_control_get(uint8_t xumac_id, bdmf_boolean *
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, FLUSH_CONTROL, reg_flush_control);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, FLUSH_CONTROL, reg_flush_control);
 
     *flush = RU_FIELD_GET(xumac_id, XUMAC_RDP, FLUSH_CONTROL, FLUSH, reg_flush_control);
 
@@ -1937,7 +1937,7 @@ bdmf_error_t ag_drv_xumac_rdp_rxfifo_stat_get(uint8_t xumac_id, bdmf_boolean *rx
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RXFIFO_STAT, reg_rxfifo_stat);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RXFIFO_STAT, reg_rxfifo_stat);
 
     *rxfifo_underrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, RXFIFO_STAT, RXFIFO_UNDERRUN, reg_rxfifo_stat);
     *rxfifo_overrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, RXFIFO_STAT, RXFIFO_OVERRUN, reg_rxfifo_stat);
@@ -1962,7 +1962,7 @@ bdmf_error_t ag_drv_xumac_rdp_txfifo_stat_get(uint8_t xumac_id, bdmf_boolean *tx
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TXFIFO_STAT, reg_txfifo_stat);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TXFIFO_STAT, reg_txfifo_stat);
 
     *txfifo_underrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, TXFIFO_STAT, TXFIFO_UNDERRUN, reg_txfifo_stat);
     *txfifo_overrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, TXFIFO_STAT, TXFIFO_OVERRUN, reg_txfifo_stat);
@@ -2020,7 +2020,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_ctrl_get(uint8_t xumac_id, xumac_rdp_mac_p
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_CTRL, reg_mac_pfc_ctrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_CTRL, reg_mac_pfc_ctrl);
 
     mac_pfc_ctrl->pfc_tx_enbl = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_CTRL, PFC_TX_ENBL, reg_mac_pfc_ctrl);
     mac_pfc_ctrl->pfc_rx_enbl = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_CTRL, PFC_RX_ENBL, reg_mac_pfc_ctrl);
@@ -2069,7 +2069,7 @@ bdmf_error_t ag_drv_xumac_rdp_mac_pfc_refresh_ctrl_get(uint8_t xumac_id, bdmf_bo
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MAC_PFC_REFRESH_CTRL, reg_mac_pfc_refresh_ctrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MAC_PFC_REFRESH_CTRL, reg_mac_pfc_refresh_ctrl);
 
     *pfc_refresh_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_REFRESH_CTRL, PFC_REFRESH_EN, reg_mac_pfc_refresh_ctrl);
     *pfc_refresh_timer = RU_FIELD_GET(xumac_id, XUMAC_RDP, MAC_PFC_REFRESH_CTRL, PFC_REFRESH_TIMER, reg_mac_pfc_refresh_ctrl);
@@ -2113,7 +2113,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr64_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR64, reg_gr64);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR64, reg_gr64);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR64, COUNT, reg_gr64);
 
@@ -2156,7 +2156,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr64_upper_get(uint8_t xumac_id, uint8_t *count_u8
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR64_UPPER, reg_gr64_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR64_UPPER, reg_gr64_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR64_UPPER, COUNT_U8, reg_gr64_upper);
 
@@ -2199,7 +2199,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr127_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR127, reg_gr127);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR127, reg_gr127);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR127, COUNT, reg_gr127);
 
@@ -2242,7 +2242,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr127_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR127_UPPER, reg_gr127_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR127_UPPER, reg_gr127_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR127_UPPER, COUNT_U8, reg_gr127_upper);
 
@@ -2285,7 +2285,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr255_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR255, reg_gr255);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR255, reg_gr255);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR255, COUNT, reg_gr255);
 
@@ -2328,7 +2328,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr255_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR255_UPPER, reg_gr255_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR255_UPPER, reg_gr255_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR255_UPPER, COUNT_U8, reg_gr255_upper);
 
@@ -2371,7 +2371,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr511_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR511, reg_gr511);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR511, reg_gr511);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR511, COUNT, reg_gr511);
 
@@ -2414,7 +2414,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr511_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR511_UPPER, reg_gr511_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR511_UPPER, reg_gr511_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR511_UPPER, COUNT_U8, reg_gr511_upper);
 
@@ -2457,7 +2457,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr1023_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR1023, reg_gr1023);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR1023, reg_gr1023);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR1023, COUNT, reg_gr1023);
 
@@ -2500,7 +2500,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr1023_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR1023_UPPER, reg_gr1023_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR1023_UPPER, reg_gr1023_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR1023_UPPER, COUNT_U8, reg_gr1023_upper);
 
@@ -2543,7 +2543,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr1518_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR1518, reg_gr1518);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR1518, reg_gr1518);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR1518, COUNT, reg_gr1518);
 
@@ -2586,7 +2586,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr1518_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR1518_UPPER, reg_gr1518_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR1518_UPPER, reg_gr1518_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR1518_UPPER, COUNT_U8, reg_gr1518_upper);
 
@@ -2629,7 +2629,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmgv_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMGV, reg_grmgv);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMGV, reg_grmgv);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMGV, COUNT, reg_grmgv);
 
@@ -2672,7 +2672,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmgv_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMGV_UPPER, reg_grmgv_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMGV_UPPER, reg_grmgv_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMGV_UPPER, COUNT_U8, reg_grmgv_upper);
 
@@ -2715,7 +2715,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr2047_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR2047, reg_gr2047);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR2047, reg_gr2047);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR2047, COUNT, reg_gr2047);
 
@@ -2758,7 +2758,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr2047_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR2047_UPPER, reg_gr2047_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR2047_UPPER, reg_gr2047_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR2047_UPPER, COUNT_U8, reg_gr2047_upper);
 
@@ -2801,7 +2801,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr4095_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR4095, reg_gr4095);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR4095, reg_gr4095);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR4095, COUNT, reg_gr4095);
 
@@ -2844,7 +2844,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr4095_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR4095_UPPER, reg_gr4095_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR4095_UPPER, reg_gr4095_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR4095_UPPER, COUNT_U8, reg_gr4095_upper);
 
@@ -2887,7 +2887,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr9216_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR9216, reg_gr9216);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR9216, reg_gr9216);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR9216, COUNT, reg_gr9216);
 
@@ -2930,7 +2930,7 @@ bdmf_error_t ag_drv_xumac_rdp_gr9216_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GR9216_UPPER, reg_gr9216_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GR9216_UPPER, reg_gr9216_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GR9216_UPPER, COUNT_U8, reg_gr9216_upper);
 
@@ -2973,7 +2973,7 @@ bdmf_error_t ag_drv_xumac_rdp_grpkt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPKT, reg_grpkt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPKT, reg_grpkt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPKT, COUNT, reg_grpkt);
 
@@ -3016,7 +3016,7 @@ bdmf_error_t ag_drv_xumac_rdp_grpkt_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPKT_UPPER, reg_grpkt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPKT_UPPER, reg_grpkt_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPKT_UPPER, COUNT_U8, reg_grpkt_upper);
 
@@ -3059,7 +3059,7 @@ bdmf_error_t ag_drv_xumac_rdp_grbyt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRBYT, reg_grbyt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRBYT, reg_grbyt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRBYT, COUNT, reg_grbyt);
 
@@ -3102,7 +3102,7 @@ bdmf_error_t ag_drv_xumac_rdp_grbyt_upper_get(uint8_t xumac_id, uint16_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRBYT_UPPER, reg_grbyt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRBYT_UPPER, reg_grbyt_upper);
 
     *count_u16 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRBYT_UPPER, COUNT_U16, reg_grbyt_upper);
 
@@ -3145,7 +3145,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmca_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMCA, reg_grmca);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMCA, reg_grmca);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMCA, COUNT, reg_grmca);
 
@@ -3188,7 +3188,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmca_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMCA_UPPER, reg_grmca_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMCA_UPPER, reg_grmca_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMCA_UPPER, COUNT_U8, reg_grmca_upper);
 
@@ -3231,7 +3231,7 @@ bdmf_error_t ag_drv_xumac_rdp_grbca_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRBCA, reg_grbca);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRBCA, reg_grbca);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRBCA, COUNT, reg_grbca);
 
@@ -3274,7 +3274,7 @@ bdmf_error_t ag_drv_xumac_rdp_grbca_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRBCA_UPPER, reg_grbca_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRBCA_UPPER, reg_grbca_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRBCA_UPPER, COUNT_U8, reg_grbca_upper);
 
@@ -3317,7 +3317,7 @@ bdmf_error_t ag_drv_xumac_rdp_grfcs_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFCS, reg_grfcs);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFCS, reg_grfcs);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFCS, COUNT, reg_grfcs);
 
@@ -3360,7 +3360,7 @@ bdmf_error_t ag_drv_xumac_rdp_grfcs_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFCS_UPPER, reg_grfcs_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFCS_UPPER, reg_grfcs_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFCS_UPPER, COUNT_U8, reg_grfcs_upper);
 
@@ -3403,7 +3403,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxcf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXCF, reg_grxcf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXCF, reg_grxcf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXCF, COUNT, reg_grxcf);
 
@@ -3446,7 +3446,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxcf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXCF_UPPER, reg_grxcf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXCF_UPPER, reg_grxcf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXCF_UPPER, COUNT_U8, reg_grxcf_upper);
 
@@ -3489,7 +3489,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxpf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXPF, reg_grxpf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXPF, reg_grxpf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXPF, COUNT, reg_grxpf);
 
@@ -3532,7 +3532,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxpf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXPF_UPPER, reg_grxpf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXPF_UPPER, reg_grxpf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXPF_UPPER, COUNT_U8, reg_grxpf_upper);
 
@@ -3575,7 +3575,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxuo_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXUO, reg_grxuo);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXUO, reg_grxuo);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXUO, COUNT, reg_grxuo);
 
@@ -3618,7 +3618,7 @@ bdmf_error_t ag_drv_xumac_rdp_grxuo_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRXUO_UPPER, reg_grxuo_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRXUO_UPPER, reg_grxuo_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRXUO_UPPER, COUNT_U8, reg_grxuo_upper);
 
@@ -3661,7 +3661,7 @@ bdmf_error_t ag_drv_xumac_rdp_graln_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRALN, reg_graln);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRALN, reg_graln);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRALN, COUNT, reg_graln);
 
@@ -3704,7 +3704,7 @@ bdmf_error_t ag_drv_xumac_rdp_graln_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRALN_UPPER, reg_graln_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRALN_UPPER, reg_graln_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRALN_UPPER, COUNT_U8, reg_graln_upper);
 
@@ -3747,7 +3747,7 @@ bdmf_error_t ag_drv_xumac_rdp_grflr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFLR, reg_grflr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFLR, reg_grflr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFLR, COUNT, reg_grflr);
 
@@ -3790,7 +3790,7 @@ bdmf_error_t ag_drv_xumac_rdp_grflr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFLR_UPPER, reg_grflr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFLR_UPPER, reg_grflr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFLR_UPPER, COUNT_U8, reg_grflr_upper);
 
@@ -3833,7 +3833,7 @@ bdmf_error_t ag_drv_xumac_rdp_grcde_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRCDE, reg_grcde);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRCDE, reg_grcde);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRCDE, COUNT, reg_grcde);
 
@@ -3876,7 +3876,7 @@ bdmf_error_t ag_drv_xumac_rdp_grcde_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRCDE_UPPER, reg_grcde_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRCDE_UPPER, reg_grcde_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRCDE_UPPER, COUNT_U8, reg_grcde_upper);
 
@@ -3919,7 +3919,7 @@ bdmf_error_t ag_drv_xumac_rdp_grfcr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFCR, reg_grfcr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFCR, reg_grfcr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFCR, COUNT, reg_grfcr);
 
@@ -3962,7 +3962,7 @@ bdmf_error_t ag_drv_xumac_rdp_grfcr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRFCR_UPPER, reg_grfcr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRFCR_UPPER, reg_grfcr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRFCR_UPPER, COUNT_U8, reg_grfcr_upper);
 
@@ -4005,7 +4005,7 @@ bdmf_error_t ag_drv_xumac_rdp_grovr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GROVR, reg_grovr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GROVR, reg_grovr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GROVR, COUNT, reg_grovr);
 
@@ -4048,7 +4048,7 @@ bdmf_error_t ag_drv_xumac_rdp_grovr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GROVR_UPPER, reg_grovr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GROVR_UPPER, reg_grovr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GROVR_UPPER, COUNT_U8, reg_grovr_upper);
 
@@ -4091,7 +4091,7 @@ bdmf_error_t ag_drv_xumac_rdp_grjbr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRJBR, reg_grjbr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRJBR, reg_grjbr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRJBR, COUNT, reg_grjbr);
 
@@ -4134,7 +4134,7 @@ bdmf_error_t ag_drv_xumac_rdp_grjbr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRJBR_UPPER, reg_grjbr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRJBR_UPPER, reg_grjbr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRJBR_UPPER, COUNT_U8, reg_grjbr_upper);
 
@@ -4177,7 +4177,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmtue_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMTUE, reg_grmtue);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMTUE, reg_grmtue);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMTUE, COUNT, reg_grmtue);
 
@@ -4220,7 +4220,7 @@ bdmf_error_t ag_drv_xumac_rdp_grmtue_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRMTUE_UPPER, reg_grmtue_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRMTUE_UPPER, reg_grmtue_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRMTUE_UPPER, COUNT_U8, reg_grmtue_upper);
 
@@ -4263,7 +4263,7 @@ bdmf_error_t ag_drv_xumac_rdp_grpok_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPOK, reg_grpok);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPOK, reg_grpok);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPOK, COUNT, reg_grpok);
 
@@ -4306,7 +4306,7 @@ bdmf_error_t ag_drv_xumac_rdp_grpok_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPOK_UPPER, reg_grpok_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPOK_UPPER, reg_grpok_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPOK_UPPER, COUNT_U8, reg_grpok_upper);
 
@@ -4349,7 +4349,7 @@ bdmf_error_t ag_drv_xumac_rdp_gruc_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRUC, reg_gruc);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRUC, reg_gruc);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRUC, COUNT, reg_gruc);
 
@@ -4392,7 +4392,7 @@ bdmf_error_t ag_drv_xumac_rdp_gruc_upper_get(uint8_t xumac_id, uint8_t *count_u8
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRUC_UPPER, reg_gruc_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRUC_UPPER, reg_gruc_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRUC_UPPER, COUNT_U8, reg_gruc_upper);
 
@@ -4435,7 +4435,7 @@ bdmf_error_t ag_drv_xumac_rdp_grppp_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPPP, reg_grppp);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPPP, reg_grppp);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPPP, COUNT, reg_grppp);
 
@@ -4478,7 +4478,7 @@ bdmf_error_t ag_drv_xumac_rdp_grppp_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRPPP_UPPER, reg_grppp_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRPPP_UPPER, reg_grppp_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRPPP_UPPER, COUNT_U8, reg_grppp_upper);
 
@@ -4521,7 +4521,7 @@ bdmf_error_t ag_drv_xumac_rdp_grcrc_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRCRC, reg_grcrc);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRCRC, reg_grcrc);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRCRC, COUNT, reg_grcrc);
 
@@ -4564,7 +4564,7 @@ bdmf_error_t ag_drv_xumac_rdp_grcrc_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GRCRC_UPPER, reg_grcrc_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GRCRC_UPPER, reg_grcrc_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GRCRC_UPPER, COUNT_U8, reg_grcrc_upper);
 
@@ -4607,7 +4607,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr64_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR64, reg_tr64);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR64, reg_tr64);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR64, COUNT, reg_tr64);
 
@@ -4650,7 +4650,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr64_upper_get(uint8_t xumac_id, uint8_t *count_u8
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR64_UPPER, reg_tr64_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR64_UPPER, reg_tr64_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR64_UPPER, COUNT_U8, reg_tr64_upper);
 
@@ -4693,7 +4693,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr127_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR127, reg_tr127);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR127, reg_tr127);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR127, COUNT, reg_tr127);
 
@@ -4736,7 +4736,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr127_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR127_UPPER, reg_tr127_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR127_UPPER, reg_tr127_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR127_UPPER, COUNT_U8, reg_tr127_upper);
 
@@ -4779,7 +4779,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr255_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR255, reg_tr255);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR255, reg_tr255);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR255, COUNT, reg_tr255);
 
@@ -4822,7 +4822,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr255_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR255_UPPER, reg_tr255_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR255_UPPER, reg_tr255_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR255_UPPER, COUNT_U8, reg_tr255_upper);
 
@@ -4865,7 +4865,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr511_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR511, reg_tr511);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR511, reg_tr511);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR511, COUNT, reg_tr511);
 
@@ -4908,7 +4908,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr511_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR511_UPPER, reg_tr511_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR511_UPPER, reg_tr511_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR511_UPPER, COUNT_U8, reg_tr511_upper);
 
@@ -4951,7 +4951,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr1023_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR1023, reg_tr1023);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR1023, reg_tr1023);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR1023, COUNT, reg_tr1023);
 
@@ -4994,7 +4994,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr1023_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR1023_UPPER, reg_tr1023_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR1023_UPPER, reg_tr1023_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR1023_UPPER, COUNT_U8, reg_tr1023_upper);
 
@@ -5037,7 +5037,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr1518_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR1518, reg_tr1518);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR1518, reg_tr1518);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR1518, COUNT, reg_tr1518);
 
@@ -5080,7 +5080,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr1518_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR1518_UPPER, reg_tr1518_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR1518_UPPER, reg_tr1518_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR1518_UPPER, COUNT_U8, reg_tr1518_upper);
 
@@ -5123,7 +5123,7 @@ bdmf_error_t ag_drv_xumac_rdp_trmgv_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TRMGV, reg_trmgv);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TRMGV, reg_trmgv);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TRMGV, COUNT, reg_trmgv);
 
@@ -5166,7 +5166,7 @@ bdmf_error_t ag_drv_xumac_rdp_trmgv_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TRMGV_UPPER, reg_trmgv_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TRMGV_UPPER, reg_trmgv_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TRMGV_UPPER, COUNT_U8, reg_trmgv_upper);
 
@@ -5209,7 +5209,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr2047_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR2047, reg_tr2047);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR2047, reg_tr2047);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR2047, COUNT, reg_tr2047);
 
@@ -5252,7 +5252,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr2047_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR2047_UPPER, reg_tr2047_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR2047_UPPER, reg_tr2047_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR2047_UPPER, COUNT_U8, reg_tr2047_upper);
 
@@ -5295,7 +5295,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr4095_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR4095, reg_tr4095);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR4095, reg_tr4095);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR4095, COUNT, reg_tr4095);
 
@@ -5338,7 +5338,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr4095_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR4095_UPPER, reg_tr4095_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR4095_UPPER, reg_tr4095_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR4095_UPPER, COUNT_U8, reg_tr4095_upper);
 
@@ -5381,7 +5381,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr9216_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR9216, reg_tr9216);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR9216, reg_tr9216);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR9216, COUNT, reg_tr9216);
 
@@ -5424,7 +5424,7 @@ bdmf_error_t ag_drv_xumac_rdp_tr9216_upper_get(uint8_t xumac_id, uint8_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TR9216_UPPER, reg_tr9216_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TR9216_UPPER, reg_tr9216_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, TR9216_UPPER, COUNT_U8, reg_tr9216_upper);
 
@@ -5467,7 +5467,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtpkt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTPKT, reg_gtpkt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTPKT, reg_gtpkt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTPKT, COUNT, reg_gtpkt);
 
@@ -5510,7 +5510,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtpkt_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTPKT_UPPER, reg_gtpkt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTPKT_UPPER, reg_gtpkt_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTPKT_UPPER, COUNT_U8, reg_gtpkt_upper);
 
@@ -5553,7 +5553,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtmca_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTMCA, reg_gtmca);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTMCA, reg_gtmca);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTMCA, COUNT, reg_gtmca);
 
@@ -5596,7 +5596,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtmca_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTMCA_UPPER, reg_gtmca_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTMCA_UPPER, reg_gtmca_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTMCA_UPPER, COUNT_U8, reg_gtmca_upper);
 
@@ -5639,7 +5639,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtbca_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTBCA, reg_gtbca);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTBCA, reg_gtbca);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTBCA, COUNT, reg_gtbca);
 
@@ -5682,7 +5682,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtbca_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTBCA_UPPER, reg_gtbca_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTBCA_UPPER, reg_gtbca_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTBCA_UPPER, COUNT_U8, reg_gtbca_upper);
 
@@ -5725,7 +5725,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxpf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXPF, reg_gtxpf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXPF, reg_gtxpf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXPF, COUNT, reg_gtxpf);
 
@@ -5768,7 +5768,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxpf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXPF_UPPER, reg_gtxpf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXPF_UPPER, reg_gtxpf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXPF_UPPER, COUNT_U8, reg_gtxpf_upper);
 
@@ -5811,7 +5811,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxcf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXCF, reg_gtxcf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXCF, reg_gtxcf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXCF, COUNT, reg_gtxcf);
 
@@ -5854,7 +5854,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxcf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXCF_UPPER, reg_gtxcf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXCF_UPPER, reg_gtxcf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXCF_UPPER, COUNT_U8, reg_gtxcf_upper);
 
@@ -5897,7 +5897,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtfcs_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTFCS, reg_gtfcs);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTFCS, reg_gtfcs);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTFCS, COUNT, reg_gtfcs);
 
@@ -5940,7 +5940,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtfcs_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTFCS_UPPER, reg_gtfcs_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTFCS_UPPER, reg_gtfcs_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTFCS_UPPER, COUNT_U8, reg_gtfcs_upper);
 
@@ -5983,7 +5983,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtovr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTOVR, reg_gtovr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTOVR, reg_gtovr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTOVR, COUNT, reg_gtovr);
 
@@ -6026,7 +6026,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtovr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTOVR_UPPER, reg_gtovr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTOVR_UPPER, reg_gtovr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTOVR_UPPER, COUNT_U8, reg_gtovr_upper);
 
@@ -6069,7 +6069,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtdrf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTDRF, reg_gtdrf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTDRF, reg_gtdrf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTDRF, COUNT, reg_gtdrf);
 
@@ -6112,7 +6112,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtdrf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTDRF_UPPER, reg_gtdrf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTDRF_UPPER, reg_gtdrf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTDRF_UPPER, COUNT_U8, reg_gtdrf_upper);
 
@@ -6155,7 +6155,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtedf_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTEDF, reg_gtedf);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTEDF, reg_gtedf);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTEDF, COUNT, reg_gtedf);
 
@@ -6198,7 +6198,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtedf_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTEDF_UPPER, reg_gtedf_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTEDF_UPPER, reg_gtedf_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTEDF_UPPER, COUNT_U8, reg_gtedf_upper);
 
@@ -6241,7 +6241,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtscl_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTSCL, reg_gtscl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTSCL, reg_gtscl);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTSCL, COUNT, reg_gtscl);
 
@@ -6284,7 +6284,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtscl_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTSCL_UPPER, reg_gtscl_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTSCL_UPPER, reg_gtscl_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTSCL_UPPER, COUNT_U8, reg_gtscl_upper);
 
@@ -6327,7 +6327,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtmcl_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTMCL, reg_gtmcl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTMCL, reg_gtmcl);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTMCL, COUNT, reg_gtmcl);
 
@@ -6370,7 +6370,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtmcl_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTMCL_UPPER, reg_gtmcl_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTMCL_UPPER, reg_gtmcl_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTMCL_UPPER, COUNT_U8, reg_gtmcl_upper);
 
@@ -6413,7 +6413,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtlcl_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTLCL, reg_gtlcl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTLCL, reg_gtlcl);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTLCL, COUNT, reg_gtlcl);
 
@@ -6456,7 +6456,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtlcl_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTLCL_UPPER, reg_gtlcl_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTLCL_UPPER, reg_gtlcl_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTLCL_UPPER, COUNT_U8, reg_gtlcl_upper);
 
@@ -6499,7 +6499,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxcl_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXCL, reg_gtxcl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXCL, reg_gtxcl);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXCL, COUNT, reg_gtxcl);
 
@@ -6542,7 +6542,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtxcl_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTXCL_UPPER, reg_gtxcl_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTXCL_UPPER, reg_gtxcl_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTXCL_UPPER, COUNT_U8, reg_gtxcl_upper);
 
@@ -6585,7 +6585,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtfrg_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTFRG, reg_gtfrg);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTFRG, reg_gtfrg);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTFRG, COUNT, reg_gtfrg);
 
@@ -6628,7 +6628,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtfrg_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTFRG_UPPER, reg_gtfrg_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTFRG_UPPER, reg_gtfrg_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTFRG_UPPER, COUNT_U8, reg_gtfrg_upper);
 
@@ -6671,7 +6671,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtncl_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTNCL, reg_gtncl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTNCL, reg_gtncl);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTNCL, COUNT, reg_gtncl);
 
@@ -6714,7 +6714,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtncl_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTNCL_UPPER, reg_gtncl_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTNCL_UPPER, reg_gtncl_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTNCL_UPPER, COUNT_U8, reg_gtncl_upper);
 
@@ -6757,7 +6757,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtjbr_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTJBR, reg_gtjbr);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTJBR, reg_gtjbr);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTJBR, COUNT, reg_gtjbr);
 
@@ -6800,7 +6800,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtjbr_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTJBR_UPPER, reg_gtjbr_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTJBR_UPPER, reg_gtjbr_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTJBR_UPPER, COUNT_U8, reg_gtjbr_upper);
 
@@ -6843,7 +6843,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtbyt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTBYT, reg_gtbyt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTBYT, reg_gtbyt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTBYT, COUNT, reg_gtbyt);
 
@@ -6886,7 +6886,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtbyt_upper_get(uint8_t xumac_id, uint16_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTBYT_UPPER, reg_gtbyt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTBYT_UPPER, reg_gtbyt_upper);
 
     *count_u16 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTBYT_UPPER, COUNT_U16, reg_gtbyt_upper);
 
@@ -6929,7 +6929,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtpok_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTPOK, reg_gtpok);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTPOK, reg_gtpok);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTPOK, COUNT, reg_gtpok);
 
@@ -6972,7 +6972,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtpok_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTPOK_UPPER, reg_gtpok_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTPOK_UPPER, reg_gtpok_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTPOK_UPPER, COUNT_U8, reg_gtpok_upper);
 
@@ -7015,7 +7015,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtuc_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTUC, reg_gtuc);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTUC, reg_gtuc);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTUC, COUNT, reg_gtuc);
 
@@ -7058,7 +7058,7 @@ bdmf_error_t ag_drv_xumac_rdp_gtuc_upper_get(uint8_t xumac_id, uint8_t *count_u8
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GTUC_UPPER, reg_gtuc_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GTUC_UPPER, reg_gtuc_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, GTUC_UPPER, COUNT_U8, reg_gtuc_upper);
 
@@ -7101,7 +7101,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrpkt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRPKT, reg_rrpkt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRPKT, reg_rrpkt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRPKT, COUNT, reg_rrpkt);
 
@@ -7144,7 +7144,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrpkt_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRPKT_UPPER, reg_rrpkt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRPKT_UPPER, reg_rrpkt_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRPKT_UPPER, COUNT_U8, reg_rrpkt_upper);
 
@@ -7187,7 +7187,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrund_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRUND, reg_rrund);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRUND, reg_rrund);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRUND, COUNT, reg_rrund);
 
@@ -7230,7 +7230,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrund_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRUND_UPPER, reg_rrund_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRUND_UPPER, reg_rrund_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRUND_UPPER, COUNT_U8, reg_rrund_upper);
 
@@ -7273,7 +7273,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrfrg_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRFRG, reg_rrfrg);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRFRG, reg_rrfrg);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRFRG, COUNT, reg_rrfrg);
 
@@ -7316,7 +7316,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrfrg_upper_get(uint8_t xumac_id, uint8_t *count_u
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRFRG_UPPER, reg_rrfrg_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRFRG_UPPER, reg_rrfrg_upper);
 
     *count_u8 = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRFRG_UPPER, COUNT_U8, reg_rrfrg_upper);
 
@@ -7359,7 +7359,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrbyt_get(uint8_t xumac_id, uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRBYT, reg_rrbyt);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRBYT, reg_rrbyt);
 
     *count = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRBYT, COUNT, reg_rrbyt);
 
@@ -7402,7 +7402,7 @@ bdmf_error_t ag_drv_xumac_rdp_rrbyt_upper_get(uint8_t xumac_id, uint16_t *count_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RRBYT_UPPER, reg_rrbyt_upper);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RRBYT_UPPER, reg_rrbyt_upper);
 
     *count_u16 = RU_FIELD_GET(xumac_id, XUMAC_RDP, RRBYT_UPPER, COUNT_U16, reg_rrbyt_upper);
 
@@ -7450,7 +7450,7 @@ bdmf_error_t ag_drv_xumac_rdp_mib_cntrl_get(uint8_t xumac_id, bdmf_boolean *rx_c
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MIB_CNTRL, reg_mib_cntrl);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MIB_CNTRL, reg_mib_cntrl);
 
     *rx_cnt_rst = RU_FIELD_GET(xumac_id, XUMAC_RDP, MIB_CNTRL, RX_CNT_RST, reg_mib_cntrl);
     *runt_cnt_rst = RU_FIELD_GET(xumac_id, XUMAC_RDP, MIB_CNTRL, RUNT_CNT_RST, reg_mib_cntrl);
@@ -7495,7 +7495,7 @@ bdmf_error_t ag_drv_xumac_rdp_mib_read_data_get(uint8_t xumac_id, uint32_t *data
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MIB_READ_DATA, reg_mib_read_data);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MIB_READ_DATA, reg_mib_read_data);
 
     *data32 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MIB_READ_DATA, DATA32, reg_mib_read_data);
 
@@ -7538,7 +7538,7 @@ bdmf_error_t ag_drv_xumac_rdp_mib_write_data_get(uint8_t xumac_id, uint32_t *dat
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MIB_WRITE_DATA, reg_mib_write_data);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MIB_WRITE_DATA, reg_mib_write_data);
 
     *data32 = RU_FIELD_GET(xumac_id, XUMAC_RDP, MIB_WRITE_DATA, DATA32, reg_mib_write_data);
 
@@ -7585,7 +7585,7 @@ bdmf_error_t ag_drv_xumac_rdp_control_get(uint8_t xumac_id, bdmf_boolean *mpd_en
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, CONTROL, reg_control);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, CONTROL, reg_control);
 
     *mpd_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, CONTROL, MPD_EN, reg_control);
     *mseq_len = RU_FIELD_GET(xumac_id, XUMAC_RDP, CONTROL, MSEQ_LEN, reg_control);
@@ -7630,7 +7630,7 @@ bdmf_error_t ag_drv_xumac_rdp_psw_ms_get(uint8_t xumac_id, uint16_t *psw_47_32)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, PSW_MS, reg_psw_ms);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, PSW_MS, reg_psw_ms);
 
     *psw_47_32 = RU_FIELD_GET(xumac_id, XUMAC_RDP, PSW_MS, PSW_47_32, reg_psw_ms);
 
@@ -7673,7 +7673,7 @@ bdmf_error_t ag_drv_xumac_rdp_psw_ls_get(uint8_t xumac_id, uint32_t *psw_31_0)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, PSW_LS, reg_psw_ls);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, PSW_LS, reg_psw_ls);
 
     *psw_31_0 = RU_FIELD_GET(xumac_id, XUMAC_RDP, PSW_LS, PSW_31_0, reg_psw_ls);
 
@@ -7752,7 +7752,7 @@ bdmf_error_t ag_drv_xumac_rdp_control_1_get(uint8_t xumac_id, xumac_rdp_control_
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, CONTROL_1, reg_control_1);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, CONTROL_1, reg_control_1);
 
     control_1->xib_rx_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, CONTROL_1, XIB_RX_EN, reg_control_1);
     control_1->xib_tx_en = RU_FIELD_GET(xumac_id, XUMAC_RDP, CONTROL_1, XIB_TX_EN, reg_control_1);
@@ -7817,7 +7817,7 @@ bdmf_error_t ag_drv_xumac_rdp_extended_control_get(uint8_t xumac_id, uint16_t *t
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, EXTENDED_CONTROL, reg_extended_control);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, EXTENDED_CONTROL, reg_extended_control);
 
     *tx_start_threshold = RU_FIELD_GET(xumac_id, XUMAC_RDP, EXTENDED_CONTROL, TX_START_THRESHOLD, reg_extended_control);
     *tx_xoff_threshold = RU_FIELD_GET(xumac_id, XUMAC_RDP, EXTENDED_CONTROL, TX_XOFF_THRESHOLD, reg_extended_control);
@@ -7864,7 +7864,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_idle_stuffing_control_get(uint8_t xumac_id, uin
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_IDLE_STUFFING_CONTROL, reg_tx_idle_stuffing_control);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_IDLE_STUFFING_CONTROL, reg_tx_idle_stuffing_control);
 
     *tx_idle_stuffing_ctrl = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_IDLE_STUFFING_CONTROL, TX_IDLE_STUFFING_CTRL, reg_tx_idle_stuffing_control);
 
@@ -7908,7 +7908,7 @@ bdmf_error_t ag_drv_xumac_rdp_actual_data_rate_get(uint8_t xumac_id, uint8_t *ac
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, ACTUAL_DATA_RATE, reg_actual_data_rate);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, ACTUAL_DATA_RATE, reg_actual_data_rate);
 
     *actual_data_rate = RU_FIELD_GET(xumac_id, XUMAC_RDP, ACTUAL_DATA_RATE, ACTUAL_DATA_RATE, reg_actual_data_rate);
 
@@ -7952,7 +7952,7 @@ bdmf_error_t ag_drv_xumac_rdp_gmii_clock_swallower_control_get(uint8_t xumac_id,
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, GMII_CLOCK_SWALLOWER_CONTROL, reg_gmii_clock_swallower_control);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, GMII_CLOCK_SWALLOWER_CONTROL, reg_gmii_clock_swallower_control);
 
     *ndiv = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_CLOCK_SWALLOWER_CONTROL, NDIV, reg_gmii_clock_swallower_control);
     *mdiv = RU_FIELD_GET(xumac_id, XUMAC_RDP, GMII_CLOCK_SWALLOWER_CONTROL, MDIV, reg_gmii_clock_swallower_control);
@@ -7977,7 +7977,7 @@ bdmf_error_t ag_drv_xumac_rdp_xgmii_data_rate_status_get(uint8_t xumac_id, uint8
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, XGMII_DATA_RATE_STATUS, reg_xgmii_data_rate_status);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, XGMII_DATA_RATE_STATUS, reg_xgmii_data_rate_status);
 
     *xgmii_data_rate = RU_FIELD_GET(xumac_id, XUMAC_RDP, XGMII_DATA_RATE_STATUS, XGMII_DATA_RATE, reg_xgmii_data_rate_status);
 
@@ -8001,7 +8001,7 @@ bdmf_error_t ag_drv_xumac_rdp_status_get(uint8_t xumac_id, xumac_rdp_status *sta
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, STATUS, reg_status);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, STATUS, reg_status);
 
     status->rx_fifo_overrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, STATUS, RX_FIFO_OVERRUN, reg_status);
     status->rx_fifo_underrun = RU_FIELD_GET(xumac_id, XUMAC_RDP, STATUS, RX_FIFO_UNDERRUN, reg_status);
@@ -8048,7 +8048,7 @@ bdmf_error_t ag_drv_xumac_rdp_rx_discard_packet_counter_get(uint8_t xumac_id, ui
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, RX_DISCARD_PACKET_COUNTER, reg_rx_discard_packet_counter);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, RX_DISCARD_PACKET_COUNTER, reg_rx_discard_packet_counter);
 
     *pkt_count = RU_FIELD_GET(xumac_id, XUMAC_RDP, RX_DISCARD_PACKET_COUNTER, PKT_COUNT, reg_rx_discard_packet_counter);
 
@@ -8091,7 +8091,7 @@ bdmf_error_t ag_drv_xumac_rdp_tx_discard_packet_counter_get(uint8_t xumac_id, ui
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, TX_DISCARD_PACKET_COUNTER, reg_tx_discard_packet_counter);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, TX_DISCARD_PACKET_COUNTER, reg_tx_discard_packet_counter);
 
     *pkt_count = RU_FIELD_GET(xumac_id, XUMAC_RDP, TX_DISCARD_PACKET_COUNTER, PKT_COUNT, reg_tx_discard_packet_counter);
 
@@ -8115,7 +8115,7 @@ bdmf_error_t ag_drv_xumac_rdp_rev_get(uint8_t xumac_id, uint16_t *sys_port_rev)
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, REV, reg_rev);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, REV, reg_rev);
 
     *sys_port_rev = RU_FIELD_GET(xumac_id, XUMAC_RDP, REV, SYS_PORT_REV, reg_rev);
 
@@ -8159,7 +8159,7 @@ bdmf_error_t ag_drv_xumac_rdp_umac_rxerr_mask_get(uint8_t xumac_id, uint32_t *ma
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, UMAC_RXERR_MASK, reg_umac_rxerr_mask);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, UMAC_RXERR_MASK, reg_umac_rxerr_mask);
 
     *mac_rxerr_mask = RU_FIELD_GET(xumac_id, XUMAC_RDP, UMAC_RXERR_MASK, MAC_RXERR_MASK, reg_umac_rxerr_mask);
 
@@ -8203,7 +8203,7 @@ bdmf_error_t ag_drv_xumac_rdp_mib_max_pkt_size_get(uint8_t xumac_id, uint16_t *m
     }
 #endif
 
-    RU_REG_READ(xumac_id, XUMAC_RDP, MIB_MAX_PKT_SIZE, reg_mib_max_pkt_size);
+    RU_REG_READ_IN_PLACE(xumac_id, XUMAC_RDP, MIB_MAX_PKT_SIZE, reg_mib_max_pkt_size);
 
     *max_pkt_size = RU_FIELD_GET(xumac_id, XUMAC_RDP, MIB_MAX_PKT_SIZE, MAX_PKT_SIZE, reg_mib_max_pkt_size);
 
@@ -15806,7 +15806,7 @@ static int ag_drv_xumac_rdp_cli_address(bdmf_session_handle session, const bdmfm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -15814,9 +15814,9 @@ static int ag_drv_xumac_rdp_cli_address(bdmf_session_handle session, const bdmfm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -15829,11 +15829,11 @@ static int ag_drv_xumac_rdp_cli_address(bdmf_session_handle session, const bdmfm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

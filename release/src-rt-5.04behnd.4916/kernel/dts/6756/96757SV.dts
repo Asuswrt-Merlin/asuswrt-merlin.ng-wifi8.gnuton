@@ -7,8 +7,7 @@
 			BP_DDR_TOTAL_SIZE_512MB    | \
 			BP_DDR_DEVICE_WIDTH_16     | \
 			BP_DDR_TOTAL_WIDTH_16BIT   | \
-			BP_DDR_6756_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;
+			BP_DDR_6756_DEFAULT)>;
 	};
 
 	sfp0: sfp0 {
@@ -37,7 +36,7 @@
  };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_76>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

@@ -34,6 +34,18 @@
 
 #define PMD_DEV                 1
 
+int merlin_mptwo_wrapper_display_diag_data(phy_dev_t *phy_dev, uint32_t level);
+int merlin_mptwo_wrapper_ucode_mdio_load(phy_dev_t *phy_dev, uint8_t *ucode_image, uint16_t ucode_len);
+int merlin_mptwo_wrapper_ucode_ram_read(phy_dev_t *phy_dev, uint16_t size, uint16_t addr, uint16_t *val);
+int merlin_mptwo_wrapper_ucode_ram_write(phy_dev_t *phy_dev, uint16_t size, uint16_t addr, uint16_t val);
+int merlin_mptwo_wrapper_txfir_cfg_get(phy_dev_t *phy_dev, int8_t *pre, int8_t *main, int8_t *post1, int8_t *post2);
+int merlin_mptwo_wrapper_txfir_cfg_set(phy_dev_t *phy_dev, int8_t pre, int8_t main, int8_t post1, int8_t post2);
+int merlin_mptwo_wrapper_tx_hpf_get(phy_dev_t *phy_dev, uint8_t *val);
+int merlin_mptwo_wrapper_tx_hpf_set(phy_dev_t *phy_dev, uint8_t val);
+int merlin_mptwo_wrapper_get_uc_lane_cfg(phy_dev_t *phy_dev, struct merlin_mptwo_uc_lane_config_st *val);
+int merlin_mptwo_wrapper_set_uc_lane_cfg(phy_dev_t *phy_dev, struct merlin_mptwo_uc_lane_config_st val);
+int merlin_mptwo_wrppaer_lane_pwrdn(phy_dev_t *phy_dev, enum srds_core_pwrdn_mode_enum mode);
+
 static phy_dev_t *g_phy_dev;
 
 DEFINE_SPINLOCK(serdes_lock);

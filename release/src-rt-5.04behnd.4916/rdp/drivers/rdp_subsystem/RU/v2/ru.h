@@ -48,7 +48,6 @@ written consent.
 
 #include "ru_config.h"
 #include "ru_types.h"
-#include "ru_chip.h"
 
 #if RU_SIMULATION
 typedef enum
@@ -64,33 +63,78 @@ typedef struct
 {
     uint32_t type;
     uint32_t address;
-    uint32_t value;
+    uint64_t value;
 } reg_io_t;
 
 typedef void (*WRITE32_p)(volatile intptr_t, uint32_t);
 typedef uint32_t (*READ32_p)(volatile intptr_t);
 
+typedef void (*WRITE64_p)(volatile intptr_t, uint64_t);
+typedef uint64_t (*READ64_p)(volatile intptr_t);
+
+typedef void (*WRITE128_p)(volatile intptr_t, __uint128_t);
+typedef __uint128_t (*READ128_p)(volatile intptr_t);
+
 extern WRITE32_p WRITE32;
 extern READ32_p READ32;
 
+extern WRITE64_p WRITE64;
+extern READ64_p READ64;
+
+extern WRITE128_p WRITE128;
+extern READ128_p READ128;
+
 #else
+
+#ifndef SIMULATION_BUILD
 
 #ifndef WRITE32
 #define WRITE32(addr,value) (*((volatile uint32_t *)(intptr_t)(addr)) = (value))
 #endif
 
 #ifndef READ32
-#if RU_READ32_IN_PLACE
-#define READ32(addr, var) ((var) = *(volatile uint32_t *)(intptr_t)(addr))
-#else
 #define READ32(addr) (*(volatile uint32_t *)(intptr_t)(addr))
 #endif
+
+#ifndef WRITE64
+#define WRITE64(addr,value) (*((volatile uint64_t *)(intptr_t)(addr)) = (value))
+#endif
+
+#ifndef READ64
+#define READ64(addr) (*(volatile uint64_t *)(intptr_t)(addr))
+#endif
+
+#ifndef WRITE128
+#define WRITE128(addr,value) (*((volatile __uint128_t *)(intptr_t)(addr)) = (value))
+#endif
+
+#ifndef READ128
+#define READ128(addr) (*(volatile __uint128_t *)(intptr_t)(addr))
+#endif
+
+#else
+typedef void (*WRITE32_p)(volatile intptr_t, uint32_t);
+typedef uint32_t (*READ32_p)(volatile intptr_t);
+
+typedef void (*WRITE64_p)(volatile intptr_t, uint64_t);
+typedef uint64_t (*READ64_p)(volatile intptr_t);
+
+typedef void (*WRITE128_p)(volatile intptr_t, __uint128_t);
+typedef __uint128_t (*READ128_p)(volatile intptr_t);
+
+extern WRITE32_p WRITE32;
+extern READ32_p READ32;
+
+extern WRITE64_p WRITE64;
+extern READ64_p READ64;
+
+extern WRITE128_p WRITE128;
+extern READ128_p READ128;
 #endif
 
 #endif
 
-void *memset_write32(void *block, int c, uint32_t size);
-int ru_print(uint32_t address, uint32_t val, char *str);
+int ru_print(uint32_t address, uint64_t val, char *str);
 
 /* Utility macros for use by this library. */
 #define RU_FLD_VAL_SET(reg, mask, shift, fld) (((reg) & ~(mask)) | (((fld) << (shift)) & (mask)))
@@ -256,7 +300,9 @@ int ru_reg_print(
     ru_block_inst blk_inst,
     const ru_block_rec *block,
     const ru_reg_rec *reg,
-    uint32_t value,
+    ru_ram_addr reg_inst,
+    ru_ram_addr reg_inst2,
+    uint64_t value,
     int print_field_db);
 
 /**
@@ -270,7 +316,7 @@ int ru_reg_print(
  *
  * \return 0 if successful, -1 if failed
  */
-int ru_reg_addr_print(intptr_t addr, uint32_t value);
+int ru_reg_addr_print(intptr_t addr, uint64_t value);
 
 /**
  * \brief Parse and print a register from names
@@ -285,7 +331,7 @@ int ru_reg_addr_print(intptr_t addr, uint32_t value);
  *
  * \return 0 if successful, -1 if failed
  */
-int ru_reg_name_print(ru_block_inst blk_inst, const char *bname, const char *rname, uint32_t value);
+int ru_reg_name_print(ru_block_inst blk_inst, const char *bname, const char *rname, uint64_t value);
 
 /******************************************************************************
  * Register logging and debugging functions
@@ -313,8 +359,8 @@ void ru_reg_rule_set(
     const ru_reg_rec *reg,
     ru_log_type type,
     ru_log_op op,
-    uint32_t mask,
-    uint32_t val);
+    uint64_t mask,
+    uint64_t val);
 
 #if RU_RULE_POOL_SIZE > 0
 #define RU_REG_RULE_SET(i, b, r, t, o, m, v) \
@@ -346,8 +392,8 @@ void ru_block_rule_set(
     const ru_block_rec *blk,
     ru_log_type type,
     ru_log_op op,
-    uint32_t mask,
-    uint32_t val);
+    uint64_t mask,
+    uint64_t val);
 
 #if RU_RULE_POOL_SIZE > 0
 #define RU_BLOCK_RULE_SET(i, b, t, o, m, v) \
@@ -381,8 +427,8 @@ void ru_log_register(
     ru_block_inst blk_inst,
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
-    uint32_t val,
-    uint32_t **rv);
+    uint64_t val,
+    uint64_t **rv);
 
 /**
  * \brief Print the full contents of the register log
@@ -427,12 +473,22 @@ void ru_field_bounds_check_enable(int enable);
  *
  * \return 0 if successful
  */
-int ru_reg_write(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_reg_rec *reg, uint32_t val);
+int ru_reg_write(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_reg_rec *reg, uint64_t val);
 
 #if !RU_FUNCTION_REG_ACCESS
-#define RU_REG_WRITE(i, b, r, v) WRITE32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r), v)
+#define RU_REG_WRITE32(i, b, r, v) WRITE32(RU_REG_ADDR(b, i, r), v)
+#define RU_REG_WRITE64(i, b, r, v) WRITE64(RU_REG_ADDR(b, i, r), v)
+#define RU_REG_WRITE(i, b, r, v) \
+        do { \
+            if (RU_REG(b, r).size == 64) \
+                RU_REG_WRITE64(i, b, r, v); \
+            else \
+                RU_REG_WRITE32(i, b, r, v); \
+        } while (0)
 #else
 #define RU_REG_WRITE(i, b, r, v) ru_reg_write(i, &RU_BLK(b), &RU_REG(b, r), v)
+#define RU_REG_WRITE32 RU_REG_WRITE
+#define RU_REG_WRITE64 RU_REG_WRITE
 #endif
 
 /**
@@ -447,27 +503,20 @@ int ru_reg_write(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_reg_r
  *
  * \return 0 if successful
  */
-uint32_t ru_reg_read(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_reg_rec *reg);
-
-#if RU_READ32_IN_PLACE
+uint64_t ru_reg_read(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_reg_rec *reg);
 
 #if !RU_FUNCTION_REG_ACCESS
-#define RU_REG_READ(i, b, r, var) READ32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r), var)
-#else
-#define RU_REG_READ(i, b, r, var) (var = ru_reg_read(i, &RU_BLK(b), &RU_REG(b, r)))
-#endif
-#define RU_REG_READ_IN_PLACE RU_REG_READ
-
-#else /* !RU_READ32_IN_PLACE */
-
-#if !RU_FUNCTION_REG_ACCESS
-#define RU_REG_READ(i, b, r) READ32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r))
+#define RU_REG_READ32(i, b, r) READ32(RU_REG_ADDR(b, i, r))
+#define RU_REG_READ64(i, b, r) READ64(RU_REG_ADDR(b, i, r))
+#define RU_REG_READ(i, b, r) ((RU_REG(b, r).size == 64) ? RU_REG_READ64(i, b, r) : RU_REG_READ32(i, b, r))
 #else
 #define RU_REG_READ(i, b, r) ru_reg_read(i, &RU_BLK(b), &RU_REG(b, r))
+#define RU_REG_READ32 RU_REG_READ
+#define RU_REG_READ64 RU_REG_READ
 #endif
 #define RU_REG_READ_IN_PLACE(i, b, r, var) (var = RU_REG_READ(i, b, r))
-
-#endif
+#define RU_REG_READ_IN_PLACE32(i, b, r, var) (var = RU_REG_READ32(i, b, r))
+#define RU_REG_READ_IN_PLACE64(i, b, r, var) (var = RU_REG_READ64(i, b, r))
 
 /**
  * \brief Write a RAM mapped register
@@ -475,8 +524,12 @@ uint32_t ru_reg_read(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_r
  * This function writes a instace of a RAM mapped register (i.e. a RAM that is an indexable table of identical
  * registers). If debugging is enabled the value written value may be logged.
  *
+ * Up to 2 RAM indices are supported.
+ * Most RAMs only use a single index (second index = 0).
+ *
  * \param blk_inst Block instance number
- * \param ram_addr RAM address, aligned to the size of the register
+ * \param ram_idx1 RAM index value 1 (aligned to the size of the register)
+ * \param ram_idx2 RAM index value 2 (aligned to the size of the register, usually unused = 0)
  * \param blk Register block record
  * \param reg Register record
  * \param val Value to write
@@ -485,16 +538,42 @@ uint32_t ru_reg_read(ru_block_inst blk_inst, const ru_block_rec *blk, const ru_r
  */
 int ru_reg_ram_write(
     ru_block_inst blk_inst,
-    ru_ram_addr ram_addr,
+    ru_ram_addr ram_idx1,
+    ru_ram_addr ram_idx2,
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
-    uint32_t val);
+    uint64_t val);
 
 #if !RU_FUNCTION_REG_ACCESS
+#define RU_REG_RAM_WRITE32(i, a, b, r, v) WRITE32(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a)), v)
+#define RU_REG_RAM_WRITE64(i, a, b, r, v) WRITE64(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a)), v)
+#define RU_REG_RAM_WRITE128(i, a, b, r, v) WRITE128(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a)), v)
 #define RU_REG_RAM_WRITE(i, a, b, r, v) \
-    WRITE32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r) + (RU_REG(b, r).offset * (a)), v)
+        do { \
+            if (RU_REG(b, r).size == 64) \
+                RU_REG_RAM_WRITE64(i, a, b, r, v); \
+            else \
+                RU_REG_RAM_WRITE32(i, a, b, r, (uint32_t)v); \
+        } while (0)
+#define RU_REG_RAM2_WRITE32(i, a1, a2, b, r, v) WRITE32(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a1)) + (RU_REG(b, r).array2.skip * (a2)), v)
+#define RU_REG_RAM2_WRITE64(i, a1, a2, b, r, v) WRITE64(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a1)) + (RU_REG(b, r).array2.skip * (a2)), v)
+#define RU_REG_RAM2_WRITE128(i, a1, a2, b, r, v) WRITE128(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a1)) + (RU_REG(b, r).array2.skip * (a2)), v)
+#define RU_REG_RAM2_WRITE(i, a1, a2, b, r, v) \
+        do { \
+            if (RU_REG(b, r).size == 64) \
+                RU_REG_RAM2_WRITE64(i, a1, a2, b, r, v); \
+            else \
+                RU_REG_RAM2_WRITE32(i, a1, a2, b, r, (uint32_t)v); \
+        } while (0)
 #else
-#define RU_REG_RAM_WRITE(i, a, b, r, v) ru_reg_ram_write(i, a, &RU_BLK(b), &RU_REG(b, r), v)
+#define RU_REG_RAM_WRITE(i, a, b, r, v) ru_reg_ram_write(i, a, 0, &RU_BLK(b), &RU_REG(b, r), v)
+#define RU_REG_RAM_WRITE32 RU_REG_RAM_WRITE
+#define RU_REG_RAM_WRITE64 RU_REG_RAM_WRITE
+#define RU_REG_RAM_WRITE128 RU_REG_RAM_WRITE
+#define RU_REG_RAM2_WRITE(i, a1, a2, b, r, v) ru_reg_ram_write(i, a1, a2, &RU_BLK(b), &RU_REG(b, r), v)
+#define RU_REG_RAM2_WRITE32 RU_REG_RAM2_WRITE
+#define RU_REG_RAM2_WRITE64 RU_REG_RAM2_WRITE
+#define RU_REG_RAM2_WRITE128 RU_REG_RAM2_WRITE
 #endif
 
 /**
@@ -503,37 +582,46 @@ int ru_reg_ram_write(
  * This function reads a instace of a RAM mapped register (i.e. a RAM that is an indexable table of identical
  * registers). If debugging is enabled the value read may be logged.
  *
+ * Up to 2 RAM indices are supported.
+ * Most RAMs only use a single index (second index = 0).
+ *
  * \param blk_inst Block instance number
- * \param ram_addr RAM address, aligned to the size of the register
+ * \param ram_idx1 RAM index value 1 (aligned to the size of the register)
+ * \param ram_idx2 RAM index value 2 (aligned to the size of the register, usually unused = 0)
  * \param blk Register block record
  * \param reg Register record
  * \param val Read back register value
  *
  * \return 0 if successful
  */
-uint32_t ru_reg_ram_read(ru_block_inst blk_inst, ru_ram_addr ram_addr, const ru_block_rec *blk, const ru_reg_rec *reg);
-
-#if RU_READ32_IN_PLACE
-
-#if !RU_FUNCTION_REG_ACCESS
-#define RU_REG_RAM_READ(i, a, b, r, var) \
-    READ32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r) + (RU_REG(b, r).offset * (a)), var)
-#else
-#define RU_REG_RAM_READ(i, a, b, r, var) (var = ru_reg_ram_read(i, a, &RU_BLK(b), &RU_REG(b, r)))
-#endif
-#define RU_REG_RAM_READ_IN_PLACE RU_REG_RAM_READ
-
-#else /* !RU_READ32_IN_PLACE */
+uint64_t ru_reg_ram_read(
+    ru_block_inst blk_inst,
+    ru_ram_addr ram_idx1,
+    ru_ram_addr ram_idx2,
+    const ru_block_rec *blk,
+    const ru_reg_rec *reg);
 
 #if !RU_FUNCTION_REG_ACCESS
-#define RU_REG_RAM_READ(i, a, b, r) \
-    READ32(RU_BLK(b).addr[i] + RU_REG_OFFSET(b, r) + (RU_REG(b, r).offset * (a)))
+#define RU_REG_RAM_READ32(i, a, b, r) READ32(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a)))
+#define RU_REG_RAM_READ64(i, a, b, r) READ64(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a)))
+#define RU_REG_RAM_READ(i, a, b, r) ((RU_REG(b, r).size == 64) ? RU_REG_RAM_READ64(i, a, b, r) : RU_REG_RAM_READ32(i, a, b, r))
+#define RU_REG_RAM2_READ32(i, a1, a2, b, r) READ32(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a1)) + (RU_REG(b, r).array2.skip * (a2)))
+#define RU_REG_RAM2_READ64(i, a1, a2, b, r) READ64(RU_REG_ADDR(b, i, r) + (RU_REG(b, r).array1.skip * (a1)) + (RU_REG(b, r).array2.skip * (a2)))
+#define RU_REG_RAM2_READ(i, a1, a2, b, r) ((RU_REG(b, r).size == 64) ? RU_REG_RAM2_READ64(i, a1, a2, b, r) : RU_REG_RAM2_READ32(i, a1, a2, b, r))
 #else
-#define RU_REG_RAM_READ(i, a, b, r) ru_reg_ram_read(i, a, &RU_BLK(b), &RU_REG(b, r))
+#define RU_REG_RAM_READ(i, a, b, r) ru_reg_ram_read(i, a, 0, &RU_BLK(b), &RU_REG(b, r))
+#define RU_REG_RAM_READ32 RU_REG_RAM_READ
+#define RU_REG_RAM_READ64 RU_REG_RAM_READ
+#define RU_REG_RAM2_READ(i, a1, a2, b, r) ru_reg_ram_read(i, a1, a2, &RU_BLK(b), &RU_REG(b, r))
+#define RU_REG_RAM2_READ32 RU_REG_RAM2_READ
+#define RU_REG_RAM2_READ64 RU_REG_RAM2_READ
 #endif
 #define RU_REG_RAM_READ_IN_PLACE(i, a, b, r, var) (var = RU_REG_RAM_READ(i, a, b, r))
-
-#endif
+#define RU_REG_RAM_READ_IN_PLACE32(i, a, b, r, var) (var = RU_REG_RAM_READ32(i, a, b, r))
+#define RU_REG_RAM_READ_IN_PLACE64(i, a, b, r, var) (var = RU_REG_RAM_READ64(i, a, b, r))
+#define RU_REG_RAM2_READ_IN_PLACE(i, a1, a2, b, r, var) (var = RU_REG_RAM2_READ(i, a1, a2, b, r))
+#define RU_REG_RAM2_READ_IN_PLACE32(i, a1, a2, b, r, var) (var = RU_REG_RAM2_READ32(i, a1, a2, b, r))
+#define RU_REG_RAM2_READ_IN_PLACE64(i, a1, a2, b, r, var) (var = RU_REG_RAM2_READ64(i, a1, a2, b, r))
 
 /**
  * \brief Set a register field
@@ -551,17 +639,17 @@ uint32_t ru_reg_ram_read(ru_block_inst blk_inst, ru_ram_addr ram_addr, const ru_
  *
  * \return val with new field value applied
  */
-uint32_t ru_field_set(
+uint64_t ru_field_set(
     ru_block_inst blk_inst,
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
     const ru_field_rec *fld,
-    uint32_t reg_val,
-    uint32_t fld_val);
+    uint64_t reg_val,
+    uint64_t fld_val);
 
 #if !RU_FUNCTION_REG_ACCESS
 #define RU_FIELD_SET(i, b, r, f, rv, fv) \
-    (((rv) & ~RU_FLD_MASK(b, r, f)) | (((fv) << RU_FLD_SHIFT(b, r, f)) & RU_FLD_MASK(b, r, f)))
+    (((rv) & ~RU_FLD_MASK(b, r, f)) | ((((uint64_t)fv) << RU_FLD_SHIFT(b, r, f)) & RU_FLD_MASK(b, r, f)))
 #else
 #define RU_FIELD_SET(i, b, r, f, rv, fv) \
     ru_field_set(i, &RU_BLK(b), &RU_REG(b, r), &RU_FLD(b, r, f), rv, fv)
@@ -581,12 +669,12 @@ uint32_t ru_field_set(
  *
  * \return Bit [0] justified field value
  */
-uint32_t ru_field_get(
+uint64_t ru_field_get(
     ru_block_inst blk_inst,
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
     const ru_field_rec *fld,
-    uint32_t reg_val);
+    uint64_t reg_val);
 
 #if !RU_FUNCTION_REG_ACCESS
 #define RU_FIELD_GET(i, b, r, f, rv) \
@@ -613,13 +701,13 @@ void ru_field_write(
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
     const ru_field_rec *fld,
-    uint32_t fld_val);
+    uint64_t fld_val);
 
 #if !RU_FUNCTION_REG_ACCESS
 #define RU_FIELD_WRITE(i, b, r, f, fv)         \
     do                                         \
     {                                          \
-        uint32_t rv;                           \
+        uint64_t rv;                           \
         RU_REG_READ_IN_PLACE(i, b, r, rv);     \
         rv = RU_FIELD_SET(i, b, r, f, rv, fv); \
         RU_REG_WRITE(i, b, r, v);              \
@@ -641,18 +729,14 @@ void ru_field_write(
  *
  * \return Bit [0] justified field value
  */
-uint32_t ru_field_read(
+uint64_t ru_field_read(
     ru_block_inst blk_inst,
     const ru_block_rec *blk,
     const ru_reg_rec *reg,
     const ru_field_rec *fld);
 
 #if !RU_FUNCTION_REG_ACCESS
-
-#if !RU_READ32_IN_PLACE /* RU_FIELD_READ not available when this is set */
 #define RU_FIELD_READ(i, b, r, f) RU_FIELD_GET(i, b, r, f, RU_REG_READ(i, b, r))
-#endif
-
 #else
 #define RU_FIELD_READ(i, b, r, f) ru_field_read(i, &RU_BLK(b), &RU_REG(b, r), &RU_FLD(b, r, f))
 #endif
@@ -663,8 +747,11 @@ void ru_init(void);
 #if RU_SIMULATION
 
 /* The following functions are dummy register access for simulation environments */
-void ru_sim_driver_write(volatile intptr_t addr, uint32_t val);
-uint32_t ru_sim_driver_read(volatile intptr_t addr);
+void ru_sim_driver_write32(volatile intptr_t addr, uint32_t val);
+uint32_t ru_sim_driver_read32(volatile intptr_t addr);
+void ru_sim_driver_write64(volatile intptr_t addr, uint64_t val);
+uint64_t ru_sim_driver_read64(volatile intptr_t addr);
+void ru_sim_set_access_functions(WRITE32_p wr32p, READ32_p rd32p, WRITE64_p wr64p, READ64_p rd64p);
 
 /** Open a UDP socket to an external server to perform register reads/writes.
  * \return zero on success, nonzero on failure

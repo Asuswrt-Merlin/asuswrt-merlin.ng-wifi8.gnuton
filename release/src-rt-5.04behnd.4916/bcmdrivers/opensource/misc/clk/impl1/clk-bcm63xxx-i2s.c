@@ -32,6 +32,7 @@ written consent.
 #include <linux/mfd/syscon.h>
 #include <linux/slab.h>
 #include <linux/regmap.h>
+#include "shared_utils.h"
 
 #define I2S_TX_CFG                      ( 0x0000 ) /* 0x00 -- 0x2080 cfg */
 #define I2S_TX_MCLK_RATIO_SHIFT         20
@@ -168,6 +169,7 @@ static void __init bcm_i2s_clk_init(struct device_node *node)
    const char *parent_name;
    struct clk_i2s_data *data;
    struct clk *clk;
+    char *mclk_name = "clk-mclk-syscon";
 
    data = kzalloc(sizeof(*data), GFP_KERNEL);
    if (!data) {
@@ -175,8 +177,15 @@ static void __init bcm_i2s_clk_init(struct device_node *node)
       return;
    }
 
+#if defined(CONFIG_BCM968375)
+    if (UtilGetChipRev() == 0xB0)
+    {
+        mclk_name = "clk-mclk-syscon_b";
+    }
+#endif
+
    data->regmap_i2scfg = 
-                      syscon_regmap_lookup_by_phandle(node, "clk-mclk-syscon");
+                      syscon_regmap_lookup_by_phandle(node, mclk_name);
    if (IS_ERR(data->regmap_i2scfg)) {
       goto out ;
    }

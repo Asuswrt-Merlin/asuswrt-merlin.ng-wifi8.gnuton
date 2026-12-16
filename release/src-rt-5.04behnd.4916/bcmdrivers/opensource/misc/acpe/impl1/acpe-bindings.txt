@@ -1,0 +1,16 @@
+Broadcom ACPE Controller
+
+The ACPE (ARM Cache Prefetch Engine) controller is a hardware block
+in Broadcom Wifi8 SoCs.
+
+Required properties:
+- compatible: Must be "brcm,acpe"
+- reg: Base address and size of the ACPE register set
+
+Example:
+
+acpe: acpe@81210000 {
+    compatible = "brcm,acpe";
+    reg = <0x0 0x81210000 0x0 0x4000 0x0>;
+    status = "okay";
+};

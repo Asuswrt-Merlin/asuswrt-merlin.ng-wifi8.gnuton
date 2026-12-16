@@ -1113,7 +1113,9 @@ sub kconfigSimplifyExpr {
         return $expr;
     }
 
-    die "WARNING -- could not resolve <$expr>!!\n";
+    #KConfig might have unbalanced branches/>< 
+    #Only print the message but don't error out 
+    print( "WARNING -- could not resolve <$expr>!!\n");
     return $expr;
 
 }

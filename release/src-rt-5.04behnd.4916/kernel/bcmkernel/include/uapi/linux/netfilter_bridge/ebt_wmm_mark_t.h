@@ -1,14 +1,13 @@
 #ifndef __LINUX_BRIDGE_EBT_MARK_T_H
 #define __LINUX_BRIDGE_EBT_MARK_T_H
 
+#include <linux/bcm_skb_defines.h>
+
 #define WMM_MARK_DSCP		1
 #define WMM_MARK_8021D		2
 
 #define WMM_MARK_DSCP_STR	"dscp"
 #define WMM_MARK_8021D_STR	"vlan"
-
-#define PRIO_LOC_NFMARK		0
-#define PRIO_LOC_NFMASK		7	
 
 #define WMM_DSCP_MASK_SHIFT	5
 #define WMM_MARK_VALUE_NONE	-1

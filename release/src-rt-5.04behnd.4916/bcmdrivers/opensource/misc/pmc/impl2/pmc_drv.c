@@ -93,7 +93,7 @@ EXPORT_SYMBOL(pmc_convert_pvtmon);
 
 int GetRCalSetting_1UM_VERT(int *rcal)
 {
-	return 0;
+	return bcm68xx_get_rescal((uint32_t *)rcal, NULL);
 }
 EXPORT_SYMBOL(GetRCalSetting_1UM_VERT);
 

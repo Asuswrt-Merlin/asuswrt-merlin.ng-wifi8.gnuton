@@ -37,6 +37,25 @@
 #define MIN(a, b) ((a) >= (b) ? (b) : (a))
 #endif
 
+#if !defined(RU_REG_READ_IN_PLACE)
+    #define RU_REG_READ_IN_PLACE RU_REG_READ
+#endif
+
+#if defined(BCM_PON_XRDP) || defined(BCM4918)
+#define PSRAM_MEMORY_DATA_STRUCT psram_mem_memory_data
+#if (CHIP_VER < RDP_GEN_62)
+#define PSRAM_MEMORY_DATA_GET(_bn, _mem_data_p) ag_drv_psram_mem_memory_data_get(_bn, _mem_data_p)
+#define PSRAM_MEMORY_DATA_SET(_bn, _mem_data_p) ag_drv_psram_mem_memory_data_set(_bn, _mem_data_p)
+#else
+#define PSRAM_MEMORY_DATA_GET(_bn, _mem_data_p) ag_drv_psram_mem_memory_data_get(1, _bn, _mem_data_p)
+#define PSRAM_MEMORY_DATA_SET(_bn, _mem_data_p) ag_drv_psram_mem_memory_data_set(1, _bn, _mem_data_p)
+#endif
+#else
+#define PSRAM_MEMORY_DATA_STRUCT psram_memory_data
+#define PSRAM_MEMORY_DATA_GET(_bn, _mem_data_p) ag_drv_psram_memory_data_get(_bn, _mem_data_p)
+#define PSRAM_MEMORY_DATA_SET(_bn, _mem_data_p) ag_drv_psram_memory_data_set(_bn, _mem_data_p)
+#endif
+
 static inline uint16_t drv_sbpm_get_abs_val(uint16_t val1, uint16_t val2)
 {
     return (val1 < val2) ? (val2-val1) : (val1-val2);
@@ -99,9 +118,9 @@ bdmf_error_t drv_sbpm_thr_ug0_get(sbpm_thr_ug *thr_ug)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_TRSH, reg_regs_sbpm_ug0_trsh);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_TRSH, reg_regs_sbpm_ug0_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
 
     thr_ug->bn_hyst = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAH, reg_regs_sbpm_ug0_trsh);
     thr_ug->bn_thr = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAT, reg_regs_sbpm_ug0_trsh);
@@ -182,18 +201,18 @@ bdmf_error_t drv_sbpm_runner_sp_set(uint16_t sp_id, uint8_t ug_id)
     if (sp_id < 32)
     {
         /* making sure the same SP is not used in BBH */
-        RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_LOW, sp_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_LOW, sp_mask);
         sp_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_LOW, SBPM_SP_BBH_LOW, sp_mask);
         if (sp_mask & (0x1 << sp_id))
             return BDMF_ERR_PARM;
 
-        RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_LOW, sp_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_LOW, sp_mask);
         sp_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_LOW, SBPM_SP_RNR_LOW, sp_mask);
         sp_new_mask = sp_mask | (0x1 << sp_id);
         sp_mask = RU_FIELD_SET(0, SBPM, REGS_SBPM_SP_RNR_LOW, SBPM_SP_RNR_LOW, sp_mask, sp_new_mask);
         RU_REG_WRITE(0, SBPM, REGS_SBPM_SP_RNR_LOW, sp_mask);
 
-        RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_LOW, ug_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_LOW, ug_mask);
         ug_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_LOW, SBPM_UG_MAP_LOW, ug_mask);
         if (ug_id == 1)
             ug_new_mask = ug_mask | (0x1 << sp_id);
@@ -207,18 +226,18 @@ bdmf_error_t drv_sbpm_runner_sp_set(uint16_t sp_id, uint8_t ug_id)
         sp_id -= 32;
 
         /* making sure the same SP is not used in BBH */
-        RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_HIGH, sp_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_HIGH, sp_mask);
         sp_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_HIGH, SBPM_SP_BBH_HIGH, sp_mask);
         if (sp_mask & (0x1 << sp_id))
             return BDMF_ERR_PARM;
 
-        RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_HIGH, sp_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_HIGH, sp_mask);
         sp_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_HIGH, SBPM_SP_RNR_HIGH, sp_mask);
         sp_new_mask = sp_mask | (0x1 << sp_id);
         sp_mask = RU_FIELD_SET(0, SBPM, REGS_SBPM_SP_RNR_HIGH, SBPM_SP_RNR_HIGH, sp_mask, sp_new_mask);
         RU_REG_WRITE(0, SBPM, REGS_SBPM_SP_RNR_HIGH, sp_mask);
 
-        RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_HIGH, ug_mask);
+        RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_HIGH, ug_mask);
         ug_mask = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_HIGH, SBPM_UG_MAP_HIGH, ug_mask);
         if (ug_id == 1)
             ug_new_mask = ug_mask | (0x1 << sp_id);
@@ -268,21 +287,11 @@ bdmf_error_t drv_sbpm_free_list(uint16_t head_bn)
 
 static bdmf_error_t drv_sbpm_copy_buf_to_bn(uint16_t bn, uint32_t headroom, uint8_t *data, uint32_t size)
 {
-#ifdef BCM_PON_XRDP
-    psram_mem_memory_data _data = {};
+    PSRAM_MEMORY_DATA_STRUCT _data = {};
 
     memcpy((uint8_t *)(&_data) + headroom, data, MIN(size, SBPM_BUF_SIZE - headroom));
-#if (CHIP_VER < RDP_GEN_62) 
-    return ag_drv_psram_mem_memory_data_set(bn, &_data);
-#else    
-    return ag_drv_psram_mem_memory_data_set(1, bn, &_data);
-#endif
-#else
-    psram_memory_data _data = {};
 
-    memcpy((uint8_t *)(&_data) + headroom, data, MIN(size, SBPM_BUF_SIZE - headroom));
-    return ag_drv_psram_memory_data_set(bn, &_data);
-#endif
+    return PSRAM_MEMORY_DATA_SET(bn, &_data);
 }
 
 static bdmf_error_t drv_sbpm_alloc_single(uint32_t size, uint32_t headroom, uint8_t *data, uint16_t *bn)
@@ -453,9 +462,9 @@ bdmf_error_t drv_sbpm_thr_ug1_get(sbpm_thr_ug *thr_ug)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_TRSH, reg_regs_sbpm_ug0_trsh);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_TRSH, reg_regs_sbpm_ug0_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
 
     thr_ug->bn_hyst = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAH, reg_regs_sbpm_ug0_trsh);
     thr_ug->bn_thr = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAT, reg_regs_sbpm_ug0_trsh);
@@ -499,11 +508,8 @@ uint16_t drv_sbpm_get_next_bn(int16_t bn)
 }
 
 /* this funnction copy sibgle sbpm to buffer */
-#ifdef BCM_PON_XRDP
-void drv_sbpm_copy_single(psram_mem_memory_data *memory_data, int first, uint8_t *dest_buffer, uint32_t *dest_index)
-#else
-void drv_sbpm_copy_single(psram_memory_data *memory_data, int first, uint8_t *dest_buffer, uint32_t *dest_index)
-#endif
+void drv_sbpm_copy_single(PSRAM_MEMORY_DATA_STRUCT *memory_data, int first,
+                          uint8_t *dest_buffer, uint32_t *dest_index)
 {
 	int i = 0;
 	uint32_t swapped;
@@ -545,21 +551,9 @@ bdmf_error_t drv_sbpm_copy_list(uint16_t bn, uint8_t *dest_buffer)
     uint16_t next_bn;
     int i;
     uint32_t dest_index = 0;
-#ifdef BCM_PON_XRDP
-    psram_mem_memory_data memory_data;
-#else
-    psram_memory_data memory_data;
-#endif
+    PSRAM_MEMORY_DATA_STRUCT memory_data;
 
-#ifdef BCM_PON_XRDP
-#if (CHIP_VER < RDP_GEN_62)
-    ag_drv_psram_mem_memory_data_get(bn, &memory_data);
-#else    
-    ag_drv_psram_mem_memory_data_get(1, bn, &memory_data);
-#endif
-#else
-    ag_drv_psram_memory_data_get(bn, &memory_data);
-#endif
+    PSRAM_MEMORY_DATA_GET(bn, &memory_data);
     drv_sbpm_copy_single(&memory_data, 1, &dest_buffer[0], &dest_index);
 
     for (i = 0; i < SBPM_MAX_NUM_OF_BNS; i++)
@@ -570,15 +564,7 @@ bdmf_error_t drv_sbpm_copy_list(uint16_t bn, uint8_t *dest_buffer)
             break;
         }
         bn = next_bn;
-#ifdef BCM_PON_XRDP
-#if (CHIP_VER < RDP_GEN_62)
-        ag_drv_psram_mem_memory_data_get(bn, &memory_data);
-#else    
-        ag_drv_psram_mem_memory_data_get(1, bn, &memory_data);
-#endif
-#else
-        ag_drv_psram_memory_data_get(bn, &memory_data);
-#endif
+        PSRAM_MEMORY_DATA_GET(bn, &memory_data);
         drv_sbpm_copy_single(&memory_data, 0, &dest_buffer[0], &dest_index);
     }
     if (i == SBPM_MAX_NUM_OF_BNS)
@@ -593,19 +579,9 @@ bdmf_error_t drv_sbpm_dump_list(uint16_t bn)
 {
     uint16_t next_bn;
     int i;
-#ifdef BCM_PON_XRDP
-    psram_mem_memory_data memory_data;
+    PSRAM_MEMORY_DATA_STRUCT memory_data;
 
-#if (CHIP_VER < RDP_GEN_62)
-    ag_drv_psram_mem_memory_data_get(bn, &memory_data);
-#else    
-    ag_drv_psram_mem_memory_data_get(1, bn, &memory_data);
-#endif
-#else
-    psram_memory_data memory_data;
-
-    ag_drv_psram_memory_data_get(bn, &memory_data);
-#endif
+    PSRAM_MEMORY_DATA_GET(bn, &memory_data);
 
     bdmf_trace("\n List: [ %d ", bn);
     for (i = 0; i < SBPM_MAX_NUM_OF_BNS; i++)
@@ -618,16 +594,7 @@ bdmf_error_t drv_sbpm_dump_list(uint16_t bn)
         }
         bdmf_trace("%d ", next_bn);
         bn = next_bn;
-#ifdef BCM_PON_XRDP
-#if (CHIP_VER < RDP_GEN_62)
-        ag_drv_psram_mem_memory_data_get(bn, &memory_data);
-#else    
-        ag_drv_psram_mem_memory_data_get(1, bn, &memory_data);
-#endif
-#else
-        ag_drv_psram_memory_data_get(bn, &memory_data);
-#endif
-
+        PSRAM_MEMORY_DATA_GET(bn, &memory_data);
     }
     if (i == SBPM_MAX_NUM_OF_BNS)
     {
@@ -691,8 +658,8 @@ static bdmf_error_t drv_sbpm_excl_mask_get(uint32_t *sbpm_excl_mask_high, uint32
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, _sbpm_excl_mask_high);
-    RU_REG_READ(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, _sbpm_excl_mask_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, _sbpm_excl_mask_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, _sbpm_excl_mask_low);
 
     *sbpm_excl_mask_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, SBPM_EXCL_MASK_HIGH, _sbpm_excl_mask_high);
     *sbpm_excl_mask_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, SBPM_EXCL_MASK_LOW, _sbpm_excl_mask_low);
@@ -714,8 +681,8 @@ static bdmf_error_t drv_sbpm_sp_rnr_get(uint32_t *sbpm_sp_rnr_high, uint32_t *sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_HIGH, _sbpm_sp_rnr_high);
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_LOW, _sbpm_sp_rnr_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_HIGH, _sbpm_sp_rnr_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_LOW, _sbpm_sp_rnr_low);
 
     *sbpm_sp_rnr_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_HIGH, SBPM_SP_RNR_HIGH, _sbpm_sp_rnr_high);
     *sbpm_sp_rnr_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_LOW, SBPM_SP_RNR_LOW, _sbpm_sp_rnr_low);
@@ -736,8 +703,8 @@ static bdmf_error_t drv_sbpm_sp_bbh_get(uint32_t *sbpm_sp_bbh_high, uint32_t *sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_HIGH, _sbpm_sp_bbh_high);
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_LOW, _sbpm_sp_bbh_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_HIGH, _sbpm_sp_bbh_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_LOW, _sbpm_sp_bbh_low);
 
     *sbpm_sp_bbh_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_HIGH, SBPM_SP_BBH_HIGH, _sbpm_sp_bbh_high);
     *sbpm_sp_bbh_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_LOW, SBPM_SP_BBH_LOW, _sbpm_sp_bbh_low);
@@ -758,8 +725,8 @@ static bdmf_error_t drv_sbpm_ug_map_get(uint32_t *sbpm_ug_map_high, uint32_t *sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);
 
     *sbpm_ug_map_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_HIGH, SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
     *sbpm_ug_map_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_LOW, SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);

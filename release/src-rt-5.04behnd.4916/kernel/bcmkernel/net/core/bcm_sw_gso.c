@@ -128,9 +128,9 @@ static inline void bcm_add_tcphdr(FkBuff_t *fkb, struct gso_hdrs *hdrs)
 static void bcm_sw_gso_recycle_func(void *pNBuff, unsigned long context, uint32_t flags)
 {
 #if IS_ENABLED(CONFIG_BCM_BPM)
-	gbpm_free_buf(PFKBUFF_TO_PDATA(PNBUFF_2_PBUF(pNBuff), BCM_PKT_HEADROOM));
+	gbpm_free_buf(BCM_PFKBUFF_TO_PDATA(PNBUFF_2_PBUF(pNBuff)));
 #else
-	kmem_cache_free(pktBufferCache, PNBUFF_2_PBUF(pNBuff));
+	kmem_cache_free(pktBufferCache, BCM_PFKBUFF_TO_PSTART(PNBUFF_2_PBUF(pNBuff)));
 #endif
 }
 
@@ -138,8 +138,9 @@ static inline int bcm_sw_gso_free_pool(void **buffer_pool,unsigned int cur_pkt,u
 {
 	if(cur_pkt < npkts){
 		int i;
-		for(i=cur_pkt; i < npkts; i++)
-		    bcm_sw_gso_recycle_func(PDATA_TO_PFKBUFF(buffer_pool[i], BCM_PKT_HEADROOM), 0, 0 );
+		for(i=cur_pkt; i < npkts; i++) {
+		    bcm_sw_gso_recycle_func(BCM_PDATA_TO_PFKBUFF(buffer_pool[i]), 0, 0 );
+        }
 	}
 	return 0;
 }
@@ -160,7 +161,7 @@ static inline int bcm_sw_alloc_pkt_buffers(int npkts, void **buffer_pool)
 		buf = kmem_cache_alloc(pktBufferCache, GFP_ATOMIC);
 		if(buf == NULL)
 			break;
-		buffer_pool[i] = (void *)PFKBUFF_TO_PDATA((void *)(buf), BCM_PKT_HEADROOM);
+		buffer_pool[i] = (void *)BCM_PSTART_TO_PDATA(buf);
 	}
 
 	/* check if we allocated all the buffers requested */
@@ -168,7 +169,7 @@ static inline int bcm_sw_alloc_pkt_buffers(int npkts, void **buffer_pool)
 		printk("%s %s: Not enough memory for packet buffer allocation\n", __FILE__, __FUNCTION__);
 		npkts =i;
 		for(i=0; i<npkts; i++)
-			kmem_cache_free(pktBufferCache, PDATA_TO_PFKBUFF(buffer_pool[i], BCM_PKT_HEADROOM));
+			kmem_cache_free(pktBufferCache, BCM_PDATA_TO_PSTART(buffer_pool[i]));
 
 		return -1;
 	}
@@ -235,7 +236,8 @@ static inline int bcm_sw_gso_tcp_segment(struct sk_buff *skb, struct gso_hdrs *h
 		fkb = fkb_init(pbuf, BCM_PKT_HEADROOM, pbuf + hdrs->totlen, 0);
 		fkb->recycle_hook = bcm_sw_gso_recycle_func;
 		fkb->recycle_context = 0;
-		fkb->queue = skb->queue; //queue overlap with mark ,so imply fkb->mark = skb->mark
+		fkb->queue = skb->queue; //queue overlap with mark, so imply fkb->mark = skb->mark
+		fkb->bcmmark = skb->bcmmark;
 		fkb->priority = skb->priority;
 
 		payloadlen = min(mss, bytesleft);
@@ -296,7 +298,8 @@ static inline int bcm_sw_gso_tcp_segment(struct sk_buff *skb, struct gso_hdrs *h
 		int i;
 		/* xmit packet */
 		for(i=0; i < cur_pkt; i++)
-			hdrs->xmit_fn(FKBUFF_2_PNBUFF(PDATA_TO_PFKBUFF(buffer_pool[i], BCM_PKT_HEADROOM)), hdrs->txdev);
+			hdrs->xmit_fn(FKBUFF_2_PNBUFF(BCM_PDATA_TO_PFKBUFF(buffer_pool[i])),
+                            hdrs->txdev);
 	}
 
 	if(cur_pkt < npkts){
@@ -405,14 +408,16 @@ static int bcm_sw_gso_ip_fragment(struct sk_buff *skb, struct gso_hdrs *hdrs)
 		fkb = fkb_init(pbuf, BCM_PKT_HEADROOM, pbuf + hdrs->totlen, 0);
 		fkb->recycle_hook = bcm_sw_gso_recycle_func;
 		fkb->recycle_context = 0;
-		fkb->mark = skb->mark;
+		//in aarch64 queue is 64bit data pointer, queue overlap with mark. imply fkb->mark = skb->mark.
+		fkb->queue = skb->queue;
+		fkb->bcmmark = skb->bcmmark;
 		fkb->priority = skb->priority;
 
 		payloadlen = min(mss, bytesleft);
 
 		/* copy data from original skb to new packet */
 
-		/* copy tcp payload */
+		/* copy payload */
 		skb_copy_bits(skb, offset, fkb->data, payloadlen);
 		fkb->len += payloadlen;
 
@@ -455,7 +460,8 @@ static int bcm_sw_gso_ip_fragment(struct sk_buff *skb, struct gso_hdrs *hdrs)
 		int i;
 		/* xmit packet */
 		for(i=0; i < cur_pkt; i++)
-			hdrs->xmit_fn(FKBUFF_2_PNBUFF(PDATA_TO_PFKBUFF(buffer_pool[i], BCM_PKT_HEADROOM)), hdrs->txdev);
+			hdrs->xmit_fn(FKBUFF_2_PNBUFF(BCM_PDATA_TO_PFKBUFF(buffer_pool[i])),
+                            hdrs->txdev);
 	}
 
 	if(cur_pkt < npkts){

@@ -32,6 +32,7 @@
 #include <linux/mfd/syscon.h>
 #include <linux/slab.h>
 #include <linux/regmap.h>
+#include "shared_utils.h"
 
 #define I2S_TX_CFG			( 0x0000 ) /* 0x00 -- 0x2080 cfg */
 #define I2S_TX_MCLK_RATIO_SHIFT		20
@@ -52,19 +53,13 @@
 #define I2S_RX_MCLK_COFF		2
 #define I2S_RX_MCLK_RATIO		1
 
-#define I2S_RX_CLKDENOM_CFG		( 0x0078 ) /* 0x78 -- 0x20F8  */
-#define I2S_RX_CLKNUMER_CFG		( 0x007C ) /* 0x7C -- 0x20FC  */
+#define I2S_RX_CLKNUMER_CFG		( 0x0078 ) /* 0x78 -- 0x20F8  */
+#define I2S_RX_CLKDENOM_CFG		( 0x007C ) /* 0x7C -- 0x20FC  */
 
-#define TOTAL_CH			8
-#define SAMPLE_DEPTH			32
-#define CLK_DENOM			0x0000FFFF
+#define CLK_NUMERATOR  (0xFFFF + 1)
 
 #define CLK_DENOM_MASK			0xFFFFFFFF
 #define CLK_NOMIN_MASK			0xFFFFFFFF
-
-#define CLK_DIVIDE(x,y) div_u64(div_u64((uint64_t)x*CLK_DENOM,\
-		TOTAL_CH*SAMPLE_DEPTH*I2S_RX_MCLK_RATIO*I2S_RX_MCLK_COFF),\
-		y)
 
 struct clk_i2s_data {
 	struct regmap *regmap_i2scfg;
@@ -85,27 +80,18 @@ struct clk_i2s {
 static int bcm_i2s_clk_set_rate(struct clk_hw *hw, unsigned long rate, 
 				unsigned long parent_rate)
 {
+	unsigned int denominator;
 	struct clk_i2s *i2s = to_clk_i2s(hw);
 	struct clk_i2s_data *pdata = i2s->i2s_data;
-
-	if (rate < 8000 || rate > 384000) {
-		pr_err("%s: unsupported sample rate\n", __func__);
-		return EINVAL;
-	}
-
-	regmap_update_bits(pdata->regmap_i2scfg, I2S_RX_CFG,
-			   I2S_TX_SCLKS_PER_1FS_DIV32_MASK,
-			   I2S_TX_256BITS_PERFRAME );
-	regmap_update_bits(pdata->regmap_i2scfg,I2S_RX_CFG,
-			   I2S_RX_MCLK_RATIO_MASK,
-			   I2S_RX_MCLK_RATIO << I2S_RX_MCLK_RATIO_SHIFT);
-	regmap_update_bits(pdata->regmap_i2scfg, I2S_RX_CLKDENOM_CFG,
-			   CLK_DENOM_MASK,
-			   CLK_DENOM);
-
-	regmap_update_bits(pdata->regmap_i2scfg, I2S_RX_CLKNUMER_CFG, 
-			   CLK_NOMIN_MASK,
-			   CLK_DIVIDE(parent_rate,rate));
+  
+	denominator = div_u64((uint64_t)parent_rate * CLK_NUMERATOR,rate);
+  
+	regmap_update_bits(pdata->regmap_i2scfg, I2S_RX_CLKNUMER_CFG,
+  			   CLK_NOMIN_MASK,
+  			   CLK_NUMERATOR);
+  	regmap_update_bits(pdata->regmap_i2scfg, I2S_RX_CLKDENOM_CFG,
+  			   CLK_DENOM_MASK,
+  			   denominator);
 
 	return 0;
 }
@@ -116,18 +102,13 @@ static unsigned long bcm_i2s_clk_recalc_rate(struct clk_hw *hw,
 {
 	struct clk_i2s *i2s = to_clk_i2s(hw);
 	struct clk_i2s_data *pdata = i2s->i2s_data;
-	unsigned int numerator, mclk_rate;
-	
-	regmap_read(pdata->regmap_i2scfg,I2S_RX_CLKNUMER_CFG, &numerator);
+	unsigned int numerator, denominator, rate;
 
-	regmap_read(pdata->regmap_i2scfg,I2S_RX_CFG, &mclk_rate);
-	mclk_rate = ( mclk_rate & I2S_TX_MCLK_RATIO_MASK ) >>
-		    I2S_TX_MCLK_RATIO_SHIFT;
+  	regmap_read(pdata->regmap_i2scfg,I2S_RX_CLKNUMER_CFG, &numerator);
+  	regmap_read(pdata->regmap_i2scfg,I2S_RX_CLKDENOM_CFG, &denominator);
+  	rate = div_u64((uint64_t)parent_rate * CLK_NUMERATOR, denominator);
 
-	/* ( parent_rate * CLK_DENOM )/( 8*32*2*mclk_rate )/numerator */
-	return div_u64(div_u64((uint64_t)parent_rate*CLK_DENOM,
-		(TOTAL_CH*SAMPLE_DEPTH*I2S_RX_MCLK_COFF*mclk_rate)),
-		numerator);
+  	return rate;
 }
 
 static long bcm_i2s_clk_round_rate(struct clk_hw *hw, unsigned long rate,
@@ -177,6 +158,7 @@ void bcm_i2s_rx_clk_init(struct device_node *node)
 	const char *parent_name;
 	struct clk_i2s_data *data;
 	struct clk *clk;
+    char *mclk_name = "clk-mclk-syscon";
 
 	data = kzalloc(sizeof(*data), GFP_KERNEL);
 	if (!data) {
@@ -184,8 +166,14 @@ void bcm_i2s_rx_clk_init(struct device_node *node)
 		return;
 	}
 
+#if defined(CONFIG_BCM968375)
+    if (UtilGetChipRev() == 0xB0)
+    {
+        mclk_name = "clk-mclk-syscon_b";
+    }
+#endif
 	data->regmap_i2scfg =
-		syscon_regmap_lookup_by_phandle(node, "clk-mclk-syscon");
+		syscon_regmap_lookup_by_phandle(node, mclk_name);
 	if (IS_ERR(data->regmap_i2scfg))
 		goto out ;
 

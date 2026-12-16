@@ -13,6 +13,7 @@
 		#define USB_SIZE            0x0 0x1000
 		#define USB_IRQ             121
 		#include "../../ip/bcm_usb_xhci.dtsi"
+		dma-coherent;
 
 		xhci_port: port@1{
 			reg = <1>;
@@ -25,6 +26,7 @@
 		#define USB_SIZE            0x0 0x100
 		#define USB_IRQ             125
 		#include "../../ip/bcm_usb_ehci.dtsi"
+		dma-coherent;
 
  		ehci0_port: port@1{
 			reg = <1>;
@@ -37,6 +39,7 @@
 		#define USB_SIZE            0x0 0x100
 		#define USB_IRQ             124
 		#include "../../ip/bcm_usb_ohci.dtsi"
+		dma-coherent;
 
  		ohci0_port: port@1{
 			reg = <1>;

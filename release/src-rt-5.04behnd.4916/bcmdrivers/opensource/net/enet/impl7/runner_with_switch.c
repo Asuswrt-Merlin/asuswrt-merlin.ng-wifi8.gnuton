@@ -1,15 +1,15 @@
 /*
    <:copyright-BRCM:2015:DUAL/GPL:standard
-   
-      Copyright (c) 2015 Broadcom 
+
+      Copyright (c) 2015 Broadcom
       All Rights Reserved
-   
+
    Unless you and Broadcom execute a separate written software license
    agreement governing use of this software, this software is licensed
    to you under the terms of the GNU General Public License version 2
    (the "GPL"), available at http://www.broadcom.com/licenses/GPLv2.php,
    with the following added to such license:
-   
+
       As a special exception, the copyright holders of this software give
       you permission to link this software with independent modules, and
       to copy and distribute the resulting executable under terms of your
@@ -18,12 +18,12 @@
       An independent module is a module which is not derived from this
       software.  The special exception does not apply to any modifications
       of the software.
-   
+
    Not withstanding the above, under no circumstances may you combine
    this software in any way with any other Broadcom software provided
    under a license other than the GPL, without Broadcom's express prior
    written consent.
-   
+
    :>
  */
 
@@ -58,6 +58,9 @@ static bcmFun_t *enet_spdsvc_transmit;
 
 static struct task_struct *house_keeping_thread;
 
+
+int port_sf2_mux_get_rx_index(enetx_port_t *sw, enetx_rx_info_t *rx_info, FkBuff_t *fkb, enetx_port_t **out_port);
+
 // =========== DSL runner port ops =============================
 static int _port_sf2_port_init(enetx_port_t *self)
 {
@@ -69,26 +72,19 @@ static int _port_sf2_port_init(enetx_port_t *self)
 
     blog_chnl_unit_port_set(self);
 
-#ifndef XRDP
-    create_ingress_filters = 0;
-#endif
-
     if (!(self->priv = create_rdpa_port(self, handle, NULL, 1, 0, create_ingress_filters)))
     {
         enet_err("Failed to create RDPA port object for %s\n", self->obj_name);
         return -1;
     }
 
-#ifdef XRDP
     port_runner_wan_role_set(self, self->port_info.is_wan ? PORT_NETDEV_ROLE_WAN : PORT_NETDEV_ROLE_LAN);
-#endif
-
     enet_dbg("Initialized %s role %s\n", self->obj_name, (self->n.port_netdev_role==PORT_NETDEV_ROLE_WAN)?"wan":"lan" );
 
     return 0;
 }
 
-static int port_runner_port_init(enetx_port_t *self)
+int port_runner_port_init(enetx_port_t *self)
 {
     // if port is WAN_ONLY port, but role is not set yet, don't register polling timer yet
     if (self->p.port_cap == PORT_CAP_WAN_ONLY && self->n.port_netdev_role != PORT_NETDEV_ROLE_WAN)
@@ -128,10 +124,6 @@ static int dispatch_pkt_gbe_wan(dispatch_info_t *dispatch_info)
 #endif
         extra_info.tc_id = dispatch_info->drop_eligible;
 
-#if !defined(CONFIG_BCM963158) /* XXX: Is this code in use for 63146/4912? */
-        rc = rdpa_cpu_tx_port_enet_or_dsl_wan((bdmf_sysb)dispatch_info->pNBuff, dispatch_info->egress_queue,
-                                              (rdpa_flow)GBE_WAN_FLOW_ID, dispatch_info->port->priv, extra_info);
-#else
         {
         rdpa_cpu_tx_info_t info = {};
 
@@ -143,13 +135,13 @@ static int dispatch_pkt_gbe_wan(dispatch_info_t *dispatch_info)
         info.bits.no_lock = dispatch_info->no_lock;
 
 #if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
-        // on BCM63158 (or XRDP), spdsvc info is part of rdpa_cpu_tx_info_t
+        // on BCM63158 and others, spdsvc info is part of rdpa_cpu_tx_info_t
         info.bits.is_spdsvc_setup_packet = rc;
         info.spdt_so_mark = spdsvc_transmit.so_mark;
 #endif
         rc = rdpa_cpu_send_sysb((bdmf_sysb)dispatch_info->pNBuff, &info);
         }
-#endif
+
         if (rc != 0)
         {
             /* skb is already released by rdpa_cpu_tx_port_enet_or_dsl_wan() */
@@ -164,7 +156,7 @@ static int dispatch_pkt_gbe_wan(dispatch_info_t *dispatch_info)
 // =========== DSL runner switch ops ===========================
 
 #if defined(RUNNER_PFC_RX) || defined(RUNNER_PFC_TX)
-/* 
+/*
     We don't have Runner timer implemented for PFC yet at this moment
     add this routine as simple timer to reset PFC timer every second
     if there is no new PFC frame received, to prevent a forever dead lock.
@@ -175,7 +167,7 @@ static int runner_port_pfc_timer_reset(enetx_port_t *port, void *ctx)
     int i, tx_enable = 0;
     int tx_timer[8];
 
-    if (port->port_type != PORT_TYPE_RUNNER_PORT || !port->p.phy) 
+    if (port->port_type != PORT_TYPE_RUNNER_PORT || !port->p.phy)
         return 0;
 
     if (!PORT_ROLE_IS_WAN(port) || !port_pfc_capable(port))
@@ -366,26 +358,23 @@ int port_sf2_mux_get_rx_index(enetx_port_t *sw, enetx_rx_info_t *rx_info, FkBuff
 #endif
             ((BcmEnet_hdr2*)(fkb->data))->brcm_type = htons(BRCM_TYPE2);
     }
-    
+
     return rc;
 }
 
 static int port_runner_role_set(enetx_port_t *port, port_netdev_role_t role)
 {
-#if defined(CONFIG_BCM_XRDP)
     int rc;
 
     rc = port_runner_wan_role_set(port, role);
     if (rc)
-
          return rc;
-#endif
 
     return port_set_wan_role_link(port, role);
 }
 
 static void port_extlh_runner_open(enetx_port_t *self)
-{ 
+{
     extlh_mac2mac_port_handle(self);
     port_generic_open(self);
 }
@@ -404,7 +393,6 @@ sw_ops_t port_runner_sw =
 port_ops_t port_runner_port =
 {
     .init = port_runner_port_init,
-    .post_init = port_runner_port_post_init,
     .uninit = port_runner_port_uninit,
     .dispatch_pkt = dispatch_pkt_gbe_wan,
     .stats_get = port_runner_port_stats_get,
@@ -512,7 +500,7 @@ static int dispatch_pkt_sf2_lan_imp(dispatch_info_t *dispatch_info)
 
     port_traverse_ports(root_sw, tr_first_sf2_port, PORT_CLASS_PORT, &tx_port);
 
-    if (!tx_port) 
+    if (!tx_port)
     {
         printk("No LAN ports -- drop IMP port (%d) packet\n", dispatch_info->port->port_info.port);
         nbuff_free(dispatch_info->pNBuff);
@@ -581,7 +569,6 @@ sw_ops_t port_sf2_sw =
 port_ops_t port_sf2_port =
 {
     .init = _port_sf2_port_init,
-    .post_init = port_runner_port_post_init,
     .dispatch_pkt = dispatch_pkt_sf2_lan,
     .tx_pkt_mod = port_sf2_tx_pkt_mod,  /* insert brcm tag for port on external switch */
     .rx_pkt_mod = port_sf2_rx_pkt_mod,  /* remove brcm tag for port on external switch */
@@ -603,10 +590,10 @@ port_ops_t port_sf2_port =
     .stp_set = port_sw_port_stp_set,
     .fast_age = port_sw_port_fast_age,
 #if defined(CONFIG_NET_SWITCHDEV) && (LINUX_VERSION_CODE < KERNEL_VERSION(5,1,0))
-    .switchdev_ops = 
+    .switchdev_ops =
     {
         .switchdev_port_attr_get = sf2_switchdev_port_attr_get,
-        .switchdev_port_attr_set = sf2_switchdev_port_attr_set, 
+        .switchdev_port_attr_set = sf2_switchdev_port_attr_set,
     }
 #endif
     .mib_dump_us = port_sf2_mib_dump_us, // add by Andrew
@@ -652,7 +639,7 @@ static int tr_reassign_undef_ports(enetx_port_t *self, void *_ctx)
     if (self->p.mac && self->port_info.port == IMP_PORT_ID)
     {
         self->p.ops = &port_sf2_port_imp;
-        strncpy(&self->name[0], "bcmswlpbk%d", IFNAMSIZ);
+        strncpy(&self->n.label[0], "bcmswlpbk%d", IFNAMSIZ);
         blog_chnl_unit_port_set(self);
         rtnl_lock();
         enet_create_netdevice(self);

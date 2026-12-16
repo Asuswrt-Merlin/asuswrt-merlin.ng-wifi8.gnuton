@@ -44,16 +44,6 @@
  * @{
  */
 
-/** Max number of PHY LLIDs */
-#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96856) || defined(CONFIG_BCM96855)  || \
-    defined(CONFIG_BCM96888) || defined(CONFIG_BCM9613)  || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) 
-#define RDPA_EPON_MAX_PHY_LLID      32
-#else
-#define RDPA_EPON_MAX_PHY_LLID      24
-#endif
-
-#define RDPA_EPON_CONTROL_QUEUE_ID             121
-
 /**
  * - In associate mode, each unicast link has to be associated with a mcast link. 
  * same mcast link can be associated with more than one unicast link. "ulink_map"
@@ -152,6 +142,8 @@ typedef struct
     uint16_t priority_7;
 } rdpa_epon_burst_cap_per_priority_t;
 
+int rdpa_epon_declare_and_register_to_bdmf(void);
+void rdpa_epon_bdmf_unregister(void);
 
 /** @} end of epon Doxygen group */
 

@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_egress_tm_drv);
  * order to create an egress_tm object.
  * \return egress_tm type handle
  */
+bdmf_type_handle rdpa_egress_tm_drv(void);
 bdmf_type_handle rdpa_egress_tm_drv(void)
 {
    if (!f_rdpa_egress_tm_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_egress_tm_get);
  * \param[out] egress_tm_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_egress_tm_get(bdmf_number index_, bdmf_object_handle *egress_tm_obj);
 int rdpa_egress_tm_get(bdmf_number index_, bdmf_object_handle *egress_tm_obj)
 {
    if (!f_rdpa_egress_tm_get)

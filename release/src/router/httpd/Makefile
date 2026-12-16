@@ -136,13 +136,31 @@ endif
 ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
 CFLAGS += -DWIFI7_SDK_20250122
 endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506)
+CFLAGS += -DWIFI7_SDK_20250506
+endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126)
+CFLAGS += -DWIFI8_SDK_20251126
+endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204)
+CFLAGS += -DWIFI8_SDK_20260204
+endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260601)
+CFLAGS += -DWIFI8_SDK_20260601
+endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260804)
+CFLAGS += -DWIFI8_SDK_20260804
+endif
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402)
+CFLAGS += -DWIFI8_SDK_20260402
+endif
 endif
 
 OBJS = httpd.o cgi.o ej.o 
 OBJS += web.o common.o nvram_f.o 
 OBJS += aspbw.o initial_web_hook.o
 OBJS += apps.o
-OBJS += sysinfo.o data_arrays.o web-broadcom-am.o
+OBJS += sysinfo.o data_arrays.o
 
 ifeq ($(CONFIG_REALTEK),y)
 OBJS += web-realtek.o
@@ -267,8 +285,8 @@ LIBS += -L$(TOP)/mssl -lmssl
 endif
 
 ifeq ($(RTCONFIG_OPENVPN),y)
-CFLAGS += -I$(TOP)/libovpn
-LIBS += -L$(TOP)/libovpn -lovpn
+CFLAGS += -I$(TOP)/libvpn
+LIBS += -L$(TOP)/libvpn -lvpn
 ifeq ($(RTCONFIG_OPENSSL11),y)
 LIBS += -L$(TOP)/openssl-1.1 -lssl -lcrypto -ldl
 else

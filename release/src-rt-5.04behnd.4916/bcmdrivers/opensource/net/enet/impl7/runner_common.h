@@ -35,7 +35,6 @@
 #include "port.h"
 #include <rdpa_api.h>
 
-int port_runner_port_post_init(enetx_port_t *self);
 rdpa_port_type port_runner_port_type_mapping(port_type_t port_type);
 int _rdpa_cpu_send_sysb(bdmf_sysb sysb, rdpa_cpu_tx_info_t *info);
 int port_runner_port_uninit(enetx_port_t *self);
@@ -67,3 +66,7 @@ int runner_port_attr_get(struct net_device *dev, struct switchdev_attr *attr);
 int runner_port_attr_set(struct net_device *dev, const struct switchdev_attr *attr, struct switchdev_trans *trans);
 #endif
 int create_rdpa_egress_tm(bdmf_object_handle port_obj);
+
+#if defined(CONFIG_BCM_RUNNER_QOS_MAPPER)
+int link_pbit_tc_to_q_to_rdpa_lan_port(bdmf_object_handle port_obj);
+#endif

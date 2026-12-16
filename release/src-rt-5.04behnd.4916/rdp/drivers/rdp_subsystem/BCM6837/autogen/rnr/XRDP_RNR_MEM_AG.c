@@ -44,7 +44,6 @@ const ru_field_rec RNR_MEM_HIGH_DATA_MEM_FIELD =
     "data memory\n",
 #endif
     { RNR_MEM_HIGH_DATA_MEM_FIELD_MASK },
-    0,
     { RNR_MEM_HIGH_DATA_MEM_FIELD_WIDTH },
     { RNR_MEM_HIGH_DATA_MEM_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec RNR_MEM_HIGH_REG =
     "DATA_MEMORY_ENTRY_HIGH Register",
     "Data memory entry\n",
 #endif
+    32,
     { RNR_MEM_HIGH_REG_OFFSET },
-    RNR_MEM_HIGH_REG_RAM_CNT,
-    8,
+    { RNR_MEM_HIGH_REG_RAM_CNT, 8 },
+    { 0, 0 },
     846,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec RNR_MEM_LOW_DATA_MEM_FIELD =
     "data memory\n",
 #endif
     { RNR_MEM_LOW_DATA_MEM_FIELD_MASK },
-    0,
     { RNR_MEM_LOW_DATA_MEM_FIELD_WIDTH },
     { RNR_MEM_LOW_DATA_MEM_FIELD_SHIFT },
     0,
@@ -121,9 +120,10 @@ const ru_reg_rec RNR_MEM_LOW_REG =
     "DATA_MEMORY_ENTRY_LOW Register",
     "Data memory entry\n",
 #endif
+    32,
     { RNR_MEM_LOW_REG_OFFSET },
-    RNR_MEM_LOW_REG_RAM_CNT,
-    8,
+    { RNR_MEM_LOW_REG_RAM_CNT, 8 },
+    { 0, 0 },
     847,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -154,8 +154,11 @@ static const ru_reg_rec *RNR_MEM_REGS[] =
 const ru_block_rec RNR_MEM_BLOCK =
 {
     "RNR_MEM",
-    RNR_MEM_ADDRS,
-    7,
+#if RU_INCLUDE_SIZE
+    { 0x00004004 },
+#endif
+    { RNR_MEM_ADDRS },
+    { 7 },
     2,
     RNR_MEM_REGS,
 };

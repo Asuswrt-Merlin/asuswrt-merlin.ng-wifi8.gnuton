@@ -39,7 +39,6 @@ written consent.
 #include <linux/types.h>
 #include <linux/interrupt.h>
 #include <linux/ioport.h>
-#include <linux/version.h>
 #include <linux/slab.h>
 #include <linux/init.h>
 #include <linux/delay.h>
@@ -74,7 +73,9 @@ written consent.
 #else
 #include "xtmrt_runner.h"
 #endif
-
+#ifdef XTMRT_TC_INGRESS_CONFIG
+#include "bcm_tc.h"
+#endif
 
 /**** Externs ****/
 
@@ -87,9 +88,28 @@ int bcmxtmrt_in_init_dev = 0;
 
 /**** Prototypes ****/
 
+int xtmrt_priv_info_get(struct net_device *dev, bcm_netdev_priv_info_type_t info_type, bcm_netdev_priv_info_out_t *info_out);
+
+/* Static inline helper function for device address modification */
+static inline void xtmrt_set_dev_addr(struct net_device *dev, const unsigned char *addr, int len)
+{
+#if (LINUX_VERSION_CODE > KERNEL_VERSION(5,16,0))
+    dev_addr_mod(dev, 0, addr, len);
+#else
+    if (len == 1) {
+        dev->dev_addr[0] = addr[0];
+    } else {
+        memcpy(dev->dev_addr, addr, len);
+    }
+#endif
+}
+
 static int bcmxtmrt_open(struct net_device *dev);
 static int bcmxtmrt_close(struct net_device *dev);
 static int bcmxtmrt_ioctl(struct net_device *dev, struct ifreq *Req, int nCmd);
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0))
+static int bcmxtmrt_ioctl_private(struct net_device *dev, struct ifreq *Req, void *ptr, int nCmd);
+#endif
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(5,10,0))
 static void bcmxtmrt_timeout(struct net_device *dev, unsigned int txqueue);
 #else
@@ -105,6 +125,7 @@ static void bcmxtmrt_clrStats(struct net_device *dev);
 static int bcmxtmrt_ethtool_ioctl(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *useraddr);
 
 static int bcmxtmrt_change_mtu(struct net_device *dev, int new_mtu);
+static int bcmxtmrt_setup_tc(struct net_device *dev, enum tc_setup_type type, void *type_data);
 static int bcmxtmrt_set_MacAddress (struct net_device *dev, void *p);
 static int DoGlobReInitReq(PXTMRT_GLOBAL_INIT_PARMS pGip);
 static int DoCreateDeviceReq(PXTMRT_CREATE_NETWORK_DEVICE pCnd);
@@ -140,11 +161,16 @@ static const struct net_device_ops bcmXtmRt_netdevops =
       .ndo_open            = bcmxtmrt_open,
       .ndo_stop            = bcmxtmrt_close,
       .ndo_start_xmit      = (HardStartXmitFuncP)bcmxtmrt_xmit,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0))
+      .ndo_siocdevprivate  = bcmxtmrt_ioctl_private,
+#else
       .ndo_do_ioctl        = bcmxtmrt_ioctl,
+#endif
       .ndo_set_mac_address = bcmxtmrt_set_MacAddress,
       .ndo_tx_timeout      = bcmxtmrt_timeout,
       .ndo_get_stats64     = bcmxtmrt_query,
-      .ndo_change_mtu      = bcmxtmrt_change_mtu
+      .ndo_change_mtu      = bcmxtmrt_change_mtu,
+      .ndo_setup_tc        = bcmxtmrt_setup_tc,
    };
 
 
@@ -223,9 +249,11 @@ static int bcmxtmrt_ioctl(struct net_device *dev, struct ifreq *Req, int nCmd)
 {
    PBCMXTMRT_DEV_CONTEXT pDevCtx = netdev_priv(dev);
    MirrorCfg mirrorCfg;
-	BlogFlushParams_t params = {};
    int *data = (int*)Req->ifr_data;
    int status;
+#if defined(CONFIG_BLOG)
+   BlogFlushParams_t params = {};
+#endif
    int nRet = 0;
 
    switch (nCmd)
@@ -269,6 +297,7 @@ static int bcmxtmrt_ioctl(struct net_device *dev, struct ifreq *Req, int nCmd)
                memset(pDevCtx->szMirrorIntfOut, 0x00, MIRROR_INTF_SIZE);
          }
 
+#if defined(CONFIG_BLOG)
          /* Fill parameters for device + metadata based flush mechanism */
          params.flush_dev = 1 ;
          params.flush_meta = 0 ;
@@ -278,6 +307,7 @@ static int bcmxtmrt_ioctl(struct net_device *dev, struct ifreq *Req, int nCmd)
 
          /* Notify blog to flush based on device + metadata */
          blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
+#endif
       }
       break;
 
@@ -315,6 +345,14 @@ static int bcmxtmrt_ioctl(struct net_device *dev, struct ifreq *Req, int nCmd)
     
 }  /* bcmxtmrt_ioctl() */
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0))
+static int bcmxtmrt_ioctl_private(struct net_device *dev, struct ifreq *Req, void *ptr, int nCmd)
+{
+   Req->ifr_data = ptr;
+   return bcmxtmrt_ioctl(dev, Req, nCmd);
+}
+#endif
+
 /*---------------------------------------------------------------------------
  * int bcmxtmrt_set_MacAddress (struct net_device *dev, void *addr)
  * Description:
@@ -338,8 +376,8 @@ static int bcmxtmrt_set_MacAddress(struct net_device *dev, void *p)
    
    /* Don't do anything if there isn't an actual address change */
    if (memcmp(dev->dev_addr, addr->sa_data, dev->addr_len)) {
-       kerSysReleaseMacAddress(dev->dev_addr);
-       memmove(dev->dev_addr, addr->sa_data, dev->addr_len);
+       kerSysReleaseMacAddress((unsigned char *)dev->dev_addr);
+       xtmrt_set_dev_addr(dev, addr->sa_data, dev->addr_len);
    }
 
    return 0;
@@ -403,6 +441,15 @@ static struct rtnl_link_stats64 *bcmxtmrt_query(struct net_device *dev,
    /* Copy the current driver stats to local copy */
    memcpy(pStats, &pDevCtx->DevStats, sizeof(*pStats));
 
+   /* Ensure for stats update the device is still registered */
+   if (dev->reg_state != NETREG_REGISTERED) {
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(4,19,0))
+      return pStats;
+#else
+      return;
+#endif
+   }
+
    for (i = 0; i < MAX_DEFAULT_MATCH_IDS; i++)
    {
       if (pGi->pDevCtxsByMatchId[i] == pDevCtx)
@@ -418,10 +465,6 @@ static struct rtnl_link_stats64 *bcmxtmrt_query(struct net_device *dev,
 
    if(found)
    {
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148)
-       pDevCtx->DevStats.rx_dropped += rxTotalDropped;
-       pDevCtx->DevStats.tx_dropped += txTotalDropped;
-#endif
        pStats->rx_dropped += rxTotalDropped;
        pStats->tx_dropped += txTotalDropped;
    }
@@ -468,6 +511,29 @@ static int bcmxtmrt_change_mtu(struct net_device *dev, int new_mtu)
 
     dev->mtu = new_mtu;
     return 0;
+}
+
+
+static int bcmxtmrt_setup_tc_block(struct net_device *dev,  void *type_data)
+{
+    int rc = -EOPNOTSUPP;
+
+#if defined(XTMRT_TC_INGRESS_CONFIG)
+    if (((struct flow_block_offload *)type_data)->binder_type == FLOW_BLOCK_BINDER_TYPE_CLSACT_INGRESS)
+        rc = tc_ingress_setup_block(dev, type_data);
+#endif
+
+    return rc;
+}
+
+static int bcmxtmrt_setup_tc(struct net_device *dev, enum tc_setup_type type, void *type_data)
+{
+    switch (type) {
+    case TC_SETUP_BLOCK:
+        return bcmxtmrt_setup_tc_block(dev, type_data);
+    default:
+        return -EOPNOTSUPP;
+    }
 }
 
 
@@ -709,7 +775,7 @@ static int DoGlobReInitReq(PXTMRT_GLOBAL_INIT_PARMS pGip)
 static inline int _xtmrt_netdev_to_rdpa_port_obj(struct net_device *dev, bcm_netdev_priv_info_out_t *info_out)
 {
     int rc = -1;
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
     PBCMXTMRT_GLOBAL_INFO pGi = &g_GlobalInfo;
 
     if (pGi->bdmfWan)
@@ -764,7 +830,7 @@ static int DoCreateDeviceReq(PXTMRT_CREATE_NETWORK_DEVICE pCnd)
    UINT32 blogPhyType;
    UINT32 ulRfc2684_type = RFC2684_NONE;
    UINT32 hwAction;
-
+   unsigned char mac_addr[ETH_ALEN];
    BCM_XTM_DEBUG("DoCreateDeviceReq");
 
    if (pGi->ulDrvState != XTMRT_UNINITIALIZED &&
@@ -816,7 +882,7 @@ static int DoCreateDeviceReq(PXTMRT_CREATE_NETWORK_DEVICE pCnd)
       pDevCtx->ucTxVcid       = INVALID_VCID;
 
       /* Read and display the MAC address. */
-      dev->dev_addr[0] = 0xff;
+      xtmrt_set_dev_addr(dev, "\xff\x00\x00\x00\x00\x00", dev->addr_len);
 
       /* format the mac id */
 
@@ -835,13 +901,17 @@ static int DoCreateDeviceReq(PXTMRT_CREATE_NETWORK_DEVICE pCnd)
       /* set unit number to bit 20-27 */
       macId |= ((unit & 0xff) << 20);
 
-      kerSysGetMacAddress(dev->dev_addr, macId);
+      kerSysGetMacAddress(mac_addr, macId);
 
-      if ((dev->dev_addr[0] & 0x01) == 0x01)
+      if ((mac_addr[0] & 0x01) == 0x01)
       {
          BCM_XTM_ERROR( CARDNAME": Unable to read MAC address from "
              "persistent storage.  Using default address." );
-         memcpy( dev->dev_addr, "\x02\x10\x18\x02\x00\x01", 6 );
+         xtmrt_set_dev_addr(dev, "\x02\x10\x18\x02\x00\x01", 6);
+      }
+      else
+      {
+         xtmrt_set_dev_addr(dev, mac_addr, ETH_ALEN);
       }
 
       BCM_XTM_NOTICE(CARDNAME": MAC address: %2.2x %2.2x %2.2x %2.2x %2.2x %2.2x",
@@ -853,7 +923,10 @@ static int DoCreateDeviceReq(PXTMRT_CREATE_NETWORK_DEVICE pCnd)
       /* Indicate we're supporting extended statistics */
       dev->features |= NETIF_F_EXTSTATS;
 #endif
-        
+#if defined(ENET_TC_CONFIG) || defined (XTMRT_TC_INGRESS_CONFIG) 
+    dev->features |= NETIF_F_HW_TC;
+#endif
+
 #if defined(CONFIG_BLOG)
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(4,19,0))
       dev->clr_stats      = bcmxtmrt_clrStats;
@@ -1253,7 +1326,11 @@ static int DoLinkUp(PBCMXTMRT_DEV_CONTEXT pDevCtx,
          add_timer(&pGi->Timer);
 
          if (pDevCtx->ulOpenState == XTMRT_DEV_OPENED)
+         {
             netif_start_queue(pDevCtx->pDev);
+            bcmxapi_enable_rx_interrupt();
+         }
+
       }
    }
    pDevCtx->ulPortDataMask = pLsc->ulLinkDataMask;
@@ -1303,7 +1380,11 @@ static int DoLinkDownRx(UINT32 ulPortId)
 
 
       /* Stop the timer. */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+      timer_delete_sync(&pGi->Timer);
+#else
       del_timer_sync(&pGi->Timer);
+#endif
    }
 
    return (nRet);
@@ -1628,7 +1709,8 @@ static int DoSendCellReq(PBCMXTMRT_DEV_CONTEXT pDevCtx, PXTMRT_CELL pC)
 
          skb->protocol |= htons(SKB_PROTO_ATM_CELL);
 
-         bcmxtmrt_xmit(SKBUFF_2_PNBUFF(skb), pDevCtx->pDev);
+         if (bcmxtmrt_xmit(SKBUFF_2_PNBUFF(skb), pDevCtx->pDev) < 0 )
+             nRet = -EPERM;  // We're probably not UP anymore, mark an error!
       }
       else
         nRet = -ENOMEM;

@@ -38,14 +38,19 @@
 #include "bcm_bca_leds_dt_bindings.h"
 #include "bcm_bca_leds.h"
 #include "dt_access.h"
+#include "shared_utils.h"
 
 #define MAX_LED_SW_NUM             2
 
-#if defined(CONFIG_BCM96888) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
+#if defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
 #define MAX_LED_PORT_NUM           16
+#elif defined(CONFIG_BCM968375)
+#define MAX_LED_PORT_NUM           7
 #else
 #define MAX_LED_PORT_NUM           12
 #endif
+
+int ephy_leds_init(void *_leds_info);
 
 typedef union {
     struct {
@@ -77,7 +82,8 @@ typedef union {
         uint32_t sel_2500m_encode          :3 ; // [14:12]
         uint32_t sel_10g_encode            :3 ; // [17:15]
         uint32_t sel_5000m_encode          :3 ; // [20:18]
-        uint32_t r1                        :11; // [31:21]
+        uint32_t sel_xrdp_2500m_encode     :3 ; // [23:21]
+        uint32_t r1                        :8 ; // [31:24]
     }Bits;
     uint32_t Reg32;
 }EPHY_LED_LINK_SPEED_ENC_SEL;
@@ -91,7 +97,8 @@ typedef union {
         uint32_t m2500_encode              :3 ; // [14:12]
         uint32_t m10g_encode               :3 ; // [17:15]
         uint32_t m5000_encode              :3 ; // [20:18]
-        uint32_t r1                        :11; // [31:21]
+        uint32_t m2500_xrdp_encode         :3 ; // [23:21]
+        uint32_t r1                        :8 ; // [31:24]
     }Bits;
     uint32_t Reg32;
 }EPHY_LED_LINK_SPEED_ENC;
@@ -135,32 +142,56 @@ struct EphyLedRegs {
  * mapping for the led reg idx based on led port info(sw:port). See ephyled node
  * in the chip.dtsi for led idx. Each led register used has the name of led_reg_<idx>.
  */
-int led_port2idx_map[MAX_LED_SW_NUM][MAX_LED_PORT_NUM] = {
-#if defined(CONFIG_BCM963158)
-    /* sw 0 rnr: only port 4 and 5 map to wan xport led reg*/
-    { -1, -1, -1, -1,  6,  7, -1, -1, -1, -1, -1, -1},
-    /* sw 1 sf2: port 0-3, 4, 6 map to sw led reg */
-    {  0,  1,  2,  3,  4, -1,  5, -1, -1, -1, -1, -1}
-#elif defined(CONFIG_BCM94908)
-    /* sw 0 rnr: only port 3 map to sw led reg*/
-    { -1, -1, -1,  5,  -1, -1, -1, -1, -1, -1, -1, -1},
-    /* sw 1 sf2: port 0-3, 7 map to sw led reg */
-    {  0,  1,  2,  3,  -1, -1, -1,  4, -1, -1, -1, -1}
-#elif defined(CONFIG_BCM94912)
-    {  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, -1},
-    {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
-#elif defined(CONFIG_BCM96813)
-    {  0,  1,  2,  3,  5,  4,  6,  7,  8,  9, 10, -1},
-    {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
-#elif defined(CONFIG_BCM96888) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
-    {  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15},
-    {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
+#if defined(CONFIG_BCM968375)
+static int led_port2idx_map(int sw, int port)
+{
+    int map_a[MAX_LED_SW_NUM][MAX_LED_PORT_NUM] = { 
+        {  3,  4,  5,  6,  0,  1,  2}, /* For A0 only*/
+        {  0, -1, -1, -1, -1, -1, -1}
+    };
+
+    int map_b[MAX_LED_SW_NUM][MAX_LED_PORT_NUM] = { 
+        {  0,  1,  2,  3,  4,  5,  6}, /* For B0 and later*/
+        {  0, -1, -1, -1, -1, -1, -1}
+    };
+    if (sw >= MAX_LED_SW_NUM || port >= MAX_LED_PORT_NUM)
+        return -1;
+  
+    if (UtilGetChipRev() < 0xB0)
+        return map_a[sw][port];
+    else
+        return map_b[sw][port];
+}
+
 #else
-    /* default one to one direct mapping for one switch*/
-    {  0,  1,  2,  3,  4,  5,  6,  7, -1, -1, -1, -1},
-    {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
+static int led_port2idx_map(int sw, int port)
+{
+    int map[MAX_LED_SW_NUM][MAX_LED_PORT_NUM] = { 
+#if defined(CONFIG_BCM963158)
+        /* sw 0 rnr: only port 4 and 5 map to wan xport led reg*/
+        { -1, -1, -1, -1,  6,  7, -1, -1, -1, -1, -1, -1},
+        /* sw 1 sf2: port 0-3, 4, 6 map to sw led reg */
+        {  0,  1,  2,  3,  4, -1,  5, -1, -1, -1, -1, -1}
+#elif defined(CONFIG_BCM94912)
+        {  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, -1},
+        {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
+#elif defined(CONFIG_BCM96813)
+        {  0,  1,  2,  3,  5,  4,  6,  7,  8,  9, 10, -1},
+        {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
+#elif defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
+        {  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15},
+        {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
+#else
+        /* default one to one direct mapping for one switch*/
+        {  0,  1,  2,  3,  4,  5,  6,  7, -1, -1, -1, -1},
+        {  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
 #endif
-};
+    };
+    if (sw >= MAX_LED_SW_NUM || port >= MAX_LED_PORT_NUM)
+        return -1;
+    return map[sw][port];
+}
+#endif
 
 static int ephyled_probe(dt_device_t *pdev)
 {
@@ -206,11 +237,6 @@ static int ephyled_probe(dt_device_t *pdev)
         agg_ctrl.Bits.act_sel = 0;
         agg_ctrl.Bits.act_pol_sel = 0;
         agg_ctrl.Bits.lnk_pol_sel = 0;
-#if defined(CONFIG_BCM94908)
-	/* link led polarity is reversed from hw.  Suppose to be active low but it is active high.
-	 * change the polarity in led ctrl registr and also enable all 5 GPHY ports */
-        agg_ctrl.Bits.lnk_pol_sel = 1;
-#endif
         PEPHY_LED->led_aggregate_ctrl->Reg32 = agg_ctrl.Reg32;
 
     }
@@ -266,7 +292,7 @@ int ephy_leds_init(void *_leds_info)
         return -1;
     }
 
-    led_idx = led_port2idx_map[sw][port];
+    led_idx = led_port2idx_map(sw, port);
     if (led_idx == -1 || led_idx >= PEPHY_LED->max_led_regs) {
         printk("invalid led idx %d max led reg %d!\n", led_idx, PEPHY_LED->max_led_regs);
         return -1;
@@ -276,6 +302,7 @@ int ephy_leds_init(void *_leds_info)
         return -1;
     }
 
+    spdlnk_sel.Bits.sel_xrdp_2500m_encode = 0;
     spdlnk_sel.Bits.sel_5000m_encode = 0;
     spdlnk_sel.Bits.sel_10g_encode = 0;
     spdlnk_sel.Bits.sel_1000m_encode = 0;
@@ -284,6 +311,7 @@ int ephy_leds_init(void *_leds_info)
     spdlnk_sel.Bits.sel_10m_encode = 0;
     spdlnk_sel.Bits.sel_no_link_encode = 0;
 
+    spdlnk.Bits.m2500_xrdp_encode = 7;
     spdlnk.Bits.m5000_encode = 7;
     spdlnk.Bits.m10g_encode = 7;
     spdlnk.Bits.m2500_encode = 7;
@@ -293,11 +321,17 @@ int ephy_leds_init(void *_leds_info)
     spdlnk.Bits.no_link_encode = 7;
 
     led_ctrl.Reg32 = PEPHY_LED->led_reg[led_idx]->led_ctrl.Reg32;
-
+#if defined(CONFIG_BCM968375)
+    if (UtilGetChipRev() < 0xB0)
+    {
+        led_ctrl.Bits.lnk_status_ovrd = 1;
+        led_ctrl.Bits.lnk_ovrd_en = 1;
+    }
+#endif
 
     if ( PEPHY_LED->led_aggregate_ctrl != NULL )
     {
-#if defined(CONFIG_BCM94908) || defined(CONFIG_BCM963158)
+#if defined(CONFIG_BCM963158)
         if (!leds_info->skip_in_aggregate && sw == 1)
 #else
         if (!leds_info->skip_in_aggregate && sw == 0)
@@ -318,13 +352,19 @@ int ephy_leds_init(void *_leds_info)
         if (led_mux & LED_SPEED_10G)
             spdlnk.Bits.m10g_encode &= ~(1<<j);
         if (led_mux & LED_SPEED_2500)
+        {
+#if defined(CONFIG_BCM968375)
+            spdlnk.Bits.m2500_xrdp_encode &= ~(1<<j);
+#endif
             spdlnk.Bits.m2500_encode &= ~(1<<j);
+        }
         if (led_mux & LED_SPEED_1G)
             spdlnk.Bits.m1000_encode &= ~(1<<j);
         if (led_mux & LED_SPEED_100)
             spdlnk.Bits.m100_encode &= ~(1<<j);
         if (led_mux & LED_SPEED_10)
-            spdlnk.Bits.m10_encode &= ~(1<<j);
+            if (!(((UtilGetChipId() == 0x68375) || (UtilGetChipId() == 0x68575)) && (UtilGetChipRev() == 0xA0)))
+                spdlnk.Bits.m10_encode &= ~(1<<j);
         if (led_mux & LED_SPEED_5G)
         {
             if (PEPHY_LED->workarround_5g)
@@ -337,13 +377,19 @@ int ephy_leds_init(void *_leds_info)
         if (led_activity & LED_SPEED_10G)
             spdlnk_sel.Bits.sel_10g_encode |= (1<<j);
         if (led_activity & LED_SPEED_2500)
+        {
+#if defined(CONFIG_BCM968375)
+            spdlnk_sel.Bits.sel_xrdp_2500m_encode |= (1<<j);
+#endif
             spdlnk_sel.Bits.sel_2500m_encode |= (1<<j);
+        }
         if (led_activity & LED_SPEED_1G)
             spdlnk_sel.Bits.sel_1000m_encode |= (1<<j);
         if (led_activity & LED_SPEED_100)
             spdlnk_sel.Bits.sel_100m_encode |= (1<<j);
         if (led_activity & LED_SPEED_10)
-            spdlnk_sel.Bits.sel_10m_encode |= (1<<j);
+            if (!(((UtilGetChipId() == 0x68375) || (UtilGetChipId() == 0x68575)) && (UtilGetChipRev() == 0xA0)))
+                spdlnk_sel.Bits.sel_10m_encode |= (1<<j);
         if (led_activity & LED_SPEED_5G)
         {
             if (PEPHY_LED->workarround_5g)

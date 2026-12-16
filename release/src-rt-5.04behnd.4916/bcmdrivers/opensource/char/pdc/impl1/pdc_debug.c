@@ -26,16 +26,7 @@ Boston, MA 02111-1307, USA.
 #include <linux/debugfs.h>
 #include <linux/platform_device.h>
 
-#include "pdc.h"
-
-void
-pdc_print_buf(const char *prefix_str, uint8_t *data, uint16_t len)
-{
-#ifdef DEBUG
-	print_hex_dump_debug(prefix_str, DUMP_PREFIX_NONE,
-			     16, 1, data, len, false);
-#endif
-}
+#include "pdc_debug.h"
 
 static ssize_t pdc_debugfs_read(struct file *filp, char __user *ubuf,
 				size_t count, loff_t *offp)

@@ -76,6 +76,8 @@ uint32_t bitMapPoolLogLevel = 0;  /* 1: Notice, 2:Info, 3:Debug */
 
 #define __bitMapPoolError(fmt, arg...)   bcm_print("%s():%u:" fmt, __FUNCTION__, __LINE__,##arg)
 
+uint16_t bcm_bitmap_pool_next_start_idx(void *p);
+
 /*
  *------------------------------------------------------------------------------
  * Function     : bcm_bitmap_pool_init

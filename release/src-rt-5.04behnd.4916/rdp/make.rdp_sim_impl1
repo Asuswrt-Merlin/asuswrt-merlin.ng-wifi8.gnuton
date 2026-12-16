@@ -34,6 +34,7 @@ ifeq ($(PKTRUNNER_UT_SIM),y)
                                     -I$(COMMENGINE_DIR)/shared/opensource/drv/lport/ag/                       \
                                     -I$(COMMENGINE_DIR)/bcmdrivers/opensource/include/bcm963xx                \
                                     -I$(COMMENGINE_DIR)/bcmdrivers/broadcom/include/bcm963xx                  \
-                                    -I$(COMMENGINE_DIR)/bcmdrivers/opensource/net/enet/shared
+                                    -I$(COMMENGINE_DIR)/bcmdrivers/opensource/net/enet/shared                 \
+                                    -I$(COMMENGINE_DIR)/kernel/bcmkernel/include/uapi/linux
 endif
 

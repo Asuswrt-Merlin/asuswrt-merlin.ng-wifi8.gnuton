@@ -65,7 +65,7 @@ bdmf_error_t ag_drv_dqm_max_entries_words_get(uint32_t *max)
     }
 #endif
 
-    RU_REG_READ(0, DQM, MAX_ENTRIES_WORDS, reg_max_entries_words);
+    RU_REG_READ_IN_PLACE(0, DQM, MAX_ENTRIES_WORDS, reg_max_entries_words);
 
     *max = RU_FIELD_GET(0, DQM, MAX_ENTRIES_WORDS, MAX, reg_max_entries_words);
 
@@ -98,7 +98,7 @@ bdmf_error_t ag_drv_dqm_fpm_addr_get(uint32_t *fpmaddress)
     }
 #endif
 
-    RU_REG_READ(0, DQM, FPM_ADDR, reg_fpm_addr);
+    RU_REG_READ_IN_PLACE(0, DQM, FPM_ADDR, reg_fpm_addr);
 
     *fpmaddress = RU_FIELD_GET(0, DQM, FPM_ADDR, FPMADDRESS, reg_fpm_addr);
 
@@ -136,7 +136,7 @@ bdmf_error_t ag_drv_dqm_buf_size_get(uint8_t *pool_0_size)
     }
 #endif
 
-    RU_REG_READ(0, DQM, BUF_SIZE, reg_buf_size);
+    RU_REG_READ_IN_PLACE(0, DQM, BUF_SIZE, reg_buf_size);
 
     *pool_0_size = RU_FIELD_GET(0, DQM, BUF_SIZE, POOL_0_SIZE, reg_buf_size);
 
@@ -169,7 +169,7 @@ bdmf_error_t ag_drv_dqm_buf_base_get(uint32_t *base)
     }
 #endif
 
-    RU_REG_READ(0, DQM, BUF_BASE, reg_buf_base);
+    RU_REG_READ_IN_PLACE(0, DQM, BUF_BASE, reg_buf_base);
 
     *base = RU_FIELD_GET(0, DQM, BUF_BASE, BASE, reg_buf_base);
 
@@ -202,7 +202,7 @@ bdmf_error_t ag_drv_dqm_tokens_used_get(uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(0, DQM, TOKENS_USED, reg_tokens_used);
+    RU_REG_READ_IN_PLACE(0, DQM, TOKENS_USED, reg_tokens_used);
 
     *count = RU_FIELD_GET(0, DQM, TOKENS_USED, COUNT, reg_tokens_used);
 
@@ -235,7 +235,7 @@ bdmf_error_t ag_drv_dqm_num_pushed_get(uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(0, DQM, NUM_PUSHED, reg_num_pushed);
+    RU_REG_READ_IN_PLACE(0, DQM, NUM_PUSHED, reg_num_pushed);
 
     *count = RU_FIELD_GET(0, DQM, NUM_PUSHED, COUNT, reg_num_pushed);
 
@@ -268,7 +268,7 @@ bdmf_error_t ag_drv_dqm_num_popped_get(uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(0, DQM, NUM_POPPED, reg_num_popped);
+    RU_REG_READ_IN_PLACE(0, DQM, NUM_POPPED, reg_num_popped);
 
     *count = RU_FIELD_GET(0, DQM, NUM_POPPED, COUNT, reg_num_popped);
 
@@ -301,7 +301,7 @@ bdmf_error_t ag_drv_dqm_diag_sel_get(uint8_t *sel)
     }
 #endif
 
-    RU_REG_READ(0, DQM, DIAG_SEL, reg_diag_sel);
+    RU_REG_READ_IN_PLACE(0, DQM, DIAG_SEL, reg_diag_sel);
 
     *sel = RU_FIELD_GET(0, DQM, DIAG_SEL, SEL, reg_diag_sel);
 
@@ -320,7 +320,7 @@ bdmf_error_t ag_drv_dqm_diag_data_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, DQM, DIAG_DATA, reg_diag_data);
+    RU_REG_READ_IN_PLACE(0, DQM, DIAG_DATA, reg_diag_data);
 
     *data = RU_FIELD_GET(0, DQM, DIAG_DATA, DATA, reg_diag_data);
 
@@ -360,7 +360,7 @@ bdmf_error_t ag_drv_dqm_irq_tst_get(bdmf_boolean *popemptyqtst, bdmf_boolean *pu
     }
 #endif
 
-    RU_REG_READ(0, DQM, IRQ_TST, reg_irq_tst);
+    RU_REG_READ_IN_PLACE(0, DQM, IRQ_TST, reg_irq_tst);
 
     *popemptyqtst = RU_FIELD_GET(0, DQM, IRQ_TST, POPEMPTYQTST, reg_irq_tst);
     *pushfullqtst = RU_FIELD_GET(0, DQM, IRQ_TST, PUSHFULLQTST, reg_irq_tst);
@@ -380,7 +380,7 @@ bdmf_error_t ag_drv_dqm_token_fifo_status_get(uint8_t *rd_loc, uint8_t *level, b
     }
 #endif
 
-    RU_REG_READ(0, DQM, TOKEN_FIFO_STATUS, reg_token_fifo_status);
+    RU_REG_READ_IN_PLACE(0, DQM, TOKEN_FIFO_STATUS, reg_token_fifo_status);
 
     *rd_loc = RU_FIELD_GET(0, DQM, TOKEN_FIFO_STATUS, RD_LOC, reg_token_fifo_status);
     *level = RU_FIELD_GET(0, DQM, TOKEN_FIFO_STATUS, LEVEL, reg_token_fifo_status);
@@ -416,7 +416,7 @@ bdmf_error_t ag_drv_dqm_num_popped_no_commit_get(uint32_t *count)
     }
 #endif
 
-    RU_REG_READ(0, DQM, NUM_POPPED_NO_COMMIT, reg_num_popped_no_commit);
+    RU_REG_READ_IN_PLACE(0, DQM, NUM_POPPED_NO_COMMIT, reg_num_popped_no_commit);
 
     *count = RU_FIELD_GET(0, DQM, NUM_POPPED_NO_COMMIT, COUNT, reg_num_popped_no_commit);
 
@@ -440,7 +440,7 @@ bdmf_error_t ag_drv_dqm_head_ptr_get(uint16_t queue_idx, uint32_t *q_head_ptr)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, HEAD_PTR, reg_head_ptr);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, HEAD_PTR, reg_head_ptr);
 
     *q_head_ptr = RU_FIELD_GET(0, DQM, HEAD_PTR, Q_HEAD_PTR, reg_head_ptr);
 
@@ -464,7 +464,7 @@ bdmf_error_t ag_drv_dqm_tail_ptr_get(uint16_t queue_idx, uint32_t *q_tail_ptr)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, TAIL_PTR, reg_tail_ptr);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, TAIL_PTR, reg_tail_ptr);
 
     *q_tail_ptr = RU_FIELD_GET(0, DQM, TAIL_PTR, Q_TAIL_PTR, reg_tail_ptr);
 
@@ -488,7 +488,7 @@ bdmf_error_t ag_drv_dqm_dqmol_size_get(uint16_t queue_idx, uint8_t *q_tkn_size, 
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_SIZE, reg_dqmol_size);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_SIZE, reg_dqmol_size);
 
     *q_tkn_size = RU_FIELD_GET(0, DQM, DQMOL_SIZE, Q_TKN_SIZE, reg_dqmol_size);
     *q_disable_offload = RU_FIELD_GET(0, DQM, DQMOL_SIZE, Q_DISABLE_OFFLOAD, reg_dqmol_size);
@@ -514,7 +514,7 @@ bdmf_error_t ag_drv_dqm_dqmol_cfga_get(uint16_t queue_idx, uint16_t *q_start_add
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_CFGA, reg_dqmol_cfga);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_CFGA, reg_dqmol_cfga);
 
     *q_start_addr = RU_FIELD_GET(0, DQM, DQMOL_CFGA, Q_START_ADDR, reg_dqmol_cfga);
     *q_size = RU_FIELD_GET(0, DQM, DQMOL_CFGA, Q_SIZE, reg_dqmol_cfga);
@@ -559,7 +559,7 @@ bdmf_error_t ag_drv_dqm_dqmol_cfgb_get(uint16_t queue_idx, bdmf_boolean *enable)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_CFGB, reg_dqmol_cfgb);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_CFGB, reg_dqmol_cfgb);
 
     *enable = RU_FIELD_GET(0, DQM, DQMOL_CFGB, ENABLE, reg_dqmol_cfgb);
 
@@ -602,7 +602,7 @@ bdmf_error_t ag_drv_dqm_dqmol_pushtoken_get(uint16_t queue_idx, uint32_t *token)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_PUSHTOKEN, reg_dqmol_pushtoken);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_PUSHTOKEN, reg_dqmol_pushtoken);
 
     *token = RU_FIELD_GET(0, DQM, DQMOL_PUSHTOKEN, TOKEN, reg_dqmol_pushtoken);
 
@@ -645,7 +645,7 @@ bdmf_error_t ag_drv_dqm_dqmol_pushtokennext_get(uint16_t queue_idx, uint32_t *to
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_PUSHTOKENNEXT, reg_dqmol_pushtokennext);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_PUSHTOKENNEXT, reg_dqmol_pushtokennext);
 
     *token = RU_FIELD_GET(0, DQM, DQMOL_PUSHTOKENNEXT, TOKEN, reg_dqmol_pushtokennext);
 
@@ -688,7 +688,7 @@ bdmf_error_t ag_drv_dqm_dqmol_poptoken_get(uint16_t queue_idx, uint32_t *token)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_POPTOKEN, reg_dqmol_poptoken);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_POPTOKEN, reg_dqmol_poptoken);
 
     *token = RU_FIELD_GET(0, DQM, DQMOL_POPTOKEN, TOKEN, reg_dqmol_poptoken);
 
@@ -731,7 +731,7 @@ bdmf_error_t ag_drv_dqm_dqmol_poptokennext_get(uint16_t queue_idx, uint32_t *tok
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, DQMOL_POPTOKENNEXT, reg_dqmol_poptokennext);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, DQMOL_POPTOKENNEXT, reg_dqmol_poptokennext);
 
     *token = RU_FIELD_GET(0, DQM, DQMOL_POPTOKENNEXT, TOKEN, reg_dqmol_poptokennext);
 
@@ -774,7 +774,7 @@ bdmf_error_t ag_drv_dqm_qsmdata_get(uint16_t queue_idx, uint32_t *data)
     }
 #endif
 
-    RU_REG_RAM_READ(0, queue_idx, DQM, QSMDATA, reg_qsmdata);
+    RU_REG_RAM_READ_IN_PLACE(0, queue_idx, DQM, QSMDATA, reg_qsmdata);
 
     *data = RU_FIELD_GET(0, DQM, QSMDATA, DATA, reg_qsmdata);
 
@@ -2148,7 +2148,7 @@ static int ag_drv_dqm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -2156,9 +2156,9 @@ static int ag_drv_dqm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -2171,11 +2171,11 @@ static int ag_drv_dqm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

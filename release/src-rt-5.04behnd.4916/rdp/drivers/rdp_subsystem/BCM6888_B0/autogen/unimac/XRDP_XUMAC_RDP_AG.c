@@ -44,7 +44,6 @@ const ru_field_rec XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_ENA_FIELD =
     "When set, enables back-pressure in half-duplex mode.\n",
 #endif
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_ENA_FIELD_WIDTH },
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_ENA_FIELD_SHIFT },
     0,
@@ -64,7 +63,6 @@ const ru_field_rec XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_BKOFF_OK_FIELD =
     "Register bit 1 refers to the application of backoff algorithm during HD backpressure.\n",
 #endif
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_BKOFF_OK_FIELD_MASK },
-    0,
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_BKOFF_OK_FIELD_WIDTH },
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_FC_BKOFF_OK_FIELD_SHIFT },
     0,
@@ -84,7 +82,6 @@ const ru_field_rec XUMAC_RDP_IPG_HD_BKP_CNTL_IPG_CONFIG_RX_FIELD =
     "The programmable Rx IPG below which the packets received are dropped graciously. The value is in Bytes for 1/2.5G and Nibbles for 10/100M.\n",
 #endif
     { XUMAC_RDP_IPG_HD_BKP_CNTL_IPG_CONFIG_RX_FIELD_MASK },
-    0,
     { XUMAC_RDP_IPG_HD_BKP_CNTL_IPG_CONFIG_RX_FIELD_WIDTH },
     { XUMAC_RDP_IPG_HD_BKP_CNTL_IPG_CONFIG_RX_FIELD_SHIFT },
     5,
@@ -104,7 +101,6 @@ const ru_field_rec XUMAC_RDP_IPG_HD_BKP_CNTL_HD_RANDOM_JAM_FIELD =
     "Use 0x648532a6 as JAM when set to '1', use 0x55555555 as JAM when set to '0' (Reset value).\n",
 #endif
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_RANDOM_JAM_FIELD_MASK },
-    0,
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_RANDOM_JAM_FIELD_WIDTH },
     { XUMAC_RDP_IPG_HD_BKP_CNTL_HD_RANDOM_JAM_FIELD_SHIFT },
     0,
@@ -132,9 +128,10 @@ const ru_reg_rec XUMAC_RDP_IPG_HD_BKP_CNTL_REG =
     "The control register for HD-BackPressure.",
     "",
 #endif
+    32,
     { XUMAC_RDP_IPG_HD_BKP_CNTL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1151,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -159,7 +156,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_TX_ENA_FIELD =
     "Enable/Disable MAC transmit path for data packets & pause/pfc packets sent in the normal data path.\nPause/pfc packets generated internally are allowed if ignore_tx_pause is not set. When set to '0' (Reset value), the MAC \ntransmit function is disable.  When set to '1', the MAC transmit function is enabled.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_TX_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_TX_ENA_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_TX_ENA_FIELD_SHIFT },
     0,
@@ -179,7 +175,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_RX_ENA_FIELD =
     "Enable/Disable MAC receive path. When set to '0' (Reset value), the MAC \nreceive function is disable.  When set to '1', the MAC receive function is enabled.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_RX_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_RX_ENA_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_RX_ENA_FIELD_SHIFT },
     0,
@@ -199,7 +194,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_FIELD =
     "Set MAC speed. Bit 1:0 for ETH_SPEED[2:0]. Bit 2 is in ETH_SPEED_BIT2. Ignored when the register bit ENA_EXT_CONFIG is set to '1'.  When the Register bit ENA_EXT_CONFIG is set to '0', used to set the core mode of operation: 000: Enable 10Mbps Ethernet mode 001: Enable 100Mbps Ethernet mode 010: Enable Gigabit Ethernet mode 011: Enable 2.5Gigabit Ethernet mode 101: Enable 5Gigabit Ethernet mode 100 Enable 10Gigabit Ethernet mode\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_FIELD_SHIFT },
     2,
@@ -219,7 +213,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_PROMIS_EN_FIELD =
     "Enable/Disable MAC promiscuous operation. When asserted (Set to '1'), \nall frames are received without Unicast address filtering.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_PROMIS_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_PROMIS_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_PROMIS_EN_FIELD_SHIFT },
     1,
@@ -239,7 +232,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_PAD_EN_FIELD =
     "Enable/Disable Frame Padding. If enabled (Set to '1'), then padding is removed from the received frame before it is transmitted to the user\napplication. If disabled (set to reset value '0'), then no padding is removed on receive by the MAC. \nThis bit has no effect on Tx padding and hence Transmit always pad runts to guarantee a minimum frame size of 64 octets.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_PAD_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_PAD_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_PAD_EN_FIELD_SHIFT },
     0,
@@ -259,7 +251,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_CRC_FWD_FIELD =
     "Terminate/Forward Received CRC. If enabled (1) the CRC field of received \nframes are transmitted to the user application.\nIf disabled (Set to reset value '0') the CRC field is stripped from the frame.\nNote: If padding function (bit PAD_EN set to '1') is enabled. CRC_FWD is \nignored and the CRC field is checked and always terminated and removed.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_CRC_FWD_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_CRC_FWD_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_CRC_FWD_FIELD_SHIFT },
     1,
@@ -279,7 +270,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_PAUSE_FWD_FIELD =
     "Terminate/Forward Pause Frames. If enabled (Set to '1') pause frames are \nforwarded to the user application.  If disabled (Set to reset value '0'), \npause frames are terminated and discarded in the MAC.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_FWD_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_FWD_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_FWD_FIELD_SHIFT },
     1,
@@ -299,7 +289,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_PAUSE_IGNORE_FIELD =
     "Ignore Pause Frame Quanta. If enabled (Set to '1') received pause frames \nare ignored by the MAC. When disabled (Set to reset value '0') the transmit \nprocess is stopped for the amount of time specified in the pause quanta \nreceived within the pause frame.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_IGNORE_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_IGNORE_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_PAUSE_IGNORE_FIELD_SHIFT },
     0,
@@ -319,7 +308,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_TX_ADDR_INS_FIELD =
     "Set MAC address on transmit. If enabled (Set to '1') the MAC overwrites \nthe source MAC address with the programmed MAC address in registers MAC_0 \nand MAC_1. If disabled (Set to reset value '0'), the source MAC address \nreceived from the transmit application transmitted is not modified by the MAC.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_TX_ADDR_INS_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_TX_ADDR_INS_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_TX_ADDR_INS_FIELD_SHIFT },
     0,
@@ -339,7 +327,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_HD_ENA_FIELD =
     "Half duplex enable. When set to '1', enables half duplex mode, when set \nto '0', the MAC operates in full duplex mode.\nIgnored at ethernet speeds 1G/2.5G or when the register ENA_EXT_CONFIG is set to '1'.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_HD_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_HD_ENA_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_HD_ENA_FIELD_SHIFT },
     0,
@@ -359,7 +346,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_RX_LOW_LATENCY_EN_FIELD =
     "This works only when runt filter is disabled. It reduces the receive latency by 48 MAC clock time.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_RX_LOW_LATENCY_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_RX_LOW_LATENCY_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_RX_LOW_LATENCY_EN_FIELD_SHIFT },
     0,
@@ -379,7 +365,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_OVERFLOW_EN_FIELD =
     "If set, enables Rx FIFO overflow logic. In this case, the RXFIFO_STAT[1] register bit is not operational (always set to 0).\nIf cleared, disables RX FIFO overflow logic. In this case, the RXFIFO_STAT[1] register bit is operational (Sticky set when overrun occurs, clearable only by SW_Reset).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_OVERFLOW_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_OVERFLOW_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_OVERFLOW_EN_FIELD_SHIFT },
     0,
@@ -399,7 +384,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_SW_RESET_FIELD =
     "Software Reset Command. When asserted, the TX and RX are \ndisabled. Config registers are not affected by sw reset. Write a 0 to de-assert the sw reset.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_SW_RESET_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_SW_RESET_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_SW_RESET_FIELD_SHIFT },
     0,
@@ -419,7 +403,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_FCS_CORRUPT_URUN_EN_FIELD =
     "Corrupt Tx FCS, on underrun, when set to '1', No FCS corruption when set to '0' (Reset value).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_FCS_CORRUPT_URUN_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_FCS_CORRUPT_URUN_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_FCS_CORRUPT_URUN_EN_FIELD_SHIFT },
     0,
@@ -439,7 +422,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_LOOP_ENA_FIELD =
     "Enable GMII/MII loopback (TX to RX) when set to '1', normal operation when set to '0' (Reset value).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_LOOP_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_LOOP_ENA_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_LOOP_ENA_FIELD_SHIFT },
     0,
@@ -459,7 +441,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_MAC_LOOP_CON_FIELD =
     "Transmit packets to PHY while in MAC local loopback, when set to '1', otherwise transmit to PHY is disabled (normal operation),\nwhen set to '0' (Reset value).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_MAC_LOOP_CON_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_MAC_LOOP_CON_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_MAC_LOOP_CON_FIELD_SHIFT },
     0,
@@ -479,7 +460,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_TX_FIELD =
     "If set, enables the SW programmed Tx pause capability config bits to overwrite the auto negotiated Tx pause capabilities when ena_ext_config (autoconfig) is set.\nIf cleared, and when ena_ext_config (autoconfig) is set, then SW programmed Tx pause capability config bits has no effect over auto negotiated capabilities.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_TX_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_TX_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_TX_FIELD_SHIFT },
     0,
@@ -499,7 +479,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_RX_FIELD =
     "If set, enables the SW programmed Rx pause capability config bits to overwrite the auto negotiated Rx pause capabilities when ena_ext_config (autoconfig) is set.\nIf cleared, and when ena_ext_config (autoconfig) is set, then SW programmed Rx pause capability config bits has no effect over auto negotiated capabilities.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_RX_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_RX_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_SW_OVERRIDE_RX_FIELD_SHIFT },
     0,
@@ -519,7 +498,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_MODE_FIELD =
     "0=> strict/full OOB egress backpressure mode:\n- pause frames and PFC frames, as well as regular packets, are all affected by Unimac input ext_tx_flow_control, as long as OOB_EFC_DISAB is 0\n- in this mode, OOB backpressure will be active as long as ext_tx_flow_control is asserted and i_oob_efc_disab is 0, regardless of whether the MAC operates in half duplex mode or full duplex mode\n1=> legacy mode:\n- ext_tx_flow_control does not affect (does not prevent) transmission of Pause and PFC frames, i.e. in this mode OOB egress backpressure may only affect transmission of regular packets\n- OOB egress backpressure is fully disabled (ignored) when the MAC operates in half duplex mode.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_MODE_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_MODE_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_MODE_FIELD_SHIFT },
     0,
@@ -539,7 +517,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_BYPASS_OOB_EFC_SYNCHRONIZER_FIELD =
     "1=> bypass the OOB external flow control signal synchronizer, to e.g. reduce latency. In this case it is assumed/required that Unimac input ext_tx_flow_control is already in tx_clk clock domain (so there is no need to synchronize it)\n0=> locally synchronize the OOB egress flow control signal to tx_clk. In this case it is assumed/required that ext_tx_flow_control is glitchless (e.g. registered in its native clock domain).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_BYPASS_OOB_EFC_SYNCHRONIZER_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_BYPASS_OOB_EFC_SYNCHRONIZER_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_BYPASS_OOB_EFC_SYNCHRONIZER_FIELD_SHIFT },
     0,
@@ -559,7 +536,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_EN_INTERNAL_TX_CRS_FIELD =
     "If enabled, then CRS input to Unimac is ORed with tds[8] (tx data valid output). This is helpful when TX CRS is disabled inside PHY.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_EN_INTERNAL_TX_CRS_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_EN_INTERNAL_TX_CRS_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_EN_INTERNAL_TX_CRS_FIELD_SHIFT },
     0,
@@ -579,7 +555,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_ENA_EXT_CONFIG_FIELD =
     "Enable Configuration with External Pins. When set to '0' (Reset value) \nthe Core speed and Mode is programmed with the register bits ETH_SPEED(2:0) \nand HD_ENA. When set to '1', the Core is configured with the pins \nset_speed(1:0) and set_duplex.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_ENA_EXT_CONFIG_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_ENA_EXT_CONFIG_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_ENA_EXT_CONFIG_FIELD_SHIFT },
     0,
@@ -599,7 +574,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_CNTL_FRM_ENA_FIELD =
     "MAC Control Frame Enable. When set to '1', MAC Control frames with any \nOpcode other than 0x0001 are accepted and forward to the Client interface. \nWhen set to '0' (Reset value), MAC Control frames with any Opcode other \nthan 0x0001 are silently discarded.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_CNTL_FRM_ENA_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_CNTL_FRM_ENA_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_CNTL_FRM_ENA_FIELD_SHIFT },
     0,
@@ -619,7 +593,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_NO_LGTH_CHECK_FIELD =
     "Payload Length Check Disable. When set to '0', the Core checks the frame's payload length with the Frame\nLength/Type field, when set to '1'(Reset value), the payload length check is disabled.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_NO_LGTH_CHECK_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_NO_LGTH_CHECK_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_NO_LGTH_CHECK_FIELD_SHIFT },
     1,
@@ -639,7 +612,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_LINE_LOOPBACK_FIELD =
     "Enable Line Loopback i.e. MAC FIFO side loopback (RX to TX) when set to '1', normal operation when set to '0' (Reset value).\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_LINE_LOOPBACK_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_LINE_LOOPBACK_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_LINE_LOOPBACK_FIELD_SHIFT },
     0,
@@ -659,7 +631,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_FD_TX_URUN_FIX_EN_FIELD =
     "Tx Underflow detection can be improved by accounting for residue bytes in 128b to 8b convertor. The fix is valid only for full duplex mode and can be enabled by setting this bit.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_FD_TX_URUN_FIX_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_FD_TX_URUN_FIX_EN_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_FD_TX_URUN_FIX_EN_FIELD_SHIFT },
     0,
@@ -679,7 +650,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_IGNORE_TX_PAUSE_FIELD =
     "Ignores the back pressure signaling from the system and hence no Tx pause generation, when set.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_IGNORE_TX_PAUSE_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_IGNORE_TX_PAUSE_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_IGNORE_TX_PAUSE_FIELD_SHIFT },
     0,
@@ -699,7 +669,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_DISAB_FIELD =
     "When this bit is set, out-of-band egress flow control will be disabled. When this bit is 0 (out-of-band egress flow control enabled) and input pin ext_tx_flow_control is 1, frame transmissions may be stopped - see OOB_EFC_MODE for details.\nOut-of-band egress flow control operation is similar to halting the transmit datapath due to reception of a Pause Frame with a non-zero timer value. This bit however has no effect on regular Rx Pause Frame based egress flow control.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_DISAB_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_DISAB_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_OOB_EFC_DISAB_FIELD_SHIFT },
     0,
@@ -719,7 +688,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_RUNT_FILTER_DIS_FIELD =
     "When set, disable runt filtering.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_RUNT_FILTER_DIS_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_RUNT_FILTER_DIS_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_RUNT_FILTER_DIS_FIELD_SHIFT },
     0,
@@ -739,7 +707,6 @@ const ru_field_rec XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_BIT2_FIELD =
     "This is bit 2 for ETH_SPEED. See ETH_SPEED below.\n",
 #endif
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_BIT2_FIELD_MASK },
-    0,
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_BIT2_FIELD_WIDTH },
     { XUMAC_RDP_COMMAND_CONFIG_ETH_SPEED_BIT2_FIELD_SHIFT },
     0,
@@ -793,9 +760,10 @@ const ru_reg_rec XUMAC_RDP_COMMAND_CONFIG_REG =
     "Command register. Used by the host processor to control and configure the core",
     "",
 #endif
+    32,
     { XUMAC_RDP_COMMAND_CONFIG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1152,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -820,7 +788,6 @@ const ru_field_rec XUMAC_RDP_MAC_0_MAC_ADDR0_FIELD =
     "Register bit 0 corresponds to bit 16 of the MAC address, register bit 1 corresponds to bit 17 of the MAC address, and so on.\n",
 #endif
     { XUMAC_RDP_MAC_0_MAC_ADDR0_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_0_MAC_ADDR0_FIELD_WIDTH },
     { XUMAC_RDP_MAC_0_MAC_ADDR0_FIELD_SHIFT },
     0,
@@ -845,9 +812,10 @@ const ru_reg_rec XUMAC_RDP_MAC_0_REG =
     "Core MAC address bits 47 to 16.",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1153,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -872,7 +840,6 @@ const ru_field_rec XUMAC_RDP_MAC_1_MAC_ADDR1_FIELD =
     "Register bit 0 corresponds to bit 0 of the MAC address, register bit 1 corresponds to bit 1 of the MAC address, and so on.\nBits 16 to 31 are reserved.\n",
 #endif
     { XUMAC_RDP_MAC_1_MAC_ADDR1_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_1_MAC_ADDR1_FIELD_WIDTH },
     { XUMAC_RDP_MAC_1_MAC_ADDR1_FIELD_SHIFT },
     0,
@@ -897,9 +864,10 @@ const ru_reg_rec XUMAC_RDP_MAC_1_REG =
     "Core MAC address bits 15 to 0.",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1154,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -924,7 +892,6 @@ const ru_field_rec XUMAC_RDP_FRM_LENGTH_MAXFR_FIELD =
     "Defines a 14-bit maximum frame length used by the MAC receive logic to check frames.\n",
 #endif
     { XUMAC_RDP_FRM_LENGTH_MAXFR_FIELD_MASK },
-    0,
     { XUMAC_RDP_FRM_LENGTH_MAXFR_FIELD_WIDTH },
     { XUMAC_RDP_FRM_LENGTH_MAXFR_FIELD_SHIFT },
     1518,
@@ -949,9 +916,10 @@ const ru_reg_rec XUMAC_RDP_FRM_LENGTH_REG =
     "Maximum Frame Length.",
     "",
 #endif
+    32,
     { XUMAC_RDP_FRM_LENGTH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1155,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -976,7 +944,6 @@ const ru_field_rec XUMAC_RDP_PAUSE_QUANT_PAUSE_QUANT_FIELD =
     "16-bit value, sets, in increments of 512 Ethernet bit times, the pause quanta used in \neach Pause Frame sent to the remote Ethernet device.\n",
 #endif
     { XUMAC_RDP_PAUSE_QUANT_PAUSE_QUANT_FIELD_MASK },
-    0,
     { XUMAC_RDP_PAUSE_QUANT_PAUSE_QUANT_FIELD_WIDTH },
     { XUMAC_RDP_PAUSE_QUANT_PAUSE_QUANT_FIELD_SHIFT },
     65535,
@@ -1001,9 +968,10 @@ const ru_reg_rec XUMAC_RDP_PAUSE_QUANT_REG =
     "Receive Pause Quanta.",
     "",
 #endif
+    32,
     { XUMAC_RDP_PAUSE_QUANT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1156,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1028,7 +996,6 @@ const ru_field_rec XUMAC_RDP_TX_TS_SEQ_ID_TSTS_SEQ_ID_FIELD =
     "Every read of this register will fetch out one seq_id from the transmit FIFO.(One seq_id per one read command on the sbus).\nEvery 49 bit val_bit + seq_id + timestamp is read in two steps, i.e., one read from 0x10f (val_bit + seq_id) followed by another read from 0x1c7 (timestamp).\nTimestamp read without a preceding seq_id read will fetch stale timestamp value.\n",
 #endif
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_SEQ_ID_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_SEQ_ID_FIELD_WIDTH },
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_SEQ_ID_FIELD_SHIFT },
     0,
@@ -1048,7 +1015,6 @@ const ru_field_rec XUMAC_RDP_TX_TS_SEQ_ID_TSTS_VALID_FIELD =
     "Indicates that a timestamp was captured and is valid. if the cpu reads an empty fifo the VALID bit will be 0.\n",
 #endif
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_VALID_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_VALID_FIELD_WIDTH },
     { XUMAC_RDP_TX_TS_SEQ_ID_TSTS_VALID_FIELD_SHIFT },
     0,
@@ -1074,9 +1040,10 @@ const ru_reg_rec XUMAC_RDP_TX_TS_SEQ_ID_REG =
     "Transmit Two Step Timestamp Sequence ID",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_TS_SEQ_ID_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1157,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1101,7 +1068,6 @@ const ru_field_rec XUMAC_RDP_SFD_OFFSET_SFD_OFFSET_FIELD =
     "Defines the length of the EFM preamble between 5 and 15 Bytes. When set to 0, 1, 2, 3 or 4,\nthe Preamble EFM length is set to 5 Bytes.\n",
 #endif
     { XUMAC_RDP_SFD_OFFSET_SFD_OFFSET_FIELD_MASK },
-    0,
     { XUMAC_RDP_SFD_OFFSET_SFD_OFFSET_FIELD_WIDTH },
     { XUMAC_RDP_SFD_OFFSET_SFD_OFFSET_FIELD_SHIFT },
     0,
@@ -1126,9 +1092,10 @@ const ru_reg_rec XUMAC_RDP_SFD_OFFSET_REG =
     "EFM Preamble Length.",
     "",
 #endif
+    32,
     { XUMAC_RDP_SFD_OFFSET_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1158,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1153,7 +1120,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_MAC_SPEED_FIELD =
     "MAC Speed[2:0]. Bit 2 is in MAC_SPEED_BIT2.\n000: 10Mbps Ethernet Mode enabled\n001: 100Mbps Ethernet Mode enabled\n010: Gigabit Ethernet Mode enabled\n011: 2.5Gigabit Ethernet Mode enabled\n101: 5Gigabit Ethernet Mode enabled\n100: 10Gigabit Ethernet Mode enabled\n",
 #endif
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_FIELD_SHIFT },
     2,
@@ -1173,7 +1139,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_MAC_DUPLEX_FIELD =
     "MAC Duplex. \n0: Full Duplex Mode enabled\n1: Half Duplex Mode enabled\n",
 #endif
     { XUMAC_RDP_MAC_MODE_MAC_DUPLEX_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_MAC_DUPLEX_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_MAC_DUPLEX_FIELD_SHIFT },
     0,
@@ -1193,7 +1158,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_MAC_RX_PAUSE_FIELD =
     "MAC Pause Enabled in Receive. \n0: MAC Pause Disabled in Receive\n1: MAC Pause Enabled in Receive\n",
 #endif
     { XUMAC_RDP_MAC_MODE_MAC_RX_PAUSE_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_MAC_RX_PAUSE_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_MAC_RX_PAUSE_FIELD_SHIFT },
     1,
@@ -1213,7 +1177,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_MAC_TX_PAUSE_FIELD =
     "MAC Pause Enabled in Transmit. \n0: MAC Pause Disabled in Transmit\n1: MAC Pause Enabled in Transmit\n",
 #endif
     { XUMAC_RDP_MAC_MODE_MAC_TX_PAUSE_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_MAC_TX_PAUSE_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_MAC_TX_PAUSE_FIELD_SHIFT },
     1,
@@ -1233,7 +1196,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_LINK_STATUS_FIELD =
     "Link Status Indication. Set to '0', when link_status input is low.\nSet to '1', when link_status input is High.\n",
 #endif
     { XUMAC_RDP_MAC_MODE_LINK_STATUS_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_LINK_STATUS_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_LINK_STATUS_FIELD_SHIFT },
     0,
@@ -1253,7 +1215,6 @@ const ru_field_rec XUMAC_RDP_MAC_MODE_MAC_SPEED_BIT2_FIELD =
     "Bit 2 of MAC_SPEED[2:0]\n",
 #endif
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_BIT2_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_BIT2_FIELD_WIDTH },
     { XUMAC_RDP_MAC_MODE_MAC_SPEED_BIT2_FIELD_SHIFT },
     0,
@@ -1283,9 +1244,10 @@ const ru_reg_rec XUMAC_RDP_MAC_MODE_REG =
     "MAC Mode Status. MAC Speed and Duplex Mode configuration from register COMMAND CONFIG, when ENA_EXT_CONFIG is set to '0' or from signals set_speed(1:0), set_duplex, tx_pause_en, rx_pause_en and link_stat.",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_MODE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1159,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1310,7 +1272,6 @@ const ru_field_rec XUMAC_RDP_TAG_0_FRM_TAG_0_FIELD =
     "Outer tag of the programmable VLAN tag\n",
 #endif
     { XUMAC_RDP_TAG_0_FRM_TAG_0_FIELD_MASK },
-    0,
     { XUMAC_RDP_TAG_0_FRM_TAG_0_FIELD_WIDTH },
     { XUMAC_RDP_TAG_0_FRM_TAG_0_FIELD_SHIFT },
     33024,
@@ -1330,7 +1291,6 @@ const ru_field_rec XUMAC_RDP_TAG_0_CONFIG_OUTER_TPID_ENABLE_FIELD =
     "If cleared then disable outer TPID detection\n",
 #endif
     { XUMAC_RDP_TAG_0_CONFIG_OUTER_TPID_ENABLE_FIELD_MASK },
-    0,
     { XUMAC_RDP_TAG_0_CONFIG_OUTER_TPID_ENABLE_FIELD_WIDTH },
     { XUMAC_RDP_TAG_0_CONFIG_OUTER_TPID_ENABLE_FIELD_SHIFT },
     1,
@@ -1356,9 +1316,10 @@ const ru_reg_rec XUMAC_RDP_TAG_0_REG =
     "Programmable VLAN outer tag",
     "",
 #endif
+    32,
     { XUMAC_RDP_TAG_0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1160,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1383,7 +1344,6 @@ const ru_field_rec XUMAC_RDP_TAG_1_FRM_TAG_1_FIELD =
     "inner tag of the programmable VLAN tag\n",
 #endif
     { XUMAC_RDP_TAG_1_FRM_TAG_1_FIELD_MASK },
-    0,
     { XUMAC_RDP_TAG_1_FRM_TAG_1_FIELD_WIDTH },
     { XUMAC_RDP_TAG_1_FRM_TAG_1_FIELD_SHIFT },
     33024,
@@ -1403,7 +1363,6 @@ const ru_field_rec XUMAC_RDP_TAG_1_CONFIG_INNER_TPID_ENABLE_FIELD =
     "If cleared then disable inner TPID detection\n",
 #endif
     { XUMAC_RDP_TAG_1_CONFIG_INNER_TPID_ENABLE_FIELD_MASK },
-    0,
     { XUMAC_RDP_TAG_1_CONFIG_INNER_TPID_ENABLE_FIELD_WIDTH },
     { XUMAC_RDP_TAG_1_CONFIG_INNER_TPID_ENABLE_FIELD_SHIFT },
     1,
@@ -1429,9 +1388,10 @@ const ru_reg_rec XUMAC_RDP_TAG_1_REG =
     "Programmable VLAN inner tag",
     "",
 #endif
+    32,
     { XUMAC_RDP_TAG_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1161,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1456,7 +1416,6 @@ const ru_field_rec XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_VALUE_FIELD =
     "The pause timer is loaded with the value obtained after adding or subtracting the scale_value from the received pause quanta.\n",
 #endif
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_VALUE_FIELD_MASK },
-    0,
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_VALUE_FIELD_WIDTH },
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_VALUE_FIELD_SHIFT },
     0,
@@ -1476,7 +1435,6 @@ const ru_field_rec XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_CONTROL_FIELD =
     "If clear, then subtract the scale_value from the received pause quanta. \nIf set, then add the scale_value from the received pause quanta.\n",
 #endif
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_CONTROL_FIELD_MASK },
-    0,
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_CONTROL_FIELD_WIDTH },
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_CONTROL_FIELD_SHIFT },
     0,
@@ -1496,7 +1454,6 @@ const ru_field_rec XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_FIX_FIELD =
     "If set, then receive pause quanta is ignored and a fixed quanta value programmed in SCALE_VALUE is loaded into the pause timer.\nIf set, then SCALE_CONTROL is ignored.\nIf cleared, then SCALE_CONTROL takes into effect.\n",
 #endif
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_FIX_FIELD_MASK },
-    0,
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_FIX_FIELD_WIDTH },
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_SCALE_FIX_FIELD_SHIFT },
     0,
@@ -1523,9 +1480,10 @@ const ru_reg_rec XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_REG =
     "programmable Rx pause quanta scaler. Static register. Affects Xoff values only",
     "",
 #endif
+    32,
     { XUMAC_RDP_RX_PAUSE_QUANTA_SCALE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1162,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1550,7 +1508,6 @@ const ru_field_rec XUMAC_RDP_TX_PREAMBLE_TX_PREAMBLE_FIELD =
     "Set the transmit preamble excluding SFD to be programmable from min of 2 bytes to the max allowable of 7 bytes, with granularity of 1 byte.\n",
 #endif
     { XUMAC_RDP_TX_PREAMBLE_TX_PREAMBLE_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_PREAMBLE_TX_PREAMBLE_FIELD_WIDTH },
     { XUMAC_RDP_TX_PREAMBLE_TX_PREAMBLE_FIELD_SHIFT },
     7,
@@ -1575,9 +1532,10 @@ const ru_reg_rec XUMAC_RDP_TX_PREAMBLE_REG =
     "Programmable Preamble at Tx.",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_PREAMBLE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1163,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1602,7 +1560,6 @@ const ru_field_rec XUMAC_RDP_TX_IPG_LENGTH_TX_IPG_LENGTH_FIELD =
     "Set the Transmit minimum IPG from 8 to 64 Byte-times. If a value below 8 or above 64 is\nprogrammed, the minimum IPG is set to 12 byte-times.\n",
 #endif
     { XUMAC_RDP_TX_IPG_LENGTH_TX_IPG_LENGTH_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IPG_LENGTH_TX_IPG_LENGTH_FIELD_WIDTH },
     { XUMAC_RDP_TX_IPG_LENGTH_TX_IPG_LENGTH_FIELD_SHIFT },
     0,
@@ -1622,7 +1579,6 @@ const ru_field_rec XUMAC_RDP_TX_IPG_LENGTH_TX_MIN_PKT_SIZE_FIELD =
     "Min. TX packet size without FCS, also without preamble+SFD.\nPadding will be appended if needed to ensure this size.\nValid values are: 14..125\n",
 #endif
     { XUMAC_RDP_TX_IPG_LENGTH_TX_MIN_PKT_SIZE_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IPG_LENGTH_TX_MIN_PKT_SIZE_FIELD_WIDTH },
     { XUMAC_RDP_TX_IPG_LENGTH_TX_MIN_PKT_SIZE_FIELD_SHIFT },
     60,
@@ -1648,9 +1604,10 @@ const ru_reg_rec XUMAC_RDP_TX_IPG_LENGTH_REG =
     "Programmable Inter-Packet-Gap (IPG).",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_IPG_LENGTH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1164,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1675,7 +1632,6 @@ const ru_field_rec XUMAC_RDP_PFC_XOFF_TIMER_PFC_XOFF_TIMER_FIELD =
     "Time value sent in the Timer Field for classes in XOFF state (Unit is 512 bit-times).\n",
 #endif
     { XUMAC_RDP_PFC_XOFF_TIMER_PFC_XOFF_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_PFC_XOFF_TIMER_PFC_XOFF_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_PFC_XOFF_TIMER_PFC_XOFF_TIMER_FIELD_SHIFT },
     65535,
@@ -1700,9 +1656,10 @@ const ru_reg_rec XUMAC_RDP_PFC_XOFF_TIMER_REG =
     "XOFF Timer value for PFC Tx packet",
     "",
 #endif
+    32,
     { XUMAC_RDP_PFC_XOFF_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1165,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1727,7 +1684,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_EEE_EN_FIELD =
     "If set, the TX LPI policy control engine is enabled and the MAC inserts LPI_idle codes if the link is idle. The rx_lpi_detect assertion is independent of this configuration. Reset default depends on EEE_en_strap input, which if tied to 1, defaults to enabled, otherwise if tied to 0, defaults to disabled.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_EN_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_EN_FIELD_SHIFT },
     0,
@@ -1747,7 +1703,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_RX_FIFO_CHECK_FIELD =
     "If enabled, lpi_rx_detect is set whenever the LPI_IDLES are being received on the RX line and Unimac Rx FIFO is empty.\nBy default, lpi_rx_detect is set only when whenever the LPI_IDLES are being received on the RX line.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_RX_FIFO_CHECK_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_RX_FIFO_CHECK_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_RX_FIFO_CHECK_FIELD_SHIFT },
     0,
@@ -1767,7 +1722,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_EEE_TXCLK_DIS_FIELD =
     "If enabled, UNIMAC will shut down TXCLK to PHY, when in LPI state.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_TXCLK_DIS_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_TXCLK_DIS_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_EEE_TXCLK_DIS_FIELD_SHIFT },
     0,
@@ -1787,7 +1741,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_DIS_EEE_10M_FIELD =
     "When this bit is set and link is established at 10Mbps, LPI is not supported (saving is achieved by reduced PHY's output swing). UNIMAC ignores EEE feature on both Tx & Rx in 10Mbps.\nWhen cleared, Unimac doesn't differentiate between speeds for EEE feature.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_DIS_EEE_10M_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_DIS_EEE_10M_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_DIS_EEE_10M_FIELD_SHIFT },
     1,
@@ -1807,7 +1760,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_LP_IDLE_PREDICTION_MODE_FIELD =
     "When set to 1, enables LP_IDLE Prediction. When set to 0, disables LP_IDLE Prediction.\nIt is an experimental feature and not recommended to use for the production SW.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_LP_IDLE_PREDICTION_MODE_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_LP_IDLE_PREDICTION_MODE_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_LP_IDLE_PREDICTION_MODE_FIELD_SHIFT },
     0,
@@ -1827,7 +1779,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_CTRL_LPI_CLOCK_GATING_EN_FIELD =
     "When set to 1, RX and TX clocks to certain modules are shut down in LPI mode. When set to 0, RX and TX clocks are still on in LPI mode.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_CTRL_LPI_CLOCK_GATING_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_CTRL_LPI_CLOCK_GATING_EN_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_CTRL_LPI_CLOCK_GATING_EN_FIELD_SHIFT },
     1,
@@ -1857,9 +1808,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_EEE_CTRL_REG =
     "control configs for EEE feature",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_EEE_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1166,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1884,7 +1836,6 @@ const ru_field_rec XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_MII_EEE_LPI_TIMER_FIELD =
     "This is the duration for which condition to move to LPI state must be satisfied, at the end of which MAC transitions to LPI State. The decrement unit is 1 micro-second.\nThis register is meant for 10/100 Mbps speed.\n",
 #endif
     { XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_MII_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_MII_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_MII_EEE_LPI_TIMER_FIELD_SHIFT },
     60,
@@ -1909,9 +1860,10 @@ const ru_reg_rec XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_REG =
     "MII_EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_MII_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1167,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1936,7 +1888,6 @@ const ru_field_rec XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_GMII_EEE_LPI_TIMER_FIELD
     "This is the duration for which condition to move to LPI state must be satisfied, at the end of which MAC transitions to LPI State. The decrement unit is 1 micro-second.\nThis register is meant for 1000 Mbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_GMII_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_GMII_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_GMII_EEE_LPI_TIMER_FIELD_SHIFT },
     34,
@@ -1961,9 +1912,10 @@ const ru_reg_rec XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_REG =
     "GMII_EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1168,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1988,7 +1940,6 @@ const ru_field_rec XUMAC_RDP_UMAC_EEE_REF_COUNT_EEE_REF_COUNT_FIELD =
     "This field controls clock divider used to generate ~1us reference pulses used by EEE timers. It specifies integer number of timer clock cycles contained within 1us.\n",
 #endif
     { XUMAC_RDP_UMAC_EEE_REF_COUNT_EEE_REF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_EEE_REF_COUNT_EEE_REF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_EEE_REF_COUNT_EEE_REF_COUNT_FIELD_SHIFT },
     125,
@@ -2013,9 +1964,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_EEE_REF_COUNT_REG =
     "clock divider for 1 us quanta count in EEE",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_EEE_REF_COUNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1169,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2040,7 +1992,6 @@ const ru_field_rec XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_ADJUST_FIELD =
     "Offset adjustment to outgoing TIMESTAMP to adjust for pipeline stalling and/or jitter asymmetry. The value is in 2's compliment format and is of 1ns granularity.\n",
 #endif
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_ADJUST_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_ADJUST_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_ADJUST_FIELD_SHIFT },
     0,
@@ -2060,7 +2011,6 @@ const ru_field_rec XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_EN_1588_FIELD =
     "Enables 1588 one step timestamp feature.\n",
 #endif
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_EN_1588_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_EN_1588_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_EN_1588_FIELD_SHIFT },
     1,
@@ -2080,7 +2030,6 @@ const ru_field_rec XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_AUTO_ADJUST_FIELD =
     "Enables MAC Rx timestamp offset balancing at MAC TX timestamp.\n",
 #endif
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_AUTO_ADJUST_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_AUTO_ADJUST_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_AUTO_ADJUST_FIELD_SHIFT },
     1,
@@ -2107,9 +2056,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_REG =
     "1588_one_step_timestamp control",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_TIMESTAMP_ADJUST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1170,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2134,7 +2084,6 @@ const ru_field_rec XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_RX_IPG_INVAL_FIELD =
     "Debug status, set if MAC receives an IPG less than programmed RX IPG or less than four bytes. Sticky bit. Clears when SW writes 0 into the field or by sw_reset.\n",
 #endif
     { XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_RX_IPG_INVAL_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_RX_IPG_INVAL_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_RX_IPG_INVAL_FIELD_SHIFT },
     0,
@@ -2159,9 +2108,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_REG =
     "sticky status for Rx packet drop due to invalid IPG",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_RX_PKT_DROP_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1171,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2186,7 +2136,6 @@ const ru_field_rec XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_THRESHOLD_VALUE_FIELD
     "If LPI_Prediction is enabled then this register defines the number of IDLEs to be received by the UniMAC before allowing LP_IDLE to be sent to Link Partner.\nIt is an experimental feature and not recommended to use for the production SW.\n",
 #endif
     { XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_THRESHOLD_VALUE_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_THRESHOLD_VALUE_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_THRESHOLD_VALUE_FIELD_SHIFT },
     0,
@@ -2211,9 +2160,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_REG =
     "RX IDLE threshold for LPI prediction",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_SYMMETRIC_IDLE_THRESHOLD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1172,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2238,7 +2188,6 @@ const ru_field_rec XUMAC_RDP_MII_EEE_WAKE_TIMER_MII_EEE_WAKE_TIMER_FIELD =
     "This is the duration for which MAC must wait to go back to ACTIVE state from LPI state when it receives packet for transmission. The decrement unit is 1 micro-second.\nThis register is meant for 100 Mbps speed.\n",
 #endif
     { XUMAC_RDP_MII_EEE_WAKE_TIMER_MII_EEE_WAKE_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_MII_EEE_WAKE_TIMER_MII_EEE_WAKE_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_MII_EEE_WAKE_TIMER_MII_EEE_WAKE_TIMER_FIELD_SHIFT },
     30,
@@ -2263,9 +2212,10 @@ const ru_reg_rec XUMAC_RDP_MII_EEE_WAKE_TIMER_REG =
     "MII_EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_MII_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1173,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2290,7 +2240,6 @@ const ru_field_rec XUMAC_RDP_GMII_EEE_WAKE_TIMER_GMII_EEE_WAKE_TIMER_FIELD =
     "This is the duration for which MAC must wait to go back to ACTIVE state from LPI state when it receives packet for transmission. The decrement unit is 1 micro-second.\nThis register is meant for 1000 Mbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_EEE_WAKE_TIMER_GMII_EEE_WAKE_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_EEE_WAKE_TIMER_GMII_EEE_WAKE_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_EEE_WAKE_TIMER_GMII_EEE_WAKE_TIMER_FIELD_SHIFT },
     17,
@@ -2315,9 +2264,10 @@ const ru_reg_rec XUMAC_RDP_GMII_EEE_WAKE_TIMER_REG =
     "GMII_EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1174,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2342,7 +2292,6 @@ const ru_field_rec XUMAC_RDP_UMAC_REV_ID_PATCH_FIELD =
     "Unimac revision patch number.\n",
 #endif
     { XUMAC_RDP_UMAC_REV_ID_PATCH_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_REV_ID_PATCH_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_REV_ID_PATCH_FIELD_SHIFT },
     1,
@@ -2362,7 +2311,6 @@ const ru_field_rec XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MINOR_FIELD =
     "Unimac version id field after decimal.\n",
 #endif
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MINOR_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MINOR_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MINOR_FIELD_SHIFT },
     6,
@@ -2382,7 +2330,6 @@ const ru_field_rec XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MAJOR_FIELD =
     "Unimac version id field before decimal.\n",
 #endif
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MAJOR_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MAJOR_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_REV_ID_REVISION_ID_MAJOR_FIELD_SHIFT },
     3,
@@ -2409,9 +2356,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_REV_ID_REG =
     "UNIMAC_REV_ID",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_REV_ID_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1175,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2436,7 +2384,6 @@ const ru_field_rec XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_GMII_2P5G_EEE_LPI_T
     "This is the duration for which condition to move to LPI state must be satisfied, at the end of which MAC transitions to LPI State. The decrement unit is 1 micro-second.\nThis register is meant for 2.5 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_GMII_2P5G_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_GMII_2P5G_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_GMII_2P5G_EEE_LPI_TIMER_FIELD_SHIFT },
     60,
@@ -2461,9 +2408,10 @@ const ru_reg_rec XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_REG =
     "2P5G EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_2P5G_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1176,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2488,7 +2436,6 @@ const ru_field_rec XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_GMII_5G_EEE_LPI_TIMER
     "This is the duration for which condition to move to LPI state must be satisfied, at the end of which MAC transitions to LPI State. The decrement unit is 1 micro-second.\nThis register is meant for 5 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_GMII_5G_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_GMII_5G_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_GMII_5G_EEE_LPI_TIMER_FIELD_SHIFT },
     30,
@@ -2513,9 +2460,10 @@ const ru_reg_rec XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_REG =
     "5G EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_5G_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1177,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2540,7 +2488,6 @@ const ru_field_rec XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_GMII_10G_EEE_LPI_TIM
     "This is the duration for which condition to move to LPI state must be satisfied, at the end of which MAC transitions to LPI State. The decrement unit is 1 micro-second.\nThis register is meant for 10 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_GMII_10G_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_GMII_10G_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_GMII_10G_EEE_LPI_TIMER_FIELD_SHIFT },
     16,
@@ -2565,9 +2512,10 @@ const ru_reg_rec XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_REG =
     "10G EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_10G_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1178,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2592,7 +2540,6 @@ const ru_field_rec XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_GMII_2P5G_EEE_WAKE_TIMER_F
     "This is the duration for which MAC must wait to go back to ACTIVE state from LPI state when it receives packet for transmission. The decrement unit is 1 micro-second.\nThis register is meant for 2.5 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_GMII_2P5G_EEE_WAKE_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_GMII_2P5G_EEE_WAKE_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_GMII_2P5G_EEE_WAKE_TIMER_FIELD_SHIFT },
     30,
@@ -2617,9 +2564,10 @@ const ru_reg_rec XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_REG =
     "2P5G EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_2P5G_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1179,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2644,7 +2592,6 @@ const ru_field_rec XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_GMII_5G_EEE_WAKE_TIMER_FIELD
     "This is the duration for which MAC must wait to go back to ACTIVE state from LPI state when it receives packet for transmission. The decrement unit is 1 micro-second.\nThis register is meant for 5 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_GMII_5G_EEE_WAKE_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_GMII_5G_EEE_WAKE_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_GMII_5G_EEE_WAKE_TIMER_FIELD_SHIFT },
     15,
@@ -2669,9 +2616,10 @@ const ru_reg_rec XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_REG =
     "5G EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_5G_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1180,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2696,7 +2644,6 @@ const ru_field_rec XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_GMII_10G_EEE_WAKE_TIMER_FIE
     "This is the duration for which MAC must wait to go back to ACTIVE state from LPI state when it receives packet for transmission. The decrement unit is 1 micro-second.\nThis register is meant for 10 Gbps speed.\n",
 #endif
     { XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_GMII_10G_EEE_WAKE_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_GMII_10G_EEE_WAKE_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_GMII_10G_EEE_WAKE_TIMER_FIELD_SHIFT },
     8,
@@ -2721,9 +2668,10 @@ const ru_reg_rec XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_REG =
     "10G EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_10G_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1181,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2748,7 +2696,6 @@ const ru_field_rec XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_ACTIVE_EEE_LPI_TIMER_F
     "Currently selected EEE LPI timer.\n",
 #endif
     { XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_ACTIVE_EEE_LPI_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_ACTIVE_EEE_LPI_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_ACTIVE_EEE_LPI_TIMER_FIELD_SHIFT },
     0,
@@ -2773,9 +2720,10 @@ const ru_reg_rec XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_REG =
     "Active EEE LPI timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_ACTIVE_EEE_DELAY_ENTRY_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1182,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2800,7 +2748,6 @@ const ru_field_rec XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_ACTIVE_EEE_WAKE_TIME_FIELD =
     "Currently selected wake timer.\n",
 #endif
     { XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_ACTIVE_EEE_WAKE_TIME_FIELD_MASK },
-    0,
     { XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_ACTIVE_EEE_WAKE_TIME_FIELD_WIDTH },
     { XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_ACTIVE_EEE_WAKE_TIME_FIELD_SHIFT },
     0,
@@ -2825,9 +2772,10 @@ const ru_reg_rec XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_REG =
     "Active EEE Wake timer",
     "",
 #endif
+    32,
     { XUMAC_RDP_ACTIVE_EEE_WAKE_TIMER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1183,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2852,7 +2800,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_TYPE_PFC_ETH_TYPE_FIELD =
     "Ethertype for PFC packets. The default value (0x8808) is the standard value.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_TYPE_PFC_ETH_TYPE_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_TYPE_PFC_ETH_TYPE_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_TYPE_PFC_ETH_TYPE_FIELD_SHIFT },
     34824,
@@ -2877,9 +2824,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_TYPE_REG =
     "PFC ethertype",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_TYPE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1184,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2904,7 +2852,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_OPCODE_PFC_OPCODE_FIELD =
     "PFC opcode. The default value (0x0101) is the standard value.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_OPCODE_PFC_OPCODE_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_OPCODE_PFC_OPCODE_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_OPCODE_PFC_OPCODE_FIELD_SHIFT },
     257,
@@ -2929,9 +2876,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_OPCODE_REG =
     "PFC opcode",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_OPCODE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1185,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2956,7 +2904,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_DA_0_PFC_MACDA_0_FIELD =
     "Lower 32 bits of DA for PFC.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_DA_0_PFC_MACDA_0_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_DA_0_PFC_MACDA_0_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_DA_0_PFC_MACDA_0_FIELD_SHIFT },
     3254779905,
@@ -2981,9 +2928,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_DA_0_REG =
     "lower 32 bits of DA for PFC",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_DA_0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1186,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3008,7 +2956,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_DA_1_PFC_MACDA_1_FIELD =
     "Upper 16 bits of DA for PFC.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_DA_1_PFC_MACDA_1_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_DA_1_PFC_MACDA_1_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_DA_1_PFC_MACDA_1_FIELD_SHIFT },
     384,
@@ -3033,9 +2980,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_DA_1_REG =
     "upper 16 bits of DA for PFC",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_DA_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1187,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3060,7 +3008,6 @@ const ru_field_rec XUMAC_RDP_MACSEC_PROG_TX_CRC_MACSEC_PROG_TX_CRC_FIELD =
     "The transmitted CRC can be corrupted by replacing the FCS of the transmitted frame by the FCS programmed in this register.\nThis is enabled and controlled by MACSEC_CNTRL register.\n",
 #endif
     { XUMAC_RDP_MACSEC_PROG_TX_CRC_MACSEC_PROG_TX_CRC_FIELD_MASK },
-    0,
     { XUMAC_RDP_MACSEC_PROG_TX_CRC_MACSEC_PROG_TX_CRC_FIELD_WIDTH },
     { XUMAC_RDP_MACSEC_PROG_TX_CRC_MACSEC_PROG_TX_CRC_FIELD_SHIFT },
     0,
@@ -3085,9 +3032,10 @@ const ru_reg_rec XUMAC_RDP_MACSEC_PROG_TX_CRC_REG =
     "Programmable CRC value to corrupt the Tx CRC to be used in MACSEC",
     "",
 #endif
+    32,
     { XUMAC_RDP_MACSEC_PROG_TX_CRC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1188,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3112,7 +3060,6 @@ const ru_field_rec XUMAC_RDP_MACSEC_CNTRL_TX_LAUNCH_EN_FIELD =
     "Set the bit 0 (Tx_Launch_en) logic 0, if the tx_launch function is to be disabled. If set, then the launch_enable signal assertion/deassertion causes the packet transmit enabled/disabled. The launch_enable is per packet basis.\n",
 #endif
     { XUMAC_RDP_MACSEC_CNTRL_TX_LAUNCH_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_MACSEC_CNTRL_TX_LAUNCH_EN_FIELD_WIDTH },
     { XUMAC_RDP_MACSEC_CNTRL_TX_LAUNCH_EN_FIELD_SHIFT },
     0,
@@ -3132,7 +3079,6 @@ const ru_field_rec XUMAC_RDP_MACSEC_CNTRL_TX_CRC_CORUPT_EN_FIELD =
     "Setting this field enables the CRC corruption on the transmitted packets. The options of how to corrupt, depends on\nthe field 2 of this register (TX_CRC_PROGRAM). The CRC corruption happens only on the frames for which TXCRCER is asserted by the system.\n",
 #endif
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_CORUPT_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_CORUPT_EN_FIELD_WIDTH },
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_CORUPT_EN_FIELD_SHIFT },
     0,
@@ -3152,7 +3098,6 @@ const ru_field_rec XUMAC_RDP_MACSEC_CNTRL_TX_CRC_PROGRAM_FIELD =
     "If CRC corruption feature in enabled (TX_CRC_CORUPT_EN set), then in case where this bit when set, replaces the transmitted FCS with the programmed FCS.\nWhen cleared, corrupts the CRC of the transmitted packet internally.\n",
 #endif
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_PROGRAM_FIELD_MASK },
-    0,
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_PROGRAM_FIELD_WIDTH },
     { XUMAC_RDP_MACSEC_CNTRL_TX_CRC_PROGRAM_FIELD_SHIFT },
     0,
@@ -3172,7 +3117,6 @@ const ru_field_rec XUMAC_RDP_MACSEC_CNTRL_DIS_PAUSE_DATA_VAR_IPG_FIELD =
     "When this bit is 1, IPG between pause and data frame is as per the original design, i.e., 13B or 12B, fixed. It should be noted, that as number of preamble bytes reduces from 7, the IPG also increases. \nWhen this bit is 0, IPG between pause and data frame is variable and equals programmed IPG or programmed IPG + 1.\n",
 #endif
     { XUMAC_RDP_MACSEC_CNTRL_DIS_PAUSE_DATA_VAR_IPG_FIELD_MASK },
-    0,
     { XUMAC_RDP_MACSEC_CNTRL_DIS_PAUSE_DATA_VAR_IPG_FIELD_WIDTH },
     { XUMAC_RDP_MACSEC_CNTRL_DIS_PAUSE_DATA_VAR_IPG_FIELD_SHIFT },
     0,
@@ -3200,9 +3144,10 @@ const ru_reg_rec XUMAC_RDP_MACSEC_CNTRL_REG =
     "Miscellaneous control for MACSEC",
     "",
 #endif
+    32,
     { XUMAC_RDP_MACSEC_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1189,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3227,7 +3172,6 @@ const ru_field_rec XUMAC_RDP_TS_STATUS_TX_TS_FIFO_FULL_FIELD =
     "Read-only field assertion shows that the transmit timestamp FIFO is full.\n",
 #endif
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_FULL_FIELD_MASK },
-    0,
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_FULL_FIELD_WIDTH },
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_FULL_FIELD_SHIFT },
     0,
@@ -3247,7 +3191,6 @@ const ru_field_rec XUMAC_RDP_TS_STATUS_TX_TS_FIFO_EMPTY_FIELD =
     "Read-only field assertion shows that the transmit timestamp FIFO is empty.\n",
 #endif
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_EMPTY_FIELD_MASK },
-    0,
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_EMPTY_FIELD_WIDTH },
     { XUMAC_RDP_TS_STATUS_TX_TS_FIFO_EMPTY_FIELD_SHIFT },
     1,
@@ -3267,7 +3210,6 @@ const ru_field_rec XUMAC_RDP_TS_STATUS_WORD_AVAIL_FIELD =
     "Indicates number of cells filled in the TX timestamp FIFO.\n",
 #endif
     { XUMAC_RDP_TS_STATUS_WORD_AVAIL_FIELD_MASK },
-    0,
     { XUMAC_RDP_TS_STATUS_WORD_AVAIL_FIELD_WIDTH },
     { XUMAC_RDP_TS_STATUS_WORD_AVAIL_FIELD_SHIFT },
     0,
@@ -3294,9 +3236,10 @@ const ru_reg_rec XUMAC_RDP_TS_STATUS_REG =
     "Timestamp status",
     "",
 #endif
+    32,
     { XUMAC_RDP_TS_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1190,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3321,7 +3264,6 @@ const ru_field_rec XUMAC_RDP_TX_TS_DATA_TX_TS_DATA_FIELD =
     "Every read of this register will fetch out one timestamp value corresponding to the preceding seq_id read from the transmit FIFO.\nEvery 49 bit, val_bit + seq_id + timestamp is read in two steps, i.e., one read from 0x10f (val_bit + seq_id) followed by another read from 0x1c7 (timestamp).\nTimestamp read without a preceding seq_id read will fetch stale timestamp value.\n",
 #endif
     { XUMAC_RDP_TX_TS_DATA_TX_TS_DATA_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_TS_DATA_TX_TS_DATA_FIELD_WIDTH },
     { XUMAC_RDP_TX_TS_DATA_TX_TS_DATA_FIELD_SHIFT },
     0,
@@ -3346,9 +3288,10 @@ const ru_reg_rec XUMAC_RDP_TX_TS_DATA_REG =
     "Transmit Timestamp data",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_TS_DATA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1191,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3373,7 +3316,6 @@ const ru_field_rec XUMAC_RDP_PAUSE_REFRESH_CTRL_REFRESH_TIMER_FIELD =
     "Timer expiry time, represented in 512 bit time units. Note that the actual expiry time depends on the port speed. Values of 0 and 1 are illegal.\n",
 #endif
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_REFRESH_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_REFRESH_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_REFRESH_TIMER_FIELD_SHIFT },
     65535,
@@ -3393,7 +3335,6 @@ const ru_field_rec XUMAC_RDP_PAUSE_REFRESH_CTRL_ENABLE_FIELD =
     "Enable extra pause frames.\n",
 #endif
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_ENABLE_FIELD_MASK },
-    0,
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_ENABLE_FIELD_WIDTH },
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_ENABLE_FIELD_SHIFT },
     1,
@@ -3419,9 +3360,10 @@ const ru_reg_rec XUMAC_RDP_PAUSE_REFRESH_CTRL_REG =
     "PAUSE frame refresh timer control register",
     "",
 #endif
+    32,
     { XUMAC_RDP_PAUSE_REFRESH_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1192,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3446,7 +3388,6 @@ const ru_field_rec XUMAC_RDP_FLUSH_CONTROL_FLUSH_FIELD =
     "Flush enable bit to drop out all packets in Tx FIFO without egressing any packets when set.\n",
 #endif
     { XUMAC_RDP_FLUSH_CONTROL_FLUSH_FIELD_MASK },
-    0,
     { XUMAC_RDP_FLUSH_CONTROL_FLUSH_FIELD_WIDTH },
     { XUMAC_RDP_FLUSH_CONTROL_FLUSH_FIELD_SHIFT },
     0,
@@ -3471,9 +3412,10 @@ const ru_reg_rec XUMAC_RDP_FLUSH_CONTROL_REG =
     "Flush enable control register",
     "",
 #endif
+    32,
     { XUMAC_RDP_FLUSH_CONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1193,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3498,7 +3440,6 @@ const ru_field_rec XUMAC_RDP_RXFIFO_STAT_RXFIFO_UNDERRUN_FIELD =
     "RXFIFO Underrun occurred.\n",
 #endif
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_UNDERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_UNDERRUN_FIELD_WIDTH },
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_UNDERRUN_FIELD_SHIFT },
     0,
@@ -3518,7 +3459,6 @@ const ru_field_rec XUMAC_RDP_RXFIFO_STAT_RXFIFO_OVERRUN_FIELD =
     "RXFIFO Overrun occurred.\n",
 #endif
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_OVERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_OVERRUN_FIELD_WIDTH },
     { XUMAC_RDP_RXFIFO_STAT_RXFIFO_OVERRUN_FIELD_SHIFT },
     0,
@@ -3544,9 +3484,10 @@ const ru_reg_rec XUMAC_RDP_RXFIFO_STAT_REG =
     "RXFIFO status register",
     "",
 #endif
+    32,
     { XUMAC_RDP_RXFIFO_STAT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1194,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3571,7 +3512,6 @@ const ru_field_rec XUMAC_RDP_TXFIFO_STAT_TXFIFO_UNDERRUN_FIELD =
     "TXFIFO Underrun occurred.\n",
 #endif
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_UNDERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_UNDERRUN_FIELD_WIDTH },
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_UNDERRUN_FIELD_SHIFT },
     0,
@@ -3591,7 +3531,6 @@ const ru_field_rec XUMAC_RDP_TXFIFO_STAT_TXFIFO_OVERRUN_FIELD =
     "TXFIFO Overrun occurred.\n",
 #endif
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_OVERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_OVERRUN_FIELD_WIDTH },
     { XUMAC_RDP_TXFIFO_STAT_TXFIFO_OVERRUN_FIELD_SHIFT },
     0,
@@ -3617,9 +3556,10 @@ const ru_reg_rec XUMAC_RDP_TXFIFO_STAT_REG =
     "TXFIFO status register",
     "",
 #endif
+    32,
     { XUMAC_RDP_TXFIFO_STAT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1195,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3644,7 +3584,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_CTRL_PFC_TX_ENBL_FIELD =
     "Enables the PFC-Tx functionality.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_TX_ENBL_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_TX_ENBL_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_TX_ENBL_FIELD_SHIFT },
     0,
@@ -3664,7 +3603,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_CTRL_PFC_RX_ENBL_FIELD =
     "Enables the PFC-Rx functionality.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_RX_ENBL_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_RX_ENBL_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_RX_ENBL_FIELD_SHIFT },
     0,
@@ -3684,7 +3622,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_CTRL_FORCE_PFC_XON_FIELD =
     "Instructs MAC to send Xon message to all classes of service.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_CTRL_FORCE_PFC_XON_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_CTRL_FORCE_PFC_XON_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_CTRL_FORCE_PFC_XON_FIELD_SHIFT },
     0,
@@ -3704,7 +3641,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_CTRL_RX_PASS_PFC_FRM_FIELD =
     "When set, MAC pass PFC frame to the system. Otherwise, PFC frame is discarded.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_CTRL_RX_PASS_PFC_FRM_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_CTRL_RX_PASS_PFC_FRM_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_CTRL_RX_PASS_PFC_FRM_FIELD_SHIFT },
     0,
@@ -3724,7 +3660,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_CTRL_PFC_STATS_EN_FIELD =
     "When clear, none of PFC related counters should increment. \nOtherwise, PFC counters is in full function. \nNote: it is programming requirement to set this bit when PFC function is enable.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_STATS_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_STATS_EN_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_CTRL_PFC_STATS_EN_FIELD_SHIFT },
     0,
@@ -3753,9 +3688,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_CTRL_REG =
     "PFC control register",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1196,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3780,7 +3716,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_EN_FIELD =
     "Enables the PFC refresh functionality on the Tx side. When enabled, the MAC sends Xoff message on refresh counter becoming 0\n",
 #endif
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_EN_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_EN_FIELD_SHIFT },
     0,
@@ -3800,7 +3735,6 @@ const ru_field_rec XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_TIMER_FIELD =
     "PFC refresh counter value.\n",
 #endif
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_TIMER_FIELD_MASK },
-    0,
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_TIMER_FIELD_WIDTH },
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_PFC_REFRESH_TIMER_FIELD_SHIFT },
     32767,
@@ -3826,9 +3760,10 @@ const ru_reg_rec XUMAC_RDP_MAC_PFC_REFRESH_CTRL_REG =
     "PFC refresh control register",
     "",
 #endif
+    32,
     { XUMAC_RDP_MAC_PFC_REFRESH_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1197,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3853,7 +3788,6 @@ const ru_field_rec XUMAC_RDP_GR64_COUNT_FIELD =
     "Receive 64 Bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR64_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR64_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR64_COUNT_FIELD_SHIFT },
     0,
@@ -3878,9 +3812,10 @@ const ru_reg_rec XUMAC_RDP_GR64_REG =
     "Receive 64B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR64_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1198,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3905,7 +3840,6 @@ const ru_field_rec XUMAC_RDP_GR64_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR64_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR64_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR64_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -3930,9 +3864,10 @@ const ru_reg_rec XUMAC_RDP_GR64_UPPER_REG =
     "GR64 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR64_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1199,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3957,7 +3892,6 @@ const ru_field_rec XUMAC_RDP_GR127_COUNT_FIELD =
     "Receive 65 bytes to 127 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR127_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR127_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR127_COUNT_FIELD_SHIFT },
     0,
@@ -3982,9 +3916,10 @@ const ru_reg_rec XUMAC_RDP_GR127_REG =
     "Receive 65B to 127B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR127_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1200,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4009,7 +3944,6 @@ const ru_field_rec XUMAC_RDP_GR127_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR127_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR127_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR127_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4034,9 +3968,10 @@ const ru_reg_rec XUMAC_RDP_GR127_UPPER_REG =
     "GR127 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR127_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1201,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4061,7 +3996,6 @@ const ru_field_rec XUMAC_RDP_GR255_COUNT_FIELD =
     "Receive 128 bytes to 255 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR255_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR255_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR255_COUNT_FIELD_SHIFT },
     0,
@@ -4086,9 +4020,10 @@ const ru_reg_rec XUMAC_RDP_GR255_REG =
     "Receive 128B to 255B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR255_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1202,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4113,7 +4048,6 @@ const ru_field_rec XUMAC_RDP_GR255_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR255_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR255_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR255_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4138,9 +4072,10 @@ const ru_reg_rec XUMAC_RDP_GR255_UPPER_REG =
     "GR255 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR255_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1203,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4165,7 +4100,6 @@ const ru_field_rec XUMAC_RDP_GR511_COUNT_FIELD =
     "Receive 256 bytes to 511 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR511_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR511_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR511_COUNT_FIELD_SHIFT },
     0,
@@ -4190,9 +4124,10 @@ const ru_reg_rec XUMAC_RDP_GR511_REG =
     "Receive 256B to 511B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR511_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1204,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4217,7 +4152,6 @@ const ru_field_rec XUMAC_RDP_GR511_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR511_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR511_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR511_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4242,9 +4176,10 @@ const ru_reg_rec XUMAC_RDP_GR511_UPPER_REG =
     "GR511 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR511_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1205,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4269,7 +4204,6 @@ const ru_field_rec XUMAC_RDP_GR1023_COUNT_FIELD =
     "Receive 512 bytes to 1023 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR1023_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR1023_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR1023_COUNT_FIELD_SHIFT },
     0,
@@ -4294,9 +4228,10 @@ const ru_reg_rec XUMAC_RDP_GR1023_REG =
     "Receive 512B to 1023B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR1023_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1206,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4321,7 +4256,6 @@ const ru_field_rec XUMAC_RDP_GR1023_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR1023_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR1023_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR1023_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4346,9 +4280,10 @@ const ru_reg_rec XUMAC_RDP_GR1023_UPPER_REG =
     "GR1023 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR1023_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1207,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4373,7 +4308,6 @@ const ru_field_rec XUMAC_RDP_GR1518_COUNT_FIELD =
     "Receive 1024 bytes to 1518 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR1518_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR1518_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR1518_COUNT_FIELD_SHIFT },
     0,
@@ -4398,9 +4332,10 @@ const ru_reg_rec XUMAC_RDP_GR1518_REG =
     "Receive 1024B to 1518B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR1518_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1208,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4425,7 +4360,6 @@ const ru_field_rec XUMAC_RDP_GR1518_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR1518_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR1518_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR1518_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4450,9 +4384,10 @@ const ru_reg_rec XUMAC_RDP_GR1518_UPPER_REG =
     "GR1518 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR1518_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1209,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4477,7 +4412,6 @@ const ru_field_rec XUMAC_RDP_GRMGV_COUNT_FIELD =
     "Receive 1519 bytes to 1522 bytes good VLAN frame counter.\n",
 #endif
     { XUMAC_RDP_GRMGV_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMGV_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRMGV_COUNT_FIELD_SHIFT },
     0,
@@ -4502,9 +4436,10 @@ const ru_reg_rec XUMAC_RDP_GRMGV_REG =
     "Receive 1519B to 1522B Good VLAN Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMGV_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1210,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4529,7 +4464,6 @@ const ru_field_rec XUMAC_RDP_GRMGV_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRMGV_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMGV_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRMGV_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4554,9 +4488,10 @@ const ru_reg_rec XUMAC_RDP_GRMGV_UPPER_REG =
     "GRMGV upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMGV_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1211,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4581,7 +4516,6 @@ const ru_field_rec XUMAC_RDP_GR2047_COUNT_FIELD =
     "Receive 1519 bytes to 2047 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR2047_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR2047_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR2047_COUNT_FIELD_SHIFT },
     0,
@@ -4606,9 +4540,10 @@ const ru_reg_rec XUMAC_RDP_GR2047_REG =
     "Receive 1519B to 2047B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR2047_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1212,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4633,7 +4568,6 @@ const ru_field_rec XUMAC_RDP_GR2047_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR2047_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR2047_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR2047_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4658,9 +4592,10 @@ const ru_reg_rec XUMAC_RDP_GR2047_UPPER_REG =
     "GR2047 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR2047_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1213,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4685,7 +4620,6 @@ const ru_field_rec XUMAC_RDP_GR4095_COUNT_FIELD =
     "Receive 2048 bytes to 4096 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR4095_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR4095_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR4095_COUNT_FIELD_SHIFT },
     0,
@@ -4710,9 +4644,10 @@ const ru_reg_rec XUMAC_RDP_GR4095_REG =
     "Receive 2048B to 4095B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR4095_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1214,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4737,7 +4672,6 @@ const ru_field_rec XUMAC_RDP_GR4095_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR4095_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR4095_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR4095_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4762,9 +4696,10 @@ const ru_reg_rec XUMAC_RDP_GR4095_UPPER_REG =
     "GR4095 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR4095_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1215,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4789,7 +4724,6 @@ const ru_field_rec XUMAC_RDP_GR9216_COUNT_FIELD =
     "Receive 4096 bytes to 9216 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_GR9216_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR9216_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GR9216_COUNT_FIELD_SHIFT },
     0,
@@ -4814,9 +4748,10 @@ const ru_reg_rec XUMAC_RDP_GR9216_REG =
     "Receive 4096B to 9216B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR9216_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1216,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4841,7 +4776,6 @@ const ru_field_rec XUMAC_RDP_GR9216_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GR9216_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GR9216_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GR9216_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4866,9 +4800,10 @@ const ru_reg_rec XUMAC_RDP_GR9216_UPPER_REG =
     "GR9216 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GR9216_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1217,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4893,7 +4828,6 @@ const ru_field_rec XUMAC_RDP_GRPKT_COUNT_FIELD =
     "Receive packet counter.\n",
 #endif
     { XUMAC_RDP_GRPKT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPKT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRPKT_COUNT_FIELD_SHIFT },
     0,
@@ -4918,9 +4852,10 @@ const ru_reg_rec XUMAC_RDP_GRPKT_REG =
     "Receive Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1218,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4945,7 +4880,6 @@ const ru_field_rec XUMAC_RDP_GRPKT_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRPKT_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPKT_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRPKT_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -4970,9 +4904,10 @@ const ru_reg_rec XUMAC_RDP_GRPKT_UPPER_REG =
     "GRPKT upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPKT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1219,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4997,7 +4932,6 @@ const ru_field_rec XUMAC_RDP_GRBYT_COUNT_FIELD =
     "Receive byte counter.\n",
 #endif
     { XUMAC_RDP_GRBYT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRBYT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRBYT_COUNT_FIELD_SHIFT },
     0,
@@ -5022,9 +4956,10 @@ const ru_reg_rec XUMAC_RDP_GRBYT_REG =
     "Receive Byte Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRBYT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1220,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5049,7 +4984,6 @@ const ru_field_rec XUMAC_RDP_GRBYT_UPPER_COUNT_U16_FIELD =
     "Upper 16 bits of 48-bit counter.\n",
 #endif
     { XUMAC_RDP_GRBYT_UPPER_COUNT_U16_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRBYT_UPPER_COUNT_U16_FIELD_WIDTH },
     { XUMAC_RDP_GRBYT_UPPER_COUNT_U16_FIELD_SHIFT },
     0,
@@ -5074,9 +5008,10 @@ const ru_reg_rec XUMAC_RDP_GRBYT_UPPER_REG =
     "GRBYT upper 16 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRBYT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1221,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5101,7 +5036,6 @@ const ru_field_rec XUMAC_RDP_GRMCA_COUNT_FIELD =
     "Receive multicast packet counter.\n",
 #endif
     { XUMAC_RDP_GRMCA_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMCA_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRMCA_COUNT_FIELD_SHIFT },
     0,
@@ -5126,9 +5060,10 @@ const ru_reg_rec XUMAC_RDP_GRMCA_REG =
     "Receive Multicast Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMCA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1222,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5153,7 +5088,6 @@ const ru_field_rec XUMAC_RDP_GRMCA_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRMCA_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMCA_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRMCA_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5178,9 +5112,10 @@ const ru_reg_rec XUMAC_RDP_GRMCA_UPPER_REG =
     "GRMCA upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMCA_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1223,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5205,7 +5140,6 @@ const ru_field_rec XUMAC_RDP_GRBCA_COUNT_FIELD =
     "Receive broadcast packet counter.\n",
 #endif
     { XUMAC_RDP_GRBCA_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRBCA_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRBCA_COUNT_FIELD_SHIFT },
     0,
@@ -5230,9 +5164,10 @@ const ru_reg_rec XUMAC_RDP_GRBCA_REG =
     "Receive Broadcast Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRBCA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1224,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5257,7 +5192,6 @@ const ru_field_rec XUMAC_RDP_GRBCA_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRBCA_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRBCA_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRBCA_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5282,9 +5216,10 @@ const ru_reg_rec XUMAC_RDP_GRBCA_UPPER_REG =
     "GRBCA upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRBCA_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1225,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5309,7 +5244,6 @@ const ru_field_rec XUMAC_RDP_GRFCS_COUNT_FIELD =
     "Receive FCS error counter.\n",
 #endif
     { XUMAC_RDP_GRFCS_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFCS_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRFCS_COUNT_FIELD_SHIFT },
     0,
@@ -5334,9 +5268,10 @@ const ru_reg_rec XUMAC_RDP_GRFCS_REG =
     "Receive FCS Error Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFCS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1226,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5361,7 +5296,6 @@ const ru_field_rec XUMAC_RDP_GRFCS_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRFCS_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFCS_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRFCS_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5386,9 +5320,10 @@ const ru_reg_rec XUMAC_RDP_GRFCS_UPPER_REG =
     "GRFCS upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFCS_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1227,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5413,7 +5348,6 @@ const ru_field_rec XUMAC_RDP_GRXCF_COUNT_FIELD =
     "Receive control frame packet counter.\n",
 #endif
     { XUMAC_RDP_GRXCF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXCF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRXCF_COUNT_FIELD_SHIFT },
     0,
@@ -5438,9 +5372,10 @@ const ru_reg_rec XUMAC_RDP_GRXCF_REG =
     "Receive Control Frame Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXCF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1228,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5465,7 +5400,6 @@ const ru_field_rec XUMAC_RDP_GRXCF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRXCF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXCF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRXCF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5490,9 +5424,10 @@ const ru_reg_rec XUMAC_RDP_GRXCF_UPPER_REG =
     "GRXCF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXCF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1229,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5517,7 +5452,6 @@ const ru_field_rec XUMAC_RDP_GRXPF_COUNT_FIELD =
     "Receive pause frame packet counter.\n",
 #endif
     { XUMAC_RDP_GRXPF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXPF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRXPF_COUNT_FIELD_SHIFT },
     0,
@@ -5542,9 +5476,10 @@ const ru_reg_rec XUMAC_RDP_GRXPF_REG =
     "Receive Pause Frame Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXPF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1230,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5569,7 +5504,6 @@ const ru_field_rec XUMAC_RDP_GRXPF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRXPF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXPF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRXPF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5594,9 +5528,10 @@ const ru_reg_rec XUMAC_RDP_GRXPF_UPPER_REG =
     "GRXPF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXPF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1231,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5621,7 +5556,6 @@ const ru_field_rec XUMAC_RDP_GRXUO_COUNT_FIELD =
     "Receive unknown op code packet counter.\n",
 #endif
     { XUMAC_RDP_GRXUO_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXUO_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRXUO_COUNT_FIELD_SHIFT },
     0,
@@ -5646,9 +5580,10 @@ const ru_reg_rec XUMAC_RDP_GRXUO_REG =
     "Receive Unknown OP Code Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXUO_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1232,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5673,7 +5608,6 @@ const ru_field_rec XUMAC_RDP_GRXUO_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRXUO_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRXUO_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRXUO_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5698,9 +5632,10 @@ const ru_reg_rec XUMAC_RDP_GRXUO_UPPER_REG =
     "GRXUO upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRXUO_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1233,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5725,7 +5660,6 @@ const ru_field_rec XUMAC_RDP_GRALN_COUNT_FIELD =
     "Receive alignmenet error counter.\n",
 #endif
     { XUMAC_RDP_GRALN_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRALN_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRALN_COUNT_FIELD_SHIFT },
     0,
@@ -5750,9 +5684,10 @@ const ru_reg_rec XUMAC_RDP_GRALN_REG =
     "Receive Alignmenet Error Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRALN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1234,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5777,7 +5712,6 @@ const ru_field_rec XUMAC_RDP_GRALN_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRALN_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRALN_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRALN_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5802,9 +5736,10 @@ const ru_reg_rec XUMAC_RDP_GRALN_UPPER_REG =
     "GRALN upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRALN_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1235,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5829,7 +5764,6 @@ const ru_field_rec XUMAC_RDP_GRFLR_COUNT_FIELD =
     "Receive frame length out of range counter.\n",
 #endif
     { XUMAC_RDP_GRFLR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFLR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRFLR_COUNT_FIELD_SHIFT },
     0,
@@ -5854,9 +5788,10 @@ const ru_reg_rec XUMAC_RDP_GRFLR_REG =
     "Receive Frame Length Out Of Range Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFLR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1236,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5881,7 +5816,6 @@ const ru_field_rec XUMAC_RDP_GRFLR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRFLR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFLR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRFLR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -5906,9 +5840,10 @@ const ru_reg_rec XUMAC_RDP_GRFLR_UPPER_REG =
     "GRFLR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFLR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1237,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5933,7 +5868,6 @@ const ru_field_rec XUMAC_RDP_GRCDE_COUNT_FIELD =
     "Receive code error packet counter.\n",
 #endif
     { XUMAC_RDP_GRCDE_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRCDE_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRCDE_COUNT_FIELD_SHIFT },
     0,
@@ -5958,9 +5892,10 @@ const ru_reg_rec XUMAC_RDP_GRCDE_REG =
     "Receive Code Error Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRCDE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1238,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5985,7 +5920,6 @@ const ru_field_rec XUMAC_RDP_GRCDE_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRCDE_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRCDE_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRCDE_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6010,9 +5944,10 @@ const ru_reg_rec XUMAC_RDP_GRCDE_UPPER_REG =
     "GRCDE upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRCDE_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1239,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6037,7 +5972,6 @@ const ru_field_rec XUMAC_RDP_GRFCR_COUNT_FIELD =
     "Receive carrier sense error packet counter.\n",
 #endif
     { XUMAC_RDP_GRFCR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFCR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRFCR_COUNT_FIELD_SHIFT },
     0,
@@ -6062,9 +5996,10 @@ const ru_reg_rec XUMAC_RDP_GRFCR_REG =
     "Receive Carrier Sense Error Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFCR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1240,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6089,7 +6024,6 @@ const ru_field_rec XUMAC_RDP_GRFCR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRFCR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRFCR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRFCR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6114,9 +6048,10 @@ const ru_reg_rec XUMAC_RDP_GRFCR_UPPER_REG =
     "GRFCR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRFCR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1241,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6141,7 +6076,6 @@ const ru_field_rec XUMAC_RDP_GROVR_COUNT_FIELD =
     "Receive oversize packet counter.\n",
 #endif
     { XUMAC_RDP_GROVR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GROVR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GROVR_COUNT_FIELD_SHIFT },
     0,
@@ -6166,9 +6100,10 @@ const ru_reg_rec XUMAC_RDP_GROVR_REG =
     "Receive Oversize Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GROVR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1242,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6193,7 +6128,6 @@ const ru_field_rec XUMAC_RDP_GROVR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GROVR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GROVR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GROVR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6218,9 +6152,10 @@ const ru_reg_rec XUMAC_RDP_GROVR_UPPER_REG =
     "GROVR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GROVR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1243,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6245,7 +6180,6 @@ const ru_field_rec XUMAC_RDP_GRJBR_COUNT_FIELD =
     "Receive jabber counter.\n",
 #endif
     { XUMAC_RDP_GRJBR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRJBR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRJBR_COUNT_FIELD_SHIFT },
     0,
@@ -6270,9 +6204,10 @@ const ru_reg_rec XUMAC_RDP_GRJBR_REG =
     "Receive Jabber Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRJBR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1244,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6297,7 +6232,6 @@ const ru_field_rec XUMAC_RDP_GRJBR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRJBR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRJBR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRJBR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6322,9 +6256,10 @@ const ru_reg_rec XUMAC_RDP_GRJBR_UPPER_REG =
     "GRJBR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRJBR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1245,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6349,7 +6284,6 @@ const ru_field_rec XUMAC_RDP_GRMTUE_COUNT_FIELD =
     "Receive MTU error packet counter.\n",
 #endif
     { XUMAC_RDP_GRMTUE_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMTUE_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRMTUE_COUNT_FIELD_SHIFT },
     0,
@@ -6374,9 +6308,10 @@ const ru_reg_rec XUMAC_RDP_GRMTUE_REG =
     "Receive MTU Error Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMTUE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1246,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6401,7 +6336,6 @@ const ru_field_rec XUMAC_RDP_GRMTUE_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRMTUE_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRMTUE_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRMTUE_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6426,9 +6360,10 @@ const ru_reg_rec XUMAC_RDP_GRMTUE_UPPER_REG =
     "GRMTUE upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRMTUE_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1247,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6453,7 +6388,6 @@ const ru_field_rec XUMAC_RDP_GRPOK_COUNT_FIELD =
     "Receive good packet counter.\n",
 #endif
     { XUMAC_RDP_GRPOK_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPOK_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRPOK_COUNT_FIELD_SHIFT },
     0,
@@ -6478,9 +6412,10 @@ const ru_reg_rec XUMAC_RDP_GRPOK_REG =
     "Receive Good Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPOK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1248,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6505,7 +6440,6 @@ const ru_field_rec XUMAC_RDP_GRPOK_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRPOK_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPOK_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRPOK_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6530,9 +6464,10 @@ const ru_reg_rec XUMAC_RDP_GRPOK_UPPER_REG =
     "GRPOK upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPOK_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1249,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6557,7 +6492,6 @@ const ru_field_rec XUMAC_RDP_GRUC_COUNT_FIELD =
     "Received unicast packet counter.\n",
 #endif
     { XUMAC_RDP_GRUC_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRUC_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRUC_COUNT_FIELD_SHIFT },
     0,
@@ -6582,9 +6516,10 @@ const ru_reg_rec XUMAC_RDP_GRUC_REG =
     "Receive Unicast Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRUC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1250,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6609,7 +6544,6 @@ const ru_field_rec XUMAC_RDP_GRUC_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRUC_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRUC_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRUC_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6634,9 +6568,10 @@ const ru_reg_rec XUMAC_RDP_GRUC_UPPER_REG =
     "GRUC upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRUC_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1251,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6661,7 +6596,6 @@ const ru_field_rec XUMAC_RDP_GRPPP_COUNT_FIELD =
     "Receive PPP packet counter.\n",
 #endif
     { XUMAC_RDP_GRPPP_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPPP_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRPPP_COUNT_FIELD_SHIFT },
     0,
@@ -6686,9 +6620,10 @@ const ru_reg_rec XUMAC_RDP_GRPPP_REG =
     "Receive PPP Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPPP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1252,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6713,7 +6648,6 @@ const ru_field_rec XUMAC_RDP_GRPPP_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRPPP_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRPPP_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRPPP_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6738,9 +6672,10 @@ const ru_reg_rec XUMAC_RDP_GRPPP_UPPER_REG =
     "GRPPP upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRPPP_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1253,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6765,7 +6700,6 @@ const ru_field_rec XUMAC_RDP_GRCRC_COUNT_FIELD =
     "Receive CRC match packet counter.\n",
 #endif
     { XUMAC_RDP_GRCRC_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRCRC_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GRCRC_COUNT_FIELD_SHIFT },
     0,
@@ -6790,9 +6724,10 @@ const ru_reg_rec XUMAC_RDP_GRCRC_REG =
     "Receive CRC Match Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRCRC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1254,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6817,7 +6752,6 @@ const ru_field_rec XUMAC_RDP_GRCRC_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GRCRC_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GRCRC_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GRCRC_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6842,9 +6776,10 @@ const ru_reg_rec XUMAC_RDP_GRCRC_UPPER_REG =
     "GRCRC upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GRCRC_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1255,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6869,7 +6804,6 @@ const ru_field_rec XUMAC_RDP_TR64_COUNT_FIELD =
     "Transmit 64 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR64_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR64_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR64_COUNT_FIELD_SHIFT },
     0,
@@ -6894,9 +6828,10 @@ const ru_reg_rec XUMAC_RDP_TR64_REG =
     "Transmit 64B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR64_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1256,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6921,7 +6856,6 @@ const ru_field_rec XUMAC_RDP_TR64_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR64_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR64_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR64_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -6946,9 +6880,10 @@ const ru_reg_rec XUMAC_RDP_TR64_UPPER_REG =
     "TR64 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR64_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1257,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6973,7 +6908,6 @@ const ru_field_rec XUMAC_RDP_TR127_COUNT_FIELD =
     "Transmit 65 bytes to 127 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR127_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR127_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR127_COUNT_FIELD_SHIFT },
     0,
@@ -6998,9 +6932,10 @@ const ru_reg_rec XUMAC_RDP_TR127_REG =
     "Transmit 65B to 127B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR127_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1258,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7025,7 +6960,6 @@ const ru_field_rec XUMAC_RDP_TR127_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR127_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR127_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR127_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7050,9 +6984,10 @@ const ru_reg_rec XUMAC_RDP_TR127_UPPER_REG =
     "TR127 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR127_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1259,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7077,7 +7012,6 @@ const ru_field_rec XUMAC_RDP_TR255_COUNT_FIELD =
     "Transmit 128 bytes to 255 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR255_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR255_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR255_COUNT_FIELD_SHIFT },
     0,
@@ -7102,9 +7036,10 @@ const ru_reg_rec XUMAC_RDP_TR255_REG =
     "Transmit 128B to 255B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR255_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1260,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7129,7 +7064,6 @@ const ru_field_rec XUMAC_RDP_TR255_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR255_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR255_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR255_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7154,9 +7088,10 @@ const ru_reg_rec XUMAC_RDP_TR255_UPPER_REG =
     "TR255 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR255_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1261,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7181,7 +7116,6 @@ const ru_field_rec XUMAC_RDP_TR511_COUNT_FIELD =
     "Transmit 256 bytes to 511 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR511_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR511_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR511_COUNT_FIELD_SHIFT },
     0,
@@ -7206,9 +7140,10 @@ const ru_reg_rec XUMAC_RDP_TR511_REG =
     "Transmit 256B to 511B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR511_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1262,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7233,7 +7168,6 @@ const ru_field_rec XUMAC_RDP_TR511_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR511_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR511_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR511_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7258,9 +7192,10 @@ const ru_reg_rec XUMAC_RDP_TR511_UPPER_REG =
     "TR511 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR511_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1263,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7285,7 +7220,6 @@ const ru_field_rec XUMAC_RDP_TR1023_COUNT_FIELD =
     "Transmit 512 bytes to 1023 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR1023_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR1023_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR1023_COUNT_FIELD_SHIFT },
     0,
@@ -7310,9 +7244,10 @@ const ru_reg_rec XUMAC_RDP_TR1023_REG =
     "Transmit 512B to 1023B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR1023_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1264,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7337,7 +7272,6 @@ const ru_field_rec XUMAC_RDP_TR1023_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR1023_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR1023_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR1023_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7362,9 +7296,10 @@ const ru_reg_rec XUMAC_RDP_TR1023_UPPER_REG =
     "TR1023 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR1023_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1265,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7389,7 +7324,6 @@ const ru_field_rec XUMAC_RDP_TR1518_COUNT_FIELD =
     "Transmit 1024 bytes to 1518 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR1518_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR1518_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR1518_COUNT_FIELD_SHIFT },
     0,
@@ -7414,9 +7348,10 @@ const ru_reg_rec XUMAC_RDP_TR1518_REG =
     "Transmit 1024B to 1518B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR1518_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1266,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7441,7 +7376,6 @@ const ru_field_rec XUMAC_RDP_TR1518_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR1518_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR1518_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR1518_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7466,9 +7400,10 @@ const ru_reg_rec XUMAC_RDP_TR1518_UPPER_REG =
     "TR1518 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR1518_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1267,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7493,7 +7428,6 @@ const ru_field_rec XUMAC_RDP_TRMGV_COUNT_FIELD =
     "Transmit 1519 bytes to 1522 bytes good VLAN frame counter.\n",
 #endif
     { XUMAC_RDP_TRMGV_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TRMGV_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TRMGV_COUNT_FIELD_SHIFT },
     0,
@@ -7518,9 +7452,10 @@ const ru_reg_rec XUMAC_RDP_TRMGV_REG =
     "Transmit 1519B to 1522B Good VLAN Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TRMGV_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1268,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7545,7 +7480,6 @@ const ru_field_rec XUMAC_RDP_TRMGV_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TRMGV_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TRMGV_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TRMGV_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7570,9 +7504,10 @@ const ru_reg_rec XUMAC_RDP_TRMGV_UPPER_REG =
     "TRMGV upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TRMGV_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1269,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7597,7 +7532,6 @@ const ru_field_rec XUMAC_RDP_TR2047_COUNT_FIELD =
     "Transmit 1519 bytes to 2047 bytes Frame Counter.\n",
 #endif
     { XUMAC_RDP_TR2047_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR2047_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR2047_COUNT_FIELD_SHIFT },
     0,
@@ -7622,9 +7556,10 @@ const ru_reg_rec XUMAC_RDP_TR2047_REG =
     "Transmit 1519B to 2047B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR2047_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1270,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7649,7 +7584,6 @@ const ru_field_rec XUMAC_RDP_TR2047_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR2047_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR2047_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR2047_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7674,9 +7608,10 @@ const ru_reg_rec XUMAC_RDP_TR2047_UPPER_REG =
     "TR2047 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR2047_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1271,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7701,7 +7636,6 @@ const ru_field_rec XUMAC_RDP_TR4095_COUNT_FIELD =
     "Transmit 2048 bytes to 4095 bytes frame counter.\n",
 #endif
     { XUMAC_RDP_TR4095_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR4095_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR4095_COUNT_FIELD_SHIFT },
     0,
@@ -7726,9 +7660,10 @@ const ru_reg_rec XUMAC_RDP_TR4095_REG =
     "Transmit 2048B to 4095B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR4095_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1272,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7753,7 +7688,6 @@ const ru_field_rec XUMAC_RDP_TR4095_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR4095_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR4095_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR4095_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7778,9 +7712,10 @@ const ru_reg_rec XUMAC_RDP_TR4095_UPPER_REG =
     "TR4095 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR4095_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1273,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7805,7 +7740,6 @@ const ru_field_rec XUMAC_RDP_TR9216_COUNT_FIELD =
     "Transmit 4096 bytes to 9216 bytes Frame Counter.\n",
 #endif
     { XUMAC_RDP_TR9216_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR9216_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TR9216_COUNT_FIELD_SHIFT },
     0,
@@ -7830,9 +7764,10 @@ const ru_reg_rec XUMAC_RDP_TR9216_REG =
     "Transmit 4096B to 9216B Frame Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR9216_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1274,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7857,7 +7792,6 @@ const ru_field_rec XUMAC_RDP_TR9216_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_TR9216_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_TR9216_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_TR9216_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7882,9 +7816,10 @@ const ru_reg_rec XUMAC_RDP_TR9216_UPPER_REG =
     "TR9216 upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_TR9216_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1275,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7909,7 +7844,6 @@ const ru_field_rec XUMAC_RDP_GTPKT_COUNT_FIELD =
     "Transmit packet counter.\n",
 #endif
     { XUMAC_RDP_GTPKT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTPKT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTPKT_COUNT_FIELD_SHIFT },
     0,
@@ -7934,9 +7868,10 @@ const ru_reg_rec XUMAC_RDP_GTPKT_REG =
     "Transmit Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1276,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7961,7 +7896,6 @@ const ru_field_rec XUMAC_RDP_GTPKT_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTPKT_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTPKT_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTPKT_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -7986,9 +7920,10 @@ const ru_reg_rec XUMAC_RDP_GTPKT_UPPER_REG =
     "GTPKT upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTPKT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1277,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8013,7 +7948,6 @@ const ru_field_rec XUMAC_RDP_GTMCA_COUNT_FIELD =
     "Transmit multicast packet counter.\n",
 #endif
     { XUMAC_RDP_GTMCA_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTMCA_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTMCA_COUNT_FIELD_SHIFT },
     0,
@@ -8038,9 +7972,10 @@ const ru_reg_rec XUMAC_RDP_GTMCA_REG =
     "Transmit Multicast Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTMCA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1278,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8065,7 +8000,6 @@ const ru_field_rec XUMAC_RDP_GTMCA_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTMCA_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTMCA_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTMCA_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8090,9 +8024,10 @@ const ru_reg_rec XUMAC_RDP_GTMCA_UPPER_REG =
     "GTMCA upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTMCA_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1279,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8117,7 +8052,6 @@ const ru_field_rec XUMAC_RDP_GTBCA_COUNT_FIELD =
     "Transmit broadcast packet counter.\n",
 #endif
     { XUMAC_RDP_GTBCA_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTBCA_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTBCA_COUNT_FIELD_SHIFT },
     0,
@@ -8142,9 +8076,10 @@ const ru_reg_rec XUMAC_RDP_GTBCA_REG =
     "Transmit Broadcast Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTBCA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1280,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8169,7 +8104,6 @@ const ru_field_rec XUMAC_RDP_GTBCA_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTBCA_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTBCA_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTBCA_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8194,9 +8128,10 @@ const ru_reg_rec XUMAC_RDP_GTBCA_UPPER_REG =
     "GTBCA upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTBCA_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1281,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8221,7 +8156,6 @@ const ru_field_rec XUMAC_RDP_GTXPF_COUNT_FIELD =
     "Transmit pause frame packet counter.\n",
 #endif
     { XUMAC_RDP_GTXPF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXPF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTXPF_COUNT_FIELD_SHIFT },
     0,
@@ -8246,9 +8180,10 @@ const ru_reg_rec XUMAC_RDP_GTXPF_REG =
     "Transmit Pause Frame Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXPF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1282,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8273,7 +8208,6 @@ const ru_field_rec XUMAC_RDP_GTXPF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTXPF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXPF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTXPF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8298,9 +8232,10 @@ const ru_reg_rec XUMAC_RDP_GTXPF_UPPER_REG =
     "GTXPF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXPF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1283,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8325,7 +8260,6 @@ const ru_field_rec XUMAC_RDP_GTXCF_COUNT_FIELD =
     "Transmit control frame packet counter.\n",
 #endif
     { XUMAC_RDP_GTXCF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXCF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTXCF_COUNT_FIELD_SHIFT },
     0,
@@ -8350,9 +8284,10 @@ const ru_reg_rec XUMAC_RDP_GTXCF_REG =
     "Transmit Control Frame Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXCF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1284,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8377,7 +8312,6 @@ const ru_field_rec XUMAC_RDP_GTXCF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTXCF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXCF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTXCF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8402,9 +8336,10 @@ const ru_reg_rec XUMAC_RDP_GTXCF_UPPER_REG =
     "GTXCF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXCF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1285,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8429,7 +8364,6 @@ const ru_field_rec XUMAC_RDP_GTFCS_COUNT_FIELD =
     "Transmit FCS error counter.\n",
 #endif
     { XUMAC_RDP_GTFCS_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTFCS_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTFCS_COUNT_FIELD_SHIFT },
     0,
@@ -8454,9 +8388,10 @@ const ru_reg_rec XUMAC_RDP_GTFCS_REG =
     "Transmit FCS Error Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTFCS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1286,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8481,7 +8416,6 @@ const ru_field_rec XUMAC_RDP_GTFCS_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTFCS_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTFCS_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTFCS_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8506,9 +8440,10 @@ const ru_reg_rec XUMAC_RDP_GTFCS_UPPER_REG =
     "GTFCS upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTFCS_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1287,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8533,7 +8468,6 @@ const ru_field_rec XUMAC_RDP_GTOVR_COUNT_FIELD =
     "Transmit oversize packet counter.\n",
 #endif
     { XUMAC_RDP_GTOVR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTOVR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTOVR_COUNT_FIELD_SHIFT },
     0,
@@ -8558,9 +8492,10 @@ const ru_reg_rec XUMAC_RDP_GTOVR_REG =
     "Transmit Oversize Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTOVR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1288,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8585,7 +8520,6 @@ const ru_field_rec XUMAC_RDP_GTOVR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTOVR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTOVR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTOVR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8610,9 +8544,10 @@ const ru_reg_rec XUMAC_RDP_GTOVR_UPPER_REG =
     "GTOVR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTOVR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1289,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8637,7 +8572,6 @@ const ru_field_rec XUMAC_RDP_GTDRF_COUNT_FIELD =
     "Transmit deferral packet counter.\n",
 #endif
     { XUMAC_RDP_GTDRF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTDRF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTDRF_COUNT_FIELD_SHIFT },
     0,
@@ -8662,9 +8596,10 @@ const ru_reg_rec XUMAC_RDP_GTDRF_REG =
     "Transmit Deferral Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTDRF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1290,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8689,7 +8624,6 @@ const ru_field_rec XUMAC_RDP_GTDRF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTDRF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTDRF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTDRF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8714,9 +8648,10 @@ const ru_reg_rec XUMAC_RDP_GTDRF_UPPER_REG =
     "GTDRF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTDRF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1291,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8741,7 +8676,6 @@ const ru_field_rec XUMAC_RDP_GTEDF_COUNT_FIELD =
     "Transmit excessive deferral packet counter.\n",
 #endif
     { XUMAC_RDP_GTEDF_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTEDF_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTEDF_COUNT_FIELD_SHIFT },
     0,
@@ -8766,9 +8700,10 @@ const ru_reg_rec XUMAC_RDP_GTEDF_REG =
     "Transmit Excessive Deferral Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTEDF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1292,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8793,7 +8728,6 @@ const ru_field_rec XUMAC_RDP_GTEDF_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTEDF_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTEDF_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTEDF_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8818,9 +8752,10 @@ const ru_reg_rec XUMAC_RDP_GTEDF_UPPER_REG =
     "GTEDF upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTEDF_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1293,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8845,7 +8780,6 @@ const ru_field_rec XUMAC_RDP_GTSCL_COUNT_FIELD =
     "Transmit single collision packet counter.\n",
 #endif
     { XUMAC_RDP_GTSCL_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTSCL_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTSCL_COUNT_FIELD_SHIFT },
     0,
@@ -8870,9 +8804,10 @@ const ru_reg_rec XUMAC_RDP_GTSCL_REG =
     "Transmit Single Collision Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTSCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1294,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8897,7 +8832,6 @@ const ru_field_rec XUMAC_RDP_GTSCL_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTSCL_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTSCL_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTSCL_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -8922,9 +8856,10 @@ const ru_reg_rec XUMAC_RDP_GTSCL_UPPER_REG =
     "GTSCL upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTSCL_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1295,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -8949,7 +8884,6 @@ const ru_field_rec XUMAC_RDP_GTMCL_COUNT_FIELD =
     "Transmit multiple collision packet counter.\n",
 #endif
     { XUMAC_RDP_GTMCL_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTMCL_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTMCL_COUNT_FIELD_SHIFT },
     0,
@@ -8974,9 +8908,10 @@ const ru_reg_rec XUMAC_RDP_GTMCL_REG =
     "Transmit Multiple Collision Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTMCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1296,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9001,7 +8936,6 @@ const ru_field_rec XUMAC_RDP_GTMCL_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTMCL_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTMCL_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTMCL_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9026,9 +8960,10 @@ const ru_reg_rec XUMAC_RDP_GTMCL_UPPER_REG =
     "GTMCL upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTMCL_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1297,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9053,7 +8988,6 @@ const ru_field_rec XUMAC_RDP_GTLCL_COUNT_FIELD =
     "Transmit late collision packet counter.\n",
 #endif
     { XUMAC_RDP_GTLCL_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTLCL_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTLCL_COUNT_FIELD_SHIFT },
     0,
@@ -9078,9 +9012,10 @@ const ru_reg_rec XUMAC_RDP_GTLCL_REG =
     "Transmit Late Collision Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTLCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1298,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9105,7 +9040,6 @@ const ru_field_rec XUMAC_RDP_GTLCL_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTLCL_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTLCL_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTLCL_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9130,9 +9064,10 @@ const ru_reg_rec XUMAC_RDP_GTLCL_UPPER_REG =
     "GTLCL upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTLCL_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1299,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9157,7 +9092,6 @@ const ru_field_rec XUMAC_RDP_GTXCL_COUNT_FIELD =
     "Transmit excessive collision packet counter.\n",
 #endif
     { XUMAC_RDP_GTXCL_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXCL_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTXCL_COUNT_FIELD_SHIFT },
     0,
@@ -9182,9 +9116,10 @@ const ru_reg_rec XUMAC_RDP_GTXCL_REG =
     "Transmit Excessive Collision Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1300,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9209,7 +9144,6 @@ const ru_field_rec XUMAC_RDP_GTXCL_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTXCL_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTXCL_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTXCL_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9234,9 +9168,10 @@ const ru_reg_rec XUMAC_RDP_GTXCL_UPPER_REG =
     "GTXCL upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTXCL_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1301,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9261,7 +9196,6 @@ const ru_field_rec XUMAC_RDP_GTFRG_COUNT_FIELD =
     "Transmit fragments packet counter.\n",
 #endif
     { XUMAC_RDP_GTFRG_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTFRG_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTFRG_COUNT_FIELD_SHIFT },
     0,
@@ -9286,9 +9220,10 @@ const ru_reg_rec XUMAC_RDP_GTFRG_REG =
     "Transmit Fragments Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTFRG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1302,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9313,7 +9248,6 @@ const ru_field_rec XUMAC_RDP_GTFRG_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTFRG_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTFRG_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTFRG_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9338,9 +9272,10 @@ const ru_reg_rec XUMAC_RDP_GTFRG_UPPER_REG =
     "GTFRG upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTFRG_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1303,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9365,7 +9300,6 @@ const ru_field_rec XUMAC_RDP_GTNCL_COUNT_FIELD =
     "Transmit total collision counter.\n",
 #endif
     { XUMAC_RDP_GTNCL_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTNCL_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTNCL_COUNT_FIELD_SHIFT },
     0,
@@ -9390,9 +9324,10 @@ const ru_reg_rec XUMAC_RDP_GTNCL_REG =
     "Transmit Total Collision Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTNCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1304,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9417,7 +9352,6 @@ const ru_field_rec XUMAC_RDP_GTNCL_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTNCL_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTNCL_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTNCL_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9442,9 +9376,10 @@ const ru_reg_rec XUMAC_RDP_GTNCL_UPPER_REG =
     "GTNCL upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTNCL_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1305,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9469,7 +9404,6 @@ const ru_field_rec XUMAC_RDP_GTJBR_COUNT_FIELD =
     "Transmit jabber counter.\n",
 #endif
     { XUMAC_RDP_GTJBR_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTJBR_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTJBR_COUNT_FIELD_SHIFT },
     0,
@@ -9494,9 +9428,10 @@ const ru_reg_rec XUMAC_RDP_GTJBR_REG =
     "Transmit Jabber Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTJBR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1306,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9521,7 +9456,6 @@ const ru_field_rec XUMAC_RDP_GTJBR_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTJBR_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTJBR_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTJBR_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9546,9 +9480,10 @@ const ru_reg_rec XUMAC_RDP_GTJBR_UPPER_REG =
     "GTJBR upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTJBR_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1307,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9573,7 +9508,6 @@ const ru_field_rec XUMAC_RDP_GTBYT_COUNT_FIELD =
     "Transmit byte counter.\n",
 #endif
     { XUMAC_RDP_GTBYT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTBYT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTBYT_COUNT_FIELD_SHIFT },
     0,
@@ -9598,9 +9532,10 @@ const ru_reg_rec XUMAC_RDP_GTBYT_REG =
     "Transmit Byte Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTBYT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1308,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9625,7 +9560,6 @@ const ru_field_rec XUMAC_RDP_GTBYT_UPPER_COUNT_U16_FIELD =
     "Upper 16 bits of 48-bit counter.\n",
 #endif
     { XUMAC_RDP_GTBYT_UPPER_COUNT_U16_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTBYT_UPPER_COUNT_U16_FIELD_WIDTH },
     { XUMAC_RDP_GTBYT_UPPER_COUNT_U16_FIELD_SHIFT },
     0,
@@ -9650,9 +9584,10 @@ const ru_reg_rec XUMAC_RDP_GTBYT_UPPER_REG =
     "GTBYT upper 16 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTBYT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1309,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9677,7 +9612,6 @@ const ru_field_rec XUMAC_RDP_GTPOK_COUNT_FIELD =
     "Transmitted good packets counter.\n",
 #endif
     { XUMAC_RDP_GTPOK_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTPOK_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTPOK_COUNT_FIELD_SHIFT },
     0,
@@ -9702,9 +9636,10 @@ const ru_reg_rec XUMAC_RDP_GTPOK_REG =
     "Transmit Good Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTPOK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1310,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9729,7 +9664,6 @@ const ru_field_rec XUMAC_RDP_GTPOK_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTPOK_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTPOK_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTPOK_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9754,9 +9688,10 @@ const ru_reg_rec XUMAC_RDP_GTPOK_UPPER_REG =
     "GTPOK upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTPOK_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1311,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9781,7 +9716,6 @@ const ru_field_rec XUMAC_RDP_GTUC_COUNT_FIELD =
     "Transmitted Unicast packets counter.\n",
 #endif
     { XUMAC_RDP_GTUC_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTUC_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_GTUC_COUNT_FIELD_SHIFT },
     0,
@@ -9806,9 +9740,10 @@ const ru_reg_rec XUMAC_RDP_GTUC_REG =
     "Transmit Unicast Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTUC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1312,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9833,7 +9768,6 @@ const ru_field_rec XUMAC_RDP_GTUC_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_GTUC_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_GTUC_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_GTUC_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9858,9 +9792,10 @@ const ru_reg_rec XUMAC_RDP_GTUC_UPPER_REG =
     "GTUC upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_GTUC_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1313,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9885,7 +9820,6 @@ const ru_field_rec XUMAC_RDP_RRPKT_COUNT_FIELD =
     "RX RUNT packet counter.\n",
 #endif
     { XUMAC_RDP_RRPKT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRPKT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_RRPKT_COUNT_FIELD_SHIFT },
     0,
@@ -9910,9 +9844,10 @@ const ru_reg_rec XUMAC_RDP_RRPKT_REG =
     "Receive RUNT Packet Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1314,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9937,7 +9872,6 @@ const ru_field_rec XUMAC_RDP_RRPKT_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_RRPKT_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRPKT_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_RRPKT_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -9962,9 +9896,10 @@ const ru_reg_rec XUMAC_RDP_RRPKT_UPPER_REG =
     "RRPKT upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRPKT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1315,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9989,7 +9924,6 @@ const ru_field_rec XUMAC_RDP_RRUND_COUNT_FIELD =
     "RX RUNT packet with valid FCS counter.\n",
 #endif
     { XUMAC_RDP_RRUND_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRUND_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_RRUND_COUNT_FIELD_SHIFT },
     0,
@@ -10014,9 +9948,10 @@ const ru_reg_rec XUMAC_RDP_RRUND_REG =
     "Receive RUNT Packet and Contain a Valid FCS",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRUND_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1316,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10041,7 +9976,6 @@ const ru_field_rec XUMAC_RDP_RRUND_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_RRUND_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRUND_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_RRUND_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -10066,9 +10000,10 @@ const ru_reg_rec XUMAC_RDP_RRUND_UPPER_REG =
     "RRUND upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRUND_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1317,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10093,7 +10028,6 @@ const ru_field_rec XUMAC_RDP_RRFRG_COUNT_FIELD =
     "RX RUNT packet with invalid FCS or alignment error counter.\n",
 #endif
     { XUMAC_RDP_RRFRG_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRFRG_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_RRFRG_COUNT_FIELD_SHIFT },
     0,
@@ -10118,9 +10052,10 @@ const ru_reg_rec XUMAC_RDP_RRFRG_REG =
     "Receive RUNT Packet and Contain Invalid FCS or Alignment Error",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRFRG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1318,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10145,7 +10080,6 @@ const ru_field_rec XUMAC_RDP_RRFRG_UPPER_COUNT_U8_FIELD =
     "Upper 8 bits of 40-bit counter.\n",
 #endif
     { XUMAC_RDP_RRFRG_UPPER_COUNT_U8_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRFRG_UPPER_COUNT_U8_FIELD_WIDTH },
     { XUMAC_RDP_RRFRG_UPPER_COUNT_U8_FIELD_SHIFT },
     0,
@@ -10170,9 +10104,10 @@ const ru_reg_rec XUMAC_RDP_RRFRG_UPPER_REG =
     "RRFRG upper 8 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRFRG_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1319,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10197,7 +10132,6 @@ const ru_field_rec XUMAC_RDP_RRBYT_COUNT_FIELD =
     "RX RUNT packet byte counter.\n",
 #endif
     { XUMAC_RDP_RRBYT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRBYT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_RRBYT_COUNT_FIELD_SHIFT },
     0,
@@ -10222,9 +10156,10 @@ const ru_reg_rec XUMAC_RDP_RRBYT_REG =
     "Receive RUNT Packet Byte Counter",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRBYT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1320,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10249,7 +10184,6 @@ const ru_field_rec XUMAC_RDP_RRBYT_UPPER_COUNT_U16_FIELD =
     "Upper 16 bits of 48-bit counter.\n",
 #endif
     { XUMAC_RDP_RRBYT_UPPER_COUNT_U16_FIELD_MASK },
-    0,
     { XUMAC_RDP_RRBYT_UPPER_COUNT_U16_FIELD_WIDTH },
     { XUMAC_RDP_RRBYT_UPPER_COUNT_U16_FIELD_SHIFT },
     0,
@@ -10274,9 +10208,10 @@ const ru_reg_rec XUMAC_RDP_RRBYT_UPPER_REG =
     "RRBYT upper 16 bits",
     "",
 #endif
+    32,
     { XUMAC_RDP_RRBYT_UPPER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1321,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10301,7 +10236,6 @@ const ru_field_rec XUMAC_RDP_MIB_CNTRL_RX_CNT_RST_FIELD =
     "Active high. When this bit is set, RX statistics counters will be reseted.\n",
 #endif
     { XUMAC_RDP_MIB_CNTRL_RX_CNT_RST_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_CNTRL_RX_CNT_RST_FIELD_WIDTH },
     { XUMAC_RDP_MIB_CNTRL_RX_CNT_RST_FIELD_SHIFT },
     0,
@@ -10321,7 +10255,6 @@ const ru_field_rec XUMAC_RDP_MIB_CNTRL_RUNT_CNT_RST_FIELD =
     "Active high. When this bit is set, Runt statistics counters will be reseted.\n",
 #endif
     { XUMAC_RDP_MIB_CNTRL_RUNT_CNT_RST_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_CNTRL_RUNT_CNT_RST_FIELD_WIDTH },
     { XUMAC_RDP_MIB_CNTRL_RUNT_CNT_RST_FIELD_SHIFT },
     0,
@@ -10341,7 +10274,6 @@ const ru_field_rec XUMAC_RDP_MIB_CNTRL_TX_CNT_RST_FIELD =
     "Active high. When this bit is set, TX statistics counters will be reseted.\n",
 #endif
     { XUMAC_RDP_MIB_CNTRL_TX_CNT_RST_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_CNTRL_TX_CNT_RST_FIELD_WIDTH },
     { XUMAC_RDP_MIB_CNTRL_TX_CNT_RST_FIELD_SHIFT },
     0,
@@ -10368,9 +10300,10 @@ const ru_reg_rec XUMAC_RDP_MIB_CNTRL_REG =
     "MIB Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_MIB_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1322,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10395,7 +10328,6 @@ const ru_field_rec XUMAC_RDP_MIB_READ_DATA_DATA32_FIELD =
     "32-bit data holder.\n",
 #endif
     { XUMAC_RDP_MIB_READ_DATA_DATA32_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_READ_DATA_DATA32_FIELD_WIDTH },
     { XUMAC_RDP_MIB_READ_DATA_DATA32_FIELD_SHIFT },
     0,
@@ -10420,9 +10352,10 @@ const ru_reg_rec XUMAC_RDP_MIB_READ_DATA_REG =
     "MIB read data",
     "",
 #endif
+    32,
     { XUMAC_RDP_MIB_READ_DATA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1323,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10447,7 +10380,6 @@ const ru_field_rec XUMAC_RDP_MIB_WRITE_DATA_DATA32_FIELD =
     "32-bit data holder.\n",
 #endif
     { XUMAC_RDP_MIB_WRITE_DATA_DATA32_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_WRITE_DATA_DATA32_FIELD_WIDTH },
     { XUMAC_RDP_MIB_WRITE_DATA_DATA32_FIELD_SHIFT },
     0,
@@ -10472,9 +10404,10 @@ const ru_reg_rec XUMAC_RDP_MIB_WRITE_DATA_REG =
     "MIB write data",
     "",
 #endif
+    32,
     { XUMAC_RDP_MIB_WRITE_DATA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1324,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10499,7 +10432,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_MPD_EN_FIELD =
     "When this bit is set, Magic Packet detection is enabled.\n",
 #endif
     { XUMAC_RDP_CONTROL_MPD_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_MPD_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_MPD_EN_FIELD_SHIFT },
     0,
@@ -10519,7 +10451,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_MSEQ_LEN_FIELD =
     "Number of repetitions of MAC Destination Address that must be detected in Magic Packet.\n",
 #endif
     { XUMAC_RDP_CONTROL_MSEQ_LEN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_MSEQ_LEN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_MSEQ_LEN_FIELD_SHIFT },
     16,
@@ -10539,7 +10470,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_PSW_EN_FIELD =
     "When set, enable Magic Sequence password check.\n",
 #endif
     { XUMAC_RDP_CONTROL_PSW_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_PSW_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_PSW_EN_FIELD_SHIFT },
     0,
@@ -10566,9 +10496,10 @@ const ru_reg_rec XUMAC_RDP_CONTROL_REG =
     "Magic Packet Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_CONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1325,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10593,7 +10524,6 @@ const ru_field_rec XUMAC_RDP_PSW_MS_PSW_47_32_FIELD =
     "Magic Packet Optional password bytes 0-1 (password bits [47:32]).Bits [47:40] correspond to password byte 0, which is the first password byte received from the wire.\n",
 #endif
     { XUMAC_RDP_PSW_MS_PSW_47_32_FIELD_MASK },
-    0,
     { XUMAC_RDP_PSW_MS_PSW_47_32_FIELD_WIDTH },
     { XUMAC_RDP_PSW_MS_PSW_47_32_FIELD_SHIFT },
     0,
@@ -10618,9 +10548,10 @@ const ru_reg_rec XUMAC_RDP_PSW_MS_REG =
     "Magic Packet Optional Password bytes 0-1",
     "",
 #endif
+    32,
     { XUMAC_RDP_PSW_MS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1326,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10645,7 +10576,6 @@ const ru_field_rec XUMAC_RDP_PSW_LS_PSW_31_0_FIELD =
     "Magic Packet Optional Password bytes 2-5 (password bits [31:0]).\n",
 #endif
     { XUMAC_RDP_PSW_LS_PSW_31_0_FIELD_MASK },
-    0,
     { XUMAC_RDP_PSW_LS_PSW_31_0_FIELD_WIDTH },
     { XUMAC_RDP_PSW_LS_PSW_31_0_FIELD_SHIFT },
     0,
@@ -10670,9 +10600,10 @@ const ru_reg_rec XUMAC_RDP_PSW_LS_REG =
     "Magic Packet Optional Password bytes 2-5",
     "",
 #endif
+    32,
     { XUMAC_RDP_PSW_LS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1327,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10697,7 +10628,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_XIB_RX_EN_FIELD =
     "When set enables receive MAC. When cleared, all data received from PHY are ignored by RX MAC and no data are passed to the system.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_XIB_RX_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_XIB_RX_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_XIB_RX_EN_FIELD_SHIFT },
     0,
@@ -10717,7 +10647,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_XIB_TX_EN_FIELD =
     "When set enables transmit MAC. When cleared all data received from the system are ignored and no data are transmitted to the wire (IDLEs are transmit instead).\n",
 #endif
     { XUMAC_RDP_CONTROL_1_XIB_TX_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_XIB_TX_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_XIB_TX_EN_FIELD_SHIFT },
     0,
@@ -10737,7 +10666,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_RX_FLUSH_EN_FIELD =
     "When set MAC receive pipe is flushed (control registers are not affected). Must be cleared by SW.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_RX_FLUSH_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_RX_FLUSH_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_RX_FLUSH_EN_FIELD_SHIFT },
     0,
@@ -10757,7 +10685,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_TX_FLUSH_EN_FIELD =
     "When set MAC transmit pipe is flushed (control registers are not affected). Must be cleared by SW.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_TX_FLUSH_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_TX_FLUSH_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_TX_FLUSH_EN_FIELD_SHIFT },
     0,
@@ -10777,7 +10704,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_LINK_DOWN_RST_EN_FIELD =
     "When set MAC flushes its RX and TX pipe when the loss of link is detected. It stays in reset until valid link status is indicated by PHY.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_LINK_DOWN_RST_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_LINK_DOWN_RST_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_LINK_DOWN_RST_EN_FIELD_SHIFT },
     0,
@@ -10797,7 +10723,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_STANDARD_MUX_EN_FIELD =
     "When set glitch-less clock muxes behave as a regular clock muxes.\nThis is debug only feature.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_STANDARD_MUX_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_STANDARD_MUX_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_STANDARD_MUX_EN_FIELD_SHIFT },
     0,
@@ -10817,7 +10742,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_XGMII_SEL_FIELD =
     "When cleared XIB is by bypassed that is PHY's GMII interfaces is passed through. This bit is valid only when XGMII_SEL_OVRD = 1.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_FIELD_SHIFT },
     0,
@@ -10837,7 +10761,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_DIC_DIS_FIELD =
     "When cleared GIB TX deploys DIC (Deficit Idle Counter) algorithm. This algorithms maintains 10Gbps data rate by inserting more or less idles than specified via TX_IPG.\nWhen set minimum of TX_IPG IDLEs are insert between packets leading to data rate that is lower than 10Gbps due to the SOP alignment rules.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_DIC_DIS_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_DIC_DIS_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_DIC_DIS_FIELD_SHIFT },
     0,
@@ -10857,7 +10780,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_RX_START_THRESHOLD_FIELD =
     "Packet receive in GMII clock domain starts only when at least RX_START_THRESHOLD words are available in XIB RX FIFO.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_RX_START_THRESHOLD_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_RX_START_THRESHOLD_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_RX_START_THRESHOLD_FIELD_SHIFT },
     2,
@@ -10877,7 +10799,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_GMII_RX_CLK_GATE_EN_FIELD =
     "When set XIB will gate GMII RX clock if RX FIFO becomes empty in the middle of the packet, in order to prevent packet corruption.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_GMII_RX_CLK_GATE_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_GMII_RX_CLK_GATE_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_GMII_RX_CLK_GATE_EN_FIELD_SHIFT },
     0,
@@ -10897,7 +10818,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_STRICT_PREAMBLE_DIS_FIELD =
     "When this bit is set XIB will support packets with shorter or longer than standard (i.e. less or more than 6B of 0x55) preamble. XIB will accept any number of preamble bytes (0x55) until SFD is detected. If SFD is not detected but instead SOP or EFD, current data are discarded and XIB restarts the parsing.\nWhen cleared packets with non-standard preamble are discarded.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_STRICT_PREAMBLE_DIS_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_STRICT_PREAMBLE_DIS_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_STRICT_PREAMBLE_DIS_FIELD_SHIFT },
     0,
@@ -10917,7 +10837,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_TX_IPG_FIELD =
     "An average number of XGMII IDLE characters that will be inserted between two packets on TX. The actual number of IDLEs between any two packets can be larger or smaller than this number, depending on the programmed IDLE insertion algorithm. Note that IEEE 802.3 specifies 5B as minimum IPG (TERMINATE + 4B of IDLE).\n",
 #endif
     { XUMAC_RDP_CONTROL_1_TX_IPG_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_TX_IPG_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_TX_IPG_FIELD_SHIFT },
     12,
@@ -10937,7 +10856,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_MIN_RX_IPG_FIELD =
     "This value guaranties minimum IPG between any two of received packets. When set to 0 minimum RX IPG is not enforced that is it equals XGMII IPG (plus/minus IDLEs inserted/deleted in clock compensation purposes).\n",
 #endif
     { XUMAC_RDP_CONTROL_1_MIN_RX_IPG_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_MIN_RX_IPG_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_MIN_RX_IPG_FIELD_SHIFT },
     5,
@@ -10957,7 +10875,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_XGMII_SEL_OVRD_FIELD =
     "When set enables XGMII_SEL to select XIB PHY interface. When 0 interface is selected based on the HW pin.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_OVRD_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_OVRD_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_XGMII_SEL_OVRD_FIELD_SHIFT },
     0,
@@ -10977,7 +10894,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_GMII_TX_CLK_GATE_EN_FIELD =
     "When set XIB will gate GMII TX clock if the TX FIFO occupancy becomes greater or equal to its XOFF threshold. It will re-enable the clock when the TX FIFO occupancy is equal or below its XON threshold.\nShould not be enabled when TX_BACKPRESSURE_EN = 1.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_GMII_TX_CLK_GATE_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_GMII_TX_CLK_GATE_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_GMII_TX_CLK_GATE_EN_FIELD_SHIFT },
     0,
@@ -10997,7 +10913,6 @@ const ru_field_rec XUMAC_RDP_CONTROL_1_AUTOCONFIG_EN_FIELD =
     "When set XIB will set N and M for clock swallower automatically based on the XGMII clock/data rate.\nNote: This is only applicable to case when the internal serdes is source of the clock used to generate XIB?s GMII clocks.\nNote: The default is the value to which i_autoconfig_en_strap is tied.\n",
 #endif
     { XUMAC_RDP_CONTROL_1_AUTOCONFIG_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_CONTROL_1_AUTOCONFIG_EN_FIELD_WIDTH },
     { XUMAC_RDP_CONTROL_1_AUTOCONFIG_EN_FIELD_SHIFT },
     0,
@@ -11037,9 +10952,10 @@ const ru_reg_rec XUMAC_RDP_CONTROL_1_REG =
     "XIB Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_CONTROL_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1328,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11064,7 +10980,6 @@ const ru_field_rec XUMAC_RDP_EXTENDED_CONTROL_TX_START_THRESHOLD_FIELD =
     "Packet transmission in XGMII clock domain starts only when at least TX_START_THRESHOLD words are available in XIB TX FIFO. This threshold is applicable to cases where TX FIFO may become empty due to the link down or the other faults.\n",
 #endif
     { XUMAC_RDP_EXTENDED_CONTROL_TX_START_THRESHOLD_FIELD_MASK },
-    0,
     { XUMAC_RDP_EXTENDED_CONTROL_TX_START_THRESHOLD_FIELD_WIDTH },
     { XUMAC_RDP_EXTENDED_CONTROL_TX_START_THRESHOLD_FIELD_SHIFT },
     3,
@@ -11084,7 +10999,6 @@ const ru_field_rec XUMAC_RDP_EXTENDED_CONTROL_TX_XOFF_THRESHOLD_FIELD =
     "TX XOFF threshold. When TX FIFO depth is equal or larger than this threshold XIB asserts backpressure toward the switch port until FIFO occupancy falls below TX_XON_THERSHOLD.\n",
 #endif
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XOFF_THRESHOLD_FIELD_MASK },
-    0,
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XOFF_THRESHOLD_FIELD_WIDTH },
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XOFF_THRESHOLD_FIELD_SHIFT },
     12,
@@ -11104,7 +11018,6 @@ const ru_field_rec XUMAC_RDP_EXTENDED_CONTROL_TX_XON_THRESHOLD_FIELD =
     "TX XON threshold. When FIFO occupancy drops below this threshold, XIB de-asserts backpressure toward switch port.\n",
 #endif
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XON_THRESHOLD_FIELD_MASK },
-    0,
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XON_THRESHOLD_FIELD_WIDTH },
     { XUMAC_RDP_EXTENDED_CONTROL_TX_XON_THRESHOLD_FIELD_SHIFT },
     4,
@@ -11124,7 +11037,6 @@ const ru_field_rec XUMAC_RDP_EXTENDED_CONTROL_TX_BACKPRESSURE_EN_FIELD =
     "When set enables asserting backpressure toward MAC (in between packets) when TX XOFF THRESHOLD is crossed.\nShould not be enabled when TX clock gating is enabled.\n",
 #endif
     { XUMAC_RDP_EXTENDED_CONTROL_TX_BACKPRESSURE_EN_FIELD_MASK },
-    0,
     { XUMAC_RDP_EXTENDED_CONTROL_TX_BACKPRESSURE_EN_FIELD_WIDTH },
     { XUMAC_RDP_EXTENDED_CONTROL_TX_BACKPRESSURE_EN_FIELD_SHIFT },
     0,
@@ -11152,9 +11064,10 @@ const ru_reg_rec XUMAC_RDP_EXTENDED_CONTROL_REG =
     "XIB Extended Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_EXTENDED_CONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1329,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11179,7 +11092,6 @@ const ru_field_rec XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_IDLE_STUFFING_CTRL_FIEL
     "This field controls the IDLE time. Idle time is inserted NX times when N equals to the packet size in bytes, including regular idle, preamble, SOP and EOP.\n4'b0000: No IDLE stuffing\nWhen the link speed is 10Gbps, available settings are:\n4'b0001: 1X. This provides 1/2 rate, i.e. 5Gbps\n4'b0010: 3X. This provides 1/4 rate, i.e. 2.5Gbps\n4'b0011: 9X. This provides 1/10 rate, i.e. 1Gbps\n4'b0100: 99X. This provides 1/100 rate, i.e. 100Mbps\n4'b0101: 999X. This provides 1/1000 rate, i.e. 10Mbps\nWhen the link speed is 5Gbps, available settings are:\n4'b0001: 1X. This provides 1/2 rate, i.e. 2.5Gbps\n4'b0110: 4X. This provides 1/5 rate, i.e. 1Gbps\n4'b0111: 49X. This provides 1/50 rate, i.e. 100Mbps\n4'b1000: 499X. This provides 1/500 rate, i.e. 10Mbps\nWhen the link speed is 2.5Gbps, available settings are:\n4'b1001: 1.5X. This provides 1/2.5 rate. i.e. 1Gbps\n4'b1010: 24X. This provides 1/25 rate, i.e. 100Mbps\n4'b1011: 249X. This provides 1/250 rate, i.e. 10Mbps\n4'b1100 - 4'b1111: Reserved\n",
 #endif
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_IDLE_STUFFING_CTRL_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_IDLE_STUFFING_CTRL_FIELD_WIDTH },
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_IDLE_STUFFING_CTRL_FIELD_SHIFT },
     0,
@@ -11199,7 +11111,6 @@ const ru_field_rec XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_IDLE_STUFFING_MODE_FIELD =
     "When cleared, TX_START_THRESHOLD is used from the register and idles are generated based on the XIB??s packet byte counter.\nWhen set and the idle stuffing is enabled (TX_IDLE_STUFFING_CTRL != 4'b0), idle stuffing logic uses packet size provided by the MAC on SOP (where supported) in order to calculate TX_START_THRESHOLD and as well to generate idles. This mode reduces packet transmission latency.\n",
 #endif
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_IDLE_STUFFING_MODE_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_IDLE_STUFFING_MODE_FIELD_WIDTH },
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_IDLE_STUFFING_MODE_FIELD_SHIFT },
     0,
@@ -11219,7 +11130,6 @@ const ru_field_rec XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_THRESHOLD_OFFSET_
     "When IDLE_STUFFING_MODE = 1, TX_START_THRESHOLD is calculated for each packet as TX_START_THRESHOLD = N*MAC_PKT_SIZE/8 + TX_START_THRESHOLD_OFFSET where MAC_PKT_SIZE is communicated by the MAC on SOP using the side-band interface and N=1/2 for 1X and 3/4 for 3X idle stuffing modes. Note that TX_START_THRESHOLD is calculated only for 1X and 3X modes and for all other modes TX_START_THRESHOLD = MAC_PKT_SIZE.\n",
 #endif
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_THRESHOLD_OFFSET_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_THRESHOLD_OFFSET_FIELD_WIDTH },
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_THRESHOLD_OFFSET_FIELD_SHIFT },
     1,
@@ -11239,7 +11149,6 @@ const ru_field_rec XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_ON_EOP_FIELD =
     "When set XIB uses packet store and forward in idle stuffing mode.\n",
 #endif
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_ON_EOP_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_ON_EOP_FIELD_WIDTH },
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_TX_START_ON_EOP_FIELD_SHIFT },
     0,
@@ -11267,9 +11176,10 @@ const ru_reg_rec XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_REG =
     "XIB Tx Idle Stuffing Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_IDLE_STUFFING_CONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1330,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11294,7 +11204,6 @@ const ru_field_rec XUMAC_RDP_ACTUAL_DATA_RATE_ACTUAL_DATA_RATE_FIELD =
     "Actual Data Rate. Accounts for IDLE stuffing. Encoded as:\n3'b000 - 10Mbps\n3'b001 - 100Mbps\n3'b010 - 1Gbps\n3'b011 - 2.5Gbps\n3'b100 - 10Gbps\n3'b101 - 5Gbps\n3'b110 - 3'b111 - Reserved\n",
 #endif
     { XUMAC_RDP_ACTUAL_DATA_RATE_ACTUAL_DATA_RATE_FIELD_MASK },
-    0,
     { XUMAC_RDP_ACTUAL_DATA_RATE_ACTUAL_DATA_RATE_FIELD_WIDTH },
     { XUMAC_RDP_ACTUAL_DATA_RATE_ACTUAL_DATA_RATE_FIELD_SHIFT },
     0,
@@ -11319,9 +11228,10 @@ const ru_reg_rec XUMAC_RDP_ACTUAL_DATA_RATE_REG =
     "XIB Actual Data Rate Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_ACTUAL_DATA_RATE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1331,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11346,7 +11256,6 @@ const ru_field_rec XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_NDIV_FIELD =
     "GMII clock swallower divisor. GMII clock swallower produces MDIV output clocks for every NDIV input clocks resulting in average MAC GMII RX and TX clock frequency of MDIV/NDIV*INPUT_CLOCK_FREQUENCY. Used only during XGMII to/from GMII conversion.\n",
 #endif
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_NDIV_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_NDIV_FIELD_WIDTH },
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_NDIV_FIELD_SHIFT },
     1,
@@ -11366,7 +11275,6 @@ const ru_field_rec XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_MDIV_FIELD =
     "GMII clock swallower dividend. Must be <= NDIV. Used only during XGMII to/from GMII conversion.\n",
 #endif
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_MDIV_FIELD_MASK },
-    0,
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_MDIV_FIELD_WIDTH },
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_MDIV_FIELD_SHIFT },
     1,
@@ -11392,9 +11300,10 @@ const ru_reg_rec XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_REG =
     "XIB GMII Clock Swallower Control Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_GMII_CLOCK_SWALLOWER_CONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1332,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11419,7 +11328,6 @@ const ru_field_rec XUMAC_RDP_XGMII_DATA_RATE_STATUS_XGMII_DATA_RATE_FIELD =
     "Indicates data rate over XGMII interface. Used to select GMII operating clocks.\nEncoded as:\n2'b00 - 2.5Gbps\n2'b01 - 5Gbps\n2'b10 - 10Gbps\n2'b11 - Reserved\nVAlid only wehn XGMII_SEL=1.\n",
 #endif
     { XUMAC_RDP_XGMII_DATA_RATE_STATUS_XGMII_DATA_RATE_FIELD_MASK },
-    0,
     { XUMAC_RDP_XGMII_DATA_RATE_STATUS_XGMII_DATA_RATE_FIELD_WIDTH },
     { XUMAC_RDP_XGMII_DATA_RATE_STATUS_XGMII_DATA_RATE_FIELD_SHIFT },
     0,
@@ -11444,9 +11352,10 @@ const ru_reg_rec XUMAC_RDP_XGMII_DATA_RATE_STATUS_REG =
     "XIB XGMII Data Rate Status Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_XGMII_DATA_RATE_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1333,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -11471,7 +11380,6 @@ const ru_field_rec XUMAC_RDP_STATUS_RX_FIFO_OVERRUN_FIELD =
     "When set indicates that RX FIFO had overflow.\nCleared on read.\n",
 #endif
     { XUMAC_RDP_STATUS_RX_FIFO_OVERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_STATUS_RX_FIFO_OVERRUN_FIELD_WIDTH },
     { XUMAC_RDP_STATUS_RX_FIFO_OVERRUN_FIELD_SHIFT },
     0,
@@ -11491,7 +11399,6 @@ const ru_field_rec XUMAC_RDP_STATUS_RX_FIFO_UNDERRUN_FIELD =
     "When set indicates that RX FIFO become empty in the middle of the frame.\nCleared on read.\n",
 #endif
     { XUMAC_RDP_STATUS_RX_FIFO_UNDERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_STATUS_RX_FIFO_UNDERRUN_FIELD_WIDTH },
     { XUMAC_RDP_STATUS_RX_FIFO_UNDERRUN_FIELD_SHIFT },
     0,
@@ -11511,7 +11418,6 @@ const ru_field_rec XUMAC_RDP_STATUS_TX_FIFO_UNDERRUN_FIELD =
     "When set indicates that TX FIFO become empty in the middle of the frame.\nCleared on read.\n",
 #endif
     { XUMAC_RDP_STATUS_TX_FIFO_UNDERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_STATUS_TX_FIFO_UNDERRUN_FIELD_WIDTH },
     { XUMAC_RDP_STATUS_TX_FIFO_UNDERRUN_FIELD_SHIFT },
     0,
@@ -11531,7 +11437,6 @@ const ru_field_rec XUMAC_RDP_STATUS_TX_FIFO_OVERRUN_FIELD =
     "When set indicates that TX FIFO had overflow.\nCleared on read.\n",
 #endif
     { XUMAC_RDP_STATUS_TX_FIFO_OVERRUN_FIELD_MASK },
-    0,
     { XUMAC_RDP_STATUS_TX_FIFO_OVERRUN_FIELD_WIDTH },
     { XUMAC_RDP_STATUS_TX_FIFO_OVERRUN_FIELD_SHIFT },
     0,
@@ -11551,7 +11456,6 @@ const ru_field_rec XUMAC_RDP_STATUS_RX_FAULT_STATUS_FIELD =
     "Received faults status encoded as:\n2'b00 - No Fault\n2'b01 - Local Fault\n2'b10 - Remote Fault\n2'b11 - Link Interruption\nCleared on read.\n",
 #endif
     { XUMAC_RDP_STATUS_RX_FAULT_STATUS_FIELD_MASK },
-    0,
     { XUMAC_RDP_STATUS_RX_FAULT_STATUS_FIELD_WIDTH },
     { XUMAC_RDP_STATUS_RX_FAULT_STATUS_FIELD_SHIFT },
     0,
@@ -11580,9 +11484,10 @@ const ru_reg_rec XUMAC_RDP_STATUS_REG =
     "XIB Status Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1334,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -11607,7 +11512,6 @@ const ru_field_rec XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD =
     "This counter is a free running counter that counts received packets that are discarded by XIB due to framing or other irregularities.\n",
 #endif
     { XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_SHIFT },
     0,
@@ -11632,9 +11536,10 @@ const ru_reg_rec XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_REG =
     "XIB Receive Discard Packet Counter Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_RX_DISCARD_PACKET_COUNTER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1335,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11659,7 +11564,6 @@ const ru_field_rec XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD =
     "This counter is a free running counter that counts transmitted packets that are discarded by XIB due to framing or other irregularities.\n",
 #endif
     { XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_MASK },
-    0,
     { XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_WIDTH },
     { XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_PKT_COUNT_FIELD_SHIFT },
     0,
@@ -11684,9 +11588,10 @@ const ru_reg_rec XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_REG =
     "XIB Transmit Discard Packet Counter Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_TX_DISCARD_PACKET_COUNTER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1336,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11711,7 +11616,6 @@ const ru_field_rec XUMAC_RDP_REV_SYS_PORT_REV_FIELD =
     "XUMAC revision code.\n",
 #endif
     { XUMAC_RDP_REV_SYS_PORT_REV_FIELD_MASK },
-    0,
     { XUMAC_RDP_REV_SYS_PORT_REV_FIELD_WIDTH },
     { XUMAC_RDP_REV_SYS_PORT_REV_FIELD_SHIFT },
     0,
@@ -11736,9 +11640,10 @@ const ru_reg_rec XUMAC_RDP_REV_REG =
     "XUMAC Revision Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_REV_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1337,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -11763,7 +11668,6 @@ const ru_field_rec XUMAC_RDP_UMAC_RXERR_MASK_MAC_RXERR_MASK_FIELD =
     "Mask for RSV[33:16].\nThe effective MAC_RXERR will be: |(RSV[33:16] & UMAC_RXERR_MASK)\n",
 #endif
     { XUMAC_RDP_UMAC_RXERR_MASK_MAC_RXERR_MASK_FIELD_MASK },
-    0,
     { XUMAC_RDP_UMAC_RXERR_MASK_MAC_RXERR_MASK_FIELD_WIDTH },
     { XUMAC_RDP_UMAC_RXERR_MASK_MAC_RXERR_MASK_FIELD_SHIFT },
     197656,
@@ -11788,9 +11692,10 @@ const ru_reg_rec XUMAC_RDP_UMAC_RXERR_MASK_REG =
     "UniMAC RXERR Mask Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_UMAC_RXERR_MASK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1338,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -11815,7 +11720,6 @@ const ru_field_rec XUMAC_RDP_MIB_MAX_PKT_SIZE_MAX_PKT_SIZE_FIELD =
     "This value is used by MIB counters to differentiate regular size packets from oversized packets (used for statistics counting only).\n",
 #endif
     { XUMAC_RDP_MIB_MAX_PKT_SIZE_MAX_PKT_SIZE_FIELD_MASK },
-    0,
     { XUMAC_RDP_MIB_MAX_PKT_SIZE_MAX_PKT_SIZE_FIELD_WIDTH },
     { XUMAC_RDP_MIB_MAX_PKT_SIZE_MAX_PKT_SIZE_FIELD_SHIFT },
     1522,
@@ -11840,9 +11744,10 @@ const ru_reg_rec XUMAC_RDP_MIB_MAX_PKT_SIZE_REG =
     "MIB Max Packet Size Register",
     "",
 #endif
+    32,
     { XUMAC_RDP_MIB_MAX_PKT_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1339,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -12057,8 +11962,11 @@ static const ru_reg_rec *XUMAC_RDP_REGS[] =
 const ru_block_rec XUMAC_RDP_BLOCK =
 {
     "XUMAC_RDP",
-    XUMAC_RDP_ADDRS,
-    4,
+#if RU_INCLUDE_SIZE
+    { 0x0000078C },
+#endif
+    { XUMAC_RDP_ADDRS },
+    { 4 },
     189,
     XUMAC_RDP_REGS,
 };

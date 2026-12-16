@@ -84,7 +84,7 @@ bdmf_error_t ag_drv_cnpl_counter_cfg_get(uint32_t cnt_loc_profile, cnpl_counter_
     }
 #endif
 
-    RU_REG_RAM_READ(0, cnt_loc_profile, CNPL, COUNTERS_CONFIGURATIONS_CN_LOC_PROF, reg_counters_configurations_cn_loc_prof);
+    RU_REG_RAM_READ_IN_PLACE(0, cnt_loc_profile, CNPL, COUNTERS_CONFIGURATIONS_CN_LOC_PROF, reg_counters_configurations_cn_loc_prof);
 
     counter_cfg->cn_double = RU_FIELD_GET(0, CNPL, COUNTERS_CONFIGURATIONS_CN_LOC_PROF, DOUBLLE, reg_counters_configurations_cn_loc_prof);
     counter_cfg->cn0_byts = RU_FIELD_GET(0, CNPL, COUNTERS_CONFIGURATIONS_CN_LOC_PROF, CN0_BYTS, reg_counters_configurations_cn_loc_prof);
@@ -149,8 +149,8 @@ bdmf_error_t ag_drv_cnpl_policer_cfg_get(uint32_t conf_idx, cnpl_policer_cfg *po
     }
 #endif
 
-    RU_REG_RAM_READ(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF0, reg_policers_configurations_pl_loc_prof0);
-    RU_REG_RAM_READ(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF1, reg_policers_configurations_pl_loc_prof1);
+    RU_REG_RAM_READ_IN_PLACE(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF0, reg_policers_configurations_pl_loc_prof0);
+    RU_REG_RAM_READ_IN_PLACE(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF1, reg_policers_configurations_pl_loc_prof1);
 
     policer_cfg->bk_ba = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF0, BK_BA, reg_policers_configurations_pl_loc_prof0);
     policer_cfg->pa_ba = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PL_LOC_PROF0, PA_BA, reg_policers_configurations_pl_loc_prof0);
@@ -175,7 +175,7 @@ bdmf_error_t ag_drv_cnpl_sw_stat_get(cnpl_sw_stat *sw_stat)
     }
 #endif
 
-    RU_REG_READ(0, CNPL, SW_IF_SW_STAT, reg_sw_if_sw_stat);
+    RU_REG_READ_IN_PLACE(0, CNPL, SW_IF_SW_STAT, reg_sw_if_sw_stat);
 
     sw_stat->cn_rd_st = RU_FIELD_GET(0, CNPL, SW_IF_SW_STAT, CN_RD_ST, reg_sw_if_sw_stat);
     sw_stat->pl_plc_st = RU_FIELD_GET(0, CNPL, SW_IF_SW_STAT, PL_PLC_ST, reg_sw_if_sw_stat);
@@ -220,7 +220,7 @@ bdmf_error_t ag_drv_cnpl_memory_data_get(uint32_t mem_idx, uint32_t *data)
     }
 #endif
 
-    RU_REG_RAM_READ(0, mem_idx, CNPL, MEMORY_DATA, reg_memory_data);
+    RU_REG_RAM_READ_IN_PLACE(0, mem_idx, CNPL, MEMORY_DATA, reg_memory_data);
 
     *data = RU_FIELD_GET(0, CNPL, MEMORY_DATA, DATA, reg_memory_data);
 
@@ -263,7 +263,7 @@ bdmf_error_t ag_drv_cnpl_policers_configurations_pl_calc_type_get(uint32_t conf_
     }
 #endif
 
-    RU_REG_RAM_READ(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_CALC_TYPE, reg_policers_configurations_pl_calc_type);
+    RU_REG_RAM_READ_IN_PLACE(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_CALC_TYPE, reg_policers_configurations_pl_calc_type);
 
     *vec = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PL_CALC_TYPE, VEC, reg_policers_configurations_pl_calc_type);
 
@@ -307,7 +307,7 @@ bdmf_error_t ag_drv_cnpl_policers_configurations_pl_size_prof_get(uint32_t conf_
     }
 #endif
 
-    RU_REG_RAM_READ(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_SIZE_PROF, reg_policers_configurations_pl_size_prof);
+    RU_REG_RAM_READ_IN_PLACE(0, conf_idx, CNPL, POLICERS_CONFIGURATIONS_PL_SIZE_PROF, reg_policers_configurations_pl_size_prof);
 
     *prf0 = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PL_SIZE_PROF, PRF0, reg_policers_configurations_pl_size_prof);
     *prf1 = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PL_SIZE_PROF, PRF1, reg_policers_configurations_pl_size_prof);
@@ -348,7 +348,7 @@ bdmf_error_t ag_drv_cnpl_policers_configurations_per_up_get(bdmf_boolean *en, ui
     }
 #endif
 
-    RU_REG_READ(0, CNPL, POLICERS_CONFIGURATIONS_PER_UP, reg_policers_configurations_per_up);
+    RU_REG_READ_IN_PLACE(0, CNPL, POLICERS_CONFIGURATIONS_PER_UP, reg_policers_configurations_per_up);
 
     *en = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PER_UP, EN, reg_policers_configurations_per_up);
     *mtu = RU_FIELD_GET(0, CNPL, POLICERS_CONFIGURATIONS_PER_UP, MTU, reg_policers_configurations_per_up);
@@ -382,7 +382,7 @@ bdmf_error_t ag_drv_cnpl_sw_if_sw_cmd_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, CNPL, SW_IF_SW_CMD, reg_sw_if_sw_cmd);
+    RU_REG_READ_IN_PLACE(0, CNPL, SW_IF_SW_CMD, reg_sw_if_sw_cmd);
 
     *val = RU_FIELD_GET(0, CNPL, SW_IF_SW_CMD, VAL, reg_sw_if_sw_cmd);
 
@@ -401,7 +401,7 @@ bdmf_error_t ag_drv_cnpl_sw_if_sw_pl_rslt_get(uint8_t *col)
     }
 #endif
 
-    RU_REG_READ(0, CNPL, SW_IF_SW_PL_RSLT, reg_sw_if_sw_pl_rslt);
+    RU_REG_READ_IN_PLACE(0, CNPL, SW_IF_SW_PL_RSLT, reg_sw_if_sw_pl_rslt);
 
     *col = RU_FIELD_GET(0, CNPL, SW_IF_SW_PL_RSLT, COL, reg_sw_if_sw_pl_rslt);
 
@@ -425,7 +425,7 @@ bdmf_error_t ag_drv_cnpl_sw_if_sw_pl_rd_get(uint32_t bucket, uint32_t *rd)
     }
 #endif
 
-    RU_REG_RAM_READ(0, bucket, CNPL, SW_IF_SW_PL_RD, reg_sw_if_sw_pl_rd);
+    RU_REG_RAM_READ_IN_PLACE(0, bucket, CNPL, SW_IF_SW_PL_RD, reg_sw_if_sw_pl_rd);
 
     *rd = RU_FIELD_GET(0, CNPL, SW_IF_SW_PL_RD, RD, reg_sw_if_sw_pl_rd);
 
@@ -449,7 +449,7 @@ bdmf_error_t ag_drv_cnpl_sw_if_sw_cnt_rd_get(uint32_t rd_idx, uint32_t *rd)
     }
 #endif
 
-    RU_REG_RAM_READ(0, rd_idx, CNPL, SW_IF_SW_CNT_RD, reg_sw_if_sw_cnt_rd);
+    RU_REG_RAM_READ_IN_PLACE(0, rd_idx, CNPL, SW_IF_SW_CNT_RD, reg_sw_if_sw_cnt_rd);
 
     *rd = RU_FIELD_GET(0, CNPL, SW_IF_SW_CNT_RD, RD, reg_sw_if_sw_cnt_rd);
 
@@ -489,7 +489,7 @@ bdmf_error_t ag_drv_cnpl_misc_arb_prm_get(uint8_t *sw_prio, uint8_t *mem_addr_bi
     }
 #endif
 
-    RU_REG_READ(0, CNPL, MISC_ARB_PRM, reg_misc_arb_prm);
+    RU_REG_READ_IN_PLACE(0, CNPL, MISC_ARB_PRM, reg_misc_arb_prm);
 
     *sw_prio = RU_FIELD_GET(0, CNPL, MISC_ARB_PRM, SW_PRIO, reg_misc_arb_prm);
     *mem_addr_bit_sel = RU_FIELD_GET(0, CNPL, MISC_ARB_PRM, MEM_ADDR_BIT_SEL, reg_misc_arb_prm);
@@ -528,7 +528,7 @@ bdmf_error_t ag_drv_cnpl_misc_col_awr_en_get(bdmf_boolean *en)
     }
 #endif
 
-    RU_REG_READ(0, CNPL, MISC_COL_AWR_EN, reg_misc_col_awr_en);
+    RU_REG_READ_IN_PLACE(0, CNPL, MISC_COL_AWR_EN, reg_misc_col_awr_en);
 
     *en = RU_FIELD_GET(0, CNPL, MISC_COL_AWR_EN, EN, reg_misc_col_awr_en);
 
@@ -568,7 +568,7 @@ bdmf_error_t ag_drv_cnpl_misc_mem_init_get(bdmf_boolean *init0, bdmf_boolean *in
     }
 #endif
 
-    RU_REG_READ(0, CNPL, MISC_MEM_INIT, reg_misc_mem_init);
+    RU_REG_READ_IN_PLACE(0, CNPL, MISC_MEM_INIT, reg_misc_mem_init);
 
     *init0 = RU_FIELD_GET(0, CNPL, MISC_MEM_INIT, INIT0, reg_misc_mem_init);
     *init1 = RU_FIELD_GET(0, CNPL, MISC_MEM_INIT, INIT1, reg_misc_mem_init);
@@ -1651,7 +1651,7 @@ static int ag_drv_cnpl_cli_address(bdmf_session_handle session, const bdmfmon_cm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1659,9 +1659,9 @@ static int ag_drv_cnpl_cli_address(bdmf_session_handle session, const bdmfmon_cm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1674,11 +1674,11 @@ static int ag_drv_cnpl_cli_address(bdmf_session_handle session, const bdmfmon_cm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

@@ -44,7 +44,6 @@ const ru_field_rec CNPL_MEMORY_DATA_DATA_FIELD =
     "data\n",
 #endif
     { CNPL_MEMORY_DATA_DATA_FIELD_MASK },
-    0,
     { CNPL_MEMORY_DATA_DATA_FIELD_WIDTH },
     { CNPL_MEMORY_DATA_DATA_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec CNPL_MEMORY_DATA_REG =
     "MEM_ENTRY 0..5119 Register",
     "mem_entry.\nNote: if mem_addr_bit_sel (in CNPL_BLOCK.CNPL_Misc.ARB_PRM) > 9 (default is 15), only half the address space is accessible (10MB out of 20MB).\n",
 #endif
+    32,
     { CNPL_MEMORY_DATA_REG_OFFSET },
-    CNPL_MEMORY_DATA_REG_RAM_CNT,
-    4,
+    { CNPL_MEMORY_DATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     224,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_BA_FIELD =
     "counters group base address (in 8B resolution: 0 is 0x0, 1 is 0x8, ...)\n",
 #endif
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_BA_FIELD_MASK },
-    0,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_BA_FIELD_WIDTH },
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_BA_FIELD_SHIFT },
     0,
@@ -116,7 +115,6 @@ const ru_field_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CN0_BYTS_FIELD =
     "number of bytes that will hold each sub-counter.\n0: 1B\n1: 2B\n2: 4B\n3: 8B (only single, no double supported)\n",
 #endif
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CN0_BYTS_FIELD_MASK },
-    0,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CN0_BYTS_FIELD_WIDTH },
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CN0_BYTS_FIELD_SHIFT },
     0,
@@ -136,7 +134,6 @@ const ru_field_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_DOUBLLE_FIELD =
     "1:each counter of the group is double sub-cntr (for 4B-double the format is 36b+28b)\n0:each counter of the group is single\n",
 #endif
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_DOUBLLE_FIELD_MASK },
-    0,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_DOUBLLE_FIELD_WIDTH },
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_DOUBLLE_FIELD_SHIFT },
     0,
@@ -156,7 +153,6 @@ const ru_field_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_WRAP_FIELD =
     "1:wrap at max value\n0:freeze at max value\n",
 #endif
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_WRAP_FIELD_MASK },
-    0,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_WRAP_FIELD_WIDTH },
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_WRAP_FIELD_SHIFT },
     0,
@@ -176,7 +172,6 @@ const ru_field_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CLR_FIELD =
     "1:read clear when reading\n0:read no-clear when reading\n",
 #endif
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CLR_FIELD_MASK },
-    0,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CLR_FIELD_WIDTH },
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_CLR_FIELD_SHIFT },
     0,
@@ -205,9 +200,10 @@ const ru_reg_rec CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_REG =
     "CNT_LOC_PROFILE 0..15 Register",
     "location profiles\n",
 #endif
+    32,
     { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_REG_OFFSET },
-    CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_REG_RAM_CNT,
-    4,
+    { CNPL_COUNTERS_CONFIGURATIONS_CN_LOC_PROF_REG_RAM_CNT, 4 },
+    { 0, 0 },
     225,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -232,7 +228,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_BK_BA_FIELD =
     "buckets base address(in 8B resolution: 0 is 0x0, 1 is 0x8, ...)\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_BK_BA_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_BK_BA_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_BK_BA_FIELD_SHIFT },
     0,
@@ -252,7 +247,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_PA_BA_FIELD =
     "params base address(in 8B resolution: 0 is 0x0, 1 is 0x8, ...)\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_PA_BA_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_PA_BA_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_PA_BA_FIELD_SHIFT },
     0,
@@ -272,7 +266,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_DOUBLLE_FIELD =
     "1:each policer is dual bucket\n0:each policer is single bucket\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_DOUBLLE_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_DOUBLLE_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_DOUBLLE_FIELD_SHIFT },
     0,
@@ -292,7 +285,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_FC_FIELD =
     "1:the policers are flow control type\n0:the policers are normal\n\nWhen it is fc, the double field has no effect.\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_FC_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_FC_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_FC_FIELD_SHIFT },
     0,
@@ -320,9 +312,10 @@ const ru_reg_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_REG =
     "PL_LOC_PROFILE0 0..3 Register",
     "1st reg for location profiles\n",
 #endif
+    32,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_REG_OFFSET },
-    CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_REG_RAM_CNT,
-    4,
+    { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF0_REG_RAM_CNT, 4 },
+    { 0, 0 },
     226,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -347,7 +340,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_ST_FIELD =
     "Index of 1st policer of the group.\nIn default: pol_start>pol_end, so the group is not valid\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_ST_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_ST_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_ST_FIELD_SHIFT },
     255,
@@ -367,7 +359,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_END_FIELD =
     "Index of last policer of the group.\nIn default: pol_start>pol_end, so the group is not valid\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_END_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_END_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_PL_END_FIELD_SHIFT },
     254,
@@ -387,7 +378,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_N_FIELD =
     "shift left of 8k cycles quanta. 4b lsb only are valid.\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_N_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_N_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_N_FIELD_SHIFT },
     6,
@@ -414,9 +404,10 @@ const ru_reg_rec CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_REG =
     "PL_LOC_PROFILE1 0..3 Register",
     "2nd reg for location profiles\n",
 #endif
+    32,
     { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_REG_OFFSET },
-    CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_REG_RAM_CNT,
-    4,
+    { CNPL_POLICERS_CONFIGURATIONS_PL_LOC_PROF1_REG_RAM_CNT, 4 },
+    { 0, 0 },
     227,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -441,7 +432,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_VEC_FIELD =
     "32b vector for 32 policers\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_VEC_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_VEC_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_VEC_FIELD_SHIFT },
     0,
@@ -466,9 +456,10 @@ const ru_reg_rec CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_REG =
     "PL_CALC_TYPE 0..7 Register",
     "calculation type register.\n0:green, yellow, red\n1:red, yellow, green\n\n8 registers support up to 256 policers.\n",
 #endif
+    32,
     { CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_REG_OFFSET },
-    CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_REG_RAM_CNT,
-    4,
+    { CNPL_POLICERS_CONFIGURATIONS_PL_CALC_TYPE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     228,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -493,7 +484,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF0_FIELD =
     "16b profile\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF0_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF0_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF0_FIELD_SHIFT },
     0,
@@ -513,7 +503,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF1_FIELD =
     "16b profile\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF1_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF1_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_PRF1_FIELD_SHIFT },
     0,
@@ -539,9 +528,10 @@ const ru_reg_rec CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_REG =
     "PL_SIZE_PROFILE 0..3 Register",
     "8 profiles, 16b each, for calculation of bucket size\n",
 #endif
+    32,
     { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_REG_OFFSET },
-    CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_REG_RAM_CNT,
-    4,
+    { CNPL_POLICERS_CONFIGURATIONS_PL_SIZE_PROF_REG_RAM_CNT, 4 },
+    { 0, 0 },
     229,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -566,7 +556,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PER_UP_EN_FIELD =
     "1:enable periodic update\n0:disable periodic update\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_EN_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_EN_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_EN_FIELD_SHIFT },
     0,
@@ -586,7 +575,6 @@ const ru_field_rec CNPL_POLICERS_CONFIGURATIONS_PER_UP_MTU_FIELD =
     "MTU for calculation of bucket size\n",
 #endif
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_MTU_FIELD_MASK },
-    0,
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_MTU_FIELD_WIDTH },
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_MTU_FIELD_SHIFT },
     1518,
@@ -612,9 +600,10 @@ const ru_reg_rec CNPL_POLICERS_CONFIGURATIONS_PER_UP_REG =
     "PL_PERIODIC_UPDATE Register",
     "periodic update parameters\n",
 #endif
+    32,
     { CNPL_POLICERS_CONFIGURATIONS_PER_UP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     230,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -639,7 +628,6 @@ const ru_field_rec CNPL_SW_IF_SW_CMD_VAL_FIELD =
     "value of register\n",
 #endif
     { CNPL_SW_IF_SW_CMD_VAL_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_CMD_VAL_FIELD_WIDTH },
     { CNPL_SW_IF_SW_CMD_VAL_FIELD_SHIFT },
     0,
@@ -664,9 +652,10 @@ const ru_reg_rec CNPL_SW_IF_SW_CMD_REG =
     "COMMAND Register",
     "command register\n",
 #endif
+    32,
     { CNPL_SW_IF_SW_CMD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     231,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -691,7 +680,6 @@ const ru_field_rec CNPL_SW_IF_SW_STAT_CN_RD_ST_FIELD =
     "0: DONE (ready)\n1: PROC(not ready)\n",
 #endif
     { CNPL_SW_IF_SW_STAT_CN_RD_ST_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_STAT_CN_RD_ST_FIELD_WIDTH },
     { CNPL_SW_IF_SW_STAT_CN_RD_ST_FIELD_SHIFT },
     0,
@@ -711,7 +699,6 @@ const ru_field_rec CNPL_SW_IF_SW_STAT_PL_PLC_ST_FIELD =
     "0: DONE (ready)\n1: PROC(not ready)\n",
 #endif
     { CNPL_SW_IF_SW_STAT_PL_PLC_ST_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_STAT_PL_PLC_ST_FIELD_WIDTH },
     { CNPL_SW_IF_SW_STAT_PL_PLC_ST_FIELD_SHIFT },
     0,
@@ -731,7 +718,6 @@ const ru_field_rec CNPL_SW_IF_SW_STAT_PL_RD_ST_FIELD =
     "0: DONE (ready)\n1: PROC(not ready)\n",
 #endif
     { CNPL_SW_IF_SW_STAT_PL_RD_ST_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_STAT_PL_RD_ST_FIELD_WIDTH },
     { CNPL_SW_IF_SW_STAT_PL_RD_ST_FIELD_SHIFT },
     0,
@@ -758,9 +744,10 @@ const ru_reg_rec CNPL_SW_IF_SW_STAT_REG =
     "STATUS Register",
     "status register\n",
 #endif
+    32,
     { CNPL_SW_IF_SW_STAT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     232,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -785,7 +772,6 @@ const ru_field_rec CNPL_SW_IF_SW_PL_RSLT_COL_FIELD =
     "red, yellow, green, non-active\n",
 #endif
     { CNPL_SW_IF_SW_PL_RSLT_COL_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_PL_RSLT_COL_FIELD_WIDTH },
     { CNPL_SW_IF_SW_PL_RSLT_COL_FIELD_SHIFT },
     0,
@@ -810,9 +796,10 @@ const ru_reg_rec CNPL_SW_IF_SW_PL_RSLT_REG =
     "PL_RSLT Register",
     "rdata register - policer command result\n",
 #endif
+    32,
     { CNPL_SW_IF_SW_PL_RSLT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     233,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -837,7 +824,6 @@ const ru_field_rec CNPL_SW_IF_SW_PL_RD_RD_FIELD =
     "value of read data\n",
 #endif
     { CNPL_SW_IF_SW_PL_RD_RD_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_PL_RD_RD_FIELD_WIDTH },
     { CNPL_SW_IF_SW_PL_RD_RD_FIELD_SHIFT },
     0,
@@ -862,9 +848,10 @@ const ru_reg_rec CNPL_SW_IF_SW_PL_RD_REG =
     "PL_RDX 0..1 Register",
     "rdata register - policer read command result. 2 register for 2 buckets. If the group has only one bucket per policer - the policers are returned in the registers as a full line: the even policers are in reg0 (0,2,4,..), and the odd are in reg1.\n",
 #endif
+    32,
     { CNPL_SW_IF_SW_PL_RD_REG_OFFSET },
-    CNPL_SW_IF_SW_PL_RD_REG_RAM_CNT,
-    4,
+    { CNPL_SW_IF_SW_PL_RD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     234,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -889,7 +876,6 @@ const ru_field_rec CNPL_SW_IF_SW_CNT_RD_RD_FIELD =
     "value of read data\n",
 #endif
     { CNPL_SW_IF_SW_CNT_RD_RD_FIELD_MASK },
-    0,
     { CNPL_SW_IF_SW_CNT_RD_RD_FIELD_WIDTH },
     { CNPL_SW_IF_SW_CNT_RD_RD_FIELD_SHIFT },
     0,
@@ -914,9 +900,10 @@ const ru_reg_rec CNPL_SW_IF_SW_CNT_RD_REG =
     "CNT_RDX 0..7 Register",
     "rdata register - counters read command result. 8 register for 32B batch. In read of single counter (burst size=1) the output will be in reg0 (the 32b where the counter is). In read of burst of counters, the counters are returned in the registers as a full line: addr[2:0]=0 section of line in reg0,2,4,6  and the addr[2:0]=4 are in reg1,3,5,7 (this means that if the start of burst is at addr[2:0]=4 section of line, the wanted output should be from reg1).\n",
 #endif
+    32,
     { CNPL_SW_IF_SW_CNT_RD_REG_OFFSET },
-    CNPL_SW_IF_SW_CNT_RD_REG_RAM_CNT,
-    4,
+    { CNPL_SW_IF_SW_CNT_RD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     235,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -941,7 +928,6 @@ const ru_field_rec CNPL_MISC_ARB_PRM_SW_PRIO_FIELD =
     "0: fixed lower\n1: rr with fw (default)\n2: fixed higher\n",
 #endif
     { CNPL_MISC_ARB_PRM_SW_PRIO_FIELD_MASK },
-    0,
     { CNPL_MISC_ARB_PRM_SW_PRIO_FIELD_WIDTH },
     { CNPL_MISC_ARB_PRM_SW_PRIO_FIELD_SHIFT },
     1,
@@ -961,7 +947,6 @@ const ru_field_rec CNPL_MISC_ARB_PRM_MEM_ADDR_BIT_SEL_FIELD =
     "15 possible options to select which address bit decodes to which cnpl memory the transaction goes.\nCurrently only 9 bits are needed (for 20K memory).\nValue of 0xF is kept to disable this feature (legacy mode), and all accesses will be directed to memory0.\nBits [0..8] are valid values for 20K memory.\nNote: if mem_addr_bit_sel (in CNPL_BLOCK.CNPL_Misc.ARB_PRM) > 8, only half the address space is accessible (10MB out of 20MB).\n",
 #endif
     { CNPL_MISC_ARB_PRM_MEM_ADDR_BIT_SEL_FIELD_MASK },
-    0,
     { CNPL_MISC_ARB_PRM_MEM_ADDR_BIT_SEL_FIELD_WIDTH },
     { CNPL_MISC_ARB_PRM_MEM_ADDR_BIT_SEL_FIELD_SHIFT },
     15,
@@ -987,9 +972,10 @@ const ru_reg_rec CNPL_MISC_ARB_PRM_REG =
     "ARBITER_PARAM Register",
     "arbiter sw priorities\n",
 #endif
+    32,
     { CNPL_MISC_ARB_PRM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     236,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1014,7 +1000,6 @@ const ru_field_rec CNPL_MISC_COL_AWR_EN_EN_FIELD =
     "0: dis\n1: en\n",
 #endif
     { CNPL_MISC_COL_AWR_EN_EN_FIELD_MASK },
-    0,
     { CNPL_MISC_COL_AWR_EN_EN_FIELD_WIDTH },
     { CNPL_MISC_COL_AWR_EN_EN_FIELD_SHIFT },
     1,
@@ -1039,9 +1024,10 @@ const ru_reg_rec CNPL_MISC_COL_AWR_EN_REG =
     "COLOR_AWARE_ENABLE Register",
     "color aware enable\n",
 #endif
+    32,
     { CNPL_MISC_COL_AWR_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     237,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1066,7 +1052,6 @@ const ru_field_rec CNPL_MISC_MEM_INIT_INIT0_FIELD =
     "init for mem 0\n",
 #endif
     { CNPL_MISC_MEM_INIT_INIT0_FIELD_MASK },
-    0,
     { CNPL_MISC_MEM_INIT_INIT0_FIELD_WIDTH },
     { CNPL_MISC_MEM_INIT_INIT0_FIELD_SHIFT },
     0,
@@ -1086,7 +1071,6 @@ const ru_field_rec CNPL_MISC_MEM_INIT_INIT1_FIELD =
     "init for mem 1\n",
 #endif
     { CNPL_MISC_MEM_INIT_INIT1_FIELD_MASK },
-    0,
     { CNPL_MISC_MEM_INIT_INIT1_FIELD_WIDTH },
     { CNPL_MISC_MEM_INIT_INIT1_FIELD_SHIFT },
     0,
@@ -1112,9 +1096,10 @@ const ru_reg_rec CNPL_MISC_MEM_INIT_REG =
     "MEM_INIT Register",
     "initialization for the 2 memories(2 bits).\nwr 1 to start init, poll for 0 for done.\nPlease dont check rd value in reg test, since it changes automatically after memory is initialized.\n",
 #endif
+    32,
     { CNPL_MISC_MEM_INIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     238,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1139,7 +1124,6 @@ const ru_field_rec CNPL_PM_COUNTERS_ENG_CMDS_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_ENG_CMDS_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_ENG_CMDS_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_ENG_CMDS_VAL_FIELD_SHIFT },
     0,
@@ -1164,9 +1148,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_ENG_CMDS_REG =
     "ENG_CMDS_CNTR 0..22 Register",
     "Number of commands that were processed by the engine.\norder:\n0-9: counters\n10-12: policers\n13-14: reserved\n(15: buf-mng cntr. not used in 68880)\n16-19: reserved\n20: sw counter read\n21: sw policer\n22:sw policer rd\n\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_ENG_CMDS_REG_OFFSET },
-    CNPL_PM_COUNTERS_ENG_CMDS_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_ENG_CMDS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     239,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1191,7 +1176,6 @@ const ru_field_rec CNPL_PM_COUNTERS_CMD_WAIT_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_CMD_WAIT_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_CMD_WAIT_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_CMD_WAIT_VAL_FIELD_SHIFT },
     0,
@@ -1216,9 +1200,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_CMD_WAIT_REG =
     "CMD_WAITS_CNTR 0..1 Register",
     "Number of wait cycles that the command waited until there was an idle engine.\nidx0: cntr cmds\nidx1: pol  cmds\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_CMD_WAIT_REG_OFFSET },
-    CNPL_PM_COUNTERS_CMD_WAIT_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_CMD_WAIT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     240,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1243,7 +1228,6 @@ const ru_field_rec CNPL_PM_COUNTERS_TOT_CYC_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_TOT_CYC_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_TOT_CYC_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_TOT_CYC_VAL_FIELD_SHIFT },
     0,
@@ -1268,9 +1252,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_TOT_CYC_REG =
     "TOT_CYC_CNTR 0..2 Register",
     "Number of cycles from last read clear.\nreg 1(0x0): mem0\nreg 2(0x4): mem1\nreg 3(0x8): both are active\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_TOT_CYC_REG_OFFSET },
-    CNPL_PM_COUNTERS_TOT_CYC_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_TOT_CYC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     241,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1295,7 +1280,6 @@ const ru_field_rec CNPL_PM_COUNTERS_GNT_CYC_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_GNT_CYC_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_GNT_CYC_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_GNT_CYC_VAL_FIELD_SHIFT },
     0,
@@ -1320,9 +1304,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_GNT_CYC_REG =
     "GNT_CYC_CNTR 0..2 Register",
     "Number of cycles that there was gnt from memX arbiter.\nreg 1(0x0): mem0\nreg 2(0x4): mem1\nreg 3(0x8): both had gnts\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_GNT_CYC_REG_OFFSET },
-    CNPL_PM_COUNTERS_GNT_CYC_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_GNT_CYC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     242,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1347,7 +1332,6 @@ const ru_field_rec CNPL_PM_COUNTERS_ARB_CYC_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_ARB_CYC_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_ARB_CYC_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_ARB_CYC_VAL_FIELD_SHIFT },
     0,
@@ -1372,9 +1356,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_ARB_CYC_REG =
     "ARB_CYC_CNTR 0..2 Register",
     "Number of cycles that there was gnt with request of more than one agent.\nreg 1(0x0): mem0\nreg 2(0x4): mem1\nreg 3(0x8): both are active\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_ARB_CYC_REG_OFFSET },
-    CNPL_PM_COUNTERS_ARB_CYC_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_ARB_CYC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     243,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1399,7 +1384,6 @@ const ru_field_rec CNPL_PM_COUNTERS_PL_UP_ERR_VAL_FIELD =
     "value\n",
 #endif
     { CNPL_PM_COUNTERS_PL_UP_ERR_VAL_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_PL_UP_ERR_VAL_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_PL_UP_ERR_VAL_FIELD_SHIFT },
     0,
@@ -1424,9 +1408,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_PL_UP_ERR_REG =
     "POL_UP_ERR_CNTR 0..3 Register",
     "errors in policer update: the update period finished, and not all policers have been updated yet.\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_PL_UP_ERR_REG_OFFSET },
-    CNPL_PM_COUNTERS_PL_UP_ERR_REG_RAM_CNT,
-    4,
+    { CNPL_PM_COUNTERS_PL_UP_ERR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     244,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1451,7 +1436,6 @@ const ru_field_rec CNPL_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD =
     "read clear bit\n",
 #endif
     { CNPL_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_GEN_CFG_RD_CLR_FIELD_SHIFT },
     1,
@@ -1471,7 +1455,6 @@ const ru_field_rec CNPL_PM_COUNTERS_GEN_CFG_WRAP_FIELD =
     "read clear bit\n",
 #endif
     { CNPL_PM_COUNTERS_GEN_CFG_WRAP_FIELD_MASK },
-    0,
     { CNPL_PM_COUNTERS_GEN_CFG_WRAP_FIELD_WIDTH },
     { CNPL_PM_COUNTERS_GEN_CFG_WRAP_FIELD_SHIFT },
     1,
@@ -1497,9 +1480,10 @@ const ru_reg_rec CNPL_PM_COUNTERS_GEN_CFG_REG =
     "GENERAL_CONFIG Register",
     "bits rd_clr and wrap for the pm counters(above)\n",
 #endif
+    32,
     { CNPL_PM_COUNTERS_GEN_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     245,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1524,7 +1508,6 @@ const ru_field_rec CNPL_DEBUG_DBGSEL_VS_FIELD =
     "selects th debug vector\n",
 #endif
     { CNPL_DEBUG_DBGSEL_VS_FIELD_MASK },
-    0,
     { CNPL_DEBUG_DBGSEL_VS_FIELD_WIDTH },
     { CNPL_DEBUG_DBGSEL_VS_FIELD_SHIFT },
     0,
@@ -1549,9 +1532,10 @@ const ru_reg_rec CNPL_DEBUG_DBGSEL_REG =
     "DBG_MUX_SEL Register",
     "selects the debug vecore\n",
 #endif
+    32,
     { CNPL_DEBUG_DBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     246,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1576,7 +1560,6 @@ const ru_field_rec CNPL_DEBUG_DBGBUS_VB_FIELD =
     "debug vector\n",
 #endif
     { CNPL_DEBUG_DBGBUS_VB_FIELD_MASK },
-    0,
     { CNPL_DEBUG_DBGBUS_VB_FIELD_WIDTH },
     { CNPL_DEBUG_DBGBUS_VB_FIELD_SHIFT },
     0,
@@ -1601,9 +1584,10 @@ const ru_reg_rec CNPL_DEBUG_DBGBUS_REG =
     "DBG_BUS Register",
     "the debug bus\n",
 #endif
+    32,
     { CNPL_DEBUG_DBGBUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     247,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1628,7 +1612,6 @@ const ru_field_rec CNPL_DEBUG_REQ_VEC_REQ_FIELD =
     "still more commands for arbitration\n",
 #endif
     { CNPL_DEBUG_REQ_VEC_REQ_FIELD_MASK },
-    0,
     { CNPL_DEBUG_REQ_VEC_REQ_FIELD_WIDTH },
     { CNPL_DEBUG_REQ_VEC_REQ_FIELD_SHIFT },
     0,
@@ -1653,9 +1636,10 @@ const ru_reg_rec CNPL_DEBUG_REQ_VEC_REG =
     "REQUEST_VECTOR Register",
     "vector of all the requests of the clients (tx fifo not empty)\n",
 #endif
+    32,
     { CNPL_DEBUG_REQ_VEC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     248,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1680,7 +1664,6 @@ const ru_field_rec CNPL_DEBUG_POL_UP_ST_ITR_NUM_FIELD =
     "number of iteration we are(each represent 8192 cycles)\n",
 #endif
     { CNPL_DEBUG_POL_UP_ST_ITR_NUM_FIELD_MASK },
-    0,
     { CNPL_DEBUG_POL_UP_ST_ITR_NUM_FIELD_WIDTH },
     { CNPL_DEBUG_POL_UP_ST_ITR_NUM_FIELD_SHIFT },
     0,
@@ -1700,7 +1683,6 @@ const ru_field_rec CNPL_DEBUG_POL_UP_ST_POL_NUM_FIELD =
     "number of policer now updated.\n(80 means we finished updated of all policers for this period)\n",
 #endif
     { CNPL_DEBUG_POL_UP_ST_POL_NUM_FIELD_MASK },
-    0,
     { CNPL_DEBUG_POL_UP_ST_POL_NUM_FIELD_WIDTH },
     { CNPL_DEBUG_POL_UP_ST_POL_NUM_FIELD_SHIFT },
     0,
@@ -1726,9 +1708,10 @@ const ru_reg_rec CNPL_DEBUG_POL_UP_ST_REG =
     "POLICER_UPDATE_STATUS 0..3 Register",
     "which counter is updated, and where are we in the period cycle\n",
 #endif
+    32,
     { CNPL_DEBUG_POL_UP_ST_REG_OFFSET },
-    CNPL_DEBUG_POL_UP_ST_REG_RAM_CNT,
-    4,
+    { CNPL_DEBUG_POL_UP_ST_REG_RAM_CNT, 4 },
+    { 0, 0 },
     249,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1777,8 +1760,11 @@ static const ru_reg_rec *CNPL_REGS[] =
 const ru_block_rec CNPL_BLOCK =
 {
     "CNPL",
-    CNPL_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x00005720 },
+#endif
+    { CNPL_ADDRS },
+    { 1 },
     26,
     CNPL_REGS,
 };

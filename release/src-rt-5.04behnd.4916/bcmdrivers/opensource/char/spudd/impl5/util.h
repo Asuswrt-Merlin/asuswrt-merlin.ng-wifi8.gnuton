@@ -96,8 +96,9 @@ void __dump_sg(struct scatterlist *sg, unsigned int skip, unsigned int len);
 #endif /* SPU_DEBUG */
 
 #if defined(CONFIG_BCM_SPU2_TEST_VEC)
+#define SPU_PWRCTL_DISABLE
 struct spu_test_vector_t {
-	char *name;
+	const char *name;
 	uint8_t inbound;
 	uint8_t *enc_key;
 	uint8_t *iv;
@@ -108,6 +109,7 @@ struct spu_test_vector_t {
 	uint32_t enc_key_len;
 	uint32_t iv_len;
 	uint32_t hash_key_len;
+	uint32_t assoc_size;
 	uint32_t src_size;
 	uint32_t digest_size;
 
@@ -149,5 +151,7 @@ char *spu_alg_name(enum spu_cipher_alg alg, enum spu_cipher_mode mode);
 void spu_setup_debugfs(void);
 void spu_free_debugfs(void);
 void format_value_ccm(unsigned int val, u8 *buf, u8 len);
+
+ssize_t spu_offload_debug_info(char *buf, ssize_t buf_size);
 
 #endif

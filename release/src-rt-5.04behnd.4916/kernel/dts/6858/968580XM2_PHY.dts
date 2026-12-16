@@ -2,6 +2,10 @@
 #include "../bcm_voice.dtsi"
 
 / {
+    model = "968580XM2_PHY";
+};
+
+/ {
     memory_controller {
         memcfg = <(BP_DDR_SPEED_1067_14_14_14 | \
                    BP_DDR_TOTAL_SIZE_512MB    | \
@@ -118,8 +122,8 @@
         lportphy1e:1e {
                 status = "okay";
                 enet-phy-lane-swap;
-                phy-power = <&gpioc 75 GPIO_ACTIVE_HIGH>;
-                phy-reset = <&gpioc 79 GPIO_ACTIVE_LOW>;
+                phy-power-gpio = <&gpioc 75 GPIO_ACTIVE_HIGH>;
+                phy-reset-gpio = <&gpioc 79 GPIO_ACTIVE_LOW>;
         };
 };
 
@@ -342,7 +346,7 @@
 &hsspi {
 	status = "okay";
 
-    voice0 {
+    voice@3 {
         pinctrl-0 = <&a_spim_ss3_b_pin_13>;
         pinctrl-names = "default";
         compatible = "bcm-spi-voice";
@@ -352,7 +356,7 @@
         spi-index = <0>;
     };
 
-    voice1 {
+    voice@4 {
         pinctrl-0 = <&a_spim_ss4_b_pin_12>;
         pinctrl-names = "default";
         compatible = "bcm-spi-voice";
@@ -362,7 +366,7 @@
         spi-index = <1>;
     };
 
-    voice2 {
+    voice@5 {
         pinctrl-0 = <&a_spim_ss5_b_pin_11>;
         pinctrl-names = "default";
         compatible = "bcm-spi-voice";

@@ -1,3 +1,8 @@
+# Prevent sourcing twice
+if [ -n "$_BUILD_FS_COMM_INCLUDED_" ]; then
+    return 0
+fi
+_BUILD_FS_COMM_INCLUDED_=1
 
 ################# The common definitions #################
 
@@ -88,19 +93,47 @@ function parl_wait()
 }
 
 # Execute cmd on filelist in parallel.
-# $1: full cmd
-# $2: sl - skip softlink files; "" - apply to all files
+# $1 : full cmd
+# $2+: options
+#      -l: skip softlink file
+#      -t: skip text file
 function parl_flist_cmd()
 {
+    skip_softlink=false
+    skip_text=false
+
+    full_cmd=$1
+    shift
+
+    while getopts ":lt" opt
+    do
+        case $opt in
+        l)
+            skip_softlink=true
+            ;;
+        t)
+            skip_text=true
+            ;;
+        ?)
+            echo "Unknown options: $*"
+            exit 1
+            ;;
+        esac
+    done
+
     while read filename; do
-    if [ $2 == "sl" ] && [ -h $filename ]; then
+    if $skip_softlink && [ -h $filename ]; then
+        continue
+    fi
+
+    if $skip_text && file "$filename" | awk -F ":" '{print $2}' | grep -qw text; then
         continue
     fi
 
     parl_token_get
     (
         parl_err_trap_reg
-        eval "$1 $filename"
+        eval "$full_cmd $filename"
         parl_token_free
     )&
     done

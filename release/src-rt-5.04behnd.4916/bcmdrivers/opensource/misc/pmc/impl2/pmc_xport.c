@@ -38,6 +38,8 @@ written consent.
 
 #define XPORT_NUM_MAX  (3)
 
+int pmc_xport_power_on(int xport_id);
+
 int pmc_xport_power_on(int xport_id)
 {
     int ret = 0;

@@ -43,7 +43,6 @@ written consent.
 #include <linux/ppp_defs.h>
 #include <linux/ipv6.h>
 #include <linux/blog.h>
-#include <linux/blog_rule.h>
 #include <linux/bcm_dslcpe_wlan_info.h>
 #include <linux/bcm_skb_defines.h>
 #include "bcm_mcast_priv.h"
@@ -51,13 +50,12 @@ written consent.
 #include <linux/bcm_netdevice.h>
 #include <linux/bcm_log.h>
 #endif
-#include "bcm_mcast_blogrule.h"
 #include "bcm_mcast_igmpsnp.h"
 
 bcm_mcast_flow_add_hook_t bcm_mcast_flow_add_hook = NULL;
 bcm_mcast_flow_delete_hook_t bcm_mcast_flow_delete_hook = NULL;
 
-bool bcm_mcast_is_gdxtx_in_root_path(struct net_device *dev)
+static bool bcm_mcast_is_gdxtx_in_root_path(struct net_device *dev)
 {
    do 
    {
@@ -79,8 +77,7 @@ int bcm_mcast_blog_get_wlan_reporter_info(struct net_device *repDev, unsigned ch
    wlan_client_get_info_t wlan_client_get_info_func_ptr;
 
    /* Get root reporting device since wlan_client_get_info hook is only registered
-      on the root device. Any VLANCtl interfaces created on top of the root
-      devices do not have this function pointer set. */
+      on the root device. */
    struct net_device *rootRepDev = netdev_path_get_root(repDev);
 
    *info = 0;
@@ -168,31 +165,13 @@ void bcm_mcast_blog_release(int proto, bcm_mcast_flowkey_t flow_key)
    blog_p = bcm_mcast_flow_delete_hook(flow_key, traffic);
    if ( blog_p )
    {
-      blog_rule_free_list(blog_p->blogRule_p);
       blog_put(blog_p);
    }
 
    return;
 }
 
-
-#if defined(CONFIG_BCM_VLAN) || defined(CONFIG_BCM_VLAN_MODULE)
-static void bcm_mcast_blog_vlan_notify_for_blog_update(struct net_device             *ndev,
-                                                       blogRuleVlanNotifyDirection_t  direction,
-                                                       uint32_t                       nbrOfTags)
-{
-   if(is_netdev_wan(ndev) && (direction == BLOG_RULE_VLAN_NOTIFY_DIR_TX))
-   {
-      return;
-   }
-
-   bcm_mcast_if_update_bydev(BCM_MCAST_PROTO_ALL, ndev, 1);
-   return;
-}
-#endif
-
-int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
-                                           blogRule_t        *rule_p,
+static int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
                                            void              *mc_fdb,
                                            int                proto,
                                            void              *arg_p,
@@ -204,7 +183,6 @@ int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
     BlogTraffic_t      traffic = BlogTraffic_MAX;
     Blog_t            *new_blog_p;
     Blog_t            *blog_p = (Blog_t *)arg_p;
-    uint8_t            vtag_num = 0;
     bcm_mcast_flowkey_t flow_key;
 
     __logDebug("ENTER");
@@ -216,17 +194,10 @@ int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
     }
     blog_copy(new_blog_p, blog_p);
 
-    /* pop the rule off the original blog now that a new fdb and blog have been
-       allocated. This is to ensure that all rules are freed in case of error */
-    blog_p->blogRule_p = rule_p->next_p;
-    rule_p->next_p = NULL;
-    new_blog_p->blogRule_p = rule_p;
-
-    bcm_mcast_blogrule_get_vlan_info(rule_p,
-                                     &vtag_num,
-                                     &new_blog_p->vtag[0],
-                                     &new_blog_p->vtag[1]);
-    new_blog_p->vtag_num = vtag_num;
+    // the vtag will be learned with mcast
+    new_blog_p->vtag[0] = BCM_MCAST_INVALID_VID;
+    new_blog_p->vtag[1] = BCM_MCAST_INVALID_VID;
+    new_blog_p->vtag_num = 0;
 
 #if defined(CONFIG_BR_IGMP_SNOOP)
     if(BCM_MCAST_PROTO_IPV4 == proto)
@@ -249,7 +220,6 @@ int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
     
     if ( bcm_mcast_flow_add_hook(new_blog_p, traffic, &flow_key) )
     {
-        blog_rule_free_list(new_blog_p->blogRule_p);
         if (BCM_MCAST_PROTO_IPV4 == proto) 
         {
             __logInfo("%pS failed Grp 0x%x vlan0 0x%x vlan1 0x%x numtags %d rxdev %s txdev %s "
@@ -289,14 +259,16 @@ int bcm_mcast_activate_blog(bcm_mcast_ifdata  *pif,
                       new_blog_p->wlsta_id);
             BCM_MCAST_DBG_PRINT_V6_ADDR("Group", blog_p->tupleV6.daddr.p16);
         }
+
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
         if (bcm_mcast_add_flowkey_to_flowhdl(flowhdl, &flow_key) != 0)
         {
             /* Flowkey add failed. Delete the flow */
             bcm_mcast_flow_delete_hook(flow_key, traffic);
-            blog_rule_free_list(new_blog_p->blogRule_p);
             blog_put(new_blog_p);
             return -1;
         }
+#endif
     }
     __logDebug("EXIT");
     return 0;
@@ -391,7 +363,7 @@ int bcm_mcast_blog_fill_rx_info(struct net_device *from_dev,
  * returns
  *   -2 - flow should not exist, please delete all conflicting blogs.
  *   -1 - failed to activate a flow
- *    0 - activated flow
+ *   0/1 - activated flow number
  */
 int bcm_mcast_blog_process(bcm_mcast_ifdata *pif, 
                            void *mc_fdb, 
@@ -400,7 +372,6 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
                            uintptr_t flowhdl)
 {
    Blog_t *blog_p = BLOG_NULL;
-   struct net_device *lan_vlan_dev_p = NULL;
    struct net_device *wan_dev_p = NULL;
    struct net_device *lan_dev_p = NULL;
 #if defined(CONFIG_BR_IGMP_SNOOP)
@@ -413,11 +384,8 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
    struct net_device *dst_dev = NULL;
    struct net_device *to_accel_dev = NULL;
    uint32_t phyType;
-   int numActivates = 0;
    int lan2lan = 0;
    char *repMac= NULL;
-   bcm_mcast_vlandev_list_t vlandev_list = { 0 };
-   int i = 0;
 
    if(!mc_fdb)
    {
@@ -482,25 +450,6 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
    {
        lan_dev_p = to_accel_dev;
    }
-   bcm_mcast_find_vlan_devs(dst_dev, &vlandev_list);
-   if ( vlandev_list.vlandev_count == 1 )
-   {
-       lan_vlan_dev_p = vlandev_list.vlandev[0];
-   }
-   else if ( vlandev_list.vlandev_count > 1 )
-   {
-       int i = 0;
-       __logError("Multiple vlan devices found on the LAN side for dev %s. Scenario not supported", dst_dev->name);
-       for (i = 0; i < vlandev_list.vlandev_count; i++)
-       {
-           printk("idx %d LAN vlandev %s\n", i, vlandev_list.vlandev[i]->name);
-       }
-       return -1;
-   }
-   /* NOTE: vlandev_count == 0 is a valid case. lan_vlan_dev_p would be NULL */
-
-   /* Initialize vlandev list to 0 */
-   memset(&vlandev_list, 0, sizeof(vlandev_list));
 
    /* for LAN2LAN don't do anything */
    if(pif->dev == from_dev) 
@@ -513,9 +462,6 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
    }
    else
    {
-      /* find WAN devices */
-      bcm_mcast_find_vlan_devs(from_dev, &vlandev_list);
-
       if (bcm_mcast_blog_fill_rx_info(from_dev, blog_p, &wan_dev_p) != 0)
       {
           blog_put(blog_p);
@@ -575,6 +521,7 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
       blog_p->tx.info.bmap.PLD_IPv4 = 1;
       blog_p->wl = igmp_fdb->info;
       blog_p->wlsta_id=blog_p->wfd.mcast.sta_id;
+      blog_p->tx_vtag[0] = igmp_fdb->lan_tci;
 
       repMac = (list_last_entry(&((t_igmp_grp_entry *)mc_fdb)->rep_list, t_igmp_rep_entry, list)->repMac);
    }
@@ -588,6 +535,7 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
       blog_p->tx.info.bmap.PLD_IPv6 = 1;
       blog_p->wl = mld_fdb->info;
       blog_p->wlsta_id=blog_p->wfd.mcast.sta_id;
+      blog_p->tx_vtag[0] = mld_fdb->lan_tci;
 
       /* SSM is defined as "Multicast with non-zero Source Address" */
       if (!( ( blog_p->tupleV6.saddr.p32[0] == 0 ) &&
@@ -636,53 +584,30 @@ int bcm_mcast_blog_process(bcm_mcast_ifdata *pif,
          }
       }
 
-      blog_p->mark = SKBMARK_SET_Q(blog_p->mark, mcastDefTxPriorityQ);
+      blog_bcmmark_set_q(blog_p, mcastDefTxPriorityQ);
    }
 
-   /* Note that the blogrule process function must be called even if there are no
-      vlandevices in the vlandev list. This just means that it is either a LAN2LAN
-      scenario or the WAN from_dev received from MCPD does not have any lower
-      VLANctl devices. For example, the WAN from device could be a bridge with
-      no vlanctl devices. Another example is RDK platforms where vlanctl driver is
-      not enabled. In this case, both lan and wan vlan devices would be empty/NULL
-      and the blog rule would have no actions */
-   i = 0;
-   do
-   {
-       __logInfo("Calling bcm_mcast_blogrule_process for vlandev %s lan2lan %d",
-                  vlandev_list.vlandev[i], lan2lan);
-       numActivates += bcm_mcast_blogrule_process(pif,
-                                                  mc_fdb,
-                                                  proto,
-                                                  blog_p->key.protocol,
-                                                  (blogRule_t **)(&(blog_p->blogRule_p)),
-                                                  headMcHash,
-                                                  (void *)blog_p,
-                                                  lan2lan,
-                                                  vlandev_list.vlandev[i],
-                                                  lan_vlan_dev_p,
-                                                  flowhdl);
-       i++;
-   }while ( i < vlandev_list.vlandev_count ); 
+   __logInfo("Calling bcm_mcast_activate_blog for blog_p->rx_dev_p %s blog_p->tx_dev_p lan2lan %d",
+                  blog_p->rx_dev_p, blog_p->tx_dev_p, lan2lan);
+
+   bcm_mcast_activate_blog(pif,
+                           mc_fdb,
+                           proto,
+                           (void *)blog_p,
+                           flowhdl);
 
    blog_put(blog_p);
 
-   return numActivates;
+   return 1;
 } /* bcm_mcast_blog_process */
 
 __init int bcm_mcast_blog_init(void)
 {
-#if defined(CONFIG_BCM_VLAN) || defined(CONFIG_BCM_VLAN_MODULE)
-    blogRuleVlanNotifyHook = bcm_mcast_blog_vlan_notify_for_blog_update;
-#endif
    return 0;
 }
 
 void bcm_mcast_blog_exit(void)
 {
-#if defined(CONFIG_BCM_VLAN) || defined(CONFIG_BCM_VLAN_MODULE)
-    blogRuleVlanNotifyHook = NULL;
-#endif   
 }
 
 #endif /* CONFIG_BLOG */

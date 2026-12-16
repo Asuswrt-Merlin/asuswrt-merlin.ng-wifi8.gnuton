@@ -59,6 +59,7 @@ struct iudma_ctrl_regs
 #define IUDMA_REGS_CTRLCONFIG_FLOWC_CH3_EN     0x0004
 #define IUDMA_REGS_CTRLCONFIG_FLOWC_CH5_EN     0x0008
 #define IUDMA_REGS_CTRLCONFIG_FLOWC_CH7_EN     0x0010
+#define IUDMA_REGS_CTRLCONFIG_RXDMA_PROTECT_EN 0x0020
 
    // Flow control Ch1
    uint32_t ch1_FC_Low_Thr;
@@ -120,7 +121,7 @@ struct iudma_chan_ctrl
 #define IUDMA_INTMASK_NOTVLD       0x00000004
 
     uint32_t max_burst;
-#define IUDMA_MAXBURST_SIZE        1 /* 32-bit words */
+#define IUDMA_MAXBURST_SIZE        16 /* 32-bit words */
 };
 
 struct iudma_state_ram

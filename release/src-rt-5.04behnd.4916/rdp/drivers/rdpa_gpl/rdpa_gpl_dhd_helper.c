@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_dhd_helper_drv);
  * order to create a dhd_helper object.
  * \return dhd_helper type handle
  */
+bdmf_type_handle rdpa_dhd_helper_drv(void);
 bdmf_type_handle rdpa_dhd_helper_drv(void)
 {
    if (!f_rdpa_dhd_helper_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_dhd_helper_get);
  * \param[out] dhd_helper_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_dhd_helper_get(bdmf_number radio_idx_, bdmf_object_handle *dhd_helper_obj);
 int rdpa_dhd_helper_get(bdmf_number radio_idx_, bdmf_object_handle *dhd_helper_obj)
 {
    if (!f_rdpa_dhd_helper_get)

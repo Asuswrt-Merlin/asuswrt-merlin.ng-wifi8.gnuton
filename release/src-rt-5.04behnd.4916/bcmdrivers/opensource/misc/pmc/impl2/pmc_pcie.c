@@ -46,6 +46,10 @@ written consent.
 #define PCIE_NUM_MAX  (4)
 char pcie_domain_name[PCIE_NUM_MAX][PWR_DOMAIN_NAME_MAX_LEN] = { "pcie0", "pcie1", "pcie2", "pcie3"};
 
+int pmc_pcie_power_up(int unit, int is_dual_lane);
+int pmc_pcie_power_down(int unit, int is_dual_lane);
+
+
 int pmc_pcie_power_up(int unit, int is_dual_lane)
 {
     int ret = 0;

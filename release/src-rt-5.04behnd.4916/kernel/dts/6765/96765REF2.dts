@@ -1,20 +1,26 @@
 #include "6765.dtsi"
 
-/ {
+&memory_controller {
+	memcfg = <(BP1_DDR_MCBSEL_FORMAT_VER1 | \
+		BP1_DDR_TYPE_LPDDR4               | \
+		BP1_DDR_SPEED_2133_36_39_39       | \
+		BP1_DDR_TOTAL_SIZE_8Gb            | \
+		BP1_DDR_WIDTH_16BIT               | \
+		BP1_DDR_6765_DEFAULT              | \
+		BP1_DDR_CONFIG_DEBUG)>;
+};
 
-	memory_controller {
-		memcfg = <(BP1_DDR_MCBSEL_FORMAT_VER1 | \
-			BP1_DDR_TYPE_LPDDR4               | \
-			BP1_DDR_SPEED_2133_36_39_39       | \
-			BP1_DDR_TOTAL_SIZE_8Gb            | \
-			BP1_DDR_WIDTH_16BIT               | \
-			BP1_DDR_6765_DEFAULT              | \
-			BP1_DDR_CONFIG_DEBUG)>;
-	};
+/ {
 	buttons {
 		compatible = "brcm,buttons";
 		reset_button {
+#if defined(CONFIG_BCM_BCA_EXTINTR)
 			ext_irq = <&bca_extintr 33 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+#else
+			ext_irq-gpio = <&gpioc 33 GPIO_ACTIVE_LOW>;
+			interrupt-parent = <&gpioc>;
+			interrupts = <33 IRQ_TYPE_EDGE_FALLING>;
+#endif
 			press {
 				print = "Button Press -- Hold for 5s to do restore to default";
 			};
@@ -26,7 +32,13 @@
 			};  
 		};
 		ses_button {
+#if defined(CONFIG_BCM_BCA_EXTINTR)
 			ext_irq = <&bca_extintr 23 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+#else
+			ext_irq-gpio = <&gpioc 23 GPIO_ACTIVE_LOW>;
+			interrupt-parent = <&gpioc>;
+			interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+#endif
 			release {
 				ses_short_period = <0>;
 				ses_long_period = <3>;
@@ -34,8 +46,14 @@
 		};
 	};
 	bcmgps: bcmgps {
-		compatible = "brcm, bcmgps"; 
-		ext_irq = <&bca_extintr 36 GPIO_ACTIVE_HIGH (BCA_EXTINTR_TYPE_HIGH_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;   /* host_req */
+		compatible = "brcm, bcmgps";
+#if defined(CONFIG_BCM_BCA_EXTINTR)
+		ext_irq = <&bca_extintr 36 GPIO_ACTIVE_HIGH (BCA_EXTINTR_TYPE_HIGH_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+#else
+		ext_irq-gpio = <&gpioc 36 GPIO_ACTIVE_HIGH>;
+		interrupt-parent = <&gpioc>;
+		interrupts = <36 IRQ_TYPE_EDGE_RISING>;
+#endif
 		reset-gpio = <&gpioc 37 GPIO_ACTIVE_HIGH>;  /* nStandby */
 		status = "okay";
 	};
@@ -193,7 +211,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss0_b_pin_43>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -218,10 +236,12 @@
 /* GPIO: Add one define per GPIO (individual or shared) regulator     */
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
-#define PCIE0_REG_GPIO    34   /* PCIE0_PWR_CTRL for vreg_pcie0 node */
-#define PCIE1_REG_GPIO    20   /* PCIE1_PWR_CTRL for vreg_pcie1 node */
+#define PCIE0_REG_GPIO     34   /* PCIE0_PWR_CTRL for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
+#define PCIE1_REG_GPIO     20   /* PCIE1_PWR_CTRL for vreg_pcie1 node */
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
 
-#include "../bcm_wlan_regulator.dtsi"
+#include "../bcm_pcie_regulator.dtsi"
 
 /**********************************************************************/
 /* Shared: Add brcm,supply-names = "vreg-pcieX" for shared PCIe nodes */

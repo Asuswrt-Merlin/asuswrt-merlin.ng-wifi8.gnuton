@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_system_drv);
  * order to create a system object.
  * \return system type handle
  */
+bdmf_type_handle rdpa_system_drv(void);
 bdmf_type_handle rdpa_system_drv(void)
 {
    if (!f_rdpa_system_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_system_get);
  * \param[out] system_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_system_get(bdmf_object_handle *system_obj);
 int rdpa_system_get(bdmf_object_handle *system_obj)
 {
    if (!f_rdpa_system_get)

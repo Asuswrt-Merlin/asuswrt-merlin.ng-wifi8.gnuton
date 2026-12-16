@@ -84,6 +84,10 @@ ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PR
 LDFLAGS += -L$(TOP)/libhostapi -lhostapi
 endif
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+LDFLAGS += -L$(STAGEDIR)/usr/lib/
+endif
+
 OBJS	=	main.o utility.o prelogin.o ftpcmdio.o postlogin.o privsock.o \
 		tunables.o ftpdataio.o secbuf.o ls.o \
 		postprivparent.o logging.o str.o netstr.o sysstr.o strlist.o \

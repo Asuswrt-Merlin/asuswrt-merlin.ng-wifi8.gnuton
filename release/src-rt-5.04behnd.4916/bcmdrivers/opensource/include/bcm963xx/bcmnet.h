@@ -116,14 +116,16 @@ enum {
     ETHMOVESUBPORT,
     ETHPHYMAP,
     ETHGETPHYID,
-    ETHG9991CARRIERON,
-    ETHG9991CARRIEROFF,
     ETHCDCTL,
     ETHGETSFPINFO,
     ETHPHYMACSEC,
     ETHWIRESPEEDGET,
     ETHWIRESPEEDSET,
     ETHCTLTXFIR,
+    ETHGETPHYADMIN,
+    ETHSETPHYADMINENB,
+    ETHSETPHYADMINDIS,
+    ETHSCANEYE,
 #if defined(CONFIG_GT7) || defined(CONFIG_GS7_PRO_MAX)
     ETHGETEXT84991MIIREG,
     ETHSETEXT84991MIIREG,
@@ -256,6 +258,7 @@ struct ethctl_data {
 #define ETHCTL_FLAG_WAKE_BTN_SET    (1<<8)
 #define ETHCTL_FLAG_WAKE_TME_SET    (1<<9)
 #define ETHCTL_FLAG_WAKE_WAN_SET    (1<<10)
+#define ETHCTL_FLAG_WAKE_SW_SET     (1<<11)
     char mac[6];
     char psw[6];
     int rep;
@@ -309,6 +312,7 @@ enum {
     ETHCTL_FLAG_ACCESS_10GPCS               = (1<<8),
     ETHCTL_FLAG_ACCESS_SILENT_START         = (1<<9),
     ETHCTL_FLAG_ACCESS_SERDES_TIMER         = (1<<10),
+    ETHCTL_FLAG_ACCESS_TX_POWER             = (1<<11),
 };
 #define ETHCTL_FLAG_ANY_SERDES  (ETHCTL_FLAG_ACCESS_SERDES|ETHCTL_FLAG_ACCESS_10GSERDES)
 
@@ -327,9 +331,15 @@ enum {
     ETHCTL_SET          = (1<<0),
 };
 
+/* For Silent Start Get return value extra encoding */
+#define ETHCTL_SILENT_START_LASER_BIT_VALID (1<<31)
+#define ETHCTL_SILENT_START_LASER_ON        (1<<30)
+#define ETHCTL_SILENT_START_LASER_MASK (ETHCTL_SILENT_START_LASER_BIT_VALID | ETHCTL_SILENT_START_LASER_ON)
+
 enum ethctl_error {
-    ETHCTL_ERROR_POWER_SAVING_DOWN = -100,
-    ETHCTL_ERROR_POWER_ADMIN_DOWN = -101,
+    ETHCTL_ERROR_POWER_SAVING_DOWN          = -100,
+    ETHCTL_ERROR_POWER_ADMIN_DOWN           = -101,
+    ETHCTL_ERROR_FUNCTION_NOT_SUPPORTED     = -102,
 };
 
 #if 1	/* used by router/shared/ */
@@ -470,7 +480,7 @@ int bcmeapi_init_wan(void);
                              /* || (x) == htons(ETH_P_QINQ1) */\
                              /* || (x) == htons(ETH_P_QINQ2) */)
 
-#define check_arp_lcp_pkt(pkt_p, ret_val)   {                                                                       \
+#define check_arp_lcp_lacp_pkt(pkt_p, ret_val)   {                                                                       \
             unsigned char l3_offset = sizeof(struct ethhdr);                                                        \
             struct vlan_hdr    *vlanhdr = (struct vlan_hdr *)(pkt_p + l3_offset - sizeof(struct vlan_hdr));         \
             ret_val = 0;                                                                                            \
@@ -496,6 +506,10 @@ int bcmeapi_init_wan(void);
                 {                                                                                                   \
                     ret_val = 1;                                                                                    \
                 }                                                                                                   \
+            }                                                                                                       \
+            else if ( vlanhdr->h_vlan_encapsulated_proto == htons(ETH_P_SLOW) )                                     \
+            {                                                                                                       \
+                ret_val = 1;                                                                                        \
             }                                                                                                       \
     }
 
@@ -551,6 +565,7 @@ enum mac_limit_set_op{
 typedef enum bcmnet_ioctl_cmd
 {
     BCMNET_IOCTL_GET_EXT_FLAGS,
+    BCMNET_IOCTL_UPDATE_FLAG,
     BCMNET_IOCTL_GET_LAST_CHANGE,
     BCMNET_IOCTL_CLR_STATS,
     BCMNET_IOCTL_ADD_NETDEV_PATH,
@@ -560,6 +575,9 @@ typedef enum bcmnet_ioctl_cmd
     BCMNET_IOCTL_SET_ACCEL_FC_TX_THREAD,
     BCMNET_IOCTL_GET_ACCEL,
     BCMNET_IOCTL_DUMP_NETDEV_DEVID,
+    BCMNET_IOCTL_SET_PKT_DROP_MONITOR,
+    BCMNET_IOCTL_INHERIT_DEV_FLAGS,
+    BCMNET_IOCTL_BCM_HOOK_SKIP,
     BCMNET_IOCTL_SET_SDN_IGNORE,
     BCMNET_IOCTL_MAX
 } bcmnet_ioctl_cmd_t;
@@ -571,7 +589,6 @@ typedef struct {
     unsigned int is_hw_switch : 1;
     unsigned int is_hw_fdb : 1;
     unsigned int is_ppp : 1;
-    unsigned int is_vlan : 1;
     unsigned int is_wan : 1;
     unsigned int is_sdn : 1;
 } bcmnet_extflags;
@@ -591,8 +608,8 @@ typedef struct {
     char if_name[IFNAMSIZ];
     union {
         struct {
-            bcmnet_extflags ret_val;
-        }st_get_ext_flags;
+            bcmnet_extflags flag_val;
+        }st_ext_flags;
         bcmnet_accel_t accel;
         struct {
             unsigned long last_change;
@@ -601,6 +618,11 @@ typedef struct {
             char next_if_name[IFNAMSIZ];
         }st_add_netdev_path;
         mac_limit_arg_t st_mac_limit;
+        int pktdrop_monitor;
+        struct {
+            char lower_dev_name[IFNAMSIZ];
+        }st_inherit_dev_flags;
+        unsigned int bcm_hook_skip;
     };
 }bcmnet_info_t;
 
@@ -618,8 +640,8 @@ typedef struct {
     char if_name[IFNAMSIZ];
     union {
         struct {
-            bcmnet_extflags ret_val;
-        }st_get_ext_flags;
+            bcmnet_extflags flag_val;
+        }st_ext_flags;
         struct {
             uint32 unused:26;
             uint32 fc_tx_thread:1;
@@ -657,14 +679,13 @@ static inline int bcmnet_ioctl_get_ext_flags(char const* if_name, bcmnet_extflag
     if (fd < 0)
         return -1;
 
-    strncpy(info.if_name, if_name, sizeof(info.if_name)-1);
-    info.if_name[sizeof(info.if_name)-1] = '\0';
-    
+    snprintf(info.if_name, sizeof(info.if_name), "%s", if_name);
+
     err = ioctl(fd, BCMNET_IOCTL_GET_EXT_FLAGS, &info);
     close(fd);
     if (err == -1)
         return err;
-    *flags = info.st_get_ext_flags.ret_val;
+    *flags = info.st_ext_flags.flag_val;
     return 0;
 }
 
@@ -681,19 +702,6 @@ static inline int bcmnet_ioctl_iswandev(char const* if_name)
     return flags.is_wan;
 }
 
-// return 1 - dev is VLAN, 0 - dev is not VLAN, -1 - error
-static inline int bcmnet_ioctl_isvlandev(char const* if_name)
-{
-    bcmnet_extflags flags;
-    int ret;
-
-    ret = bcmnet_ioctl_get_ext_flags(if_name, &flags);
-    if (ret < 0)
-        return -1;
-
-    return flags.is_vlan;
-}
-
 // return last transction jiffies, 0 if there is error
 static inline unsigned long bcmnet_ioctl_get_last_change(char* if_name)
 {
@@ -704,7 +712,7 @@ static inline unsigned long bcmnet_ioctl_get_last_change(char* if_name)
     if (fd < 0)
         return 0;
 
-    strncpy(info.if_name, if_name, IFNAMSIZ);
+    snprintf(info.if_name, sizeof(info.if_name), "%s", if_name);
     err = ioctl(fd, BCMNET_IOCTL_GET_LAST_CHANGE, &info);
     close(fd);
     if (err == -1)
@@ -721,8 +729,7 @@ static inline void bcmnet_ioctl_clr_stat(char* if_name)
     if (fd < 0)
         return;
 
-    strncpy(info.if_name, if_name, sizeof(info.if_name)-1);
-    info.if_name[sizeof(info.if_name)-1] = '\0';
+    snprintf(info.if_name, sizeof(info.if_name), "%s", if_name);
     err = ioctl(fd, BCMNET_IOCTL_CLR_STATS, &info);
     if (err == -1)
         perror("ioctl(BCMNET_IOCTL_CLR_STATS)");
@@ -738,10 +745,8 @@ static inline int bcmnet_ioctl_add_netdev_path(char const* dev_name, char const*
     if (fd < 0)
         return -1;
 
-    strncpy(info.if_name, dev_name, sizeof(info.if_name)-1);
-    info.if_name[sizeof(info.if_name)-1] = '\0';
-    strncpy(info.st_add_netdev_path.next_if_name, next_dev_name, sizeof(info.st_add_netdev_path.next_if_name)-1);
-    info.st_add_netdev_path.next_if_name[sizeof(info.st_add_netdev_path.next_if_name)-1] = '\0';
+    snprintf(info.if_name, sizeof(info.if_name), "%s", dev_name);
+    snprintf(info.st_add_netdev_path.next_if_name, sizeof(info.st_add_netdev_path.next_if_name), "%s", next_dev_name);
     err = ioctl(fd, BCMNET_IOCTL_ADD_NETDEV_PATH, &info);
     close(fd);
     return err;

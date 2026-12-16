@@ -48,12 +48,15 @@
 /**                                                                        **/
 /****************************************************************************/
 
+#include <linux/nbuff.h>
+#include "linux/gbpm.h"
 #include "gdx.h"
 
 extern int  gdx_priv_init(uint32_t page_size, uint32_t max_skb_frags);
 extern void gdx_priv_uninit(void);
 
 int (*gdx_hw_accel_loopbk_fn)(struct sk_buff *skb, bool l3_packet) = NULL;
+int (*gdx_hw_accel_spdtest_tx_start_fn)(struct sk_buff *skb) = NULL;
 
 int gdx_print_lvl = GDX_PRINT_LVL_ERROR;
 
@@ -66,6 +69,40 @@ int gdx_dbg_mask = 0;
 int gdx_dbg_force_nonlinear_pkts = 0;
 int gdx_dbg_nonlinear_hdrlen     = 0;
 int gdx_dbg_force_l3_pkts        = 0;
+int gdx_bulk_free_support        = 0;
+
+
+int gdx_hw_init(void);
+int gdx_is_hw_frag_gather_supported(void);
+int gdx_netdev_offset_check(gdx_netdev_field_offset_t *netdev_field_offset_p);
+int gdx_skb_offset_check(gdx_skb_field_offset_t *skb_field_offset_p);
+long gdx_calc_fkb_to_pdata_offset(void);
+void gdx_fkb_free_flush(int cnt, void **buf_arry);
+void gdx_hw_uninit(void);
+
+
+/* Dummy mult free function to free fkb one by one */
+static inline void gdx_free_mult_buf_dummy(int cnt, void **buf_arry)
+{
+    int idx;
+    for (idx=0; idx < cnt; idx++)
+    {
+        /* coverity[offset_free] caller verifies the addresses in the array */
+        fkb_free(BCM_PDATA_TO_PFKBUFF(buf_arry[idx]));
+    }
+}
+
+void gdx_fkb_free_flush(int cnt, void **buf_arry)
+{
+    /* flush  any buffers in the array */
+#if defined(CONFIG_BCM_RUNNER_FEED_RING_SUPPORT)
+    /*In feed Ring platforms, these buffers needs to be recycled through it and
+     * its recycle handler doesn't support bulk free */
+    gdx_free_mult_buf_dummy(cnt, buf_arry);
+#else
+    gbpm_free_mult_buf(cnt, buf_arry);
+#endif
+}
 
 #if !defined(CONFIG_BCM_GDX_HW)
 /* GDX HW Acceleration not supported. Declare dummy functions */
@@ -106,7 +143,6 @@ int gdx_netdev_offset_check(gdx_netdev_field_offset_t *netdev_field_offset_p)
 {
     /* Compare the netdev field offsets between the
        opensource and GDX binary */
-    GDX_CHECK_NETDEV_OFFSET_RET(netdev_field_offset_p, tx_dropped);
     GDX_CHECK_NETDEV_OFFSET_RET(netdev_field_offset_p, type);
     GDX_CHECK_NETDEVEXT_OFFSET_RET(netdev_field_offset_p, iff_flags);
     return 0;
@@ -136,11 +172,17 @@ int gdx_skb_offset_check(gdx_skb_field_offset_t *skb_field_offset_p)
     return 0;
 }
 
+/* calculates offset of pdata from fkb*/
+long gdx_calc_fkb_to_pdata_offset(void)
+{
+    return (long)BCM_PFKBUFF_TO_PDATA(0);
+}
 /*
  * GDX driver initialization function
  */
 static int gdx_init(void)
 {
+
     /* First do the private initialization and check whether the skb and
        netdev offsets are ok before proceeding with other initialization */
     if (gdx_priv_init(PAGE_SIZE, MAX_SKB_FRAGS) != 0)

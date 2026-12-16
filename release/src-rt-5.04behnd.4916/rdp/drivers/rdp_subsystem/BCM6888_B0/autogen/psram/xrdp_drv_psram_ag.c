@@ -50,11 +50,11 @@ bdmf_error_t ag_drv_psram_pm_counters_arb_get(psram_pm_counters_arb *pm_counters
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_ARB_COMB_BANKS, reg_pm_counters_arb_comb_banks);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_ARB_COMB_4, reg_pm_counters_arb_comb_4);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_ARB_COMB, reg_pm_counters_arb_comb);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_ARB_ARB, reg_pm_counters_arb_arb);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_ARB_REQ, reg_pm_counters_arb_req);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_ARB_COMB_BANKS, reg_pm_counters_arb_comb_banks);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_ARB_COMB_4, reg_pm_counters_arb_comb_4);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_ARB_COMB, reg_pm_counters_arb_comb);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_ARB_ARB, reg_pm_counters_arb_arb);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_ARB_REQ, reg_pm_counters_arb_req);
 
     pm_counters_arb->arb_comb_banks_val = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_ARB_COMB_BANKS, VAL, reg_pm_counters_arb_comb_banks);
     pm_counters_arb->arb_comb4_val = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_ARB_COMB_4, VAL, reg_pm_counters_arb_comb_4);
@@ -80,10 +80,10 @@ bdmf_error_t ag_drv_psram_pm_counters_cnt_acc_get(uint32_t *last_acc_cnt_rd, uin
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST_ACC, reg_pm_counters_bw_rd_cnt_last_acc);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST_ACC, reg_pm_counters_bw_wr_cnt_last_acc);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BW_RD_CNT_ACC, reg_pm_counters_bw_rd_cnt_acc);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BW_WR_CNT_ACC, reg_pm_counters_bw_wr_cnt_acc);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST_ACC, reg_pm_counters_bw_rd_cnt_last_acc);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST_ACC, reg_pm_counters_bw_wr_cnt_last_acc);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BW_RD_CNT_ACC, reg_pm_counters_bw_rd_cnt_acc);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BW_WR_CNT_ACC, reg_pm_counters_bw_wr_cnt_acc);
 
     *last_acc_cnt_rd = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST_ACC, CNT, reg_pm_counters_bw_rd_cnt_last_acc);
     *last_acc_cnt_wr = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST_ACC, CNT, reg_pm_counters_bw_wr_cnt_last_acc);
@@ -152,9 +152,9 @@ bdmf_error_t ag_drv_psram_pm_counters_muen_get(psram_pm_counters_muen *pm_counte
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BWEN, reg_pm_counters_bwen);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_BWCL, reg_pm_counters_bwcl);
-    RU_REG_READ(0, PSRAM, PM_COUNTERS_MUEN, reg_pm_counters_muen);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BWEN, reg_pm_counters_bwen);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_BWCL, reg_pm_counters_bwcl);
+    RU_REG_READ_IN_PLACE(0, PSRAM, PM_COUNTERS_MUEN, reg_pm_counters_muen);
 
     pm_counters_muen->bwcen = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_BWEN, BWCEN, reg_pm_counters_bwen);
     pm_counters_muen->cbwcen = RU_FIELD_GET(0, PSRAM, PM_COUNTERS_BWEN, CBWCEN, reg_pm_counters_bwen);
@@ -189,7 +189,7 @@ bdmf_error_t ag_drv_psram_cfg_ctrl_set(const psram_cfg_ctrl *cfg_ctrl)
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, CONFIGURATIONS_CTRL, reg_configurations_ctrl);
+    RU_REG_READ_IN_PLACE(0, PSRAM, CONFIGURATIONS_CTRL, reg_configurations_ctrl);
 
     reg_configurations_ctrl = RU_FIELD_SET(0, PSRAM, CONFIGURATIONS_CTRL, PERM_EN, reg_configurations_ctrl, cfg_ctrl->perm_en);
     reg_configurations_ctrl = RU_FIELD_SET(0, PSRAM, CONFIGURATIONS_CTRL, COMB_EN, reg_configurations_ctrl, cfg_ctrl->comb_en);
@@ -212,7 +212,7 @@ bdmf_error_t ag_drv_psram_cfg_ctrl_get(psram_cfg_ctrl *cfg_ctrl)
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, CONFIGURATIONS_CTRL, reg_configurations_ctrl);
+    RU_REG_READ_IN_PLACE(0, PSRAM, CONFIGURATIONS_CTRL, reg_configurations_ctrl);
 
     cfg_ctrl->perm_en = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_CTRL, PERM_EN, reg_configurations_ctrl);
     cfg_ctrl->comb_en = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_CTRL, COMB_EN, reg_configurations_ctrl);
@@ -247,7 +247,7 @@ bdmf_error_t ag_drv_psram_configurations_scrm_seed_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, CONFIGURATIONS_SCRM_SEED, reg_configurations_scrm_seed);
+    RU_REG_READ_IN_PLACE(0, PSRAM, CONFIGURATIONS_SCRM_SEED, reg_configurations_scrm_seed);
 
     *val = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_SCRM_SEED, VAL, reg_configurations_scrm_seed);
 
@@ -280,7 +280,7 @@ bdmf_error_t ag_drv_psram_configurations_scrm_addr_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, CONFIGURATIONS_SCRM_ADDR, reg_configurations_scrm_addr);
+    RU_REG_READ_IN_PLACE(0, PSRAM, CONFIGURATIONS_SCRM_ADDR, reg_configurations_scrm_addr);
 
     *val = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_SCRM_ADDR, VAL, reg_configurations_scrm_addr);
 
@@ -329,7 +329,7 @@ bdmf_error_t ag_drv_psram_configurations_clk_gate_cntrl_get(psram_configurations
     }
 #endif
 
-    RU_REG_READ(0, PSRAM, CONFIGURATIONS_CLK_GATE_CNTRL, reg_configurations_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(0, PSRAM, CONFIGURATIONS_CLK_GATE_CNTRL, reg_configurations_clk_gate_cntrl);
 
     configurations_clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_configurations_clk_gate_cntrl);
     configurations_clk_gate_cntrl->timer_val = RU_FIELD_GET(0, PSRAM, CONFIGURATIONS_CLK_GATE_CNTRL, TIMER_VAL, reg_configurations_clk_gate_cntrl);
@@ -355,13 +355,13 @@ bdmf_error_t ag_drv_psram_pm_counters_max_time_get(uint32_t zero, psram_pm_count
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_MAX_TIME, pm_counters_max_time->pm_counters_max_time[6]);
 
     return BDMF_ERR_OK;
 }
@@ -381,13 +381,13 @@ bdmf_error_t ag_drv_psram_pm_counters_acc_time_get(uint32_t zero, psram_pm_count
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_ACC_TIME, pm_counters_acc_time->pm_counters_acc_time[6]);
 
     return BDMF_ERR_OK;
 }
@@ -407,13 +407,13 @@ bdmf_error_t ag_drv_psram_pm_counters_acc_req_get(uint32_t zero, psram_pm_counte
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_ACC_REQ, pm_counters_acc_req->pm_counters_acc_req[6]);
 
     return BDMF_ERR_OK;
 }
@@ -433,13 +433,13 @@ bdmf_error_t ag_drv_psram_pm_counters_last_acc_time_get(uint32_t zero, psram_pm_
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_LAST_ACC_TIME, pm_counters_last_acc_time->pm_counters_last_acc_time[6]);
 
     return BDMF_ERR_OK;
 }
@@ -459,13 +459,13 @@ bdmf_error_t ag_drv_psram_pm_counters_last_acc_req_get(uint32_t zero, psram_pm_c
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_LAST_ACC_REQ, pm_counters_last_acc_req->pm_counters_last_acc_req[6]);
 
     return BDMF_ERR_OK;
 }
@@ -485,13 +485,13 @@ bdmf_error_t ag_drv_psram_pm_counters_bw_wr_cnt_get(uint32_t zero, psram_pm_coun
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_WR_CNT, pm_counters_bw_wr_cnt->pm_counters_bw_wr_cnt[6]);
 
     return BDMF_ERR_OK;
 }
@@ -511,13 +511,13 @@ bdmf_error_t ag_drv_psram_pm_counters_bw_rd_cnt_get(uint32_t zero, psram_pm_coun
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_RD_CNT, pm_counters_bw_rd_cnt->pm_counters_bw_rd_cnt[6]);
 
     return BDMF_ERR_OK;
 }
@@ -537,13 +537,13 @@ bdmf_error_t ag_drv_psram_pm_counters_bw_wr_cnt_last_get(uint32_t zero, psram_pm
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_WR_CNT_LAST, pm_counters_bw_wr_cnt_last->pm_counters_bw_wr_cnt_last[6]);
 
     return BDMF_ERR_OK;
 }
@@ -563,13 +563,13 @@ bdmf_error_t ag_drv_psram_pm_counters_bw_rd_cnt_last_get(uint32_t zero, psram_pm
     }
 #endif
 
-    RU_REG_RAM_READ(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[0]);
-    RU_REG_RAM_READ(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[1]);
-    RU_REG_RAM_READ(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[2]);
-    RU_REG_RAM_READ(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[3]);
-    RU_REG_RAM_READ(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[4]);
-    RU_REG_RAM_READ(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[5]);
-    RU_REG_RAM_READ(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[6]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 0, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[0]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 1, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[1]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 2, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[2]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 3, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[3]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 4, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[4]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 5, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[5]);
+    RU_REG_RAM_READ_IN_PLACE(0, zero * 7 + 6, PSRAM, PM_COUNTERS_BW_RD_CNT_LAST, pm_counters_bw_rd_cnt_last->pm_counters_bw_rd_cnt_last[6]);
 
     return BDMF_ERR_OK;
 }
@@ -1246,7 +1246,7 @@ static int ag_drv_psram_cli_address(bdmf_session_handle session, const bdmfmon_c
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1254,9 +1254,9 @@ static int ag_drv_psram_cli_address(bdmf_session_handle session, const bdmfmon_c
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1269,11 +1269,11 @@ static int ag_drv_psram_cli_address(bdmf_session_handle session, const bdmfmon_c
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

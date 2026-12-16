@@ -137,7 +137,7 @@ err_code_t merlin16_shasta_pmd_uc_diag_cmd(srds_access_t *sa__, enum srds_pmd_uc
 /************************************************************/
 
 /* This function returns the absolute address of lane RAM variables given the offset address and lane */
-uint16_t merlin16_shasta_INTERNAL_get_lane_addr(srds_access_t *sa__, uint16_t addr, uint8_t lane) {
+static uint16_t merlin16_shasta_INTERNAL_get_lane_addr(srds_access_t *sa__, uint16_t addr, uint8_t lane) {
     uint16_t lane_var_ram_base=0, lane_var_ram_size=0;
     uint16_t lane_addr_offset = 0;
 

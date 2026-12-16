@@ -35,6 +35,7 @@ Boston, MA 02111-1307, USA.
 #include <linux/ipv6.h>
 #endif
 #include <linux/skbuff.h>
+#include <linux/bcm_skb_defines.h>
 
 static unsigned int ebt_wmm_mark_tg(struct sk_buff *skb, const struct xt_action_param *par)
    
@@ -100,8 +101,7 @@ static unsigned int ebt_wmm_mark_tg(struct sk_buff *skb, const struct xt_action_
 		
     //printk("markset 0x%08x, mark 0x%x, mark 0x%x \n", info->markset, info->mark, (*pskb)->mark);
 	if(prio) {
-		skb->mark &= ~(PRIO_LOC_NFMASK << info->markpos);		
-		skb->mark |= (prio << info->markpos);
+		skb_bcmmark_set_q_prio(skb, prio);
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // member below is removed
 //		(*pskb)->nfcache |= NFC_ALTERED;

@@ -44,7 +44,6 @@ const ru_field_rec PSRAM_MEM_MEMORY_DATA_DATA_FIELD =
     "data\n",
 #endif
     { PSRAM_MEM_MEMORY_DATA_DATA_FIELD_MASK },
-    0,
     { PSRAM_MEM_MEMORY_DATA_DATA_FIELD_WIDTH },
     { PSRAM_MEM_MEMORY_DATA_DATA_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec PSRAM_MEM_MEMORY_DATA_REG =
     "PSRAM_MEM_ENTRY 0..131071 Register",
     "psram_mem_entry\n",
 #endif
+    32,
     { PSRAM_MEM_MEMORY_DATA_REG_OFFSET },
-    PSRAM_MEM_MEMORY_DATA_REG_RAM_CNT,
-    4,
+    { PSRAM_MEM_MEMORY_DATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     673,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,8 +96,11 @@ static const ru_reg_rec *PSRAM_MEM_REGS[] =
 const ru_block_rec PSRAM_MEM_BLOCK =
 {
     "PSRAM_MEM",
-    PSRAM_MEM_ADDRS,
-    2,
+#if RU_INCLUDE_SIZE
+    { 0x00080000 },
+#endif
+    { PSRAM_MEM_ADDRS },
+    { 2 },
     1,
     PSRAM_MEM_REGS,
 };

@@ -80,7 +80,7 @@ soc_mem_info_t *soc_memories[] = {
     &soc_mem_list[SOC_MEM_INT_ISEC_MIB_SAm]
 }; /* soc_memories_bcm68880 */
 
-soc_driver_t soc_driver_bcm68880 = 
+soc_driver_t soc_driver_bcm = 
 {
     soc_memories /* mem_info               */
 };  /* soc_driver             */

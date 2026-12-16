@@ -7,7 +7,7 @@ else
 obj-$(CONFIG_BCM_ARM_CPUIDLE) += bcm_arm_cpuidle.o
 endif
 
-EXTRA_CFLAGS += -Werror -Wfatal-errors
+ccflags-y += -Werror -Wfatal-errors
 
 -include $(TOPDIR)/Rules.make
 

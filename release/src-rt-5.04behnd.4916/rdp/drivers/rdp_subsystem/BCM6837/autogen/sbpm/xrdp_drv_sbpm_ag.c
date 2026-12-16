@@ -47,8 +47,8 @@ bdmf_error_t ag_drv_sbpm_nack_mask_get(uint32_t *sbpm_nack_mask_high, uint32_t *
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_NACK_MASK_HIGH, reg_regs_sbpm_nack_mask_high);
-    RU_REG_READ(0, SBPM, REGS_SBPM_NACK_MASK_LOW, reg_regs_sbpm_nack_mask_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_NACK_MASK_HIGH, reg_regs_sbpm_nack_mask_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_NACK_MASK_LOW, reg_regs_sbpm_nack_mask_low);
 
     *sbpm_nack_mask_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_NACK_MASK_HIGH, SBPM_NACK_MASK_HIGH, reg_regs_sbpm_nack_mask_high);
     *sbpm_nack_mask_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_NACK_MASK_LOW, SBPM_NACK_MASK_LOW, reg_regs_sbpm_nack_mask_low);
@@ -70,9 +70,9 @@ bdmf_error_t ag_drv_sbpm_bac_get(uint16_t *bac, uint16_t *ug1bac, uint16_t *ug0b
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_GL_BAC, reg_regs_sbpm_gl_bac);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_BAC, reg_regs_sbpm_ug1_bac);
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_BAC, reg_regs_sbpm_ug0_bac);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_GL_BAC, reg_regs_sbpm_gl_bac);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_BAC, reg_regs_sbpm_ug1_bac);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_BAC, reg_regs_sbpm_ug0_bac);
 
     *bac = RU_FIELD_GET(0, SBPM, REGS_SBPM_GL_BAC, BAC, reg_regs_sbpm_gl_bac);
     *ug1bac = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_BAC, UG1BAC, reg_regs_sbpm_ug1_bac);
@@ -118,7 +118,7 @@ bdmf_error_t ag_drv_sbpm_regs_init_free_list_get(uint16_t *init_base_addr, uint1
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_INIT_FREE_LIST, reg_regs_init_free_list);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_INIT_FREE_LIST, reg_regs_init_free_list);
 
     *init_base_addr = RU_FIELD_GET(0, SBPM, REGS_INIT_FREE_LIST, INIT_BASE_ADDR, reg_regs_init_free_list);
     *init_offset = RU_FIELD_GET(0, SBPM, REGS_INIT_FREE_LIST, INIT_OFFSET, reg_regs_init_free_list);
@@ -159,7 +159,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_alloc_get(uint8_t *sa)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_ALLOC, reg_regs_bn_alloc);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_ALLOC, reg_regs_bn_alloc);
 
     *sa = RU_FIELD_GET(0, SBPM, REGS_BN_ALLOC, SA, reg_regs_bn_alloc);
 
@@ -178,7 +178,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_alloc_rply_get(sbpm_regs_bn_alloc_rply *regs_bn
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_ALLOC_RPLY, reg_regs_bn_alloc_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_ALLOC_RPLY, reg_regs_bn_alloc_rply);
 
     regs_bn_alloc_rply->alloc_bn_valid = RU_FIELD_GET(0, SBPM, REGS_BN_ALLOC_RPLY, ALLOC_BN_VALID, reg_regs_bn_alloc_rply);
     regs_bn_alloc_rply->alloc_bn = RU_FIELD_GET(0, SBPM, REGS_BN_ALLOC_RPLY, ALLOC_BN, reg_regs_bn_alloc_rply);
@@ -229,7 +229,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_free_with_contxt_low_get(uint16_t *head_bn, uin
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_FREE_WITH_CONTXT_LOW, reg_regs_bn_free_with_contxt_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_FREE_WITH_CONTXT_LOW, reg_regs_bn_free_with_contxt_low);
 
     *head_bn = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITH_CONTXT_LOW, HEAD_BN, reg_regs_bn_free_with_contxt_low);
     *sa = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITH_CONTXT_LOW, SA, reg_regs_bn_free_with_contxt_low);
@@ -270,7 +270,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_free_with_contxt_high_get(uint16_t *last_bn)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_FREE_WITH_CONTXT_HIGH, reg_regs_bn_free_with_contxt_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_FREE_WITH_CONTXT_HIGH, reg_regs_bn_free_with_contxt_high);
 
     *last_bn = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITH_CONTXT_HIGH, LAST_BN, reg_regs_bn_free_with_contxt_high);
 
@@ -311,7 +311,7 @@ bdmf_error_t ag_drv_sbpm_regs_mcst_inc_get(uint16_t *bn, uint8_t *mcst_val, bdmf
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_MCST_INC, reg_regs_mcst_inc);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_MCST_INC, reg_regs_mcst_inc);
 
     *bn = RU_FIELD_GET(0, SBPM, REGS_MCST_INC, BN, reg_regs_mcst_inc);
     *mcst_val = RU_FIELD_GET(0, SBPM, REGS_MCST_INC, MCST_VAL, reg_regs_mcst_inc);
@@ -332,7 +332,7 @@ bdmf_error_t ag_drv_sbpm_regs_mcst_inc_rply_get(bdmf_boolean *mcst_ack, bdmf_boo
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_MCST_INC_RPLY, reg_regs_mcst_inc_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_MCST_INC_RPLY, reg_regs_mcst_inc_rply);
 
     *mcst_ack = RU_FIELD_GET(0, SBPM, REGS_MCST_INC_RPLY, MCST_ACK, reg_regs_mcst_inc_rply);
     *bsy = RU_FIELD_GET(0, SBPM, REGS_MCST_INC_RPLY, BSY, reg_regs_mcst_inc_rply);
@@ -378,7 +378,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_connect_get(uint16_t *bn, bdmf_boolean *ack_req
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_CONNECT, reg_regs_bn_connect);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_CONNECT, reg_regs_bn_connect);
 
     *bn = RU_FIELD_GET(0, SBPM, REGS_BN_CONNECT, BN, reg_regs_bn_connect);
     *ack_req = RU_FIELD_GET(0, SBPM, REGS_BN_CONNECT, ACK_REQ, reg_regs_bn_connect);
@@ -400,7 +400,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_connect_rply_get(bdmf_boolean *connect_ack, bdm
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_CONNECT_RPLY, reg_regs_bn_connect_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_CONNECT_RPLY, reg_regs_bn_connect_rply);
 
     *connect_ack = RU_FIELD_GET(0, SBPM, REGS_BN_CONNECT_RPLY, CONNECT_ACK, reg_regs_bn_connect_rply);
     *busy = RU_FIELD_GET(0, SBPM, REGS_BN_CONNECT_RPLY, BUSY, reg_regs_bn_connect_rply);
@@ -440,7 +440,7 @@ bdmf_error_t ag_drv_sbpm_regs_get_next_get(uint16_t *bn)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_GET_NEXT, reg_regs_get_next);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_GET_NEXT, reg_regs_get_next);
 
     *bn = RU_FIELD_GET(0, SBPM, REGS_GET_NEXT, BN, reg_regs_get_next);
 
@@ -459,7 +459,7 @@ bdmf_error_t ag_drv_sbpm_regs_get_next_rply_get(sbpm_regs_get_next_rply *regs_ge
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_GET_NEXT_RPLY, reg_regs_get_next_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_GET_NEXT_RPLY, reg_regs_get_next_rply);
 
     regs_get_next_rply->bn_valid = RU_FIELD_GET(0, SBPM, REGS_GET_NEXT_RPLY, BN_VALID, reg_regs_get_next_rply);
     regs_get_next_rply->next_bn = RU_FIELD_GET(0, SBPM, REGS_GET_NEXT_RPLY, NEXT_BN, reg_regs_get_next_rply);
@@ -513,7 +513,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_clk_gate_cntrl_get(sbpm_regs_sbpm_clk_gate_cn
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_CLK_GATE_CNTRL, reg_regs_sbpm_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_CLK_GATE_CNTRL, reg_regs_sbpm_clk_gate_cntrl);
 
     regs_sbpm_clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(0, SBPM, REGS_SBPM_CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_regs_sbpm_clk_gate_cntrl);
     regs_sbpm_clk_gate_cntrl->timer_val = RU_FIELD_GET(0, SBPM, REGS_SBPM_CLK_GATE_CNTRL, TIMER_VAL, reg_regs_sbpm_clk_gate_cntrl);
@@ -559,7 +559,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_free_without_contxt_get(uint16_t *head_bn, uint
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT, reg_regs_bn_free_without_contxt);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT, reg_regs_bn_free_without_contxt);
 
     *head_bn = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT, HEAD_BN, reg_regs_bn_free_without_contxt);
     *sa = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT, SA, reg_regs_bn_free_without_contxt);
@@ -580,7 +580,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_free_without_contxt_rply_get(sbpm_regs_bn_free_
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT_RPLY, reg_regs_bn_free_without_contxt_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT_RPLY, reg_regs_bn_free_without_contxt_rply);
 
     regs_bn_free_without_contxt_rply->free_ack = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT_RPLY, FREE_ACK, reg_regs_bn_free_without_contxt_rply);
     regs_bn_free_without_contxt_rply->ack_stat = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITHOUT_CONTXT_RPLY, ACK_STAT, reg_regs_bn_free_without_contxt_rply);
@@ -605,7 +605,7 @@ bdmf_error_t ag_drv_sbpm_regs_bn_free_with_contxt_rply_get(sbpm_regs_bn_free_wit
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_BN_FREE_WITH_CONTXT_RPLY, reg_regs_bn_free_with_contxt_rply);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_BN_FREE_WITH_CONTXT_RPLY, reg_regs_bn_free_with_contxt_rply);
 
     regs_bn_free_with_contxt_rply->free_ack = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITH_CONTXT_RPLY, FREE_ACK, reg_regs_bn_free_with_contxt_rply);
     regs_bn_free_with_contxt_rply->ack_state = RU_FIELD_GET(0, SBPM, REGS_BN_FREE_WITH_CONTXT_RPLY, ACK_STATE, reg_regs_bn_free_with_contxt_rply);
@@ -651,7 +651,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_gl_trsh_get(uint16_t *gl_bat, uint16_t *gl_ba
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_GL_TRSH, reg_regs_sbpm_gl_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_GL_TRSH, reg_regs_sbpm_gl_trsh);
 
     *gl_bat = RU_FIELD_GET(0, SBPM, REGS_SBPM_GL_TRSH, GL_BAT, reg_regs_sbpm_gl_trsh);
     *gl_bah = RU_FIELD_GET(0, SBPM, REGS_SBPM_GL_TRSH, GL_BAH, reg_regs_sbpm_gl_trsh);
@@ -692,7 +692,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug0_trsh_get(uint16_t *ug_bat, uint16_t *ug_b
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_TRSH, reg_regs_sbpm_ug0_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_TRSH, reg_regs_sbpm_ug0_trsh);
 
     *ug_bat = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAT, reg_regs_sbpm_ug0_trsh);
     *ug_bah = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_TRSH, UG_BAH, reg_regs_sbpm_ug0_trsh);
@@ -733,7 +733,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug1_trsh_get(uint16_t *ug_bat, uint16_t *ug_b
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_TRSH, reg_regs_sbpm_ug1_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_TRSH, reg_regs_sbpm_ug1_trsh);
 
     *ug_bat = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_TRSH, UG_BAT, reg_regs_sbpm_ug1_trsh);
     *ug_bah = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_TRSH, UG_BAH, reg_regs_sbpm_ug1_trsh);
@@ -772,7 +772,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_dbg_get(uint8_t *select_bus)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_DBG, reg_regs_sbpm_dbg);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_DBG, reg_regs_sbpm_dbg);
 
     *select_bus = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG, SELECT_BUS, reg_regs_sbpm_dbg);
 
@@ -812,7 +812,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug0_excl_high_trsh_get(uint16_t *exclt, uint1
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, reg_regs_sbpm_ug0_excl_high_trsh);
 
     *exclt = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, EXCLT, reg_regs_sbpm_ug0_excl_high_trsh);
     *exclh = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_EXCL_HIGH_TRSH, EXCLH, reg_regs_sbpm_ug0_excl_high_trsh);
@@ -853,7 +853,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug1_excl_high_trsh_get(uint16_t *exclt, uint1
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, reg_regs_sbpm_ug1_excl_high_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, reg_regs_sbpm_ug1_excl_high_trsh);
 
     *exclt = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, EXCLT, reg_regs_sbpm_ug1_excl_high_trsh);
     *exclh = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_EXCL_HIGH_TRSH, EXCLH, reg_regs_sbpm_ug1_excl_high_trsh);
@@ -894,7 +894,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug0_excl_low_trsh_get(uint16_t *exclt, uint16
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, reg_regs_sbpm_ug0_excl_low_trsh);
 
     *exclt = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, EXCLT, reg_regs_sbpm_ug0_excl_low_trsh);
     *exclh = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG0_EXCL_LOW_TRSH, EXCLH, reg_regs_sbpm_ug0_excl_low_trsh);
@@ -935,7 +935,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug1_excl_low_trsh_get(uint16_t *exclt, uint16
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, reg_regs_sbpm_ug1_excl_low_trsh);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, reg_regs_sbpm_ug1_excl_low_trsh);
 
     *exclt = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, EXCLT, reg_regs_sbpm_ug1_excl_low_trsh);
     *exclh = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG1_EXCL_LOW_TRSH, EXCLH, reg_regs_sbpm_ug1_excl_low_trsh);
@@ -955,7 +955,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug_status_get(uint8_t *ug_ack_stts, uint8_t *
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_STATUS, reg_regs_sbpm_ug_status);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_STATUS, reg_regs_sbpm_ug_status);
 
     *ug_ack_stts = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_STATUS, UG_ACK_STTS, reg_regs_sbpm_ug_status);
     *ug_excl_high_stts = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_STATUS, UG_EXCL_HIGH_STTS, reg_regs_sbpm_ug_status);
@@ -1001,7 +1001,7 @@ bdmf_error_t ag_drv_sbpm_regs_error_handling_params_get(uint8_t *search_depth, b
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_ERROR_HANDLING_PARAMS, reg_regs_error_handling_params);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_ERROR_HANDLING_PARAMS, reg_regs_error_handling_params);
 
     *search_depth = RU_FIELD_GET(0, SBPM, REGS_ERROR_HANDLING_PARAMS, SEARCH_DEPTH, reg_regs_error_handling_params);
     *max_search_en = RU_FIELD_GET(0, SBPM, REGS_ERROR_HANDLING_PARAMS, MAX_SEARCH_EN, reg_regs_error_handling_params);
@@ -1023,7 +1023,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_iir_addr_get(uint8_t *cmd_sa, uint8_t *cmd_ta
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_IIR_ADDR, reg_regs_sbpm_iir_addr);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_IIR_ADDR, reg_regs_sbpm_iir_addr);
 
     *cmd_sa = RU_FIELD_GET(0, SBPM, REGS_SBPM_IIR_ADDR, CMD_SA, reg_regs_sbpm_iir_addr);
     *cmd_ta = RU_FIELD_GET(0, SBPM, REGS_SBPM_IIR_ADDR, CMD_TA, reg_regs_sbpm_iir_addr);
@@ -1043,7 +1043,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_iir_low_get(uint32_t *cmd_data_0to31)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_IIR_LOW, reg_regs_sbpm_iir_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_IIR_LOW, reg_regs_sbpm_iir_low);
 
     *cmd_data_0to31 = RU_FIELD_GET(0, SBPM, REGS_SBPM_IIR_LOW, CMD_DATA_0TO31, reg_regs_sbpm_iir_low);
 
@@ -1062,7 +1062,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_iir_high_get(uint32_t *cmd_data_32to63)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_IIR_HIGH, reg_regs_sbpm_iir_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_IIR_HIGH, reg_regs_sbpm_iir_high);
 
     *cmd_data_32to63 = RU_FIELD_GET(0, SBPM, REGS_SBPM_IIR_HIGH, CMD_DATA_32TO63, reg_regs_sbpm_iir_high);
 
@@ -1081,7 +1081,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_dbg_vec0_get(sbpm_regs_sbpm_dbg_vec0 *regs_sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_DBG_VEC0, reg_regs_sbpm_dbg_vec0);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_DBG_VEC0, reg_regs_sbpm_dbg_vec0);
 
     regs_sbpm_dbg_vec0->alloc_sm = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC0, ALLOC_SM, reg_regs_sbpm_dbg_vec0);
     regs_sbpm_dbg_vec0->cnnct_sm = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC0, CNNCT_SM, reg_regs_sbpm_dbg_vec0);
@@ -1107,7 +1107,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_dbg_vec1_get(sbpm_regs_sbpm_dbg_vec1 *regs_sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_DBG_VEC1, reg_regs_sbpm_dbg_vec1);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_DBG_VEC1, reg_regs_sbpm_dbg_vec1);
 
     regs_sbpm_dbg_vec1->in2e_valid = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC1, IN2E_VALID, reg_regs_sbpm_dbg_vec1);
     regs_sbpm_dbg_vec1->multi_gn_valid = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC1, MULTI_GN_VALID, reg_regs_sbpm_dbg_vec1);
@@ -1142,7 +1142,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_dbg_vec2_get(sbpm_regs_sbpm_dbg_vec2 *regs_sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_DBG_VEC2, reg_regs_sbpm_dbg_vec2);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_DBG_VEC2, reg_regs_sbpm_dbg_vec2);
 
     regs_sbpm_dbg_vec2->tx_data_full = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC2, TX_DATA_FULL, reg_regs_sbpm_dbg_vec2);
     regs_sbpm_dbg_vec2->tx_fifo_empty = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC2, TX_FIFO_EMPTY, reg_regs_sbpm_dbg_vec2);
@@ -1173,7 +1173,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_dbg_vec3_get(sbpm_regs_sbpm_dbg_vec3 *regs_sb
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_DBG_VEC3, reg_regs_sbpm_dbg_vec3);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_DBG_VEC3, reg_regs_sbpm_dbg_vec3);
 
     regs_sbpm_dbg_vec3->alloc_rply = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC3, ALLOC_RPLY, reg_regs_sbpm_dbg_vec3);
     regs_sbpm_dbg_vec3->bn_rply = RU_FIELD_GET(0, SBPM, REGS_SBPM_DBG_VEC3, BN_RPLY, reg_regs_sbpm_dbg_vec3);
@@ -1215,7 +1215,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_sp_bbh_low_get(uint32_t *sbpm_sp_bbh_low)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_LOW, reg_regs_sbpm_sp_bbh_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_LOW, reg_regs_sbpm_sp_bbh_low);
 
     *sbpm_sp_bbh_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_LOW, SBPM_SP_BBH_LOW, reg_regs_sbpm_sp_bbh_low);
 
@@ -1248,7 +1248,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_sp_bbh_high_get(uint32_t *sbpm_sp_bbh_high)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_BBH_HIGH, reg_regs_sbpm_sp_bbh_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_BBH_HIGH, reg_regs_sbpm_sp_bbh_high);
 
     *sbpm_sp_bbh_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_BBH_HIGH, SBPM_SP_BBH_HIGH, reg_regs_sbpm_sp_bbh_high);
 
@@ -1281,7 +1281,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_sp_rnr_low_get(uint32_t *sbpm_sp_rnr_low)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_LOW, reg_regs_sbpm_sp_rnr_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_LOW, reg_regs_sbpm_sp_rnr_low);
 
     *sbpm_sp_rnr_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_LOW, SBPM_SP_RNR_LOW, reg_regs_sbpm_sp_rnr_low);
 
@@ -1314,7 +1314,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_sp_rnr_high_get(uint32_t *sbpm_sp_rnr_high)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SP_RNR_HIGH, reg_regs_sbpm_sp_rnr_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SP_RNR_HIGH, reg_regs_sbpm_sp_rnr_high);
 
     *sbpm_sp_rnr_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_SP_RNR_HIGH, SBPM_SP_RNR_HIGH, reg_regs_sbpm_sp_rnr_high);
 
@@ -1347,7 +1347,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug_map_low_get(uint32_t *sbpm_ug_map_low)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);
 
     *sbpm_ug_map_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_LOW, SBPM_UG_MAP_LOW, reg_regs_sbpm_ug_map_low);
 
@@ -1380,7 +1380,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug_map_high_get(uint32_t *sbpm_ug_map_high)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
 
     *sbpm_ug_map_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_MAP_HIGH, SBPM_UG_MAP_HIGH, reg_regs_sbpm_ug_map_high);
 
@@ -1413,7 +1413,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_excl_mask_low_get(uint32_t *sbpm_excl_mask_lo
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, reg_regs_sbpm_excl_mask_low);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, reg_regs_sbpm_excl_mask_low);
 
     *sbpm_excl_mask_low = RU_FIELD_GET(0, SBPM, REGS_SBPM_EXCL_MASK_LOW, SBPM_EXCL_MASK_LOW, reg_regs_sbpm_excl_mask_low);
 
@@ -1446,7 +1446,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_excl_mask_high_get(uint32_t *sbpm_excl_mask_h
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, reg_regs_sbpm_excl_mask_high);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, reg_regs_sbpm_excl_mask_high);
 
     *sbpm_excl_mask_high = RU_FIELD_GET(0, SBPM, REGS_SBPM_EXCL_MASK_HIGH, SBPM_EXCL_MASK_HIGH, reg_regs_sbpm_excl_mask_high);
 
@@ -1488,7 +1488,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_raddr_decoder_get(uint8_t *id_2overwr, uint16
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_RADDR_DECODER, reg_regs_sbpm_raddr_decoder);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_RADDR_DECODER, reg_regs_sbpm_raddr_decoder);
 
     *id_2overwr = RU_FIELD_GET(0, SBPM, REGS_SBPM_RADDR_DECODER, ID_2OVERWR, reg_regs_sbpm_raddr_decoder);
     *overwr_ra = RU_FIELD_GET(0, SBPM, REGS_SBPM_RADDR_DECODER, OVERWR_RA, reg_regs_sbpm_raddr_decoder);
@@ -1528,7 +1528,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_wr_data_get(uint32_t *sbpm_wr_data)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_WR_DATA, reg_regs_sbpm_wr_data);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_WR_DATA, reg_regs_sbpm_wr_data);
 
     *sbpm_wr_data = RU_FIELD_GET(0, SBPM, REGS_SBPM_WR_DATA, SBPM_WR_DATA, reg_regs_sbpm_wr_data);
 
@@ -1568,7 +1568,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_ug_bac_max_get(uint16_t *ug0bacmax, uint16_t 
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_UG_BAC_MAX, reg_regs_sbpm_ug_bac_max);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_UG_BAC_MAX, reg_regs_sbpm_ug_bac_max);
 
     *ug0bacmax = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_BAC_MAX, UG0BACMAX, reg_regs_sbpm_ug_bac_max);
     *ug1bacmax = RU_FIELD_GET(0, SBPM, REGS_SBPM_UG_BAC_MAX, UG1BACMAX, reg_regs_sbpm_ug_bac_max);
@@ -1607,7 +1607,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_spare_get(bdmf_boolean *gl_bac_clear_en)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_SPARE, reg_regs_sbpm_spare);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_SPARE, reg_regs_sbpm_spare);
 
     *gl_bac_clear_en = RU_FIELD_GET(0, SBPM, REGS_SBPM_SPARE, GL_BAC_CLEAR_EN, reg_regs_sbpm_spare);
 
@@ -1645,7 +1645,7 @@ bdmf_error_t ag_drv_sbpm_regs_sbpm_bac_underrun_get(bdmf_boolean *sbpm_cfg_bac_u
     }
 #endif
 
-    RU_REG_READ(0, SBPM, REGS_SBPM_BAC_UNDERRUN, reg_regs_sbpm_bac_underrun);
+    RU_REG_READ_IN_PLACE(0, SBPM, REGS_SBPM_BAC_UNDERRUN, reg_regs_sbpm_bac_underrun);
 
     *sbpm_cfg_bac_underrun_en = RU_FIELD_GET(0, SBPM, REGS_SBPM_BAC_UNDERRUN, SBPM_CFG_BAC_UNDERRUN_EN, reg_regs_sbpm_bac_underrun);
 
@@ -1710,7 +1710,7 @@ bdmf_error_t ag_drv_sbpm_intr_ctrl_isr_get(sbpm_intr_ctrl_isr *intr_ctrl_isr)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, INTR_CTRL_ISR, reg_intr_ctrl_isr);
+    RU_REG_READ_IN_PLACE(0, SBPM, INTR_CTRL_ISR, reg_intr_ctrl_isr);
 
     intr_ctrl_isr->bac_underrun = RU_FIELD_GET(0, SBPM, INTR_CTRL_ISR, BAC_UNDERRUN, reg_intr_ctrl_isr);
     intr_ctrl_isr->mcst_overflow = RU_FIELD_GET(0, SBPM, INTR_CTRL_ISR, MCST_OVERFLOW, reg_intr_ctrl_isr);
@@ -1740,7 +1740,7 @@ bdmf_error_t ag_drv_sbpm_intr_ctrl_ism_get(uint32_t *ism)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, INTR_CTRL_ISM, reg_intr_ctrl_ism);
+    RU_REG_READ_IN_PLACE(0, SBPM, INTR_CTRL_ISM, reg_intr_ctrl_ism);
 
     *ism = RU_FIELD_GET(0, SBPM, INTR_CTRL_ISM, ISM, reg_intr_ctrl_ism);
 
@@ -1773,7 +1773,7 @@ bdmf_error_t ag_drv_sbpm_intr_ctrl_ier_get(uint32_t *iem)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, INTR_CTRL_IER, reg_intr_ctrl_ier);
+    RU_REG_READ_IN_PLACE(0, SBPM, INTR_CTRL_IER, reg_intr_ctrl_ier);
 
     *iem = RU_FIELD_GET(0, SBPM, INTR_CTRL_IER, IEM, reg_intr_ctrl_ier);
 
@@ -1806,7 +1806,7 @@ bdmf_error_t ag_drv_sbpm_intr_ctrl_itr_get(uint32_t *ist)
     }
 #endif
 
-    RU_REG_READ(0, SBPM, INTR_CTRL_ITR, reg_intr_ctrl_itr);
+    RU_REG_READ_IN_PLACE(0, SBPM, INTR_CTRL_ITR, reg_intr_ctrl_itr);
 
     *ist = RU_FIELD_GET(0, SBPM, INTR_CTRL_ITR, IST, reg_intr_ctrl_itr);
 
@@ -3830,7 +3830,7 @@ static int ag_drv_sbpm_cli_address(bdmf_session_handle session, const bdmfmon_cm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -3838,9 +3838,9 @@ static int ag_drv_sbpm_cli_address(bdmf_session_handle session, const bdmfmon_cm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -3853,11 +3853,11 @@ static int ag_drv_sbpm_cli_address(bdmf_session_handle session, const bdmfmon_cm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

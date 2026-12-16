@@ -28,14 +28,20 @@ psci {
 #define ENABLE_METHOD "spin-table"
 #endif
 
-#if defined (CONFIG_OPTEE)
 firmware {
+#if defined (CONFIG_OPTEE)
 	optee {
 		compatible = "linaro,optee-tz";
 		method = "smc";
 	};
-};
 #endif /* CONFIG_OPTEE */
+#if defined (CONFIG_ARM_SDE_INTERFACE)
+	sdei {
+		compatible = "arm,sdei-1.0";
+		method = "smc";
+	};
+#endif /* CONFIG_ARM_SDE_INTERFACE */
+};
 
 cpus {
 	#address-cells = <2>;

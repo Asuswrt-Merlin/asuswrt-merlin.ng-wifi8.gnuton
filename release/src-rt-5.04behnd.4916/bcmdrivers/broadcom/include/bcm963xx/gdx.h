@@ -89,8 +89,9 @@ written consent.
 
 /* Types must match the definitions in global variable xmit_args_fields[] */
 typedef struct {
-    uint32_t mark; 
+    uint32_t mark;
     uint32_t priority;
+    uint64_t bcmmark;  /* 8-byte aligned after two 4-byte fields */
     BlogFcArgs_t fc_args;
 }GDX_HwAccPrependInfo_t;
 #define GDX_PREPINFO_SIZE sizeof(GDX_HwAccPrependInfo_t)
@@ -111,13 +112,13 @@ typedef struct {
     };
     uint8_t   prepend_total_size;
     /* Prepend fields are populated after this data header
-       based on prepend fields mask. Place holder to access
-       the memory and start writing */
+    based on prepend fields mask. Place holder to access
+    the memory and start writing. */
     uint8_t   field_start;
 }GDX_HwAccPrepend_data_t;
 #define GDX_PREPDATA_GET_FIELD_MASK(prep_data) (((GDX_HwAccPrepend_data_t*)prep_data)->field_mask)
 #define GDX_PREPDATA_GET_TX_FLAGS(prep_data) (((GDX_HwAccPrepend_data_t*)prep_data)->tx_flags)
-#define GDX_PREPDATA_GET_FIELD_START_PTR(prep_data) (&((GDX_HwAccPrepend_data_t*)prep_data)->field_start)
+#define GDX_PREPDATA_GET_FIELD_START_PTR(prep_data) ((uint8_t *)(prep_data) + offsetof(GDX_HwAccPrepend_data_t, field_start))
 #define GDX_PREPDATA_GET_PREPEND_SIZE(prep_data) (((GDX_HwAccPrepend_data_t*)prep_data)->prepend_total_size)
 
 typedef struct {
@@ -166,7 +167,6 @@ if (BCM_SKB_EXTOFFSETOF(field) != ptr->field)    \
    opensource and binary at init time */
 typedef struct
 {
-    size_t tx_dropped;
     size_t type;
     size_t iff_flags; /* netdevice->bcm_nd_ext.iff_flags */
 }gdx_netdev_field_offset_t;
@@ -182,6 +182,13 @@ if (BCM_NETDEVOFFSETOF(field) != ptr->field)    \
 if (BCM_NETDEV_EXTOFFSETOF(field) != ptr->field)    \
     {   \
         GDX_PRINT_ERROR("field %s offset src %lu binary %lu", #field, BCM_NETDEV_EXTOFFSETOF(field), ptr->field); \
+        return -1;  \
+    } 
+
+#define GDX_CHECK_NETDEV_CORE_STATS_OFFSET_RET(ptr, field)  \
+if (BCM_NETDEV_CORE_STATS_OFFSETOF(field) != ptr->field)    \
+    {   \
+        GDX_PRINT_ERROR("field %s offset src %lu binary %lu", #field, BCM_NETDEV_CORE_STATS_OFFSETOF(field), ptr->field); \
         return -1;  \
     } 
 #endif /* __GDX_H__ */

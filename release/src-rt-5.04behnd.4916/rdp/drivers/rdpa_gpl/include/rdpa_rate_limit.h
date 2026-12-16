@@ -30,6 +30,9 @@
 #ifndef _RDPA_RATE_LIMIT_H_
 #define _RDPA_RATE_LIMIT_H_
 
+/* forward declaration */
+struct bdmf_object;
+
 /**
  * \defgroup rate_limit Traffic Rate_limit
  * API in this group controls Runner Traffic Rate limit capabilities. it allows you to limit the
@@ -69,4 +72,10 @@ int rdpa_rate_limit_get_data(bdmf_object_handle _obj_, rdpa_tm_rl_cfg_t *cfg);
 
 #define RL_SIR 0
 #define RL_PIR 1
+
+int _rdpa_rate_limit_set_budget_id(bdmf_object_handle _obj_, int16_t budget_id, uint8_t sir_pir);
+int _rdpa_rate_limit_add_link(bdmf_object_handle _obj_, struct bdmf_object *egress_tm_obj, int link_to_queue);
+int _rdpa_rate_limit_remove_link(bdmf_object_handle _obj_, int queue_or_object);
+int _rdpa_rate_limit_remove_all_links(bdmf_object_handle _obj_);
+
 #endif /* _RDPA_RATE_LIMIT_H_ */

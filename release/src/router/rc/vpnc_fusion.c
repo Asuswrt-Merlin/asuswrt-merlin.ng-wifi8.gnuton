@@ -61,7 +61,7 @@ static int vpnc_profile_num = 0;
 
 extern int start_firewall(int wanunit, int lanunit);
 
-extern int vpnc_get_dev_policy_list(VPNC_DEV_POLICY *list, const int list_size, const int tmp_flag);
+static int vpnc_get_dev_policy_list(VPNC_DEV_POLICY *list, const int list_size, const int tmp_flag);
 int vpnc_set_policy_by_ifname(const char *vpnc_ifname, const int action);
 int stop_vpnc_by_unit(const int unit);
 static int _set_routing_table(const int cmd, const int vpnc_id);
@@ -75,7 +75,7 @@ int clean_vpnc_setting_value(const int vpnc_idx);
 static int _get_vpnc_state(const int vpnc_idx);
 int vpnc_update_resolvconf(const int unit);
 static int _set_network_routing_rule(const VPNC_ROUTE_CMD cmd, const int vpnc_idx);
-extern int _gen_vpnc_resolv_conf(const int vpnc_idx);
+static int _gen_vpnc_resolv_conf(const int vpnc_idx);
 
 int vpnc_pppstatus(const int unit)
 {
@@ -87,9 +87,6 @@ int vpnc_pppstatus(const int unit)
 
 int start_vpnc(void) // start up all active vpnc profile
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return legacy_start_vpnc();
-#else
 	int i;
 
 	// init vpnc profile
@@ -101,14 +98,10 @@ int start_vpnc(void) // start up all active vpnc profile
 			start_vpnc_by_unit(i);
 	}
 	return 0;
-#endif
 }
 
 void stop_vpnc(void) // start up all active vpnc profile
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	legacy_stop_vpnc();
-#else
 	int i;
 
 	// init vpnc profile
@@ -121,7 +114,6 @@ void stop_vpnc(void) // start up all active vpnc profile
 	}
 
 	return;
-#endif
 }
 
 /*******************************************************************
@@ -220,7 +212,8 @@ int change_default_wan()
 	stop_aae_sip_conn(1);
 #endif
 
-#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916))
+#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	int i;
 	for (i = 0; i < vpnc_profile_num; ++i)
 	{
@@ -470,7 +463,8 @@ int vpnc_up(const int unit, const char *vpnc_ifname)
 
 	// set up default wan
 	change_default_wan_as_vpnc_updown(unit, 1);
-#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916))
+#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	if (!strncmp(vpnc_ifname, WG_CLIENT_IF_PREFIX, strlen(WG_CLIENT_IF_PREFIX))
 	 && unit == nvram_get_int("vpnc_default_wan")
 	){
@@ -483,9 +477,6 @@ int vpnc_up(const int unit, const char *vpnc_ifname)
 
 int vpnc_ipup_main(int argc, char **argv)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return legacy_vpnc_ipup_main(argc, argv);
-#else
 	FILE *fp;
 	char *vpnc_ifname = safe_getenv("IFNAME");
 	char *vpnc_linkname = safe_getenv("LINKNAME");
@@ -543,7 +534,6 @@ int vpnc_ipup_main(int argc, char **argv)
 
 	_dprintf("%s:: done\n", __FUNCTION__);
 	return 0;
-#endif
 }
 
 void vpnc_down(const int vpnc_idx, char *vpnc_ifname)
@@ -561,7 +551,8 @@ void vpnc_down(const int vpnc_idx, char *vpnc_ifname)
 
 	// set up default wan
 	change_default_wan_as_vpnc_updown(vpnc_idx, 0);
-#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916))
+#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	if (!strncmp(vpnc_ifname, WG_CLIENT_IF_PREFIX, strlen(WG_CLIENT_IF_PREFIX))
 	 && vpnc_idx == nvram_get_int("vpnc_default_wan")
 	){
@@ -578,9 +569,6 @@ void vpnc_down(const int vpnc_idx, char *vpnc_ifname)
  */
 int vpnc_ipdown_main(int argc, char **argv)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return legacy_vpnc_ipdown_main(argc, argv);
-#else
 	char *vpnc_ifname = safe_getenv("IFNAME");
 	char *vpnc_linkname = safe_getenv("LINKNAME");
 	char tmp[100];
@@ -609,7 +597,6 @@ int vpnc_ipdown_main(int argc, char **argv)
 
 	_dprintf("%s:: done\n", __FUNCTION__);
 	return 0;
-#endif
 }
 
 /*
@@ -617,9 +604,6 @@ int vpnc_ipdown_main(int argc, char **argv)
  */
 int vpnc_ippreup_main(int argc, char **argv)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return legacy_vpnc_ippreup_main(argc, argv);
-#else
 	char *vpnc_ifname = safe_getenv("IFNAME");
 	char *vpnc_linkname = safe_getenv("LINKNAME");
 	char tmp[100], prefix[] = "vpncXXXX_";
@@ -639,7 +623,6 @@ int vpnc_ippreup_main(int argc, char **argv)
 
 	_dprintf("%s:: done\n", __FUNCTION__);
 	return 0;
-#endif
 }
 
 /*
@@ -647,9 +630,6 @@ int vpnc_ippreup_main(int argc, char **argv)
  */
 int vpnc_authfail_main(int argc, char **argv)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return legacy_vpnc_authfail_main(argc, argv);
-#else
 	char *vpnc_ifname = safe_getenv("IFNAME");
 	char *vpnc_linkname = safe_getenv("LINKNAME");
 	int unit;
@@ -667,7 +647,6 @@ int vpnc_authfail_main(int argc, char **argv)
 
 	_dprintf("%s:: done\n", __FUNCTION__);
 	return 0;
-#endif
 }
 
 /*******************************************************************
@@ -682,26 +661,19 @@ int vpnc_authfail_main(int argc, char **argv)
  *******************************************************************/
 static int _find_vpnc_idx_by_ovpn_unit(const int ovpn_unit)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return ovpn_unit + 5;
-#else
 	int i;
 	VPNC_PROFILE *prof;
 	for (i = 0; i < vpnc_profile_num; ++i)
 	{
 		prof = vpnc_profile + i;
-		if (prof->protocol == VPNC_PROTO_OVPN && prof->config.ovpn.ovpn_idx == ovpn_unit + 5)
+		if (prof->protocol == VPNC_PROTO_OVPN && prof->config.ovpn.ovpn_idx == ovpn_unit)
 			return prof->vpnc_idx;
 	}
 	return -1;
-#endif
 }
 
 int find_vpnc_idx_by_wgc_unit(int wgc_unit)
 {
-#ifdef RTCONFIG_VPN_FUSION_MERLIN
-	return wgc_unit;	// WG uses same unit number
-#else
 	int i;
 	VPNC_PROFILE *prof;
 	for (i = 0; i < vpnc_profile_num; ++i)
@@ -711,7 +683,6 @@ int find_vpnc_idx_by_wgc_unit(int wgc_unit)
 			return prof->vpnc_idx;
 	}
 	return -1;
-#endif
 }
 
 void vpnc_ovpn_set_dns(int ovpn_unit)
@@ -936,7 +907,6 @@ int _check_ovpn_route(int vpnc_idx)
 		n++;
 	}
 	return flag;
-
 }
 
 /*******************************************************************
@@ -1143,7 +1113,7 @@ static void vpnc_dump_dev_policy_list(VPNC_DEV_POLICY *list, const int list_size
  * RETURN:  number of the list.
  * NOTE:
  *******************************************************************/
-int
+static int
 vpnc_get_dev_policy_list(VPNC_DEV_POLICY *list, const int list_size, const int tmp_flag)
 {
 	int cnt;
@@ -1278,7 +1248,8 @@ int vpnc_set_policy_by_ifname(const char *vpnc_ifname, const int action)
 				// Can not support destination ip
 				_set_routing_rule(VPNC_ROUTE_ADD, policy);
 			}
-#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916))
+#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 			if (!strncmp(vpnc_ifname, WG_CLIENT_IF_PREFIX, strlen(WG_CLIENT_IF_PREFIX)))
 			{
 				hnd_skip_wg_network(action, policy->src_ip);
@@ -1325,7 +1296,8 @@ int vpnc_handle_policy_rule(const int action, const VPNC_DEV_POLICY *policy)
 		}
 	}
 
-#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916))
+#if defined(RTCONFIG_WIREGUARD) && (defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X) || defined(RTCONFIG_HND_ROUTER_BE_4916)) \
+ && !defined(WIFI7_SDK_20250506) && !defined(RTCONFIG_WIFI8)
 	int i;
 	for (i = 0; i < vpnc_profile_num; ++i)
 	{
@@ -1540,7 +1512,7 @@ static void _del_mtwan_routing_rule(const VPNC_PROFILE *prof)
 #endif
 
 #ifdef RTCONFIG_MULTILAN_CFG
-void _vpnc_ipset_create(int vpnc_idx)
+static void _vpnc_ipset_create(int vpnc_idx)
 {
 	char ipset_name[32] = {0};
 	int policy_cnt;
@@ -1560,7 +1532,7 @@ void _vpnc_ipset_create(int vpnc_idx)
 	}
 }
 
-void _vpnc_ipset_destroy(int vpnc_idx)
+static void _vpnc_ipset_destroy(int vpnc_idx)
 {
 	char ipset_name[32] = {0};
 
@@ -1643,8 +1615,13 @@ int start_vpnc_by_unit(const int unit)
 		char vpnc_ifname[IFNAMSIZ] = {0};
 		_dprintf("[%s]Start to connect WireGuard(%d).\n", __FUNCTION__, prof->config.wg.wg_idx);
 		start_wgc(prof->config.wg.wg_idx);
+#if defined(RTCONFIG_MULTILAN_CFG)
+		update_vpnc_state(prof->vpnc_idx, WAN_STATE_CONNECTING, 0);
+		// vpnc_up handled by check_wgc_ep for kill switch
+#else
 		snprintf(vpnc_ifname, sizeof(vpnc_ifname), "%s%d", WG_CLIENT_IF_PREFIX, prof->config.wg.wg_idx);
 		vpnc_up(prof->vpnc_idx, vpnc_ifname);
+#endif
 		return 0;
 	}
 	else if (VPNC_PROTO_NORDVPN == prof->protocol)
@@ -2005,8 +1982,7 @@ static int _clean_routing_table(const int vpnc_id)
 	char tmp[256], tmp2[256];
 
 	// delete all rules in vpnc routing table
-	snprintf(tmp, sizeof(tmp), "ip route show table %d > /tmp/route_tmp", IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
-	system(tmp);
+	safe_do_system_to_file("/tmp/route_tmp", 0, "ip route show table %d", IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
 	fp = fopen("/tmp/route_tmp", "r");
 	if (fp)
 	{
@@ -2017,8 +1993,7 @@ static int _clean_routing_table(const int vpnc_id)
 			{
 				*ptr = '\0';
 			}
-			snprintf(tmp, sizeof(tmp), "ip route del %s table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
-			system(tmp);
+			safe_do_system("ip route del %s table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
 		}
 		fclose(fp);
 		unlink("/tmp/route_tmp");
@@ -2086,11 +2061,10 @@ static int _set_routing_table(const int cmd, const int vpnc_id)
 				}
 				if (!strncmp(tmp2, "default", 7) && (prof->protocol == VPNC_PROTO_PPTP || prof->protocol == VPNC_PROTO_L2TP))
 				{
-					snprintf(tmp, sizeof(tmp), "ip route add %s metric 1 table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
+					safe_do_system("ip route add %s metric 1 table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
 				}
 				else
-					snprintf(tmp, sizeof(tmp), "ip route add %s table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
-				system(tmp);
+					safe_do_system("ip route add %s table %d", tmp2, IP_ROUTE_TABLE_ID_VPNC_BASE + vpnc_id);
 			}
 			fclose(fp);
 			unlink("/tmp/route_tmp");
@@ -2310,9 +2284,6 @@ int update_default_routing_rule()
 {
 	int unit;
 
-#if defined(RTCONFIG_VPN_FUSION_MERLIN)
-	return 0;
-#endif
 	unit = nvram_get_int("vpnc_default_wan");
 	_set_default_routing_table(VPNC_ROUTE_ADD, unit);
 	return 0;
@@ -2571,7 +2542,7 @@ int write_vpn_fusion_mangle()
 	return 0;
 }
 
-int _gen_vpnc_resolv_conf(const int vpnc_idx)
+static int _gen_vpnc_resolv_conf(const int vpnc_idx)
 {
 	FILE *fp;
 	char resolv_file[128], vpnc_prefix[] = "vpncXXXXXX_", *vpnc_dns, *next, tmp[128];
@@ -2713,6 +2684,10 @@ void vpnc_set_iptables_rule_by_sdn(MTLAN_T *pmtl, size_t mtl_sz, int restart_all
 				}
 				for (i = 0; i < mtl_sz; i++)
 				{
+					// ignore same subnet
+					if (pmtl[i].sdn_t.sdn_idx > 0 && pmtl[i].nw_t.idx == 0)
+						continue;
+
 					// delete old rules for specific sdn
 					snprintf(fpath, sizeof(fpath), "%s/vpnc_%s_sdn%d.sh", sdn_dir, vpnc_ifname, pmtl[i].sdn_t.sdn_idx);
 					if (f_exists(fpath) && vpnc_idx != pmtl[i].sdn_t.vpnc_idx)

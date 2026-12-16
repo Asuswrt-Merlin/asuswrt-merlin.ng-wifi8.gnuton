@@ -10,7 +10,7 @@ include make.proj_flags
 include $(TOP_DIR)/make.common
 include $(TOP_DIR)/make.dyn_targets
 
-ut: hw_dts_gen sim firmware drivers
+ut: sim firmware drivers
 	$(MAKE) -C $(PROJ_UT_TARGET) $@ GEN=$(GEN)
 
 cp_output:

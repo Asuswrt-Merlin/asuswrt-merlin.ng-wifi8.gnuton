@@ -1,0 +1,14 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+JIRA:BCAWLAN-290169 Security Vulnerabilities in qos_mgmt: ID list: 1999-2000-2001-2002-2003
+JIRA:BCAWLAN-290192 Qosmgmt assert "QOSMGMT >>qosmgmt_scs_per_id_action_done(1221): 0potentially unexpected fatal signal 11" intermittently on Rpt2 after the sending the SCS action frame.
+JIRA:BCAWLAN-290460 qosmgmt changes for clearing lsa list created by qosmgmt daemon in case of daemon crash
+

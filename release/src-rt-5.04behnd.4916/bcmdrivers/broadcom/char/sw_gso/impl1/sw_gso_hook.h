@@ -27,12 +27,21 @@
 :>
 */
 
-#ifndef _SW_GSO_HOOK_
-#define _SW_GSO_HOOK_
+#ifndef _SW_GSO_HOOK_H_
+#define _SW_GSO_HOOK_H_
 
 #include <linux/nbuff.h>
 #include <linux/bcm_log.h>
 
+typedef struct {
+	 int enable;
+	 int active_thread_cnt;
+	 int socket_share_enable;
+	 int assist_share_enable;
+	 int debug_level;
+} gso_boot_setting;
+
+int sw_gso_boot_setting(void* buf);
 void* pkt_get_queue(void*);
 void  pkt_set_queue(void*,void*);
 int sw_gso_get_wait_queue_head_t_sz(void);
@@ -40,4 +49,8 @@ void* sw_gso_alloc_spinlock(void);
 void sw_gso_free_spinlock(void* lock);
 void sw_gso_spin_lock_bh(void* lock);
 void sw_gso_spin_unlock_bh(void* lock);
+int sw_gso_log_init(void *log);
+int sw_gso_hook_init(void);
+int sw_gso_dump_stats(char *buf,int sz);
+void sw_gso_apply_boot_setting(void);
 #endif /* _SW_GSO_HOOK_ */

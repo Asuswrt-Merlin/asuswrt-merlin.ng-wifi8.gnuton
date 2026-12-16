@@ -60,6 +60,12 @@ extern spinlock_t       extsw_reg_config;
 
 enetx_port_t *sw_p = NULL;   /* switch */
 
+void _ethsw_set_stp_mode(unsigned int unit, unsigned int port, unsigned char stpState);
+void _enet_arl_dump_ext_multiport_arl(int unit);
+int extsw_arl_write_ext_mlo(int unit, uint8_t *mac, uint16_t vid, uint32_t v32, uint8_t mac_lmt_op);
+int _ethsw_get_stp_state(unsigned int unit, unsigned int port);
+int _enet_arl_entry_op(int unit, uint8_t *mac, uint32_t *vid, uint32_t *val, int op, int *count, u8 *mac_vid, u32 data, uint8_t mlo);
+
 void extsw_rreg_wrap(int unit, int page, int reg, void *vptr, int len)
 {
     uint8 val[8];
@@ -715,7 +721,10 @@ int extsw_arl_write_ext_mlo(int unit, uint8_t *mac, uint16_t vid, uint32_t v32, 
     uint16_t ent_vid;
     int bin, empty_bin = -1;
 
-    if (!(v32 & (1<<31))) v32 = ((v32 & 0xfc00) << 1) | (v32 & 0x1ff);  /* If it is raw, shift valid bit left */
+    if (!(v32 & (1<<31)))                   /* if not raw, shift fields */
+        v32 = ((v32 & 0xfc00) << 1) |       /* move up valid, static, age, pri by 1bit */
+              ((v32 & ARL_DATA_ENTRY_STATIC) ? (v32 & 0x30000)>>7 : 0) | /* if static, move ARL_MODE from b17:16 to b10:9 */
+              (v32 & 0x1ff);
     v32 &= ~(1<<31);
 
     /* Write the MAC Address and VLAN ID */
@@ -770,6 +779,7 @@ int extsw_arl_write_ext(int unit, uint8_t *mac, uint16_t vid, uint32_t v32)
     return extsw_arl_write_ext_mlo(unit, mac, vid, v32, 0);
 }
 
+static char* arl_mode_str[] = {"", "DstDrop", "SrcDrop", "fwdmap+host"};
 int _enet_arl_entry_op(int unit, uint8_t *mac, uint32_t *vid, uint32_t *val, int op, int *count, u8 *mac_vid, u32 data, uint8_t mlo)
 {
     switch(op)
@@ -781,10 +791,10 @@ int _enet_arl_entry_op(int unit, uint8_t *mac, uint32_t *vid, uint32_t *val, int
                 printk("  No: VLAN  MAC          DATA" "(15:Valid,14:Static,13:Age,12-10:Pri,8-0:Port/Pmap)\n");
             }
 
-            printk("%4d: %04d  %02x%02x%02x%02x%02x%02x 0x%04x\n",
+            printk("%4d: %04d  %02x%02x%02x%02x%02x%02x 0x%04x %s\n",
                     *count, *(uint16 *)&mac_vid[0],
                     mac_vid[2], mac_vid[3], mac_vid[4], mac_vid[5], mac_vid[6], mac_vid[7],
-                    ((data & 0x1f800)>>1)|(data&0x1ff));
+                    ((data & 0x1f800)>>1)|(data&0x1ff), arl_mode_str[(data>>9)&3]);
             break;
         case TYPE_SET:
             if (memcmp(&mac[0], &mac_vid[2], 6) == 0)
@@ -1230,13 +1240,12 @@ int ioctl_extsw_port_irc_set(struct ethswctl_data *e)
         {
             rf = rf / 1000 + 27;
         }
-#if !(defined(CONFIG_BCM96756) || defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766) || defined(CONFIG_BCM96764))
+#if !defined(SF2_DUAL)
         else
         {
             rf = rf / 1000 / 8 + 115;
             if ( rf > 240) rf = 240;
         }
-
 #else
         else if (e->unit != 0 )
         {
@@ -1258,13 +1267,13 @@ int ioctl_extsw_port_irc_set(struct ethswctl_data *e)
             hg_enable = TRUE;
             rf = rf / 5000 / 8 + 13;
         }
-        else 
+        else
         {
             hg_enable = TRUE;
             rf = rf / 2 / 5000 / 8 + 76;
             if ( rf > 201) rf = 201;
         }
-#endif        
+#endif
 
         SF2SW_RREG(e->unit, PAGE_PORT_STORM_CONTROL, REG_PN_STORM_CTL_RATE_PORT_0 + e->port * 4, &val32, 4);
         val32 &= ~((REG_PN_BUCK1_SIZE_M << REG_PN_BUCK1_SIZE_S)| (REG_PN_BUCK1_REF_CNT_M << REG_PN_BUCK1_REF_CNT_S));
@@ -1676,7 +1685,10 @@ int port_sw_port_role_set(enetx_port_t *self, port_netdev_role_t role)
         port_role.switch_id = 0;
 #endif
         port_role.port = self->port_info.port;
-        port_role.is_wan = (self->n.port_netdev_role == PORT_NETDEV_ROLE_WAN);
+        if (self->p.parent_sw->port_info.swtag_use_pvid)
+            port_role.is_wan = 0;       // for !brcm switch tag always treat as lan
+        else
+            port_role.is_wan = (self->n.port_netdev_role == PORT_NETDEV_ROLE_WAN);
 
         enet_port_role_notify(&port_role);
 #if defined(ARCHER_DEVICE)

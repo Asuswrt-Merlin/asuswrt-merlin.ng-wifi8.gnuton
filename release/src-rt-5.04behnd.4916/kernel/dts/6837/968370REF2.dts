@@ -26,6 +26,9 @@
             };
             release {
                 reset = <0>;
+                /* only for uboot: uboot button driver demends 
+                   definition of release action command in dts */
+                reset_cmd = "reset";
             };
         };
         ses_button {
@@ -142,8 +145,8 @@
         caps-no-10000;
         caps-no-5000;
         USXGMII-S;
-        phy-power = <&gpioc 16 GPIO_ACTIVE_HIGH>;
-        phy-reset = <&gpioc 14 GPIO_ACTIVE_LOW>;
+        phy-power-gpio = <&gpioc 16 GPIO_ACTIVE_HIGH>;
+        phy-reset-gpio = <&gpioc 14 GPIO_ACTIVE_LOW>;
         phy-magic = <&bca_extintr 7 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
         phy-link  = <&bca_extintr 3 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_LOW_LEVEL | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
         status = "okay";

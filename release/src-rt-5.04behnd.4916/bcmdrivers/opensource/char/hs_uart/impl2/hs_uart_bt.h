@@ -24,8 +24,8 @@
 #ifndef __HS_UART_BT_H
 #define __HS_UART_BT_H
 
-int __init hs_uart_decode_rx_init(void);
-int __exit hs_uart_decode_rx_exit(void);
+int __init hs_uart_decode_rx_init(struct uart_port *port);
+int __exit hs_uart_decode_rx_exit(struct uart_port *port);
 int hs_uart_decode_rx_startup(struct uart_port *port);
 int hs_uart_decode_rx_shutdown(struct uart_port *port);
 int hs_uart_decode_rx_error(struct uart_port *port);

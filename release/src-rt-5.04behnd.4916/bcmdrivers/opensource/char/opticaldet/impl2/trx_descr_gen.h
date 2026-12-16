@@ -31,7 +31,7 @@ written consent.
 #ifndef TRX_DESCR_GEN_H_INCLUDED
 #define TRX_DESCR_GEN_H_INCLUDED
 
-void ltw2601_activation(struct device *dev);
+void ltw2601_activation(int bus);
 
 /*
  * List of xPON and AE transcievers used by BRCM.
@@ -150,6 +150,21 @@ static TRX_DESCRIPTOR trx_lst[] = {
     .type                  = TRX_TYPE_XPON,
     .vendor_name           = "Hisense",
     .vendor_pn             = "LTF7219-BH+",
+    .lbe_polarity          = TRX_ACTIVE_LOW,
+    .tx_sd_polarity        = TRX_ACTIVE_HIGH,
+    .tx_pwr_down_polarity  = TRX_ACTIVE_LOW,
+    .tx_pwr_down_cfg_req   = false,
+    .tx_sd_supported       = TRX_SIGNAL_SUPPORTED,
+    .activation_func       = (f_activation) NULL,
+    .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_EPON_10_10 | SUPPORTED_WAN_TYPES_BIT_XGSPON,
+    .rx_wavlen             = 1577,
+    .power_budget          = TRX_PB_PR30
+  },
+  {
+    .form_factor           = TRX_SFP,
+    .type                  = TRX_TYPE_XPON,
+    .vendor_name           = "Hisense",
+    .vendor_pn             = "LTF7219-BHA+",
     .lbe_polarity          = TRX_ACTIVE_LOW,
     .tx_sd_polarity        = TRX_ACTIVE_HIGH,
     .tx_pwr_down_polarity  = TRX_ACTIVE_LOW,
@@ -498,10 +513,34 @@ static TRX_DESCRIPTOR trx_lst[] = {
     .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_AE_10_10,
   },
   {
+    .form_factor           = TRX_SFP,
+    .type                  = TRX_TYPE_ETHERNET,
+    .vendor_name           = "ModuleTek",
+    .vendor_pn             = "SFP10-T-D10",
+    .tx_pwr_down_cfg_req   = false, /* Receiver ground (common with transmitter ground) */
+    .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_AE_10_10,
+  },
+  {
+    .form_factor           = TRX_SFP,
+    .type                  = TRX_TYPE_UNKNOWN,
+    .vendor_name           = "OEM",
+    .vendor_pn             = "SFP-10G-SR",
+    .tx_pwr_down_cfg_req   = false, /* Receiver ground (common with transmitter ground) */
+    .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_AE_10_10,
+  },
+  {
     .form_factor           = TRX_SFP,      
     .type                  = TRX_TYPE_ETHERNET, 
     .vendor_name           = "SOURCEPHOTONICS",
     .vendor_pn             = "SPP10ESRCDFF",
+    .tx_pwr_down_cfg_req   = false, /* Rate Select 1, NOT implement | The pins are pulled low to VCCT with a >30k?? resistor in the module. */
+    .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_AE_10_10
+  },
+  {
+    .form_factor           = TRX_SFP,      
+    .type                  = TRX_TYPE_ETHERNET, 
+    .vendor_name           = "SOURCEPHOTONICS",
+    .vendor_pn             = "SPP10ELRCDFF",
     .tx_pwr_down_cfg_req   = false, /* Rate Select 1, NOT implement | The pins are pulled low to VCCT with a >30k?? resistor in the module. */
     .wan_types_bitmap      = SUPPORTED_WAN_TYPES_BIT_AE_10_10
   },

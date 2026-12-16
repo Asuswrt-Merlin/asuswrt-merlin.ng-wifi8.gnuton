@@ -91,7 +91,7 @@ static struct proc_dir_entry *proc_decode_cfg, *proc_tokens;
  * since CCI-400 won't sustain 10G traffic load. In that case we remap FPM pool area to be non-coherent
  */
 #if defined(CONFIG_BCM_FPM_COHERENCY_EXCLUDE)
-static uint32_t fpm_pool_addr = 0;
+static phys_addr_t fpm_pool_addr = 0;
 static uint32_t fpm_pool_size = 0;
 #endif /* CONFIG_BCM_FPM_COHERENCY_EXCLUDE */
 
@@ -99,6 +99,7 @@ unsigned int g_board_size_power_of_2;
 EXPORT_SYMBOL(g_board_size_power_of_2);
 #endif /* CONFIG_BCM_UBUS_DECODE_REMAP */
 
+MstPortNode* bcm_get_ubus_mst_addr(int master_port_id);
 MstPortNode* bcm_get_ubus_mst_addr(int master_port_id)
 {
     MstPortNode *master_addr = NULL;
@@ -146,6 +147,7 @@ int log2_32 (unsigned long long value)
 }
 EXPORT_SYMBOL(log2_32);
 
+int ubus_decode_pcie_wnd_cfg(unsigned int base, unsigned int size, unsigned int core);
 int ubus_decode_pcie_wnd_cfg(unsigned int base, unsigned int size, unsigned int core)
 {
     /* Not implemented */
@@ -153,18 +155,19 @@ int ubus_decode_pcie_wnd_cfg(unsigned int base, unsigned int size, unsigned int 
 }
 EXPORT_SYMBOL(ubus_decode_pcie_wnd_cfg);
 
-int ubus_master_decode_cfg_set_ctrl(int master_port_id, unsigned int val)
+int ubus_master_decode_cfg_set_ctrl_cd(int master_port_id, unsigned int val)
    
 {
     volatile MstPortNode *master_addr = NULL; 
     master_addr = bcm_get_ubus_mst_addr(master_port_id);
     if(master_addr)
-       master_addr->decode_cfg.ctrl = val;
-    else
-       UBUS_REMAP_DEBUG_LOG("No node is found for port_id=%d \n", master_port_id);
+       master_addr->decode_cfg.ctrl = (master_addr->decode_cfg.ctrl & ~DECODE_CFG_CTRL_CD_MASK) | (val & DECODE_CFG_CTRL_CD_MASK);
+    else {
+       UBUS_REMAP_DEBUG_LOG("No node is found for port_id=%d \n", master_port_id);\
+    }
     return 0;
 }
-EXPORT_SYMBOL(ubus_master_decode_cfg_set_ctrl);
+EXPORT_SYMBOL(ubus_master_decode_cfg_set_ctrl_cd);
 
 #if defined(CONFIG_BCM_UBUS_DECODE_REMAP)
 #define MAX_PCIE_CORES  4
@@ -179,7 +182,7 @@ unsigned int ubus_pcie_core_vs_portid[MAX_PCIE_CORES] = {
 #endif
 #if defined(UBUS_PORT_ID_PCIE1)
     UBUS_PORT_ID_PCIE1,
-#elif IS_BCMCHIP(63158) || IS_BCMCHIP(6856) || IS_BCMCHIP(6858)
+#elif defined(CONFIG_BCM963158) || defined(CONFIG_BCM96856) || defined(CONFIG_BCM96858)
     UBUS_PORT_ID_PCIE0,
 #else
     0,
@@ -196,6 +199,7 @@ unsigned int ubus_pcie_core_vs_portid[MAX_PCIE_CORES] = {
 #endif
 };
 
+int ubus_master_decode_pcie_wnd_cfg(int core, int win, phys_addr_t base_addr, phys_addr_t remap_addr, unsigned int size);
 int ubus_master_decode_pcie_wnd_cfg(int core, int win, phys_addr_t base_addr, phys_addr_t remap_addr, unsigned int size)
 {
 #if defined(CONFIG_BCM_PCIE_SWAM)
@@ -231,7 +235,7 @@ int ubus_master_decode_pcie_wnd_cfg(int core, int win, phys_addr_t base_addr, ph
         return -1;
     }
 
-#if IS_BCMCHIP(6856)
+#if defined(CONFIG_BCM96856)
     /*
      * For 6856 WIN0 is already in use for DDR. shift 0,1,2 => 1,2,3 as
      * 6856 has only 3 PCIe cores and caller never uses DECODE_WIN3
@@ -242,7 +246,7 @@ int ubus_master_decode_pcie_wnd_cfg(int core, int win, phys_addr_t base_addr, ph
     ubus_master_set_token_credits(master_port_id, port_id, 1);
 #endif
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
     /*
      * For 6858 WIN0/1 is already in use for DDR. map 0,2 => 3,2 as
      * 6858 has only 2 PCIe cores and caller never uses DECODE_WIN3/DECODE_WIN1
@@ -306,7 +310,7 @@ static int ubus_master_decode_wnd_cfg(int master_port_id, int win, phys_addr_t p
     volatile MstPortNode *master_addr = NULL; 
     int ret = 0;
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
     if ((master_port_id==UBUS_PORT_ID_TOP_BUFF) || (master_port_id==UBUS_PORT_ID_XRDP_BUFF))
         return 0;
 #endif
@@ -314,7 +318,7 @@ static int ubus_master_decode_wnd_cfg(int master_port_id, int win, phys_addr_t p
     UBUS_REMAP_DEBUG_LOG("\x1b[35m port[%d] win[%d] phys_addr[0x%x] power_of_2[%d] port_id[%d] cache_bit[%d]\x1b[0m\n", 
         master_port_id, win, (u32)phys_addr, size_power_of_2, port_id,cache_bit_en);
 
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6856) || IS_BCMCHIP(6846) || IS_BCMCHIP(6878)
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96856)
     if((win > 3) || (size_power_of_2 > 31))
     {
         printk("\x1b[35m Paramets Error:  win[%d] phys_addr[%pap] power_of_2[%d] port_id[%d] cache_bit[%d]\x1b[0m\n", 
@@ -326,9 +330,9 @@ static int ubus_master_decode_wnd_cfg(int master_port_id, int win, phys_addr_t p
     master_addr = bcm_get_ubus_mst_addr(master_port_id);
     if(master_addr)
     {
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63178) || IS_BCMCHIP(47622) || IS_BCMCHIP(63146) || \
-    IS_BCMCHIP(6756) || IS_BCMCHIP(6765) || IS_BCMCHIP(6766) || IS_BCMCHIP(6764) || IS_BCMCHIP(6855) || IS_BCMCHIP(6888) || \
-    IS_BCMCHIP(6813) || IS_BCMCHIP(68880) || IS_BCMCHIP(6837)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || defined(CONFIG_BCM963146) || \
+    defined(CONFIG_BCM96756) || defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766) || defined(CONFIG_BCM96764) || defined(CONFIG_BCM96855) || defined(CONFIG_BCM96888) || defined(CONFIG_BCM96776) || \
+    defined(CONFIG_BCM96813) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) || defined(CONFIG_BCM94918)
         /* 63158 has the all the master connected to the CCI as default so no need to
            configure the map. Just turn on the cache configuration */
         if( cache_bit_en )
@@ -343,7 +347,7 @@ static int ubus_master_decode_wnd_cfg(int master_port_id, int win, phys_addr_t p
             master_addr->decode_cfg.ctrl &= ~DECODE_CFG_CTRL_CACHE_SEL_MASK;
             master_addr->decode_cfg.ctrl |= DECODE_CFG_CTRL_CACHE_SEL_DEF;  
         }
-#elif IS_BCMCHIP(4912)
+#elif defined(CONFIG_BCM94912)
         if( cache_bit_en )
         {
             master_addr->decode_cfg.cache_cfg = 0x1;
@@ -431,7 +435,8 @@ static int ubus_master_decode_wnd_cfg(int master_port_id, int win, phys_addr_t p
 
 #define SIZE_OF_REG_BYTES     (4)
 
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63178) || IS_BCMCHIP(47622) || IS_BCMCHIP(63146) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813) || IS_BCMCHIP(6756) || IS_BCMCHIP(6855)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM96756) || defined(CONFIG_BCM96855)
+int ubus_remap_to_biu_cfg_wlu_srcpid(int srcpid, int enable);
 int ubus_remap_to_biu_cfg_wlu_srcpid(int srcpid, int enable)
 {
     volatile CoherencyPortCfgReg_t* cpcfg_reg = (volatile CoherencyPortCfgReg_t * const)ubus_sys->cohport;
@@ -456,8 +461,8 @@ int ubus_remap_to_biu_cfg_wlu_srcpid(int srcpid, int enable)
 }
 #endif
 
-#if !IS_BCMCHIP(63158) && !IS_BCMCHIP(63178) && !IS_BCMCHIP(47622) && !IS_BCMCHIP(63146) && !IS_BCMCHIP(6756) && !IS_BCMCHIP(6765) && !IS_BCMCHIP(6766) && !IS_BCMCHIP(6764)
-#if !IS_BCMCHIP(4912) && !IS_BCMCHIP(6813) && !IS_BCMCHIP(68880) && !IS_BCMCHIP(6837)
+#if !defined(CONFIG_BCM963158) && !defined(CONFIG_BCM963178) && !defined(CONFIG_BCM947622) && !defined(CONFIG_BCM963146) && !defined(CONFIG_BCM96756) && !defined(CONFIG_BCM96765) && !defined(CONFIG_BCM96766) && !defined(CONFIG_BCM96764) && !defined(CONFIG_BCM94918) && !defined(CONFIG_BCM96776)
+#if !defined(CONFIG_BCM94912) && !defined(CONFIG_BCM96813) && !defined(CONFIG_BCM968880) && !defined(CONFIG_BCM96837)
 static int ubus_remap_to_biu_cfg_queue_srcpid(unsigned long lut_idx, unsigned int *p_srcpid_queus_value)
 {
     volatile CoherencyPortCfgReg_t* cpcfg_reg = (volatile CoherencyPortCfgReg_t * const)ubus_sys->cohport;
@@ -480,7 +485,7 @@ static int ubus_remap_to_biu_cfg_queue_srcpid(unsigned long lut_idx, unsigned in
     return 0;
 }
 #endif
-#if !IS_BCMCHIP(68880) && !IS_BCMCHIP(6837)
+#if !defined(CONFIG_BCM968880) && !defined(CONFIG_BCM96837)
 static int ubus_remap_to_biu_cfg_queue_depth(unsigned long q_depth_idx, unsigned int *p_depth_queus_value)
 {
     volatile CoherencyPortCfgReg_t* cpcfg_reg = (volatile CoherencyPortCfgReg_t * const)ubus_sys->cohport;
@@ -499,7 +504,7 @@ static int ubus_remap_to_biu_cfg_queue_depth(unsigned long q_depth_idx, unsigned
     return 0;
 }
 #endif
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 static int ubus_remap_to_biu_cfg_queue_thresh(unsigned long q_thresh_idx, unsigned int *p_thresh_queus_value)
 {
     volatile CoherencyPortCfgReg_t* cpcfg_reg = (volatile CoherencyPortCfgReg_t * const)ubus_sys->cohport;
@@ -565,16 +570,16 @@ static int ubus_remap_to_biu_cfg_ref_cnt(unsigned long q_ref_cnt_idx, unsigned i
 static int configure_biu_pid_to_queue(void)
 {
     int rc = 0;
-#if !IS_BCMCHIP(68880) && !IS_BCMCHIP(6837)   
+#if !defined(CONFIG_BCM968880) && !defined(CONFIG_BCM96837)   
     unsigned long depth_idx;	
     unsigned int depth_queus_value[DEPTH_Q_NUM] = {0};
-#if !IS_BCMCHIP(4912) && !IS_BCMCHIP(6813) 
+#if !defined(CONFIG_BCM94912) && !defined(CONFIG_BCM96813) 
     unsigned int srcpid_queus_value[SRC_PID_Q_NUM] = {0};
     unsigned long lut_idx;
 #endif
 #endif    
 
-#if IS_BCMCHIP(4912) || IS_BCMCHIP(6813)
+#if defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813)
     depth_idx = 0;
     depth_queus_value[0] = 0x7f;
     depth_queus_value[1] = 0x0;
@@ -586,7 +591,7 @@ static int configure_biu_pid_to_queue(void)
         printk("Error %s line[%d]\n",__FILE__, __LINE__);
         goto exit_;
     }
-#elif IS_BCMCHIP(6855)
+#elif defined(CONFIG_BCM96855)
     lut_idx = 0;
     srcpid_queus_value[0] = 0;
     srcpid_queus_value[1] = 0;
@@ -646,7 +651,7 @@ static int configure_biu_pid_to_queue(void)
         printk("Error %s line[%d]\n",__FILE__, __LINE__);
         goto exit_;
     }
-#elif IS_BCMCHIP(6888)
+#elif defined(CONFIG_BCM96888)
     lut_idx = 1;
     srcpid_queus_value[0] = 2;
     srcpid_queus_value[1] = 2;
@@ -706,7 +711,7 @@ static int configure_biu_pid_to_queue(void)
         printk("Error %s line[%d]\n",__FILE__, __LINE__);
         goto exit_;
     }
-#elif IS_BCMCHIP(6856)
+#elif defined(CONFIG_BCM96856)
     lut_idx = 0;
     srcpid_queus_value[0] = 0;
     srcpid_queus_value[1] = 0;
@@ -750,51 +755,7 @@ static int configure_biu_pid_to_queue(void)
         printk("Error %s line[%d]\n",__FILE__, __LINE__);
         goto exit_;
     }
-#elif IS_BCMCHIP(6846)
-    lut_idx = 0;
-    srcpid_queus_value[0] = 0;
-    srcpid_queus_value[1] = 0;
-    srcpid_queus_value[2] = 0;
-    srcpid_queus_value[3] = 0;
-    srcpid_queus_value[4] = 0;
-    srcpid_queus_value[5] = 0;
-    srcpid_queus_value[6] = 0;
-    srcpid_queus_value[7] = 2;
-    rc = ubus_remap_to_biu_cfg_queue_srcpid(lut_idx, srcpid_queus_value);
-    if (rc < 0)
-    {
-        printk("Error %s line[%d]\n",__FILE__, __LINE__);
-        goto exit_;
-    }
-
-    lut_idx = 1;
-    srcpid_queus_value[0] = 0;
-    srcpid_queus_value[1] = 0;
-    srcpid_queus_value[2] = 0;
-    srcpid_queus_value[3] = 0;
-    srcpid_queus_value[4] = 0;
-    srcpid_queus_value[5] = 1;
-    srcpid_queus_value[6] = 0;
-    srcpid_queus_value[7] = 3;
-    rc = ubus_remap_to_biu_cfg_queue_srcpid(lut_idx, srcpid_queus_value);
-    if (rc < 0)
-    {
-        printk("Error %s line[%d]\n",__FILE__, __LINE__);
-        goto exit_;
-    }
-
-    depth_idx = 0;
-    depth_queus_value[0] = 0x2d;
-    depth_queus_value[1] = 0x7;
-    depth_queus_value[2] = 0x6;
-    depth_queus_value[3] = 0x6;
-    rc = ubus_remap_to_biu_cfg_queue_depth(depth_idx, depth_queus_value);
-    if (rc < 0)
-    {
-        printk("Error %s line[%d]\n",__FILE__, __LINE__);
-        goto exit_;
-    }
-#elif IS_BCMCHIP(6858)
+#elif defined(CONFIG_BCM96858)
     unsigned long ref_cnt_idx, inc_idx, thresh_idx;
     unsigned int thresh_queus_value[THRESH_Q_NUM];
     unsigned int cir_inc_value[CIR_INCR_Q_NUM];
@@ -929,7 +890,7 @@ static int configure_biu_pid_to_queue(void)
         printk("Error %s line[%d]\n",__FILE__, __LINE__);
         goto exit_;
     }
-#elif IS_BCMCHIP(68880) || IS_BCMCHIP(6837)
+#elif defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
     printk("68880 or 6837 Uses default values\n");
     goto exit_;   
 #endif
@@ -940,7 +901,7 @@ exit_:
 
     return rc;                       
 }
-#elif IS_BCMCHIP(63158)
+#elif defined(CONFIG_BCM963158)
 
 /* Helper MACROS */
 #define SIZE_OF_REG_BITS (SIZE_OF_REG_BYTES*8)
@@ -1002,6 +963,7 @@ static biu_cfg_t biu_cfg_port_array[BIU_CFG_MAX_SRC_PID] = {
     [UBUS_PORT_ID_RQ0]      = { .blk_name = "RNR",    .src_pid = 32, .que_id = 0,  .cir = 14, .cbs = 256, .bonus = 4, .ref_cnt = {12, 18, 22, 40 }, .mstr_node = UBUS_PORT_ID_RQ0},
 };
 /* Function to dump configuration per source port */
+void dump_biu_cfg_array(biu_cfg_t *p);
 void dump_biu_cfg_array(biu_cfg_t *p)
 {
     uint32_t idx;
@@ -1083,6 +1045,7 @@ static uint32_t biu_read_queue_max_bonus(uint32_t queue_id)
     return extract_field_value(reg_addr->max_bonus[idx], queue_id, MAX_BONUS_NUM_BITS);
 }
 /* Helper functions to read & dump configuration for all source ports of interest */
+void dump_biu_cfg(void);
 void dump_biu_cfg(void)
 {
     biu_cfg_t cfg_array[BIU_CFG_MAX_SRC_PID] = {}; 
@@ -1135,6 +1098,7 @@ static void reset_biu_cfg(void)
 }
 
 /* Functions to set coherency port configuration for a given source port */
+void ubus_remap_to_biu_cfg(const biu_cfg_t *biu_cfg_p);
 void ubus_remap_to_biu_cfg(const biu_cfg_t *biu_cfg_p)
 {
     volatile CoherencyPortCfgReg_t* reg_addr = (volatile CoherencyPortCfgReg_t * const)ubus_sys->cohport;
@@ -1202,7 +1166,9 @@ static int get_ddr_rate_width_idx(void)
     const __be32 *val;
     struct device_node *np;
 
-    np = of_find_node_opts_by_path("/memory_controller", NULL);
+    np = of_find_compatible_node(NULL, NULL, "brcm,bcm-memc");
+    if (!np)
+        np = of_find_node_opts_by_path("/memory_controller", NULL);
     // avoid using gpl only sympol of_property_read_u32
     // if (np && !of_property_read_u32(np, "memcfg", &memcfg))
     if (np && (val = of_get_property(np, "memcfg", NULL))) {
@@ -1292,7 +1258,7 @@ static void configure_biu_pid_to_queue(void)
 #endif
 #endif
 
-#if IS_BCMCHIP(63178)
+#if defined(CONFIG_BCM963178)
 #define SAR_PHYS_BASE     0x80800000
 void configure_ubus_sar_reg_decode(void)
 {
@@ -1349,6 +1315,9 @@ static int ubus_tokens_show(struct seq_file *m, void *v)
         volatile MstPortNode *master_reg = bcm_get_ubus_mst_addr(ub_mst_addr_map_tbl[i].port_id);
         int j = 0;
 
+        if (!master_reg)
+            continue;
+ 
         seq_printf(m, "\n%9s", ubus_port_id_to_name(ub_mst_addr_map_tbl[i].port_id));
         while (ub_mst_addr_map_tbl[j].port_id != -1)
         {
@@ -1401,7 +1370,7 @@ static int ubus_decode_show(struct seq_file *m, void *v)
 
             strncpy(dest_port, 
                 ubus_port_id_to_name(GET_FIELD(*attr, DECODE_CFG_PORT_ID))
-                ? : "-", sizeof(dest_port));
+                ? : "-", sizeof(dest_port)-1);
 
             seq_printf(m, "%-9s (%08x) | %4d | %08x | %08x | %5s |  %3s   | %x:%x:%x:%x\n",
                 ubus_port_id_to_name(ub_mst_addr_map_tbl[i].port_id),
@@ -1508,6 +1477,7 @@ int ubus_master_remap_port(int master_port_id)
 }
 EXPORT_SYMBOL(ubus_master_remap_port);
 
+int remap_ubus_masters_biu(void);
 int remap_ubus_masters_biu(void)
 {
     int rc = 0;
@@ -1549,7 +1519,7 @@ exit_:
 }
 #endif /* CONFIG_BCM_UBUS_DECODE_REMAP */
 
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM96858)
 void apply_ubus_credit_each_master(int master)
 {
     int i, master_idx;
@@ -1591,7 +1561,7 @@ static void apply_ubus_credit(void)
 }
 #endif
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 void ubus_master_rte_cfg(void)
 {
     ubus_master_set_rte_addr(UBUS_PORT_ID_RQ0, UBUS_PORT_ID_RQ0, 0x9);
@@ -1629,7 +1599,7 @@ void ubus_master_rte_cfg(void)
 }
 #endif
 
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6846) || IS_BCMCHIP(6856)
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96856)
 // ucb commands
 
 static void write_reg_thr_sm(uint32_t ucbid, uint32_t addr, uint32_t data)
@@ -1701,8 +1671,8 @@ void ubus_register_port(int ucbid)
     // Never play with invalid ubus id
     if (ucbid < 0) return;
 
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6846) || IS_BCMCHIP(6856)
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96856)
+#if defined(CONFIG_BCM96858)
     if ((ucbid==UCB_NODE_ID_MST_USB) || (ucbid==UCB_NODE_ID_SLV_USB) || (ucbid==UCB_NODE_ID_MST_SATA) || (ucbid==UCB_NODE_ID_SLV_SATA))
 #endif
     {
@@ -1718,7 +1688,7 @@ void ubus_register_port(int ucbid)
 }
 #endif
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 int ubus_master_set_rte_addr(int master_port_id, int port, int val)
 {
     volatile MstPortNode *master_addr = NULL;
@@ -1735,7 +1705,7 @@ int ubus_master_set_rte_addr(int master_port_id, int port, int val)
 }
 #endif
 
-#if !IS_BCMCHIP(6855)
+#if !defined(CONFIG_BCM96855)
 void ubus_master_cpu_enable_axi_write_cache(int enable)
 {
     volatile MstPortNode *master_addr = NULL;
@@ -1751,28 +1721,6 @@ void ubus_master_cpu_enable_axi_write_cache(int enable)
 
     return;
 }
-#endif
-
-#if IS_BCMCHIP(6878)
-/* HW workaround to set FPM\QM endianity and DQM window size*/
-void configure_ubus_biu_fpm_decode(void)
-{
-    volatile MstPortNode *master_addr = NULL;
-
-    master_addr = bcm_get_ubus_mst_addr(UBUS_PORT_ID_BIU);
-    if (!master_addr)
-        return;
-
-    /* HW workaround to set FPM\QM endianity and DQM window size*/
-    master_addr->decode_cfg.window[0].base_addr = 0x0082A000;
-    master_addr->decode_cfg.window[0].remap_addr = 0x0082A000;
-    master_addr->decode_cfg.window[0].attributes = 0x00031509;
-
-    master_addr->decode_cfg.window[1].base_addr = 0x00821000;
-    master_addr->decode_cfg.window[1].remap_addr = 0x00821000;
-    master_addr->decode_cfg.window[1].attributes = 0x00031409;  // 1M instead of 246K
-}
-EXPORT_SYMBOL(configure_ubus_biu_fpm_decode);
 #endif
 
 /*this function is used to set UBUS route credits per ubus master, should be equivalent configuration at masters*/
@@ -1801,27 +1749,27 @@ void bcm_ubus_config(void)
     }
 
     create_ubus_proc();
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM96858)
     apply_ubus_credit();
 #endif
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
     ubus_master_rte_cfg();
 #endif
 
 #ifdef CONFIG_BCM_UBUS_DECODE_REMAP
 
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63178) || IS_BCMCHIP(47622) || IS_BCMCHIP(63146) || \
-    IS_BCMCHIP(4912) || IS_BCMCHIP(6813) || IS_BCMCHIP(6756) || IS_BCMCHIP(6855)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || defined(CONFIG_BCM963146) || \
+    defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM96756) || defined(CONFIG_BCM96855)
     ubus_remap_to_biu_cfg_wlu_srcpid(MAX_WLU_SRCPID_NUM, 1);
 #endif
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6856) || IS_BCMCHIP(6846) || IS_BCMCHIP(6855) || \
-  IS_BCMCHIP(63158) || IS_BCMCHIP(6888) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813) || IS_BCMCHIP(68880) || IS_BCMCHIP(6837)
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96856) || defined(CONFIG_BCM96855) || \
+  defined(CONFIG_BCM963158) || defined(CONFIG_BCM96888) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
     configure_biu_pid_to_queue();
 #endif
 #endif /* CONFIG_BCM_UBUS_DECODE_REMAP */
 
-#if IS_BCMCHIP(63178)
+#if defined(CONFIG_BCM963178)
     configure_ubus_sar_reg_decode();
 #endif
 }

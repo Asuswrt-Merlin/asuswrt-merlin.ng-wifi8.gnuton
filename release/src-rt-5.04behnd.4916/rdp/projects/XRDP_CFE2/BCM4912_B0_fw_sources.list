@@ -13,7 +13,7 @@ projects/XRDP_CFE2/firmware/src/init_task_0.uc
 projects/XRDP_CFE2/firmware/src/cpu_rx.uc
 
 firmware/common/fw/xrdp/asm/mem_lib.uc
-firmware/action/fw/xrdp/vlan_hash_table_helper.h
+firmware/action/fw/xrdp/asm/vlan_hash_table_helper.h
 
 projects/XRDP_CFE2/firmware/src/cpu_tx.uc
 

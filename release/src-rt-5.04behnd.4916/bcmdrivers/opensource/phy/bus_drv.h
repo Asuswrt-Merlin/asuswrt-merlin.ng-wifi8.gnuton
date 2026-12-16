@@ -59,8 +59,6 @@ typedef struct bus_drv_t
     int (*c22_write)(uint32_t addr, uint16_t reg, uint16_t val);
     int (*c45_read)(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t *val);
     int (*c45_write)(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t val);
-    int (*c45_comp_read)(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t *val, int regIn[], int regOut[]);
-    int (*c45_comp_write)(uint32_t addr, uint16_t dev, uint16_t reg, uint16_t val, int regIn[], int regOut[]);
     bus_type_t bus_type;
 } bus_drv_t;
 

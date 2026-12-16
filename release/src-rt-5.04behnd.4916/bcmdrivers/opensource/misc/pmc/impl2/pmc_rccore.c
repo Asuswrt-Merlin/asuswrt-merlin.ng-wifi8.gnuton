@@ -44,7 +44,7 @@ char rccore_domain_name[PMC_RCCORE_MAX][PWR_DOMAIN_NAME_MAX_LEN+1] =
 						"rccore1", 
 						"rccore2", 
 						"rccore3",
-#if defined(CONFIG_BCM968880)
+#if defined(CONFIG_BCM968880) || defined(CONFIG_BCM968375)
 						"rccore4", 
 						"rccore5", 
 						"rccore6"

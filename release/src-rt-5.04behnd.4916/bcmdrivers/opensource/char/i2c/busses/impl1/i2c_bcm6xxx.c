@@ -31,6 +31,7 @@ written consent.
 
 /* Referenced and Reused the code form i2c-algo-bcm.c file */
 
+#include <linux/version.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/delay.h>
@@ -731,7 +732,11 @@ static int bcm63000_i2c_probe(struct platform_device *pdev)
     i2c_set_adapdata(adap, i2c_dev);
     adap->owner = THIS_MODULE;
     adap->class = I2C_CLASS_HWMON;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)
+    strscpy(adap->name, "bcm6xxxx I2C adapter", sizeof(adap->name));
+#else
     strlcpy(adap->name, "bcm6xxxx I2C adapter", sizeof(adap->name));
+#endif
     adap->algo = &bcm63000_algo;
     adap->dev.parent = &pdev->dev;
     adap->dev.of_node = pdev->dev.of_node;
@@ -744,13 +749,21 @@ static int bcm63000_i2c_probe(struct platform_device *pdev)
     return i2c_add_adapter(adap);
 }
 
-static int bcm63000_i2c_remove(struct platform_device *pdev)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
+static int  bcm63000_i2c_remove(struct platform_device *pdev)
+#else
+static void bcm63000_i2c_remove(struct platform_device *pdev)
+#endif
 {
     struct bcm63000_i2c_dev *i2c_dev = platform_get_drvdata(pdev);
 
     i2c_del_adapter(&i2c_dev->adapter);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
     return 0;
+#else
+    return;
+#endif
 }
 
 static const struct of_device_id bcm63000_i2c_of_match[] = {

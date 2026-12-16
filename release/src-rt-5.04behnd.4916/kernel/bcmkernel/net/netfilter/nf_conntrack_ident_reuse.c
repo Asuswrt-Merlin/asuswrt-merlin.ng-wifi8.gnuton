@@ -21,11 +21,12 @@ Boston, MA 02111-1307, USA.
 :> 
 */
 
-#if IS_ENABLED(CONFIG_NF_DEFRAG_IPV6)
+#if IS_ENABLED(CONFIG_BCM_MAP)
 
 #include <net/ipv6_frag.h>
 #include <net/ip6_route.h>
 #include <linux/version.h>
+#include <linux/netfilter/bcm_nf_defrag_ipv6.h>
 
 void nf_ct_frag6_ident_reuse(struct frag_queue *fq, struct sk_buff *skb,
 			     struct net_device *dev)
@@ -60,4 +61,4 @@ void nf_ct_frag6_ident_reuse(struct frag_queue *fq, struct sk_buff *skb,
 }
 EXPORT_SYMBOL_GPL(nf_ct_frag6_ident_reuse);
 
-#endif /* IS_ENABLED(CONFIG_NF_DEFRAG_IPV6) */
+#endif /* IS_ENABLED(CONFIG_BCM_MAP) */

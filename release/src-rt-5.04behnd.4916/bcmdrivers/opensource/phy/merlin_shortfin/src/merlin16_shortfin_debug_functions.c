@@ -408,7 +408,7 @@ err_code_t merlin16_shortfin_read_event_log(srds_access_t *sa__) {
         state.index = 0;
         state.line_start_index = 0;
         EFUN(merlin16_shortfin_INTERNAL_read_event_log_with_callback(sa__, micro_num, 0, &state, merlin16_shortfin_INTERNAL_event_log_dump_callback));
-        EFUN(merlin16_shortfin_INTERNAL_event_log_dump_callback(&state, 0, 0));
+        EFUN(merlin16_shortfin_INTERNAL_event_log_dump_callback(sa__, &state, 0, 0));
     }
     return(ERR_CODE_NONE);
 }

@@ -133,7 +133,7 @@ static struct cpufreq_frequency_table* bcmsmc_build_freq_table(struct bcmsmc_cpu
 static int bcm_avs_target_index(struct cpufreq_policy *policy, unsigned int index)
 {
     struct bcmsmc_cpufreq_t *ctx = policy->driver_data;
-    int ret = bcm68xx_set_pstate(policy->freq_table[index].driver_data, NULL);
+    int ret = bcm68xx_set_pstate(policy->freq_table[index].driver_data, 0, NULL);
     if (!ret)
         ctx->cur_pstate = policy->freq_table[index].driver_data;
     return ret;
@@ -142,10 +142,17 @@ static int bcm_avs_target_index(struct cpufreq_policy *policy, unsigned int inde
 static unsigned int bcm_avs_cpufreq_get(unsigned int cpu)
 {
     struct cpufreq_policy *policy = cpufreq_cpu_get(cpu);
-    struct bcmsmc_cpufreq_t *ctx = policy->driver_data;
+    struct bcmsmc_cpufreq_t *ctx;
     int ret;
     uint32_t freq = 0;
 
+    if (policy == NULL)
+    {
+        printk("%s:%d: failed to get cpu frequency \n", __func__, __LINE__);
+        return 0;
+    }
+
+    ctx = policy->driver_data;
     ret = bcm68xx_get_cpu_freq(ctx->cur_pstate, &freq, NULL);
     if (ret) 
         return ret;
@@ -203,7 +210,7 @@ static ssize_t show_bcm_avs_pstate(struct cpufreq_policy *policy, char *buf)
 {
     uint32_t pstate;
 
-    if (bcm68xx_get_pstate(&pstate, NULL, NULL))
+    if (bcm68xx_get_pstate(0, &pstate, NULL, NULL))
         return sprintf(buf, "<unknown>\n");
 
     return sprintf(buf, "%u\n", pstate);
@@ -236,7 +243,9 @@ cpufreq_freq_attr_ro(bcm_avs_mode);
 cpufreq_freq_attr_ro(bcm_avs_frequency);
 
 static struct freq_attr *bcm_avs_cpufreq_attr[] = {
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
     &cpufreq_freq_attr_scaling_available_freqs,
+#endif
     &bcm_avs_pstate,
     &bcm_avs_mode,
     &bcm_avs_frequency,

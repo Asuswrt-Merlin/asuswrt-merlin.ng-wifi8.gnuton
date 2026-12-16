@@ -44,7 +44,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_TYPE_FIELD =
     "MAC type\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_TYPE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_TYPE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_TYPE_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_REG =
     "MAC_TYPE Register",
     "The BBH supports working with different MAC types. Each MAC requires different interface and features. This register defines the type of MAC the BBH works with.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_MACTYPE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     99,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_DMASRC_FIELD =
     "source id. This id is used to determine the route to the module.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_DMASRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_DMASRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_DMASRC_FIELD_SHIFT },
     0,
@@ -116,7 +115,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SDMASRC_FIELD =
     "source id. This id is used to determine the route to the module.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SDMASRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SDMASRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SDMASRC_FIELD_SHIFT },
     0,
@@ -136,7 +134,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SBPMSRC_FIELD =
     "source id. This id is used to determine the route to the module.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SBPMSRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SBPMSRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_SBPMSRC_FIELD_SHIFT },
     0,
@@ -156,7 +153,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_FPMSRC_FIELD =
     "source id. This id is used to determine the route to the module.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_FPMSRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_FPMSRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_FPMSRC_FIELD_SHIFT },
     0,
@@ -184,9 +180,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_REG =
     "BB_CFG_1 Register",
     "Each BBH unit has its own position on the BB tree. This position defines the Route address when approaching the Runner, S/DMA or S/BPM. The route is determined by a dedicated generic logic which uses the source id of the destination.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_1_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     100,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -211,7 +208,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR0SRC_FIELD =
     "source id. This id is used to determine the route to the 1st (out of possible 2 runners) which are responsible for sending PDs.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR0SRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR0SRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR0SRC_FIELD_SHIFT },
     0,
@@ -231,7 +227,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR1SRC_FIELD =
     "source id. This id is used to determine the route to the 2nd (out of possible 2 runners) which are responsible for sending PDs.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR1SRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR1SRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR1SRC_FIELD_SHIFT },
     0,
@@ -251,7 +246,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR2SRC_FIELD =
     "source id. This id is used to determine the route to the 3rd (out of possible 4 runners) which are responsible for sending PDs.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR2SRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR2SRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR2SRC_FIELD_SHIFT },
     0,
@@ -271,7 +265,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR3SRC_FIELD =
     "source id. This id is used to determine the route to the 4th (out of possible 4 runners) which are responsible for sending PDs.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR3SRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR3SRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_PDRNR3SRC_FIELD_SHIFT },
     0,
@@ -299,9 +292,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_REG =
     "BB_CFG_2 Register",
     "Each BBH unit has its own position on the BB tree. This position defines the Route address when approaching the Runner, S/DMA or S/BPM. The route is determined by a dedicated generic logic which uses the source id of the destination.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_2_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     101,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -326,7 +320,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_MSGRNRSRC_FIELD =
     "source id. This id is used to determine the route to the Runner which is responsible for sending DBR/Ghost messages (WAN only).\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_MSGRNRSRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_MSGRNRSRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_MSGRNRSRC_FIELD_SHIFT },
     0,
@@ -346,7 +339,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_STSRNRSRC_FIELD =
     "source id. This id is used to determine the route to the Runner that is responsible for sending status messages (WAN only).\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_STSRNRSRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_STSRNRSRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_STSRNRSRC_FIELD_SHIFT },
     0,
@@ -372,9 +364,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_REG =
     "BB_CFG_3 Register",
     "Each BBH unit has its own position on the BB tree. This position defines the Route address when approaching the Runner, S/DMA or S/BPM. The route is determined by a dedicated generic logic which uses the source id of the destination.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_BBCFG_3_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     102,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -399,7 +392,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCBASE_FIELD =
     "Defines the base address of the read request FIFO within the DMA address space.\nThe value should be identical to the relevant configuration in the DMA.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCBASE_FIELD_SHIFT },
     0,
@@ -419,7 +411,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCSIZE_FIELD =
     "The size of the BBH read requests FIFO inside the DMA\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCSIZE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCSIZE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_DESCSIZE_FIELD_SHIFT },
     0,
@@ -439,7 +430,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_MAXREQ_FIELD =
     "Defines the maximum allowed number of on-the-fly read requests.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_MAXREQ_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_MAXREQ_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_MAXREQ_FIELD_SHIFT },
     8,
@@ -459,7 +449,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_EPNURGNT_FIELD =
     "When asserted, this bit forces urgent priority on the EPON read requests towards the DMA (relevant only for EPON BBH)\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_EPNURGNT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_EPNURGNT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_EPNURGNT_FIELD_SHIFT },
     0,
@@ -479,7 +468,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_JUMBOURGNT_FIELD =
     "When asserted, this bit forces urgent priority on read requests of a jumbo packet (>2K)\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_JUMBOURGNT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_JUMBOURGNT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_JUMBOURGNT_FIELD_SHIFT },
     0,
@@ -508,9 +496,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_REG =
     "DMA_CFG Register",
     "The BBH reads the packet data from the DDR in chunks (with a maximal size of 128 bytes).\nFor each chunk the BBH writes a read request (descriptor) into the DMA memory space. The read descriptors are arranged in a predefined space in the DMA memory and managed in a cyclic FIFO style.\nA special configuration limits the maximum number of read requests.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DMACFG_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     103,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -535,7 +524,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCBASE_FIELD =
     "Defines the base address of the read request FIFO within the DMA address space.\nThe value should be identical to the relevant configuration in the DMA.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCBASE_FIELD_SHIFT },
     0,
@@ -555,7 +543,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCSIZE_FIELD =
     "The size of the BBH read requests FIFO inside the DMA\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCSIZE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCSIZE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_DESCSIZE_FIELD_SHIFT },
     0,
@@ -575,7 +562,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_MAXREQ_FIELD =
     "Defines the maximum allowed number of on-the-fly read requests.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_MAXREQ_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_MAXREQ_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_MAXREQ_FIELD_SHIFT },
     8,
@@ -595,7 +581,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_EPNURGNT_FIELD =
     "When asserted, this bit forces urgent priority on the EPON read requests towards the DMA (relevant only for EPON BBH)\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_EPNURGNT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_EPNURGNT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_EPNURGNT_FIELD_SHIFT },
     0,
@@ -615,7 +600,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_JUMBOURGNT_FIELD =
     "When asserted, this bit forces urgent priority on Jumbo packets (>2k) read requests\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_JUMBOURGNT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_JUMBOURGNT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_JUMBOURGNT_FIELD_SHIFT },
     0,
@@ -644,9 +628,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_REG =
     "SDMA_CFG Register",
     "The BBH reads the packet data from the PSRAM in chunks (with a maximal size of 128 bytes).\nFor each chunk the BBH writes a read request (descriptor) into the SDMA memory space. The read descriptors are arranged in a predefined space in the SDMA memory and managed in a cyclic FIFO style.\nA special configuration limits the maximum number of read requests.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_SDMACFG_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     104,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -671,7 +656,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_FREENOCNTXT_FIELD =
     "When this bit is enabled, the BBH will use free without context command.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_FREENOCNTXT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_FREENOCNTXT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_FREENOCNTXT_FIELD_SHIFT },
     0,
@@ -691,7 +675,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SPECIALFREE_FIELD =
     "When this bit is enabled, the BBH will use special free with context command.\nThis bit is relevant only if free without context_en is configured to 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SPECIALFREE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SPECIALFREE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SPECIALFREE_FIELD_SHIFT },
     1,
@@ -711,7 +694,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_DIS_FIELD =
     "The bbh tx uses the second BN from the PD if the packet is 2 buffers long. This bit disables this optimization, so the BBH tx will always use get next command to understand what is the next BN\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_DIS_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_DIS_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_DIS_FIELD_SHIFT },
     0,
@@ -731,7 +713,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_LEN_MIS_DIS_FI
     "The bbh tx uses the second BN from the PD if the packet is 2 buffers long. This bit disables this optimization in case there is a mismatch between the PLEN and the number of SBNs in the PD, so the BBH tx will use get next command to understand what is the next BN in this case\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_LEN_MIS_DIS_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_LEN_MIS_DIS_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_SECOND_BN_LEN_MIS_DIS_FIELD_SHIFT },
     1,
@@ -751,7 +732,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN
     "When freeing a packet that is located in SRAM, the BBH uses the last SBN he got from issuing get next commands for the free command.\nWhen this bit is asserted, the BBH will not use the last SBN from the get-next, but the one from the PD.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_FIELD_SHIFT },
     0,
@@ -771,7 +751,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN
     "When freeing a packet that is located in SRAM, the BBH uses the last SBN he got from issuing get next commands for the free command.\nWhen this bit is asserted and there is a mismatch between the number of SBNs and the PLEN in the PD, and the BBH is not configured to use free without context, the BBH will not use the last SBN from the get-next, but the one from the PD.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_LEN_MIS_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_LEN_MIS_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_SECOND_BN_FROM_PD_IN_FREE_LEN_MIS_FIELD_SHIFT },
     1,
@@ -791,7 +770,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_FREE_WITHOUT_CNTXT_L
     "When freeing a packet that is located in SRAM, the BBH uses the last SBN he got from issuing get next commands for the free command.\nWhen this bit is asserted and there is a length mismatch between the PLEN and the number of SBNs in the PD, the BBH will not use the last SBN, but will send free without context command to the SBPM\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_FREE_WITHOUT_CNTXT_LEN_MIS_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_FREE_WITHOUT_CNTXT_LEN_MIS_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_USE_FREE_WITHOUT_CNTXT_LEN_MIS_FIELD_SHIFT },
     1,
@@ -811,7 +789,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_MAXGN_FIELD =
     "maximum number of pending on the fly get next commands\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_MAXGN_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_MAXGN_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_MAXGN_FIELD_SHIFT },
     12,
@@ -843,9 +820,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_REG =
     "SBPM_CFG Register",
     "When packet transmission is done, the BBH releases the SBPM buffers.\nThis register defines which release command is used:\n1. Normal free with context\n2. Special free with context\n3. free without context\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_SBPMCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     105,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -870,7 +848,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_DDRTMBASE_FIELD =
     "DDR TM base.\nThe address is in bytes resolution.\nThe address should be aligned to 128 bytes.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_DDRTMBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_DDRTMBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_DDRTMBASE_FIELD_SHIFT },
     8388608,
@@ -895,9 +872,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_REG =
     "DDR_TM_BASE_LOW 0..1 Register",
     "The BBH calculate the DDR physical address according to the Buffer number and buffer size and then adds the DDR TM base.\n\nThe DDR TM address space is divided to two - coherent and non coherent.\n\nThe first register in this array defines the base address of the non coherent space and the second is for the coherent.\n\nThe value of this register should match the relevant registers value in the BBH RX, QM and the Runner.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_REG_OFFSET },
-    BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_REG_RAM_CNT,
-    4,
+    { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEL_REG_RAM_CNT, 4 },
+    { 0, 0 },
     106,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -922,7 +900,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_DDRTMBASE_FIELD =
     "MSB of DDR TM base.\n\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_DDRTMBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_DDRTMBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_DDRTMBASE_FIELD_SHIFT },
     0,
@@ -947,9 +924,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_REG =
     "DDR_TM_BASE_HIGH 0..1 Register",
     "The BBH calculate the DDR physical address according to the Buffer number and buffer size and then adds the DDR TM base.\n\nThe DDR TM address space is divided to two - coherent and non coherent.\n\nThe first register in this array defines the base address of the non coherent space and the second is for the coherent.\n\nThe value of this register should match the relevant registers value in the BBH RX, QM and the Runner.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_REG_OFFSET },
-    BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_REG_RAM_CNT,
-    4,
+    { BBH_TX_COMMON_CONFIGURATIONS_DDRTMBASEH_REG_RAM_CNT, 4 },
+    { 0, 0 },
     107,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -974,7 +952,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMSIZE_FIELD =
     "The size of the PSRAM data FIFO in 8 bytes resolution. The BBH uses this information for determining the amount of data that can be ordered from the PSRAM.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMSIZE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMSIZE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMSIZE_FIELD_SHIFT },
     64,
@@ -994,7 +971,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_DDRSIZE_FIELD =
     "The size of the DDR data FIFO in 8 bytes resolution. The BBH uses this information for determining the amount of data that can be ordered from the DDR.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_DDRSIZE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_DDRSIZE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_DDRSIZE_FIELD_SHIFT },
     256,
@@ -1014,7 +990,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMBASE_FIELD =
     "the base address of the PSRAM data FIFO in 8 bytes resolution. The DDR data FIFO base address is always 0.\nIn case the whole RAM is to be dedicated to PSRAM data, the base should be 0 as well, and the DDR FIFO size should be configured to 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_PSRAMBASE_FIELD_SHIFT },
     256,
@@ -1034,7 +1009,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REORDER_PER_Q_EN_FIELD
     "When asserted, the BBH TX will do reorder per q, meaning order between SRAM and DDR  pds willl be kept only per q.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REORDER_PER_Q_EN_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REORDER_PER_Q_EN_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REORDER_PER_Q_EN_FIELD_SHIFT },
     1,
@@ -1062,9 +1036,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REG =
     "DATA_FIFO_CTRL Register",
     "The BBH orders data both from DDR and PSRAM. The returned data is stored in two FIFOs for reordering. The two FIFOs are implemented in a single RAM. This register defines the division of the RAM to two FIFOs.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DFIFOCTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     108,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1089,7 +1064,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_HIGHTRXQ_FIELD =
     "this configuration determines whether to give high priority to a current transmitting queue or not.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_HIGHTRXQ_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_HIGHTRXQ_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_HIGHTRXQ_FIELD_SHIFT },
     0,
@@ -1114,9 +1088,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_REG =
     "ARB_CFG Register",
     "configurations related to different arbitration processes (ordering PDs, ordering data)\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_ARB_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     109,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1141,7 +1116,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_ROUTE_FIELD =
     "route address\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_ROUTE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_ROUTE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_ROUTE_FIELD_SHIFT },
     0,
@@ -1161,7 +1135,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_DEST_FIELD =
     "destination source id\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_DEST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_DEST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_DEST_FIELD_SHIFT },
     0,
@@ -1181,7 +1154,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_EN_FIELD =
     "enable\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_EN_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_EN_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_EN_FIELD_SHIFT },
     0,
@@ -1208,9 +1180,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_REG =
     "BB_ROUTE_OVERRIDE Register",
     "override configuration for the route of one of the peripherals (DMA/SDMMA/FPM/SBPM?Runners)\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_BBROUTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     110,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1235,7 +1208,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BUFSIZE_FIELD =
     "The data is arranged in the DDR in a fixed size buffers.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BUFSIZE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BUFSIZE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BUFSIZE_FIELD_SHIFT },
     0,
@@ -1255,7 +1227,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BYTERESUL_FIELD =
     "The packet offset byte resulotion.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BYTERESUL_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BYTERESUL_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_BYTERESUL_FIELD_SHIFT },
     0,
@@ -1275,7 +1246,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_DDRTXOFFSET_FIELD =
     "Static offset in 8-bytes resolution for non aggregated packets in DDR\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_DDRTXOFFSET_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_DDRTXOFFSET_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_DDRTXOFFSET_FIELD_SHIFT },
     0,
@@ -1295,7 +1265,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE0_FIELD =
     "The size of the HN (Header number) in bytes. The BBH decides between size 0 and size 1 according to a bit in the PD.\nIn multicast, several headers are located in the same DDR buffer. the offset of header N within a buffer is (N-1)*64bytes, regardless of the HN actual size.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE0_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE0_FIELD_SHIFT },
     64,
@@ -1315,7 +1284,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE1_FIELD =
     "The size of the HN (Header number) in bytes. The BBH decides between size 0 and size 1 according to a bit in the PD.\nIn multicast, several headers are located in the same DDR buffer. the offset of header N within a buffer is (N-1)*64bytes, regardless of the HN actual size.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE1_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_HNSIZE1_FIELD_SHIFT },
     64,
@@ -1344,9 +1312,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_REG =
     "DDR_ADDR_CFG Register",
     "Configurations for determining the address to read from the DDR/PSRAm\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     111,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1371,7 +1340,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_AGG_POOLID_FIELD =
     "the pool-d is needed by the FPM in free commands. The pool-id for regular packets is determined in the PD. For aggregated PD it is determined here. This register should be aligned with the same value that is configured in the QM.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_AGG_POOLID_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_AGG_POOLID_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_AGG_POOLID_FIELD_SHIFT },
     0,
@@ -1391,7 +1359,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_MCST_POOLID_FIELD =
     "the pool-id is needed by the FPM in free commands. The pool-id for regular packets is determined in the PD. multicast headers BN, the pool-id will be taken from here\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_MCST_POOLID_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_MCST_POOLID_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_MCST_POOLID_FIELD_SHIFT },
     0,
@@ -1417,9 +1384,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_REG =
     "DDR_ADDR_CFG2 Register",
     "ddr related configs\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRCFG_TX2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     112,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1444,7 +1412,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_TCONTADDR_FIELD =
     "Defines the TCONT address within the Runner address space.\nThe address is in 8 bytes resolution.\n\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_TCONTADDR_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_TCONTADDR_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_TCONTADDR_FIELD_SHIFT },
     0,
@@ -1464,7 +1431,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_SKBADDR_FIELD =
     "Defines the SKB free address within the Runner address space.\nThe address is in 8-bytes resolution.\n\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_SKBADDR_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_SKBADDR_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_SKBADDR_FIELD_SHIFT },
     0,
@@ -1490,9 +1456,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_REG =
     "PD_RNR_CFG_1 0..3 Register",
     "Queue index address:\nThe BBH requests a Packet descriptor from the Runner. The BBH writes the queue number in a predefined address at the Runner SRAM. The message serves also as a wake-up request to the Runner.\nThis register defines the queue index address within the Runner address space.\nSKB address:\nWhen the packet is transmitted from absolute address, then, instead of releasing the BN, the BBH writes a 6 bits read counter into the Runner SRAM. It writes it into a pre-defined address + TCONT_NUM (for Ethernet TCONT_NUM = 0).\nThis register defines the SKB free base address within the Runner address.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_REG_OFFSET },
-    BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_REG_RAM_CNT,
-    4,
+    { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_1_REG_RAM_CNT, 4 },
+    { 0, 0 },
     113,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1517,7 +1484,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_PTRADDR_FIELD =
     "This field defins the address in the Runner memory space to which the read pointer is written.\nThe address is in 8-bytes resolution.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_PTRADDR_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_PTRADDR_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_PTRADDR_FIELD_SHIFT },
     0,
@@ -1537,7 +1503,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_TASK_FIELD =
     "The number of the task that is responsible for sending PDs to the BBH\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_TASK_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_TASK_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_TASK_FIELD_SHIFT },
     0,
@@ -1563,9 +1528,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_REG =
     "PD_RNR_CFG_2 0..3 Register",
     "PD transfer process:\n-The Runner wont ACK the BBH; therefore the BBH wont wake the TX task.\n-The Runner will push the PDs into the BBH (without any wakeup from the BBH).\n-Each time that the BBH reads a PD from the PD FIFO, it will write the read pointer into a pre-defined address in the Runner. The pointer is 6 bits width (one bit larger than needed to distinguish between full and empty).\n-The Runner should manage the congestion over the PD FIFO (in the BBH) by reading the BBH read pointer prior to each PD write.\n-PD drop should be done by the Runner only. The BBH will drop PD when the FIFO is full and will count each drop. The BBH wont release the BN in this case.\n-There will be a full threshold, which can be smaller than the actual size of the FIFO. When the BBH will move from full to not full state, the BBH will wakeup the Runner.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_REG_OFFSET },
-    BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_REG_RAM_CNT,
-    4,
+    { BBH_TX_COMMON_CONFIGURATIONS_RNRCFG_2_REG_RAM_CNT, 4 },
+    { 0, 0 },
     114,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1590,7 +1556,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK0_FIELD =
     "task number for queue 0\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK0_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK0_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK0_FIELD_SHIFT },
     0,
@@ -1610,7 +1575,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK1_FIELD =
     "task number for queue 1\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK1_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK1_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK1_FIELD_SHIFT },
     0,
@@ -1630,7 +1594,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK2_FIELD =
     "task number for queue 2\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK2_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK2_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK2_FIELD_SHIFT },
     0,
@@ -1650,7 +1613,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK3_FIELD =
     "task number for queue 3\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK3_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK3_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK3_FIELD_SHIFT },
     0,
@@ -1670,7 +1632,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK4_FIELD =
     "task number for queue 4\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK4_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK4_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK4_FIELD_SHIFT },
     0,
@@ -1690,7 +1651,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK5_FIELD =
     "task number for queue 5\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK5_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK5_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK5_FIELD_SHIFT },
     0,
@@ -1710,7 +1670,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK6_FIELD =
     "task number for queue 6\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK6_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK6_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK6_FIELD_SHIFT },
     0,
@@ -1730,7 +1689,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK7_FIELD =
     "task number for queue 7\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK7_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK7_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_TASK7_FIELD_SHIFT },
     0,
@@ -1762,9 +1720,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_REG =
     "PER_Q_TASK Register",
     "which task in the runner to wake-up when requesting a PD for a certain q.\n\nThis register holds the task number of the first 8 queues.\n\nFor queues 8-40 (if they exist) the task that will be waking is the one appearing in the PD_RNR_CFG regs, depending on which runner this queue is associated with.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_PERQTASK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     115,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1789,7 +1748,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_CNTXTRST_FIELD =
     "Writing 1 to this register will reset the segmentation context table.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_CNTXTRST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_CNTXTRST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_CNTXTRST_FIELD_SHIFT },
     0,
@@ -1809,7 +1767,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_PDFIFORST_FIELD =
     "Writing 1 to this register will reset the PDs FIFOs.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_PDFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_PDFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_PDFIFORST_FIELD_SHIFT },
     0,
@@ -1829,7 +1786,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DMAPTRRST_FIELD =
     "Writing 1 to this register will reset the DMA write pointer.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DMAPTRRST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DMAPTRRST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DMAPTRRST_FIELD_SHIFT },
     0,
@@ -1849,7 +1805,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SDMAPTRRST_FIELD =
     "Writing 1 to this register will reset the SDMA write pointer.\nThe reset is done immediately. Reading this register will always return 0.\nThis register is relevalt only for Ethernet.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SDMAPTRRST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SDMAPTRRST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SDMAPTRRST_FIELD_SHIFT },
     0,
@@ -1869,7 +1824,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_BPMFIFORST_FIELD =
     "Writing 1 to this register will reset the BPM FIFO.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_BPMFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_BPMFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_BPMFIFORST_FIELD_SHIFT },
     0,
@@ -1889,7 +1843,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SBPMFIFORST_FIELD =
     "Writing 1 to this register will reset the SBPM FIFO.\nThe reset is done immediately. Reading this register will always return 0.\nThis register is relevalt only for Ethernet.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SBPMFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SBPMFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SBPMFIFORST_FIELD_SHIFT },
     0,
@@ -1909,7 +1862,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_OKFIFORST_FIELD =
     "Writing 1 to this register will reset the order keeper FIFO.\nThe reset is done immediately. Reading this register will always return 0.\nThis register is relevalt only for Ethernet.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_OKFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_OKFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_OKFIFORST_FIELD_SHIFT },
     0,
@@ -1929,7 +1881,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DDRFIFORST_FIELD =
     "Writing 1 to this register will reset the DDR data FIFO.\nThe reset is done immediately. Reading this register will always return 0.\nThis register is relevalt only for Ethernet.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DDRFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DDRFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_DDRFIFORST_FIELD_SHIFT },
     0,
@@ -1949,7 +1900,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SRAMFIFORST_FIELD =
     "Writing 1 to this register will reset the SRAM data FIFO.\nThe reset is done immediately. Reading this register will always return 0.\nThis register is relevalt only for Ethernet.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SRAMFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SRAMFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SRAMFIFORST_FIELD_SHIFT },
     0,
@@ -1969,7 +1919,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SKBPTRRST_FIELD =
     "Writing 1 to this register will reset the SKB pointers.\nThe reset is done immediately. Reading this register will always return 0.\n\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SKBPTRRST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SKBPTRRST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_SKBPTRRST_FIELD_SHIFT },
     0,
@@ -1989,7 +1938,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_STSFIFORST_FIELD =
     "Writing 1 to this register will reset the EPON status FIFOs (per queue 32 fifos).\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_STSFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_STSFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_STSFIFORST_FIELD_SHIFT },
     0,
@@ -2009,7 +1957,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REQFIFORST_FIELD =
     "Writing 1 to this register will reset the EPON request FIFO (8 entries FIFO that holds the packet requests from the EPON MAC).\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REQFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REQFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REQFIFORST_FIELD_SHIFT },
     0,
@@ -2029,7 +1976,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_MSGFIFORST_FIELD =
     "Writing 1 to this register will reset the EPON/GPON MSG FIFO\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_MSGFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_MSGFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_MSGFIFORST_FIELD_SHIFT },
     0,
@@ -2049,7 +1995,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_GNXTFIFORST_FIELD =
     "Writing 1 to this register will reset the GET NEXT FIFOs\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_GNXTFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_GNXTFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_GNXTFIFORST_FIELD_SHIFT },
     0,
@@ -2069,7 +2014,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_FBNFIFORST_FIELD =
     "Writing 1 to this register will reset the FIRST BN FIFOs\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_FBNFIFORST_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_FBNFIFORST_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_FBNFIFORST_FIELD_SHIFT },
     0,
@@ -2108,9 +2052,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REG =
     "TX_RESET_COMMAND Register",
     "This register enables reset of internal units (for possible WA purposes).\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_TXRSTCMD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     116,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2135,7 +2080,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_DBGSEL_FIELD =
     "This register selects 1 of 8 debug vectors.\nThe selected vector is reflected to DBGOUTREG.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_DBGSEL_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_DBGSEL_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_DBGSEL_FIELD_SHIFT },
     0,
@@ -2160,9 +2104,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_REG =
     "DEBUG_SELECT Register",
     "This register selects 1 of 8 debug vectors.\nThe selected vector is reflected to DBGOUTREG.\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     117,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2187,7 +2132,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_F
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -2207,7 +2151,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD =
     "For how long should the clock stay active once all conditions for clock disable are met.\n\n\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -2227,7 +2170,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIE
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -2247,7 +2189,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -2267,7 +2208,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FI
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -2296,9 +2236,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     118,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2323,7 +2264,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GPR_GPR_FIELD =
     "general purpose register\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GPR_GPR_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GPR_GPR_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GPR_GPR_FIELD_SHIFT },
     3,
@@ -2348,9 +2288,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_GPR_REG =
     "GENERAL_PURPOSE_REGISTER Register",
     "general purpose register\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_GPR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     119,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2375,7 +2316,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DSDMA_FIELD =
     "support dual slave DMA\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DSDMA_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DSDMA_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DSDMA_FIELD_SHIFT },
     1,
@@ -2395,7 +2335,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_AGG640_FIELD =
     "support aggregation of 640 bytes\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_AGG640_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_AGG640_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_AGG640_FIELD_SHIFT },
     1,
@@ -2415,7 +2354,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_PAIR256_FIELD =
     "when asserted, the segmentation SM will try to group read commands of the same PD to pairs in order to create longer reads from the DDR\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_PAIR256_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_PAIR256_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_PAIR256_FIELD_SHIFT },
     1,
@@ -2435,7 +2373,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_MACDROP_FIELD =
     "when asserted, the BBH TX will drop the packet data of an invalid MAC flow\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_MACDROP_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_MACDROP_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_MACDROP_FIELD_SHIFT },
     0,
@@ -2455,7 +2392,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_EMBHDR_FIELD =
     "when asserted, the BBH TX will read extra 4 bytes for each packet. these 4 bytes will reside before the packet SOP and will contain extra PD info.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_EMBHDR_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_EMBHDR_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_EMBHDR_FIELD_SHIFT },
     1,
@@ -2475,7 +2411,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_ECNRMRK_FIELD =
     "when asserted, the BBH TX will change the ecn bit according to the information in the PD + embedded header\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_ECNRMRK_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_ECNRMRK_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_ECNRMRK_FIELD_SHIFT },
     1,
@@ -2495,7 +2430,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CNTRADDCRC_FIELD =
     "when asserted, the BBH TX will add 4 bytes per packet to all the byte counters, compensating the crc bytes\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CNTRADDCRC_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CNTRADDCRC_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CNTRADDCRC_FIELD_SHIFT },
     0,
@@ -2515,7 +2449,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DBLSOP_FIELD =
     "when asserted, the BBH TX will double the SOP offset of g9991 PDs, to allow 2K sop offset with 10 bits SOP field in the PD\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DBLSOP_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DBLSOP_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DBLSOP_FIELD_SHIFT },
     0,
@@ -2535,7 +2468,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_FPMINI_FIELD =
     "When asserted, the BBH TX will use FPMini free commands format\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_FPMINI_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_FPMINI_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_FPMINI_FIELD_SHIFT },
     1,
@@ -2555,7 +2487,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CRDTFIX_FIELD =
     "allow unified credits to reach fifos full and not just almost full\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CRDTFIX_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CRDTFIX_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_CRDTFIX_FIELD_SHIFT },
     0,
@@ -2575,7 +2506,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DISCOPYCRDT_FIELD =
     "For the copy BBH TX, there is no need to check for credits in the FE buffer. When this bit is asserted, the segmentation SM will not check for credits, and the unified IF will not read from the data FIFO is the FE buffers are full.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DISCOPYCRDT_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DISCOPYCRDT_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_DISCOPYCRDT_FIELD_SHIFT },
     0,
@@ -2610,9 +2540,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_REG =
     "GENERAL_CONFIG Register",
     "1. configuration whether the BBH works with single DMA for both DDR and SRAM accesses or not\n2. configuration whether to support 640 bytes aggregation\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_GENERAL_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     120,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2637,7 +2568,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV4_FIELD =
     "the number of byte in which the ecn bits are located in ipv4 packets, relative to the ip header offset\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV4_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV4_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV4_FIELD_SHIFT },
     1,
@@ -2657,7 +2587,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV4_FIELD =
     "the bit offset of the ECN bits within the byte. 0 means the ecn bits are [1:0], 6 means the ecn bits are [7:6]\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV4_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV4_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV4_FIELD_SHIFT },
     0,
@@ -2677,7 +2606,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV6_FIELD =
     "the number of byte in which the ecn bits are located in ipv6 packets, relative to the ip header offset\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV6_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV6_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBYTEIPV6_FIELD_SHIFT },
     1,
@@ -2697,7 +2625,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV6_FIELD =
     "the bit offset of the ECN bits within the byte. 0 means the ecn bits are [1:0], 6 means the ecn bits are [7:6]\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV6_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV6_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_ECNBITIPV6_FIELD_SHIFT },
     4,
@@ -2717,7 +2644,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_CHKSUMBYTEIPV4_FIELD =
     "the offset of the checksum field related to ip header offset in ipv4 packets. The offset must be multiplication of 2\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_CHKSUMBYTEIPV4_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_CHKSUMBYTEIPV4_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_CHKSUMBYTEIPV4_FIELD_SHIFT },
     10,
@@ -2746,9 +2672,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_REG =
     "ECN_CONFIGS Register",
     "configurations related to ecn\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_ECNCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     121,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2773,7 +2700,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_DDRFPMINIBASE_FIE
     "DDR FPMINI base.\nThe address is in bytes resolution.\nThe address should be aligned to 128 bytes.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_DDRFPMINIBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_DDRFPMINIBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_DDRFPMINIBASE_FIELD_SHIFT },
     8388608,
@@ -2798,9 +2724,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_REG =
     "DDR_TM_BASE_LOW_FPMINI Register",
     "The BBH calculate the DDR physical address according to the Buffer number and buffer size and then adds the DDR TM base.\n\nThe value of this register should match the relevant registers value in the QM and the Runner.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     122,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2825,7 +2752,6 @@ const ru_field_rec BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_DDRFPMINIBASE_FIE
     "DDR FPMINI base.\nThe address is in bytes resolution.\nThe address should be aligned to 128 bytes.\n",
 #endif
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_DDRFPMINIBASE_FIELD_MASK },
-    0,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_DDRFPMINIBASE_FIELD_WIDTH },
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_DDRFPMINIBASE_FIELD_SHIFT },
     0,
@@ -2850,9 +2776,10 @@ const ru_reg_rec BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_REG =
     "DDR_TM_BASE_HIGH_FPMINI Register",
     "The BBH calculate the DDR physical address according to the Buffer number and buffer size and then adds the DDR TM base.\n\nThe value of this register should match the relevant registers value in the QM and the Runner.\n\n",
 #endif
+    32,
     { BBH_TX_COMMON_CONFIGURATIONS_DDRFPMINIBASEH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     123,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2877,7 +2804,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q0_FIELD_SHIFT },
     0,
@@ -2897,7 +2823,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_Q1_FIELD_SHIFT },
     0,
@@ -2923,9 +2848,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_Q2RNR_REG =
     "Q_TO_RNR 0..19 Register",
     "configuration which queue is managed by each of the two runners.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_Q2RNR_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_Q2RNR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     124,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2950,7 +2876,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QPROF_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q0_FIELD_SHIFT },
     1,
@@ -2970,7 +2895,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QPROF_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_Q1_FIELD_SHIFT },
     1,
@@ -2990,7 +2914,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS0_FIELD =
     "disable q 0\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS0_FIELD_SHIFT },
     0,
@@ -3010,7 +2933,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS1_FIELD =
     "disable q 1\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_DIS1_FIELD_SHIFT },
     0,
@@ -3038,9 +2960,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_QPROF_REG =
     "PER_Q_PROFILE 0..19 Register",
     "configuration of the profile per queue.\nThe profile determines the PD FIFO size, the wakeup threshold and bytes threshold.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_QPROF_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_QPROF_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_QPROF_REG_RAM_CNT, 4 },
+    { 0, 0 },
     125,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3065,7 +2988,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD =
     "The size of PD FIFO for queue 0.\nA value of n refers to n+1.\nFor GPON, the max value is 0x7\nFor EPON, the max value is 0xf\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_SHIFT },
     7,
@@ -3085,7 +3007,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD =
     "The size of PD FIFO for queue 1.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_SHIFT },
     7,
@@ -3111,9 +3032,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_PDSIZE_REG =
     "PD_FIFO_SIZE Register",
     "The BBH manages 40 queues for GPON and 32 queues for EPON (FIFO per TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nThere are 2 profiles of queues. For each profile the SW configures the size of the PD FIFO and then specifies for each queue which profile it is associated with.\nThis register defines the PD FIFO size of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_PDSIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     126,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3138,7 +3060,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD =
     "The wakeup threshold of the PD FIFO for queue 0.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_SHIFT },
     1,
@@ -3158,7 +3079,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD =
     "The wakeup threshold of the PD FIFO for queue 1.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_SHIFT },
     1,
@@ -3184,9 +3104,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_REG =
     "PD_WKUP_THRESH Register",
     "When a FIFO occupancy is above this wakeup threshold, the BBH will not wake-up the Runner for sending a new PD. This threshold does not represent the actual size of the FIFO. If a PD will arrive from the Runner when the FIFO is above the threshold, it will not be dropped unless the FIFO is actually full.\nThis register defines the threshold of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_PDWKUPH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     127,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3211,7 +3132,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD =
     "Defines the number of bytes for PDs pre fetch limited according to the total number of bytes.\nThe value is in 8-bytes resolution.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_SHIFT },
     4095,
@@ -3231,7 +3151,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD =
     "Defines the number of bytes for PDs pre fetch limited according to the total number of bytes.\nThe value is in 8-bytes resolution.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_SHIFT },
     4095,
@@ -3257,9 +3176,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_REG =
     "PD_BYTES_THRESHOLD Register",
     "The BBH requests PDs from the Runner and maintains a pre-fetch PDs FIFO.\nThe PDs pre fetch is limited either by the PD FIFO configurable size or according to the total number of bytes (deducting bytes already requested/transmitted) for preventing HOL. This register defines the threshold of the 2 queue profiles.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     128,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3284,7 +3204,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QMQ_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q0_FIELD_SHIFT },
     0,
@@ -3304,7 +3223,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_QMQ_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_Q1_FIELD_SHIFT },
     0,
@@ -3330,9 +3248,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_QMQ_REG =
     "QM_Q 0..19 Register",
     "This configuration determines whether the Q works with QM or with TM Runner.\n\nQM queues will not send wakeup and read pointer messages.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_QMQ_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_QMQ_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_QMQ_REG_RAM_CNT, 4 },
+    { 0, 0 },
     129,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3357,7 +3276,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE0_FIELD =
     "The size of PD FIFO for queue 0.\nA value of n refers to n+1.\nFor GPON, the max value is 0x7\nFor EPON, the max value is 0xf\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE0_FIELD_SHIFT },
     7,
@@ -3377,7 +3295,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE1_FIELD =
     "The size of PD FIFO for queue 1.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_FIFOSIZE1_FIELD_SHIFT },
     7,
@@ -3403,9 +3320,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_STSSIZE_REG =
     "STS_FIFO_SIZE Register",
     "The BBH manages 32 queues for EPON (FIFO per TCONT/LLID). For each queue it manages a sts FIFO.\nA total of 128 PDs are available for all queues.\nThere are 2 profiles of queues. For each profile the SW configures the size of the STS FIFO and then specifies for each queue which profile it is associated with.\nThis register defines the STS FIFO size of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_STSSIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     130,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3430,7 +3348,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH0_FIELD =
     "The wakeup threshold of the PD FIFO for queue 0.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH0_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH0_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH0_FIELD_SHIFT },
     1,
@@ -3450,7 +3367,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH1_FIELD =
     "The wakeup threshold of the PD FIFO for queue 1.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH1_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH1_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_WKUPTHRESH1_FIELD_SHIFT },
     1,
@@ -3476,9 +3392,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_REG =
     "STS_WKUP_THRESH Register",
     "When a FIFO occupancy is above this wakeup threshold, the BBH will not wake-up the Runner for sending a new PD. This threshold does not represent the actual size of the FIFO. If a STS will arrive from the Runner when the FIFO is above the threshold, it will not be dropped unless the FIFO is actually full.\nThis register defines the threshold of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_STSWKUPH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     131,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3503,7 +3420,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD =
     "This bit enables the above feature (PDs pre fetch limited according to the total number of bytes).\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_SHIFT },
     0,
@@ -3528,9 +3444,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_REG =
     "PD_BYTES_THRESHOLD_EN Register",
     "The BBH requests PDs from the Runner and maintains a pre-fetch PDs FIFO.\nThe PDs pre fetch is limited either by the PD FIFO configurable size or according to the total number of bytes (deducting bytes already requested/transmitted) for preventing HOL. Full configuration for the first 8 TCONT and one configuration per group of 8 TCONTs for the rest.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_PD_BYTE_TH_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     132,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3555,7 +3472,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD =
     "EPON PD FIFO empty threshold.\nA queue which its PD FIFO occupancy is below this threshold will have high priority in PD ordering arbitration.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_SHIFT },
     1,
@@ -3580,9 +3496,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_REG =
     "PD_EMPTY_THRESHOLD Register",
     "The BBH manages 32 queues for EPON (FIFO per LLID). For each queue it manages a PD FIFO. Usually, the BBH orders PDs from the Runner in RR between all queues. In EPON BBH, if a FIFO occupancy is below this threshold, the queue will have higher priority in PD ordering arbitration (with RR between all the empty queues).\nThis configuration is global for all queues.\nRelevant only for EPON BBH.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_PDEMPTY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     133,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3607,7 +3524,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_EMPTY_FIELD =
     "EPON PD FIFO empty threshold.\nA queue which its PD FIFO occupancy is below this threshold will have high priority in PD ordering arbitration.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_EMPTY_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_EMPTY_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_EMPTY_FIELD_SHIFT },
     1,
@@ -3632,9 +3548,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_REG =
     "STS_EMPTY_THRESHOLD Register",
     "The BBH manages 32 queues for EPON (FIFO per LLID). For each queue it manages a STS FIFO. Usually, the BBH orders STSs from the Runner in RR between all queues. In EPON BBH, if a FIFO occupancy is below this threshold, the queue will have higher priority in PD ordering arbitration (with RR between all the empty queues).\nThis configuration is global for all queues.\nRelevant only for EPON BBH.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_STSEMPTY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     134,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3659,7 +3576,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_TCONTADDR_FIELD =
     "Defines the TCONT address within the Runner address space.\nThe address is in 8 bytes resolution.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_TCONTADDR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_TCONTADDR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_TCONTADDR_FIELD_SHIFT },
     0,
@@ -3684,9 +3600,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_REG =
     "STS_RNR_CFG_1 0..1 Register",
     "Queue index address:\nThe BBH requests a Packet descriptor from the Runner. The BBH writes the queue number in a predefined address at the Runner SRAM. The message serves also as a wake-up request to the Runner.\nThis register defines the queue index address within the Runner address space.\nSKB address:\nWhen the packet is transmitted from absolute address, then, instead of releasing the BN, the BBH writes a 6 bits read counter into the Runner SRAM. It writes it into a pre-defined address + TCONT_NUM (for Ethernet TCONT_NUM = 0).\nThis register defines the SKB free base address within the Runner address.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_1_REG_RAM_CNT, 4 },
+    { 0, 0 },
     135,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3711,7 +3628,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_PTRADDR_FIELD =
     "This field defins the address in the Runner memory space to which the read pointer is written.\nThe address is in 8-bytes resolution.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_PTRADDR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_PTRADDR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_PTRADDR_FIELD_SHIFT },
     0,
@@ -3731,7 +3647,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_TASK_FIELD =
     "The number of the task that is responsible for sending PDs to the BBH\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_TASK_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_TASK_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_TASK_FIELD_SHIFT },
     0,
@@ -3757,9 +3672,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_REG =
     "STS_RNR_CFG_2 0..1 Register",
     "PD transfer process:\n-The Runner wont ACK the BBH; therefore the BBH wont wake the TX task.\n-The Runner will push the PDs into the BBH (without any wakeup from the BBH).\n-Each time that the BBH reads a PD from the PD FIFO, it will write the read pointer into a pre-defined address in the Runner. The pointer is 6 bits width (one bit larger than needed to distinguish between full and empty).\n-The Runner should manage the congestion over the PD FIFO (in the BBH) by reading the BBH read pointer prior to each PD write.\n-PD drop should be done by the Runner only. The BBH will drop PD when the FIFO is full and will count each drop. The BBH wont release the BN in this case.\n-There will be a full threshold, which can be smaller than the actual size of the FIFO. When the BBH will move from full to not full state, the BBH will wakeup the Runner.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_STSRNRCFG_2_REG_RAM_CNT, 4 },
+    { 0, 0 },
     136,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3784,7 +3700,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_TCONTADDR_FIELD =
     "Defines the TCONT address within the Runner address space.\nThe address is in 8 bytes resolution.\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_TCONTADDR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_TCONTADDR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_TCONTADDR_FIELD_SHIFT },
     0,
@@ -3809,9 +3724,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_REG =
     "MSG_RNR_CFG_1 0..1 Register",
     "Queue index address:\nThe BBH requests a Packet descriptor from the Runner. The BBH writes the queue number in a predefined address at the Runner SRAM. The message serves also as a wake-up request to the Runner.\nThis register defines the queue index address within the Runner address space.\nSKB address:\nWhen the packet is transmitted from absolute address, then, instead of releasing the BN, the BBH writes a 6 bits read counter into the Runner SRAM. It writes it into a pre-defined address + TCONT_NUM (for Ethernet TCONT_NUM = 0).\nThis register defines the SKB free base address within the Runner address.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_1_REG_RAM_CNT, 4 },
+    { 0, 0 },
     137,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3836,7 +3752,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_PTRADDR_FIELD =
     "This field defins the address in the Runner memory space to which the read pointer is written.\nThe address is in 8-bytes resolution.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_PTRADDR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_PTRADDR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_PTRADDR_FIELD_SHIFT },
     0,
@@ -3856,7 +3771,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_TASK_FIELD =
     "The number of the task that is responsible for sending PDs to the BBH\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_TASK_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_TASK_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_TASK_FIELD_SHIFT },
     0,
@@ -3882,9 +3796,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_REG =
     "MSG_RNR_CFG_2 0..1 Register",
     "PD transfer process:\n-The Runner wont ACK the BBH; therefore the BBH wont wake the TX task.\n-The Runner will push the PDs into the BBH (without any wakeup from the BBH).\n-Each time that the BBH reads a PD from the PD FIFO, it will write the read pointer into a pre-defined address in the Runner. The pointer is 6 bits width (one bit larger than needed to distinguish between full and empty).\n-The Runner should manage the congestion over the PD FIFO (in the BBH) by reading the BBH read pointer prior to each PD write.\n-PD drop should be done by the Runner only. The BBH will drop PD when the FIFO is full and will count each drop. The BBH wont release the BN in this case.\n-There will be a full threshold, which can be smaller than the actual size of the FIFO. When the BBH will move from full to not full state, the BBH will wakeup the Runner.\n\nNote: all addresses are in 8 byte resolution. As the Runner memory is limited to 12 bits address, use the 12 lsb bits.\n\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_REG_OFFSET },
-    BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_REG_RAM_CNT,
-    4,
+    { BBH_TX_WAN_CONFIGURATIONS_MSGRNRCFG_2_REG_RAM_CNT, 4 },
+    { 0, 0 },
     138,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3909,7 +3824,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_STPLENERR_FIELD =
     "In case of fatal length error - a mismatch between the request message from MAC and its relevant PD from Runner - the BBH can stop performing or continue regardless of the error.\nThe error is also reflected to the SW in a counter.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_STPLENERR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_STPLENERR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_STPLENERR_FIELD_SHIFT },
     0,
@@ -3929,7 +3843,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CMP_WIDTH_FIELD =
     "configures the width of the comparison of the packet ength.\nThe length field in the EPON request interface is 11 bit, while it is 14 bit in the pd.\nIf this bit is 0, then the comparison of the length will be between the 11 bit of the interface and the 11 lsb bits of the pd.\nIf this ibt is 1, the comparison will be done between the 11 bits of the interface, concatenated with 3 zeros and the 14 bits of the pd\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CMP_WIDTH_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CMP_WIDTH_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CMP_WIDTH_FIELD_SHIFT },
     0,
@@ -3949,7 +3862,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CONSIDERFULL_FIELD =
     "determines whether the BBH will consider the sts_full vector state when pushing STS messages to the MAC or not.\n\nThe status fifos inside the MAC should never go full as they are mirror of the BBH PD FIFOs, but in cases where the MAC design behaves different than expected, we want the BBH to be able to operate as in 1G EPON mode\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CONSIDERFULL_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CONSIDERFULL_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_CONSIDERFULL_FIELD_SHIFT },
     0,
@@ -3969,7 +3881,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_ADDCRC_FIELD =
     "configuration whether to add 4 bytes per packet to the length received in the status message from the Runner so the MAC would know the actual length to be transmitted.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_ADDCRC_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_ADDCRC_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_ADDCRC_FIELD_SHIFT },
     1,
@@ -3989,7 +3900,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REQ_FULL_FIELD =
     "defines the depth of the req fifo.\nPhysically there are 8 entries in the FIFO, but this configuration changes the full indication towards the EPON MAC so the FIFO depth is reduced effectively.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REQ_FULL_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REQ_FULL_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REQ_FULL_FIELD_SHIFT },
     15,
@@ -4009,7 +3919,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_SENDRDPTR_FIELD =
     "in xepon, the BBH generates the STS message from the PD so no need to send rd pointer to the runner, but we keep this option in case the runner would like to check that the STS fifo is not full before sending a PD. In epon, this bit should be set anyway.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_SENDRDPTR_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_SENDRDPTR_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_SENDRDPTR_FIELD_SHIFT },
     0,
@@ -4039,9 +3948,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REG =
     "EPN_CFG Register",
     "Configurations related to EPON MAC.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_EPNCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     139,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4066,7 +3976,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_WDATA_FIELD =
     "write data.\n\n15:0 - port-id - default is 0x0000\n16 - regenerate CRC - enabled by default\n17 - enc enable - disabled by default\n18 - enable - enabled by default\n\n\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_WDATA_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_WDATA_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_WDATA_FIELD_SHIFT },
     0,
@@ -4086,7 +3995,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_A_FIELD =
     "address\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_A_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_A_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_A_FIELD_SHIFT },
     0,
@@ -4106,7 +4014,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_CMD_FIELD =
     "rd/wr cmd\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_CMD_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_CMD_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_CMD_FIELD_SHIFT },
     0,
@@ -4133,9 +4040,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_REG =
     "FLOW2PORT Register",
     "interface for SW to access the flow id to port-id table.\nThe table entry:\n15:0 - port-id - default is 0x0000\n16 - regenerate CRC - enabled by default\n17 - enc enable - disabled by default\n18 - enable - enabled by default\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_FLOW2PORT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     140,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4160,7 +4068,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_TS_EN_FIELD =
     "1588 enable\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_TS_EN_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_TS_EN_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_TS_EN_FIELD_SHIFT },
     0,
@@ -4185,9 +4092,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_TS_REG =
     "TS Register",
     "The BBH is responsible for indicating the EPON MAC that the current packet that is being transmitted is a 1588 paacket. The BBH gets the 1588 parameters in the PD and forward it to the MAC.\n\nThis register is used to enable this feature.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_TS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     141,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4212,7 +4120,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MAXWLEN_FIELD =
     "max_word_len\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MAXWLEN_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MAXWLEN_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MAXWLEN_FIELD_SHIFT },
     8,
@@ -4232,7 +4139,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MIN_CREDIT_FIELD =
     "min credits that allow the bbh to order new chunk of data. Default is 18 as the max size of a chunk is 16 (128 bytes) + 2 PDs (in case of aggregation in DDR).\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MIN_CREDIT_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MIN_CREDIT_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_MIN_CREDIT_FIELD_SHIFT },
     20,
@@ -4252,7 +4158,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SPARE_FIELD =
     "spare\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SPARE_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SPARE_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SPARE_FIELD_SHIFT },
     0,
@@ -4272,7 +4177,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_PRIO_EN_FIELD =
     "enables the priority mechanism (q_in_burst)\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_PRIO_EN_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_PRIO_EN_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_PRIO_EN_FIELD_SHIFT },
     1,
@@ -4292,7 +4196,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SRST_N_FIELD =
     "soft reset\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SRST_N_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SRST_N_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_SRST_N_FIELD_SHIFT },
     1,
@@ -4321,9 +4224,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_REG =
     "DSL_CFG Register",
     "dsl configurations\n\nrelevant only for VDSL BBH\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     142,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4348,7 +4252,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_CYCLES_FIELD =
     "option to delay the flush done indication towards the VDSL MAC.\nThe field indicates the number of cycles to wait before flush done, in 1024 cycles resolution.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_CYCLES_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_CYCLES_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_CYCLES_FIELD_SHIFT },
     0,
@@ -4368,7 +4271,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_DONE_FIELD =
     "indication from the SW to end the flush sequence.\n\nThe HW will send flush done indication to the VDSL MAC once the HW flush done condition is met and this bit is set to 1.\nIt is SW responsibility to de-assert this bit once the flush sequence is ended and before a new flush sequence.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_DONE_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_DONE_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_DONE_FIELD_SHIFT },
     0,
@@ -4388,7 +4290,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_EN_FIELD =
     "enables the options to wait after flush done condition is met.\none option is to wait for the delay counter to end. The second option is to wait for SW to end the flush sequence.\nThe SW has visibility of the HW flush state.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_EN_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_EN_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_WAIT_EN_FIELD_SHIFT },
     0,
@@ -4408,7 +4309,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_REQ_FIELD =
     "request from the SW to enter flush state\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_REQ_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_REQ_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_FLUSH_REQ_FIELD_SHIFT },
     0,
@@ -4428,7 +4328,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_IGNORE_RD_FIELD =
     "ignore DSL MAC reads during flush, meaning the BBH TX will push data to the MAC regardless of the read state\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_IGNORE_RD_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_IGNORE_RD_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_FLUSH_IGNORE_RD_FIELD_SHIFT },
     0,
@@ -4448,7 +4347,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_VAL_FIELD =
     "The number of credits per DSL channel in case the SW initializes the credits counters.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_VAL_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_VAL_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_VAL_FIELD_SHIFT },
     0,
@@ -4468,7 +4366,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_INIT_FIELD =
     "indication for the HW to initialize the credits counters. The HW will identify assertion of this bit, so the SW is responsible for de-assertion before the next init.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_INIT_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_INIT_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_SW_CRDTS_INIT_FIELD_SHIFT },
     0,
@@ -4499,9 +4396,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_REG =
     "DSL_CFG_2 Register",
     "dsl configurations\n\nrelevant only for VDSL BBH\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_DSL_CFG2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     143,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4526,7 +4424,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INIT_FIELD =
     "when asserted, the HW will start initializing the counters with value of 0. Should not be done during traffic.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INIT_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INIT_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INIT_FIELD_SHIFT },
     0,
@@ -4546,7 +4443,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INITDONE_FIELD =
     "Asserted by the HW, this bit indicates the HW finished initializing the counters with value of 0.\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INITDONE_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INITDONE_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_INITDONE_FIELD_SHIFT },
     0,
@@ -4572,9 +4468,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_REG =
     "GEM_COUNTERS_INIT Register",
     "init configuration\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRINIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     144,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4599,7 +4496,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RDADDRESS_FIELD =
     "the counter to be read\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RDADDRESS_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RDADDRESS_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RDADDRESS_FIELD_SHIFT },
     0,
@@ -4619,7 +4515,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RD_FIELD =
     "rd\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RD_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RD_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_RD_FIELD_SHIFT },
     0,
@@ -4645,9 +4540,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_REG =
     "GEM_COUNTERS_RD Register",
     "the GEM counters are a set of 130 dual counters. each pair contains 28bit packet counter and 36 bits of bytes counter. The pair is always being read together.\nThe counters are read clear.\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     145,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4672,7 +4568,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_RDDATA_FIELD =
     "read data:\npkts count 27:0, byte cnt 35:32\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_RDDATA_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_RDDATA_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_RDDATA_FIELD_SHIFT },
     0,
@@ -4697,9 +4592,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_REG =
     "GEM_COUTERS_READ_DATA_0 Register",
     "upper 32 bits of the pair:\n{pkt count [27:0], byte count [35:32]}\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     146,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4724,7 +4620,6 @@ const ru_field_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_RDDATA_FIELD =
     "read data:\nbyte cnt 31:0\n",
 #endif
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_RDDATA_FIELD_MASK },
-    0,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_RDDATA_FIELD_WIDTH },
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_RDDATA_FIELD_SHIFT },
     0,
@@ -4749,9 +4644,10 @@ const ru_reg_rec BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_REG =
     "GEM_COUTERS_READ_DATA_1 Register",
     "lower 32 bits of the pair:\nbyte count [31:0]\n",
 #endif
+    32,
     { BBH_TX_WAN_CONFIGURATIONS_GEMCTRRD1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     147,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4776,7 +4672,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q0_FIELD_SHIFT },
     0,
@@ -4796,7 +4691,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_Q1_FIELD_SHIFT },
     0,
@@ -4822,9 +4716,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_REG =
     "Q_TO_RNR 0..3 Register",
     "configuration which queue is managed by each of the two runners.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_Q2RNR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     148,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4849,7 +4744,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q0_FIELD_SHIFT },
     0,
@@ -4869,7 +4763,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_Q1_FIELD_SHIFT },
     0,
@@ -4895,9 +4788,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_REG =
     "CHECKSUM_Q 0..3 Register",
     "configuration whether the queue is used for transmission or checksum calculation.\nIn case of checksum calculation, the read data from sram/ddr will be dropped and the buffers will not be freed.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_CHKSUMQ_REG_RAM_CNT, 4 },
+    { 0, 0 },
     149,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4922,7 +4816,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q0_FIELD_SHIFT },
     0,
@@ -4942,7 +4835,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_Q1_FIELD_SHIFT },
     0,
@@ -4962,7 +4854,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS0_FIELD =
     "disable q 0\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS0_FIELD_SHIFT },
     0,
@@ -4982,7 +4873,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS1_FIELD =
     "disable q 1\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_DIS1_FIELD_SHIFT },
     0,
@@ -5010,9 +4900,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_REG =
     "PER_Q_PROFILE 0..3 Register",
     "configuration of the profile per queue.\nThe profile determines the PD FIFO size, the wakeup threshold and bytes threshold.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_QPROF_REG_RAM_CNT, 4 },
+    { 0, 0 },
     150,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5037,7 +4928,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD =
     "The size of PD FIFO for queue 0.\nA value of n refers to n+1.\nFor GPON, the max value is 0x7\nFor EPON, the max value is 0xf\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE0_FIELD_SHIFT },
     7,
@@ -5057,7 +4947,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD =
     "The size of PD FIFO for queue 1.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_FIFOSIZE1_FIELD_SHIFT },
     7,
@@ -5083,9 +4972,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_REG =
     "PD_FIFO_SIZE Register",
     "The BBH manages 40 queues for GPON and 32 queues for EPON (FIFO per TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nThere are 2 profiles of queues. For each profile the SW configures the size of the PD FIFO and then specifies for each queue which profile it is associated with.\nThis register defines the PD FIFO size of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDSIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     151,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5110,7 +5000,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD =
     "The wakeup threshold of the PD FIFO for queue 0.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH0_FIELD_SHIFT },
     1,
@@ -5130,7 +5019,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD =
     "The wakeup threshold of the PD FIFO for queue 1.\nA value of n refers to n+1.\nRelevant only for EPON BBH.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_WKUPTHRESH1_FIELD_SHIFT },
     1,
@@ -5156,9 +5044,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_REG =
     "PD_WKUP_THRESH Register",
     "When a FIFO occupancy is above this wakeup threshold, the BBH will not wake-up the Runner for sending a new PD. This threshold does not represent the actual size of the FIFO. If a PD will arrive from the Runner when the FIFO is above the threshold, it will not be dropped unless the FIFO is actually full.\nThis register defines the threshold of the 2 profiles.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDWKUPH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     152,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5183,7 +5072,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD =
     "Defines the number of bytes for PDs pre fetch limited according to the total number of bytes.\nThe value is in 8-bytes resolution.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT0_FIELD_SHIFT },
     4095,
@@ -5203,7 +5091,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD =
     "Defines the number of bytes for PDs pre fetch limited according to the total number of bytes.\nThe value is in 8-bytes resolution.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_PDLIMIT1_FIELD_SHIFT },
     4095,
@@ -5229,9 +5116,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_REG =
     "PD_BYTES_THRESHOLD Register",
     "The BBH requests PDs from the Runner and maintains a pre-fetch PDs FIFO.\nThe PDs pre fetch is limited either by the PD FIFO configurable size or according to the total number of bytes (deducting bytes already requested/transmitted) for preventing HOL. This register defines the threshold of the 2 queue profiles.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     153,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5256,7 +5144,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q0_FIELD_SHIFT },
     0,
@@ -5276,7 +5163,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_Q1_FIELD_SHIFT },
     0,
@@ -5302,9 +5188,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_REG =
     "QM_Q 0..3 Register",
     "This configuration determines whether the Q works with QM or with TM Runner.\n\nQM queues will not send wakeup and read pointer messages.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_QMQ_REG_RAM_CNT, 4 },
+    { 0, 0 },
     154,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5329,7 +5216,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q0_FIELD =
     "Q0 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q0_FIELD_SHIFT },
     63,
@@ -5349,7 +5235,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q1_FIELD =
     "Q1 configuration\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_Q1_FIELD_SHIFT },
     63,
@@ -5375,9 +5260,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_REG =
     "MAX_ON_THE_FLY 0..3 Register",
     "This configuration determines the max number of on-the-fly DMA commands per queue.\n\nEach register in this array configures 2 queues.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_MOTF_REG_RAM_CNT, 4 },
+    { 0, 0 },
     155,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5402,7 +5288,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD =
     "This bit enables the above feature (PDs pre fetch limited according to the total number of bytes).\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_PDLIMITEN_FIELD_SHIFT },
     0,
@@ -5427,9 +5312,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_REG =
     "PD_BYTES_THRESHOLD_EN Register",
     "The BBH requests PDs from the Runner and maintains a pre-fetch PDs FIFO.\nThe PDs pre fetch is limited either by the PD FIFO configurable size or according to the total number of bytes (deducting bytes already requested/transmitted) for preventing HOL. Full configuration for the first 8 TCONT and one configuration per group of 8 TCONTs for the rest.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     156,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5454,7 +5340,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD =
     "EPON PD FIFO empty threshold.\nA queue which its PD FIFO occupancy is below this threshold will have high priority in PD ordering arbitration.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_EMPTY_FIELD_SHIFT },
     1,
@@ -5479,9 +5364,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_REG =
     "PD_EMPTY_THRESHOLD Register",
     "The BBH manages 32 queues for EPON (FIFO per LLID). For each queue it manages a PD FIFO. Usually, the BBH orders PDs from the Runner in RR between all queues. In EPON BBH, if a FIFO occupancy is below this threshold, the queue will have higher priority in PD ordering arbitration (with RR between all the empty queues).\nThis configuration is global for all queues.\nRelevant only for EPON BBH.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_PDEMPTY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     157,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5506,7 +5392,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_DDRTHRESH_FIELD =
     "DDR Transmit threshold in 8 bytes resoltion\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_DDRTHRESH_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_DDRTHRESH_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_DDRTHRESH_FIELD_SHIFT },
     1,
@@ -5526,7 +5411,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_SRAMTHRESH_FIELD =
     "SRAM Transmit threshold in 8 bytes resoltion\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_SRAMTHRESH_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_SRAMTHRESH_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_SRAMTHRESH_FIELD_SHIFT },
     1,
@@ -5552,9 +5436,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_REG =
     "GLOBAL_TX_THRESHOLD Register",
     "Transmit threshold in 8 bytes resolution.\nThe BBH TX will not start to transmit data towards the XLMAC until the amount of data in the TX FIFO is larger than the threshold or if there is a complete packet in the FIFO.\nThis threshold is used by the non unified BBH. for unified BBH it should be set to 0.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_GTXTHRESH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     158,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5579,7 +5464,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_EEE_EN_FIELD =
     "enable bit\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_EEE_EN_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_EEE_EN_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_EEE_EN_FIELD_SHIFT },
     0,
@@ -5604,9 +5488,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_EEE_REG =
     "EEE Register",
     "The BBH is responsible for indicating the XLMAC that no traffic is about to arrive so the XLMAC may try to enter power saving mode.\n\nThis register is used to enable this feature per MAC\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_EEE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     159,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5631,7 +5516,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_TS_EN_FIELD =
     "enable bit\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_TS_EN_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TS_EN_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_TS_EN_FIELD_SHIFT },
     0,
@@ -5656,9 +5540,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_TS_REG =
     "TS Register",
     "The BBH is responsible for indicating the XLMAC that it should and calculate timestamp for the current packet that is being transmitted. The BBH gets the timestamping parameters in the PD and forward it to the XLMAC.\n\nThis register is used to enable this feature per MAC\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     160,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5683,7 +5568,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_INIT_FIELD =
     "initialization of the credits counter with the size of the FE FIFOS (pd and data)\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_INIT_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_INIT_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_INIT_FIELD_SHIFT },
     0,
@@ -5703,7 +5587,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_PD_FIELD =
     "minimum number of credits for the FE PD FIFO in order to perform an ordering of chuck of data from the SRAM/DDR\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_PD_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_PD_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_PD_FIELD_SHIFT },
     4,
@@ -5723,7 +5606,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_DATA_FIELD =
     "minimum number of credits for the FE TX FIFO in order to perform an ordering of chuck of data from the SRAM/DDR\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_DATA_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_DATA_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_MIN_DATA_FIELD_SHIFT },
     17,
@@ -5743,7 +5625,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_USE_BUF_RDY_FIELD =
     "determine whether to use credits mechanism or buf_rdy mechanism\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_USE_BUF_RDY_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_USE_BUF_RDY_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_USE_BUF_RDY_FIELD_SHIFT },
     0,
@@ -5771,9 +5652,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_REG =
     "FE_CREDITS Register",
     "between the FE and segmentation, the indication whether there is a free space in the FE FIFOs or not can be done with either buf_rdy indication as in GPON or with credits mechanism. This register configures the credits mechanism.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FE_CREDITS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     161,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5798,7 +5680,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE0_FIELD =
     "The base of FE FIFO for queue 0.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE0_FIELD_SHIFT },
     0,
@@ -5818,7 +5699,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE1_FIELD =
     "The base of FE FIFO for queue 1.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_FIFOBASE1_FIELD_SHIFT },
     0,
@@ -5844,9 +5724,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_REG =
     "FE_FIFO_BASE 0..3 Register",
     "The BBH manages 40 queues for GPON or 32 queus for EPON (1 for each TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nFor each Queue the SW configures the base and the size within these 256 PDs.\n\nThe size of the 1st BN FIFO and get-next FIFO is the same as the size of the PD FIFO of each queue.\n\neach register in this array defines the PD FIFO base of 2 queues.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_FEBASE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     162,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5871,7 +5752,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE0_FIELD =
     "The size of PD FIFO for queue 0.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE0_FIELD_SHIFT },
     0,
@@ -5891,7 +5771,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE1_FIELD =
     "The size of FE FIFO for queue 1.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_FIFOSIZE1_FIELD_SHIFT },
     0,
@@ -5917,9 +5796,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_REG =
     "FE_FIFO_SIZE 0..3 Register",
     "The BBH manages 40 queues for GPON and 32 queues for EPON (FIFO per TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nFor each Queue the SW configures the base and the size within these.\neach register in this array defines the PD FIFO size of 2 queues.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_FESIZE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     163,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5944,7 +5824,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE0_FIELD =
     "The base of FE PD FIFO for queue 0.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE0_FIELD_SHIFT },
     0,
@@ -5964,7 +5843,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE1_FIELD =
     "The base of FE PD FIFO for queue 1.\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_FIFOBASE1_FIELD_SHIFT },
     8,
@@ -5990,9 +5868,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_REG =
     "FE_PD_FIFO_BASE 0..3 Register",
     "The BBH manages 40 queues for GPON or 32 queus for EPON (1 for each TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nFor each Queue the SW configures the base and the size within these 256 PDs.\n\nThe size of the 1st BN FIFO and get-next FIFO is the same as the size of the PD FIFO of each queue.\n\neach register in this array defines the PD FIFO base of 2 queues.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDBASE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     164,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6017,7 +5896,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE0_FIELD =
     "The size of FE PD FIFO for queue 0.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE0_FIELD_SHIFT },
     0,
@@ -6037,7 +5915,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE1_FIELD =
     "The size of FE PD FIFO for queue 1.\nA value of n refers to n+1.\n\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_FIFOSIZE1_FIELD_SHIFT },
     7,
@@ -6063,9 +5940,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_REG =
     "FE_PD_FIFO_SIZE 0..3 Register",
     "The BBH manages 40 queues for GPON and 32 queues for EPON (FIFO per TCONT/LLID). For each queue it manages a PD FIFO.\nA total of 256 PDs are available for all queues.\nFor each Queue the SW configures the base and the size within these.\neach register in this array defines the PD FIFO size of 2 queues.\n\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_FEPDSIZE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     165,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6090,7 +5968,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W0_FIELD =
     "weight of MAC0\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W0_FIELD_SHIFT },
     0,
@@ -6110,7 +5987,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W1_FIELD =
     "weight of MAC1\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_W1_FIELD_SHIFT },
     0,
@@ -6136,9 +6012,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_REG =
     "TX_RR_WEIGHT 0..3 Register",
     "The unified BBH TX serves multiple MACs.\n\nThe TX arbitration between these MACs is WRR.\n\nThis register array determines the weight of each MAC. Each register in the array represents 2 MACs.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_TXWRR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     166,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6163,7 +6040,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W0_FIELD =
     "weight of MAC0\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W0_FIELD_SHIFT },
     0,
@@ -6183,7 +6059,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W1_FIELD =
     "weight of MAC1\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_W1_FIELD_SHIFT },
     0,
@@ -6209,9 +6084,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_REG =
     "SGMT_RR_WEIGHT 0..3 Register",
     "The unified BBH TX serves multiple MACs.\n\nThe TX arbitration between these MACs is WRR.\n\nThis register array determines the weight of each MAC. Each register in the array represents 2 MACs.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_SGMTWRR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     167,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6236,7 +6112,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH0_FIELD =
     "Transmit threshold in 8 bytes resoltion for mac 0\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH0_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH0_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH0_FIELD_SHIFT },
     255,
@@ -6256,7 +6131,6 @@ const ru_field_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH1_FIELD =
     "Transmit threshold in 8 bytes resolution for MAC1\n",
 #endif
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH1_FIELD_MASK },
-    0,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH1_FIELD_WIDTH },
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_THRESH1_FIELD_SHIFT },
     255,
@@ -6282,9 +6156,10 @@ const ru_reg_rec BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_REG =
     "TX_THRESHOLD 0..3 Register",
     "Transmit threshold in 8 bytes resolution.\nThe BBH TX will not start to transmit data towards the MAC until the amount of data in the TX FIFO is larger than the threshold or if there is a complete packet in the FIFO.\n",
 #endif
+    32,
     { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_REG_OFFSET },
-    BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_REG_RAM_CNT,
-    4,
+    { BBH_TX_UNIFIED_CONFIGURATIONS_TXTHRESH_REG_RAM_CNT, 4 },
+    { 0, 0 },
     168,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6309,7 +6184,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_TXSRAMPD_SRAMPD_FIELD =
     "This counter counts the number of packets which were transmitted from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_TXSRAMPD_SRAMPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_TXSRAMPD_SRAMPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_TXSRAMPD_SRAMPD_FIELD_SHIFT },
     0,
@@ -6334,9 +6208,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_TXSRAMPD_REG =
     "TX_SRAM_PD_COUNTER Register",
     "This counter counts the number of received PD for packets to be transmitted from the SRAM.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_TXSRAMPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     169,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6361,7 +6236,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_TXDDRPD_DDRPD_FIELD =
     "This counter counts the number of packets which were transmitted from the DDR.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_TXDDRPD_DDRPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_TXDDRPD_DDRPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_TXDDRPD_DDRPD_FIELD_SHIFT },
     0,
@@ -6386,9 +6260,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_TXDDRPD_REG =
     "TX_DDR_PD_COUNTER Register",
     "This counter counts the number of received PDs for packets to be transmitted from the DDR.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_TXDDRPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     170,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6413,7 +6288,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_PDDROP_PDDROP_FIELD =
     "This counter counts the number of PDs which were dropped due to PD FIFO full.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_PDDROP_PDDROP_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_PDDROP_PDDROP_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_PDDROP_PDDROP_FIELD_SHIFT },
     0,
@@ -6438,9 +6312,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_PDDROP_REG =
     "PD_DROP_COUNTER Register",
     "This counter counts the number of PDs which were dropped due to PD FIFO full.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_PDDROP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     171,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6465,7 +6340,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_STSCNT_STSCNT_FIELD =
     "This counter counts the number of received status messages.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_STSCNT_STSCNT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_STSCNT_STSCNT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_STSCNT_STSCNT_FIELD_SHIFT },
     0,
@@ -6490,9 +6364,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_STSCNT_REG =
     "STS_COUNTER Register",
     "This counter counts the number of STS messages which were received from Runner.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_STSCNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     172,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6517,7 +6392,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_STSDROP_STSDROP_FIELD =
     "This counter counts the number of STS which were dropped due to PD FIFO full.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_STSDROP_STSDROP_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_STSDROP_STSDROP_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_STSDROP_STSDROP_FIELD_SHIFT },
     0,
@@ -6542,9 +6416,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_STSDROP_REG =
     "STS_DROP_COUNTER Register",
     "This counter counts the number of STS which were dropped due to PD FIFO full.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_STSDROP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     173,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6569,7 +6444,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_MSGCNT_MSGCNT_FIELD =
     "This counter counts the number of received DBR/ghost messages.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_MSGCNT_MSGCNT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_MSGCNT_MSGCNT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_MSGCNT_MSGCNT_FIELD_SHIFT },
     0,
@@ -6594,9 +6468,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_MSGCNT_REG =
     "MSG_COUNTER Register",
     "This counter counts the number of MSG (DBR/Ghost) messages which were received from Runner.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_MSGCNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     174,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6621,7 +6496,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_MSGDROP_MSGDROP_FIELD =
     "This counter counts the number of MSG which were dropped due to PD FIFO full.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_MSGDROP_MSGDROP_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_MSGDROP_MSGDROP_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_MSGDROP_MSGDROP_FIELD_SHIFT },
     0,
@@ -6646,9 +6520,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_MSGDROP_REG =
     "MSG_DROP_COUNTER Register",
     "This counter counts the number of MSG which were dropped due to PD FIFO full.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_MSGDROP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     175,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6673,7 +6548,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_GETNEXTNULL_FIELD =
     "This counter counts the number Get next responses with a null BN.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_GETNEXTNULL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_GETNEXTNULL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_GETNEXTNULL_FIELD_SHIFT },
     0,
@@ -6698,9 +6572,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_REG =
     "GET_NEXT_IS_NULL_COUNTER Register",
     "This counter counts the number Get next responses with a null BN.\nIt counts the packets for all TCONTs together.\nThis counter is cleared when read and freezes when maximum value is reached.\nThis counter is relevant for Ethernet only.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_GETNEXTNULL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     176,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6725,7 +6600,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_FLSHPKTS_FIELD =
     "This counter counts the number of flushed packets\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_FLSHPKTS_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_FLSHPKTS_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_FLSHPKTS_FIELD_SHIFT },
     0,
@@ -6750,9 +6624,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_REG =
     "FLUSHED_PACKETS_COUNTER Register",
     "This counter counts the number of packets that were flushed (bn was released without sending the data to the EPON MAC) due to flush request.\nThe counter is global for all queues.\nThe counter is read clear.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_FLUSHPKTS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     177,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6777,7 +6652,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_LENERR_LENERR_FIELD =
     "This counter counts the number of times a length error occuered\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_LENERR_LENERR_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_LENERR_LENERR_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_LENERR_LENERR_FIELD_SHIFT },
     0,
@@ -6802,9 +6676,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_LENERR_REG =
     "REQ_LENGTH_ERROR_COUNTER Register",
     "This counter counts the number of times a length error (mismatch between a request from the MAC and a PD from the Runner) occured.\nThis counter is cleared when read and freezes when maximum value is reached.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_LENERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     178,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6829,7 +6704,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_AGGRLENERR_AGGRLENERR_FIELD =
     "This counter counts the number of times an aggregation length error occuered\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_AGGRLENERR_AGGRLENERR_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_AGGRLENERR_AGGRLENERR_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_AGGRLENERR_AGGRLENERR_FIELD_SHIFT },
     0,
@@ -6854,9 +6728,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_AGGRLENERR_REG =
     "AGGREGATION_LENGTH_ERROR_COUNTER Register",
     "This counter Counts aggregation length error events.\nIf one or more of the packets in an aggregated PD is shorter than 60 bytes, this counter will be incremented by 1.\nThis counter is cleared when read and freezes when maximum value is reached.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_AGGRLENERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     179,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6881,7 +6756,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SRAMPKT_SRAMPKT_FIELD =
     "This counter counts the number of packets which were transmitted from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SRAMPKT_SRAMPKT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SRAMPKT_SRAMPKT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SRAMPKT_SRAMPKT_FIELD_SHIFT },
     0,
@@ -6906,9 +6780,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_SRAMPKT_REG =
     "SRAM_PKT_COUNTER Register",
     "This counter counts the number of received packets to be transmitted from the SRAM.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_SRAMPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     180,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6933,7 +6808,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DDRPKT_DDRPKT_FIELD =
     "This counter counts the number of packets which were transmitted from the DDR.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DDRPKT_DDRPKT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DDRPKT_DDRPKT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DDRPKT_DDRPKT_FIELD_SHIFT },
     0,
@@ -6958,9 +6832,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DDRPKT_REG =
     "DDR_PKT_COUNTER Register",
     "This counter counts the number of received packets to be transmitted from the DDR.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DDRPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     181,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6985,7 +6860,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_SRAMBYTE_FIELD =
     "This counter counts the number of transmitted bytes from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_SRAMBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_SRAMBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_SRAMBYTE_FIELD_SHIFT },
     0,
@@ -7010,9 +6884,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_REG =
     "TX_SRAM_BYTE_COUNTER Register",
     "This counter counts the number of transmitted bytes from the SRAM.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_TXSRAMBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     182,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7037,7 +6912,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_DDRBYTE_FIELD =
     "This counter counts the number of transmitted bytes from the DDr.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_DDRBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_DDRBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_DDRBYTE_FIELD_SHIFT },
     0,
@@ -7062,9 +6936,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_REG =
     "TX_DDR_BYTE_COUNTER Register",
     "This counter counts the number of transmitted bytes from the DDR.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_TXDDRBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     183,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7089,7 +6964,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDSEL_FIELD =
     "rd from the PD FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDSEL_FIELD_SHIFT },
     0,
@@ -7109,7 +6983,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDVSEL_FIELD =
     "rd from the PD valid array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDVSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDVSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDVSEL_FIELD_SHIFT },
     0,
@@ -7129,7 +7002,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDEMPTYSEL_FIELD =
     "rd from the PD empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7149,7 +7021,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFULLSEL_FIELD =
     "rd from the PD Full array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFULLSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFULLSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFULLSEL_FIELD_SHIFT },
     0,
@@ -7169,7 +7040,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDBEMPTYSEL_FIELD =
     "rd from the PD beliow empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDBEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDBEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDBEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7189,7 +7059,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFFWKPSEL_FIELD =
     "rd from the PD full for wakeup empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFFWKPSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFFWKPSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_PDFFWKPSEL_FIELD_SHIFT },
     0,
@@ -7209,7 +7078,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNSEL_FIELD =
     "rd from the first BN array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNSEL_FIELD_SHIFT },
     0,
@@ -7229,7 +7097,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNVSEL_FIELD =
     "rd from the first BN valid array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNVSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNVSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNVSEL_FIELD_SHIFT },
     0,
@@ -7249,7 +7116,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNEMPTYSEL_FIELD =
     "rd from the first BN empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7269,7 +7135,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNFULLSEL_FIELD =
     "rd from the first BN full array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNFULLSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNFULLSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_FBNFULLSEL_FIELD_SHIFT },
     0,
@@ -7289,7 +7154,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTSEL_FIELD =
     "rd from the first Get Next array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTSEL_FIELD_SHIFT },
     0,
@@ -7309,7 +7173,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTVSEL_FIELD =
     "rd from the get_next valid array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTVSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTVSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTVSEL_FIELD_SHIFT },
     0,
@@ -7329,7 +7192,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTEMPTYSEL_FIELD =
     "rd from the get next empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7349,7 +7211,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTFULLSEL_FIELD =
     "rd from the get next full array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTFULLSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTFULLSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GETNEXTFULLSEL_FIELD_SHIFT },
     0,
@@ -7369,7 +7230,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_GPNCNTXTSEL_FIELD =
     "rd from the gpon context array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GPNCNTXTSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GPNCNTXTSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_GPNCNTXTSEL_FIELD_SHIFT },
     0,
@@ -7389,7 +7249,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMSEL_FIELD =
     "rd from the BPM FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMSEL_FIELD_SHIFT },
     0,
@@ -7409,7 +7268,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMFSEL_FIELD =
     "rd from the BPM FLUSH FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMFSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMFSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_BPMFSEL_FIELD_SHIFT },
     0,
@@ -7429,7 +7287,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMSEL_FIELD =
     "rd from the SBPM FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMSEL_FIELD_SHIFT },
     0,
@@ -7449,7 +7306,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMFSEL_FIELD =
     "rd from the SBPM FLUSH FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMFSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMFSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_SBPMFSEL_FIELD_SHIFT },
     0,
@@ -7469,7 +7325,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSSEL_FIELD =
     "rd from the STS FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSSEL_FIELD_SHIFT },
     0,
@@ -7489,7 +7344,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSVSEL_FIELD =
     "rd from the STS valid array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSVSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSVSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSVSEL_FIELD_SHIFT },
     0,
@@ -7509,7 +7363,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSEMPTYSEL_FIELD =
     "rd from the STS empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7529,7 +7382,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFULLSEL_FIELD =
     "rd from the STS Full array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFULLSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFULLSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFULLSEL_FIELD_SHIFT },
     0,
@@ -7549,7 +7401,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSBEMPTYSEL_FIELD =
     "rd from the STS beliow empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSBEMPTYSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSBEMPTYSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSBEMPTYSEL_FIELD_SHIFT },
     0,
@@ -7569,7 +7420,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFFWKPSEL_FIELD =
     "rd from the STS full for wakeup empty array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFFWKPSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFFWKPSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_STSFFWKPSEL_FIELD_SHIFT },
     0,
@@ -7589,7 +7439,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGSEL_FIELD =
     "rd from the MSG FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGSEL_FIELD_SHIFT },
     0,
@@ -7609,7 +7458,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGVSEL_FIELD =
     "rd from the msg valid array\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGVSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGVSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MSGVSEL_FIELD_SHIFT },
     0,
@@ -7629,7 +7477,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_EPNREQSEL_FIELD =
     "rd from the epon request FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_EPNREQSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_EPNREQSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_EPNREQSEL_FIELD_SHIFT },
     0,
@@ -7649,7 +7496,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_DATASEL_FIELD =
     "rd from the DATA FIFO (SRAM and DDR)\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_DATASEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_DATASEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_DATASEL_FIELD_SHIFT },
     0,
@@ -7669,7 +7515,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_REORDERSEL_FIELD =
     "rd from the reorder FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_REORDERSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_REORDERSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_REORDERSEL_FIELD_SHIFT },
     0,
@@ -7689,7 +7534,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_TSINFOSEL_FIELD =
     "rd from the Timestamp Info FIFO\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_TSINFOSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_TSINFOSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_TSINFOSEL_FIELD_SHIFT },
     0,
@@ -7709,7 +7553,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_MACTXSEL_FIELD =
     "rd from the MAC TX FIFO.\n\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MACTXSEL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MACTXSEL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_MACTXSEL_FIELD_SHIFT },
     0,
@@ -7765,9 +7608,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_SWRDEN_REG =
     "SW_RD_EN Register",
     "writing to this register creates a rd_en pulse to the selected array the SW wants to access.\n\nEach bit in the register represents one of the arrays the SW can access.\n\nThe address inside the array is determined in the previous register (sw_rd_address).\n\nWhen writing to this register the SW should assert only one bit. If more than one is asserted, The HW will return the value read from the lsb selected array.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_SWRDEN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     184,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7792,7 +7636,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDADDR_RDADDR_FIELD =
     "The address inside the array the sw wants to read\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDADDR_RDADDR_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDADDR_RDADDR_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDADDR_RDADDR_FIELD_SHIFT },
     0,
@@ -7817,9 +7660,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_SWRDADDR_REG =
     "SW_RD_ADDR Register",
     "the address inside the array the SW wants to read\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_SWRDADDR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     185,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7844,7 +7688,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_SWRDDATA_DATA_FIELD =
     "data\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_SWRDDATA_DATA_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_SWRDDATA_DATA_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_SWRDDATA_DATA_FIELD_SHIFT },
     0,
@@ -7869,9 +7712,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_SWRDDATA_REG =
     "SW_RD_DATA Register",
     "indirect memories and arrays read data\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_SWRDDATA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     186,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7896,7 +7740,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_UNIFIED_PKT_FIELD =
     "This counter counts the number of packets transmitted per unified port.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_UNIFIED_PKT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_UNIFIED_PKT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_UNIFIED_PKT_FIELD_SHIFT },
     0,
@@ -7921,9 +7764,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_REG =
     "UNIFIED_PKT_COUNTER 0..7 Register",
     "This counter array counts the number of transmitted packets through each interface in the unified BBH.\n\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_UNIFIEDPKT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     187,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7948,7 +7792,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_DDRBYTE_FIELD =
     "This counter counts the number of transmitted bytes from the DDr.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_DDRBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_DDRBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_DDRBYTE_FIELD_SHIFT },
     0,
@@ -7973,9 +7816,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_REG =
     "UNIFIED_BYTE_COUNTER 0..7 Register",
     "This counter array counts the number of transmitted bytes through each interface in the unified BBH.\n\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_UNIFIEDBYTE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     188,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8000,7 +7844,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_Q_FIELD =
     "The queue in which an overflow occurred. valid only when credits_overflow is asserted.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_Q_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_Q_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_Q_FIELD_SHIFT },
     0,
@@ -8020,7 +7863,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_FIELD =
     "Indication that one of the queues credits counter has reached a value that is larger than the Queues FIFO.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_OFLW_FIELD_SHIFT },
     0,
@@ -8040,7 +7882,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_REQ_FIELD =
     "flush request from the MAC\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_REQ_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_REQ_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_REQ_FIELD_SHIFT },
     0,
@@ -8060,7 +7901,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_FIELD =
     "indication that the BBH is in flush state\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_FIELD_SHIFT },
     0,
@@ -8080,7 +7920,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_DONE_FIELD =
     "Indication that the flush process is done\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_DONE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_DONE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_FLUSH_DONE_FIELD_SHIFT },
     0,
@@ -8100,7 +7939,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_REQ_FIELD =
     "initialization request from the DSL. At init state, the BBH sets its credit counters to the amount indicated by the DSL\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_REQ_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_REQ_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_REQ_FIELD_SHIFT },
     0,
@@ -8120,7 +7958,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_DONE_FIELD =
     "Init process is done\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_DONE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_DONE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_INIT_DONE_FIELD_SHIFT },
     0,
@@ -8140,7 +7977,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_CREDIT_INIT_VAL_FIELD =
     "the size of the FIFO of each queue in 8 bytes resolution.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_CREDIT_INIT_VAL_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_CREDIT_INIT_VAL_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_CREDIT_INIT_VAL_FIELD_SHIFT },
     0,
@@ -8172,9 +8008,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DSL_STS_REG =
     "DSL_STS Register",
     "BBH status bits related to DSL mode of operation\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DSL_STS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     189,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8199,7 +8036,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_CREDITS_FIELD =
     "credits\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_CREDITS_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_CREDITS_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_CREDITS_FIELD_SHIFT },
     0,
@@ -8224,9 +8060,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_REG =
     "DSL_CREDITS 0..15 Register",
     "per q status of the credit counter that indicate the number of free entries in the DSL TXIF module.\nThe BBH decrements the counter upon requesting data from the DMA. The TXIF increments the counter upon reading from the FIFO.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_DSL_CREDITS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     190,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8251,7 +8088,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DBGOUTREG_DBGVEC_FIELD =
     "Selected debug vector.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DBGOUTREG_DBGVEC_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DBGOUTREG_DBGVEC_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DBGOUTREG_DBGVEC_FIELD_SHIFT },
     0,
@@ -8276,9 +8112,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DBGOUTREG_REG =
     "DEBUG_OUT_REG 0..31 Register",
     "an array including all the debug vectors of the BBH TX.\nentries 30 and 31 are DSL debug.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DBGOUTREG_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_DBGOUTREG_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_DBGOUTREG_REG_RAM_CNT, 4 },
+    { 0, 0 },
     191,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8303,7 +8140,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_IN_SEGMENTATION_FIELD =
     "in_segmentation indication\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_IN_SEGMENTATION_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_IN_SEGMENTATION_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_IN_SEGMENTATION_FIELD_SHIFT },
     0,
@@ -8328,9 +8164,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_REG =
     "IN_SEGMENTATION 0..1 Register",
     "40 bit vector in which each bit represents if the segmentation SM is currently handling a PD of a certain TCONT.\n\nfirst address is for TCONTS [31:0]\nsecond is for TCONTS [39:32]\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_IN_SEGMENTATION_REG_RAM_CNT, 4 },
+    { 0, 0 },
     192,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8355,7 +8192,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_CREDITS_FIELD =
     "credits\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_CREDITS_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_CREDITS_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_CREDITS_FIELD_SHIFT },
     0,
@@ -8380,9 +8216,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_REG =
     "UNIFIED_DATA_CREDITS 0..7 Register",
     "per q status of the data credit counter that indicate the number of free entries in the FE TX buffer.\nThe BBH decrements the counter upon requesting data from the DMA. The counter is incremented when data is popped from the TX buffer and is sent to the MAC.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_UNIFIED_DATA_CREDITS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     193,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8407,7 +8244,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_CREDITS_FIELD =
     "credits\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_CREDITS_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_CREDITS_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_CREDITS_FIELD_SHIFT },
     0,
@@ -8432,9 +8268,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_REG =
     "UNIFIED_PD_CREDITS 0..7 Register",
     "per q status of the pd credit counter that indicate the number of free entries in the FE PD buffer.\nThe BBH decrements the counter upon requesting data from the DMA. The counter is incremented when data is popped from the PD buffer and is sent to the MAC.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_REG_OFFSET },
-    BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_REG_RAM_CNT,
-    4,
+    { BBH_TX_DEBUG_COUNTERS_UNIFIED_PD_CREDITS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     194,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8459,7 +8296,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_FIFO_FIELD =
     "ddr_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_FIFO_FIELD_SHIFT },
     0,
@@ -8479,7 +8315,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_FIFO_FIELD =
     "sram_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_FIFO_FIELD_SHIFT },
     0,
@@ -8499,7 +8334,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_REORDER_FIFO_FIELD =
     "ddr_reorder_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_REORDER_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_REORDER_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DDR_REORDER_FIFO_FIELD_SHIFT },
     0,
@@ -8519,7 +8353,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_REORDER_FIFO_FIELD =
     "sram_reorder_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_REORDER_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_REORDER_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SRAM_REORDER_FIFO_FIELD_SHIFT },
     0,
@@ -8539,7 +8372,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FIFO_FIELD =
     "bpm_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FIFO_FIELD_SHIFT },
     0,
@@ -8559,7 +8391,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FLUSH_FIFO_FIELD =
     "bpm_flush_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FLUSH_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FLUSH_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_FLUSH_FIFO_FIELD_SHIFT },
     0,
@@ -8579,7 +8410,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_EOP_FIFO_FIELD =
     "bpm_eop_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_EOP_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_EOP_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_BPM_EOP_FIFO_FIELD_SHIFT },
     0,
@@ -8599,7 +8429,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FIFO_FIELD =
     "sbpm_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FIFO_FIELD_SHIFT },
     0,
@@ -8619,7 +8448,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FLUSH_FIFO_FIELD =
     "sbpm_flush_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FLUSH_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FLUSH_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_FLUSH_FIFO_FIELD_SHIFT },
     0,
@@ -8639,7 +8467,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_EOP_FIFO_FIELD =
     "sbpm_eop_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_EOP_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_EOP_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_SBPM_EOP_FIFO_FIELD_SHIFT },
     0,
@@ -8659,7 +8486,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DBR_SYNC_FIFO_FIELD =
     "dbr_sync_fifo_overrun\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DBR_SYNC_FIFO_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DBR_SYNC_FIFO_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_DBR_SYNC_FIFO_FIELD_SHIFT },
     0,
@@ -8694,9 +8520,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_REG =
     "FIFOS_OVERRUN Register",
     "debug information regarding overrun event in one of the internal fifos.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_FIFOS_OVERRUN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     195,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8721,7 +8548,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_SRAMPD_FIELD =
     "This counter counts the number of packets which were calculated checksum from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_SRAMPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_SRAMPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_SRAMPD_FIELD_SHIFT },
     0,
@@ -8746,9 +8572,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_REG =
     "CHKSUM_SRAM_PD_COUNTER Register",
     "This counter counts the number of received PD for packets for checksum calc from the SRAM.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     196,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8773,7 +8600,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_DDRPD_FIELD =
     "This counter counts the number of packets which were calculated checksum from the DDR.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_DDRPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_DDRPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_DDRPD_FIELD_SHIFT },
     0,
@@ -8798,9 +8624,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_REG =
     "CHKSUM_DDR_PD_COUNTER Register",
     "This counter counts the number of received PDs for checksum calc packets  from the DDR.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     197,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8825,7 +8652,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_SRAMBYTE_FIELD =
     "This counter counts the number of calculated checksum bytes from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_SRAMBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_SRAMBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_SRAMBYTE_FIELD_SHIFT },
     0,
@@ -8850,9 +8676,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_REG =
     "CHKSUM_SRAM_BYTE_COUNTER Register",
     "This counter counts the number of checksum calc bytes from the SRAM.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMSRAMBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     198,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8877,7 +8704,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_DDRBYTE_FIELD =
     "This counter counts the number of calculated checksum bytes from the DDr.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_DDRBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_DDRBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_DDRBYTE_FIELD_SHIFT },
     0,
@@ -8902,9 +8728,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_REG =
     "CHKSUM_DDR_BYTE_COUNTER Register",
     "This counter counts the number of checksum calc bytes from the DDR.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMDDRBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     199,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8929,7 +8756,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_SRAMPD_FIELD =
     "This counter counts the number of packets which were bypassing the checksum from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_SRAMPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_SRAMPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_SRAMPD_FIELD_SHIFT },
     0,
@@ -8954,9 +8780,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_REG =
     "CHKSUM_BYP_SRAM_PD_COUNTER Register",
     "This counter counts the number of received PD for packets for checksum bypass from the SRAM.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     200,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8981,7 +8808,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_DDRPD_FIELD =
     "This counter counts the number of packets which were bypassing checksum from the DDR.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_DDRPD_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_DDRPD_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_DDRPD_FIELD_SHIFT },
     0,
@@ -9006,9 +8832,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_REG =
     "CHKSUM_BYP_DDR_PD_COUNTER Register",
     "This counter counts the number of checksum bypass packets  from the DDR.\nIt counts the packets for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRPD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     201,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9033,7 +8860,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_SRAMBYTE_FIELD =
     "This counter counts the number of bypass checksum bytes from the SRAM.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_SRAMBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_SRAMBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_SRAMBYTE_FIELD_SHIFT },
     0,
@@ -9058,9 +8884,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_REG =
     "CHKSUM_BYP_SRAM_BYTE_COUNTER Register",
     "This counter counts the number of checksum bypass bytes from the SRAM.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     202,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9085,7 +8912,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_DDRBYTE_FIELD =
     "This counter counts the number of bypass checksum bytes from the DDr.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_DDRBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_DDRBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_DDRBYTE_FIELD_SHIFT },
     0,
@@ -9110,9 +8936,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_REG =
     "CHKSUM_BYP_DDR_BYTE_COUNTER Register",
     "This counter counts the number of checksum bypass bytes from the DDR.\nIt counts the bytes for all queues together.\nThis counter is cleared when read and freezes when maximum value is reached.\n\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_CHKSUMBYPDDRBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     203,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9137,7 +8964,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_DROPPKT_FIELD =
     "This counter counts the number of dropped pkts due to GEM disable\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_DROPPKT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_DROPPKT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_DROPPKT_FIELD_SHIFT },
     0,
@@ -9162,9 +8988,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_REG =
     "DISABLED_GEM_DROPPED_PACKETS_COUNTER Register",
     "This counter counts the number of packets that were dropped due to the fact that the GEM is disabled (relevant only to the WAN BBH)\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     204,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9189,7 +9016,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_DROPBYTE_FIELD =
     "This counter counts the number of dropped bytes due to GEM disable\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_DROPBYTE_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_DROPBYTE_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_DROPBYTE_FIELD_SHIFT },
     0,
@@ -9214,9 +9040,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_REG =
     "DISABLED_GEM_DROPPED_BYTES_COUNTER Register",
     "This counter counts the number of bytes that were dropped due to the fact that the GEM is disabled (relevant only to the WAN BBH)\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_DISGEMDROPBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     205,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9241,7 +9068,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNPKT_ECNPKT_FIELD =
     "This counter counts the number of packets that were ecn remarked\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNPKT_ECNPKT_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNPKT_ECNPKT_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNPKT_ECNPKT_FIELD_SHIFT },
     0,
@@ -9266,9 +9092,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_ECNPKT_REG =
     "ECN_PKT_COUNTER Register",
     "This counter counts the number of packets that their ECN bits were remarked\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_ECNPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     206,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9293,7 +9120,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNBYTES_ECNBYTES_FIELD =
     "This counter counts the number of bytes of ecn marked packets.\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNBYTES_ECNBYTES_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNBYTES_ECNBYTES_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNBYTES_ECNBYTES_FIELD_SHIFT },
     0,
@@ -9318,9 +9144,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_ECNBYTES_REG =
     "ECN_BYTES_COUNTER Register",
     "This counter counts the number of bytes of packets that their ECN bits were remarked\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_ECNBYTES_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     207,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9345,7 +9172,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V1_FIELD =
     "value1\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V1_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V1_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V1_FIELD_SHIFT },
     0,
@@ -9365,7 +9191,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V2_FIELD =
     "value2\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V2_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V2_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_V2_FIELD_SHIFT },
     0,
@@ -9391,9 +9216,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_ECNMARKERR_REG =
     "ECN_MARK_ERR Register",
     "this counter counts two types of ecn mark error:\n1. the ECN capable bits were asserted in both PD and EH, but the ECN bits in the packet were zero.\n2. the ECN capable bits were asserted in both PD and EH, but the ECN bits in the packet were already asserted.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_ECNMARKERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     208,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9418,7 +9244,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNLENERR_V1_FIELD =
     "value1\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V1_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V1_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V1_FIELD_SHIFT },
     0,
@@ -9438,7 +9263,6 @@ const ru_field_rec BBH_TX_DEBUG_COUNTERS_ECNLENERR_V2_FIELD =
     "value2\n",
 #endif
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V2_FIELD_MASK },
-    0,
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V2_FIELD_WIDTH },
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_V2_FIELD_SHIFT },
     0,
@@ -9464,9 +9288,10 @@ const ru_reg_rec BBH_TX_DEBUG_COUNTERS_ECNLENERR_REG =
     "ECN_PLEN_ERR Register",
     "These counters count plen error events related to ECN.\nevent 1 - packet is marked as ECN capable on both PD and EH, but the PLEN is shorter than the ECN offset\nevent 2 - packet is marked as ECN capable on both PD and EH and the packet is IPV, but the PLEN is shorter than the checksum offset.\n",
 #endif
+    32,
     { BBH_TX_DEBUG_COUNTERS_ECNLENERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     209,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9604,8 +9429,11 @@ static const ru_reg_rec *BBH_TX_REGS[] =
 const ru_block_rec BBH_TX_BLOCK =
 {
     "BBH_TX",
-    BBH_TX_ADDRS,
-    5,
+#if RU_INCLUDE_SIZE
+    { 0x00000C18 },
+#endif
+    { BBH_TX_ADDRS },
+    { 5 },
     111,
     BBH_TX_REGS,
 };

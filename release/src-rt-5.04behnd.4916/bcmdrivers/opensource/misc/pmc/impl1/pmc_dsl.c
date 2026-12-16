@@ -38,11 +38,11 @@ written consent.
 #include "BPCM.h"
 #include "pmc_wan.h"
 
-#if !IS_BCMCHIP(63178)
+#if !defined(CONFIG_BCM963178)
 static int pmc_wait_afe_pll_lock(void)
 {
 	int ret = 0;
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
 #define IS_AFE_PLL_LOCKED(reg) ((reg).Bits.lock)
 	PLL_STAT_REG reg;
 	int reg_offset = AFEPLLBPCMRegOffset(stat);
@@ -72,9 +72,9 @@ int g_powered_up = 0;
 int pmc_dsl_power_up(void)
 {
 	int ret = 0;
-#if !IS_BCMCHIP(63178)
+#if !defined(CONFIG_BCM963178)
 	PLL_CTRL_REG pll_ctrl;
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
 	int resets_offset = AFEPLLBPCMRegOffset(resets);	
 #else
 	int resets_offset = PLLBPCMRegOffset(resets);	
@@ -88,14 +88,14 @@ int pmc_dsl_power_up(void)
 	printk("%s: start the AFE PLL\n", __FUNCTION__);
 #endif
 
-#if !IS_BCMCHIP(63178)
+#if !defined(CONFIG_BCM963178)
 	/* 1) start the AFE PLL */
 	ret = ReadBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE,
 			resets_offset, &pll_ctrl.Reg32);
 	if (ret)
 		return ret;
 	pll_ctrl.Bits.resetb = 1;
-#if !IS_BCMCHIP(63158) && !IS_BCMCHIP(63146)
+#if !defined(CONFIG_BCM963158) && !defined(CONFIG_BCM963146)
 	pll_ctrl.Bits.post_resetb = 1;
 #endif
 	ret = WriteBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE,
@@ -106,7 +106,7 @@ int pmc_dsl_power_up(void)
 	if ((ret = pmc_wait_afe_pll_lock()))
 		return ret;
 
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 	ret = ReadBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE,
 			resets_offset, &pll_ctrl.Reg32);
 	if (ret)
@@ -120,20 +120,14 @@ int pmc_dsl_power_up(void)
 #endif
 
 	/* 2) AFE is locked, commence PowerOn */
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 	ret |= PowerOnDevice(PMB_ADDR_VDSL3_PMD);
 #endif
 	ret |= PowerOnDevice(PMB_ADDR_VDSL3_CORE);
 	if (ret)
 		return ret;
 
-#if IS_BCMCHIP(63138) || IS_BCMCHIP(63148)
-	/* 3) set the dsl clock */
-	ret = pmc_dsl_clock_set(1);
-	if (ret)
-		return ret;
-#endif
-#if IS_BCMCHIP(63138) || IS_BCMCHIP(63148) || IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	ret = PowerOnDevice(PMB_ADDR_VDSL3_MIPS);
 #endif
 	if (ret)
@@ -143,11 +137,11 @@ int pmc_dsl_power_up(void)
 	udelay(100);
 #endif /* CONFIG_BRCM_IKOS */
 
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	pmc_wan_interface_power_control(WAN_INTF_XDSL, 1);
 #endif
 
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	apply_ubus_credit_each_master(UBUS_PORT_ID_DSLCPU);
 	apply_ubus_credit_each_master(UBUS_PORT_ID_DSL);
 #endif
@@ -167,7 +161,9 @@ int pmc_dsl_power_up(void)
 	return ret;
 }
 
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
+void pmc_dsl_block_shutdown(void);
+int pmc_dsl_armcore_enable(int flag);
 
 #define DSLPHY_PHYS_BASE      0x80750000
 #define DSLPHY_SIZE           0x20000
@@ -228,16 +224,16 @@ int pmc_dsl_power_down(void)
 	if (!g_powered_up)
 		return ret;
 
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
    /* WAN interface power control interferes with traffic permanently. So no
    ** need to control. It is not an option for power saving.
    **/
 	ret |= PowerOffDevice(PMB_ADDR_VDSL3_PMD, 0);
 	ret |= PowerOffDevice(PMB_ADDR_VDSL3_CORE, 0);
 	ret |= PowerOffDevice(PMB_ADDR_VDSL3_MIPS, 0);
-#elif IS_BCMCHIP(63178)
+#elif defined(CONFIG_BCM963178)
 	ret |= PowerOffDevice(PMB_ADDR_VDSL3_CORE, 0);
-#elif IS_BCMCHIP(63146)
+#elif defined(CONFIG_BCM963146)
 #if 1
 	return ret;
 #else
@@ -251,54 +247,7 @@ int pmc_dsl_power_down(void)
 	return ret;
 }
 
-#if IS_BCMCHIP(63138) || IS_BCMCHIP(63148)
-int pmc_dsl_clock_set(int flag)
-{
-	int ret;
-	BPCM_SR_CONTROL sr_ctrl;
-	BPCM_MISC_CONTROL misc_ctrl;
-
-	ret = ReadBPCMRegister(PMB_ADDR_VDSL3_CORE,
-			BPCMVDSLRegOffset(sr_control), &sr_ctrl.Reg32);
-	if (ret)
-		return ret;
-	sr_ctrl.Bits.sr |= 0x1;
-	sr_ctrl.Bits.gp = 0xffffff;
-
-	ret = WriteBPCMRegister(PMB_ADDR_VDSL3_CORE,
-			BPCMVDSLRegOffset(sr_control), sr_ctrl.Reg32);
-	if (ret)
-		return ret;
-
-	ret = ReadBPCMRegister(PMB_ADDR_VDSL3_CORE, 
-			BPCMVDSLRegOffset(misc_control), &misc_ctrl.Reg32);
-	if (ret)
-		return ret;
-
-	if (flag)
-		misc_ctrl.Bits_vdsl_phy.ctl |= 0x3;
-	else
-		misc_ctrl.Bits_vdsl_phy.ctl &= ~0x3;
-
-	ret = WriteBPCMRegister(PMB_ADDR_VDSL3_CORE,
-			BPCMVDSLRegOffset(misc_control), misc_ctrl.Reg32);
-	if (ret)
-		return ret;
-
-	ret = ReadBPCMRegister(PMB_ADDR_VDSL3_CORE,
-			BPCMVDSLRegOffset(sr_control), &sr_ctrl.Reg32);
-	if (ret)
-		return ret;
-	sr_ctrl.Bits.sr |= 0x3;
-	sr_ctrl.Bits.gp = 0xffffff;
-
-	ret = WriteBPCMRegister(PMB_ADDR_VDSL3_CORE,
-			BPCMVDSLRegOffset(sr_control), sr_ctrl.Reg32);
-	return ret;
-}
-#endif /* IS_BCMCHIP(63138) || IS_BCMCHIP(63148) */
-
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
 __attribute__((unused))
 static int pmc_dsl_armcore_reset(void)
 {
@@ -386,32 +335,14 @@ int pmc_dsl_mipscore_enable(int flag, int core)
 {
 	return pmc_dsl_armcore_enable(flag);
 }
-#else // end of #if IS_BCMCHIP(63146)
+#else // end of #if defined(CONFIG_BCM963146)
 int pmc_dsl_mipscore_enable(int flag, int core)
 {
 	int ret;
 	BPCM_MISC_CONTROL misc_ctrl;
 	int misc_offset = BPCMVDSLRegOffset(misc_control);
 
-
-#if IS_BCMCHIP(63138)
-        int val;
-
-        val = 0xa040001;
-        WriteBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE, BPCMRegOffset(rosc_thresh_h), val);
-        val = 0x300;
-        WriteBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE, BPCMRegOffset(rosc_thresh_s), val);
-        val = 0x6400;
-        WriteBPCMRegister(AFEPLL_PMB_ADDR_VDSL3_CORE, BPCMRegOffset(pwd_accum_control), val);
-
-	/* 63138 B0 has two PHY MIPS core, the misc_ctrl for second core is next to the first one,
-	   the Bits_vdsl_mips definition is same in both control and control2 structure so we can
-	   just share the same misc_ctrl variable */
-	if ((UtilGetChipRev() != 0xA0) && core )
-		misc_offset = BPCMVDSLRegOffset(misc_control2);
-#endif
-
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63178)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178)
 	if( core ) {
 		printk("pmc_dsl_mipscore_enable not supported for secondary mips thread, flag %d core %d\n", flag, core);
 		return 1;
@@ -466,12 +397,12 @@ int pmc_dsl_mipscore_enable(int flag, int core)
 
 	return ret;
 }
-#endif // end of #if IS_BCMCHIP(63146) #else
+#endif // end of #if defined(CONFIG_BCM963146) #else
 
 /* keep the old API for compatiblity and enable/disable the first PHY MIPS core */
 int pmc_dsl_mips_enable(int flag)
 {
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
 	return pmc_dsl_armcore_enable(flag);
 #else
 	return pmc_dsl_mipscore_enable(flag, 0);
@@ -489,15 +420,15 @@ int pmc_dsl_core_reset(void)
 		return ret;
 
 	/* assert VDSL core reset */
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 1;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_reset = 1;
-#elif IS_BCMCHIP(63178)
+#elif defined(CONFIG_BCM963178)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 1;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_reset = 1;
 	sr_ctrl.Bits_vdsl.qproc_1_bpcm_reset = 1;
 	sr_ctrl.Bits_vdsl.sar_bpcm_soft_reset = 1;
-#elif IS_BCMCHIP(63146)
+#elif defined(CONFIG_BCM963146)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 1;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_soft_reset = 1;
 	sr_ctrl.Bits_vdsl.arm_axi_bpcm_cpu_clk_soft_reset = 1;
@@ -519,15 +450,15 @@ int pmc_dsl_core_reset(void)
 	if (ret)
 		return ret;
 	
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 0;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_reset = 0;
-#elif IS_BCMCHIP(63178)
+#elif defined(CONFIG_BCM963178)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 0;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_reset = 0;
 	sr_ctrl.Bits_vdsl.qproc_1_bpcm_reset = 0;
 	sr_ctrl.Bits_vdsl.sar_bpcm_soft_reset = 0;
-#elif IS_BCMCHIP(63146)
+#elif defined(CONFIG_BCM963146)
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_early_reset = 0;
 	sr_ctrl.Bits_vdsl.vdsl_bpcm_soft_reset = 0;
 	sr_ctrl.Bits_vdsl.arm_axi_bpcm_cpu_clk_soft_reset = 0;
@@ -540,7 +471,7 @@ int pmc_dsl_core_reset(void)
 	ret = WriteBPCMRegister(PMB_ADDR_VDSL3_CORE,
 			BPCMVDSLRegOffset(sr_control), sr_ctrl.Reg32);
 
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 	/* reset PMD through BPCM */
 	ret = ReadBPCMRegister(PMB_ADDR_VDSL3_PMD,
 			BPCMVDSLRegOffset(sr_control), &sr_ctrl.Reg32);
@@ -561,7 +492,7 @@ int pmc_dsl_core_reset(void)
 			BPCMVDSLRegOffset(sr_control), sr_ctrl.Reg32);
 #endif
 
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
    /* Reading WAN BBH CFG TCONT address to ensure no impact */
    if (g_powered_up)
       printk("=====>New %s %d dsl powered up (tentative)\n", __FUNCTION__, __LINE__);
@@ -570,7 +501,7 @@ int pmc_dsl_core_reset(void)
 #endif
 
 	/* apply the ubus setting. dsl reset core clear them on some chip like 63158 */
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	apply_ubus_credit_each_master(UBUS_PORT_ID_DSLCPU);
 	apply_ubus_credit_each_master(UBUS_PORT_ID_DSL);
 #endif
@@ -822,9 +753,6 @@ EXPORT_SYMBOL(SetVDSL3EnablCh1);
 
 EXPORT_SYMBOL(pmc_dsl_power_up);
 EXPORT_SYMBOL(pmc_dsl_power_down);
-#if IS_BCMCHIP(63138) || IS_BCMCHIP(63148)
-EXPORT_SYMBOL(pmc_dsl_clock_set);
-#endif 
 EXPORT_SYMBOL(pmc_dsl_mips_enable);
 EXPORT_SYMBOL(pmc_dsl_mipscore_enable);
 EXPORT_SYMBOL(pmc_dsl_core_reset);

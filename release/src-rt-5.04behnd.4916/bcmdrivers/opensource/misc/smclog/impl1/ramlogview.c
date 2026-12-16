@@ -60,6 +60,7 @@
 
 #include <linux/of_device.h>
 #include <linux/platform_device.h>
+#include <linux/mod_devicetable.h>
 
 #include "ramlogrpc.h"
 
@@ -100,7 +101,11 @@ static unsigned int ramlog_poll(struct file *filep,
     struct poll_table_struct *wait);
 
 static int ramlog_probe(struct platform_device *pdev);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int ramlog_remove(struct platform_device *pdev);
+#else
+static void ramlog_remove(struct platform_device *pdev);
+#endif
 
 static uint8_t *alloc_ramlog_buffer (struct ramlog_file_buffer_t *ramlog_view,
     unsigned int buf_size);
@@ -481,6 +486,7 @@ static ssize_t ramlog_write(struct file *filep, const char *buffer,
             break;
     ramlog_view->text_buffer[length] = '\0';
     source = ramlog_view->text_buffer;
+    /* coverity[tainted_data:SUPPRESS] */
     while (*source && isspace(*source)) {
         ++source;
         --length;
@@ -628,6 +634,7 @@ static void execute_ramlog_command(struct ramlog_file_buffer_t *ramlog_view,
                 if (length >= DEF_RAMLOG_PARAMETER_LENGTH)
                     length = DEF_RAMLOG_PARAMETER_LENGTH
                         - 1;
+                 /* coverity[tainted_data:OVERRUN] */
                 memcpy(ramlog_view->buf_ptr, module, length);
                 ramlog_view->buf_ptr[length] = (uint8_t) 0;
                 set_ramlog_level(ramlog_view->ramlog,
@@ -733,6 +740,9 @@ static const char *get_ramlog_token(char *token, unsigned int max_token_size,
     const char *processing;
     char *target;
 
+    if (token == NULL)
+        return 0;
+
     if (token && max_token_size) {
         token[0] = '\0';
         if (max_token_size > 1)
@@ -823,7 +833,11 @@ static int ramlog_probe(struct platform_device *pdev)
     return 0;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int ramlog_remove(struct platform_device *pdev)
+#else
+static void ramlog_remove(struct platform_device *pdev)
+#endif
 {
     /* get rid of /proc entry */
     if (ramlog_proc_parent) {
@@ -847,7 +861,11 @@ static int ramlog_remove(struct platform_device *pdev)
     }
 
     dev_info(&pdev->dev, "ramlog viewer removed\n");
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
     return 0;
+#else
+    return;
+#endif
 }
 
 static int __init ramlogview_init(void)

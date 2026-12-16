@@ -27,6 +27,8 @@ written consent.
 :>
 */
 
+#include <linux/version.h>
+#include <linux/bcm_version_compat.h>
 #include <linux/kernel.h>
 #include <linux/init.h>
 #include <linux/spinlock.h>
@@ -63,33 +65,17 @@ bcm_mcast_ifdata *bcm_mcast_if_lookup(int ifindex)
 }
 
 #if defined(CONFIG_BR_IGMP_SNOOP)
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
 static void bcm_mcast_if_handle_lower_querying_timer(struct timer_list *t)
-#else
-static void bcm_mcast_if_handle_lower_querying_timer(unsigned long data)
-#endif
 {
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
-   bcm_mcast_lower_port* lowerPort = from_timer(lowerPort, t, querying_port_timer);
-#else
-   bcm_mcast_lower_port* lowerPort = (void *) data;
-#endif
+   bcm_mcast_lower_port* lowerPort = timer_container_of(lowerPort, t, querying_port_timer);
    lowerPort->querying_port = 0;
 }
 #endif
 
 #if defined(CONFIG_BR_MLD_SNOOP)
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
 static void bcm_mcast_if_handle_lower_mld_querying_timer(struct timer_list *t)
-#else
-static void bcm_mcast_if_handle_lower_mld_querying_timer(unsigned long data)
-#endif
 {
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
-   bcm_mcast_lower_port* lowerPort = from_timer(lowerPort, t, mld_querying_port_timer);
-#else
-   bcm_mcast_lower_port* lowerPort = (void *) data;
-#endif
+   bcm_mcast_lower_port* lowerPort = timer_container_of(lowerPort, t, mld_querying_port_timer);
    lowerPort->mld_querying_port = 0;
 }
 #endif
@@ -100,24 +86,16 @@ static void bcm_mcast_if_add_lower_port_to_if(int lowerDevIfIndex, bcm_mcast_ifd
    lowerPort->port_ifindex = lowerDevIfIndex;
 #if defined(CONFIG_BR_IGMP_SNOOP)
    lowerPort->querying_port = 0;
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
    timer_setup(&lowerPort->querying_port_timer, bcm_mcast_if_handle_lower_querying_timer, 0);
-#else
-   setup_timer(&lowerPort->querying_port_timer, bcm_mcast_if_handle_lower_querying_timer, (unsigned long)lowerPort);
-#endif
 #endif
 #if defined(CONFIG_BR_MLD_SNOOP)
    lowerPort->mld_querying_port = 0;
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,19,0))
    timer_setup(&lowerPort->mld_querying_port_timer, bcm_mcast_if_handle_lower_mld_querying_timer, 0);
-#else
-   setup_timer(&lowerPort->mld_querying_port_timer, bcm_mcast_if_handle_lower_mld_querying_timer, (unsigned long)lowerPort);
-#endif
 #endif
    hlist_add_head(&lowerPort->hlist, &pif->lower_port_list);
 }
 
-bcm_mcast_ifdata *bcm_mcast_if_create(int ifindex, enum_bcm_mcast_brtype brtype)
+static bcm_mcast_ifdata *bcm_mcast_if_create(int ifindex, enum_bcm_mcast_brtype brtype)
 {
    bcm_mcast_ifdata  *pif;
    struct net_device *lowerdev;
@@ -476,10 +454,18 @@ static void bcm_mcast_if_handle_lower_down(struct net_device *dev)
       if (NULL != lowerPort)
       {
 #if defined(CONFIG_BR_IGMP_SNOOP)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+         timer_delete(&lowerPort->querying_port_timer);
+#else
          del_timer(&lowerPort->querying_port_timer);
 #endif
+#endif
 #if defined(CONFIG_BR_MLD_SNOOP)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+         timer_delete(&lowerPort->mld_querying_port_timer);
+#else
          del_timer(&lowerPort->mld_querying_port_timer);
+#endif
 #endif
          hlist_del(&lowerPort->hlist);
          kfree(lowerPort);
@@ -505,10 +491,18 @@ static void bcm_mcast_if_handle_lower_flush(struct net_device *lowerDev)
       if (NULL != lowerPort)
       {
 #if defined(CONFIG_BR_IGMP_SNOOP)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+         timer_delete(&lowerPort->querying_port_timer);
+#else
          del_timer(&lowerPort->querying_port_timer);
 #endif
+#endif
 #if defined(CONFIG_BR_MLD_SNOOP)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+         timer_delete(&lowerPort->mld_querying_port_timer);
+#else
          del_timer(&lowerPort->mld_querying_port_timer);
+#endif
 #endif
          hlist_del(&lowerPort->hlist);
          kfree(lowerPort);
@@ -622,7 +616,7 @@ void bcm_mcast_if_handle_dev_up_or_down(void *net, bool dev_up)
 
 EXPORT_SYMBOL(bcm_mcast_if_handle_dev_up_or_down);
 
-bool bcm_mcast_if_is_netdev_reg(struct net_device *dev_p)
+static bool bcm_mcast_if_is_netdev_reg(struct net_device *dev_p)
 {
    bcm_mcast_netdev_node_t *netdev_node = NULL;
 
@@ -636,7 +630,7 @@ bool bcm_mcast_if_is_netdev_reg(struct net_device *dev_p)
    return false;
 }
 
-int bcm_mcast_if_netdev_reg(struct net_device *dev_p)
+static int bcm_mcast_if_netdev_reg(struct net_device *dev_p)
 {
    if (!bcm_mcast_if_is_netdev_reg(dev_p))
    {
@@ -659,7 +653,7 @@ int bcm_mcast_if_netdev_reg(struct net_device *dev_p)
    return 0;
 }
 
-int bcm_mcast_if_netdev_unreg(struct net_device *dev_p)
+static int bcm_mcast_if_netdev_unreg(struct net_device *dev_p)
 {
    bcm_mcast_netdev_node_t *netdev_node = NULL;
 
@@ -903,7 +897,7 @@ static int bcm_mcast_if_seq_show_ipv6(struct seq_file *seq, void *v)
 }
 #endif
 
-#if defined(CONFIG_BLOG)
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
 void bcm_mcast_if_process_blog_enable( int enable )
 {
    bcm_mcast_ifdata *pif;
@@ -953,7 +947,7 @@ int bcm_mcast_if_wlan_client_disconnect(struct net_device *dev, char *mac)
    return 0;
 }
 #endif /* CONFIG_BCM_WLAN */
-#endif /* CONFIG_BLOG */
+#endif /* CONFIG_BCM_PKTFLOW */
 #endif /* CONFIG_BR_IGMP_SNOOP || CONFIG_BR_MLD_SNOOP */
 
 void bcm_mcast_if_exit( void )

@@ -39,7 +39,8 @@ written consent.
 #include <bcmtypes.h>
 #include "bcmnet.h"
 #include "bcmxtmrt.h"
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
+#include <linux/ppp_defs.h>
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 #include <rdpa_api.h>
 #endif
 #if defined(CONFIG_BCM963178)
@@ -257,7 +258,7 @@ typedef struct BcmPktDma_LocalXtmTxDma
 #define BcmPktDma_XtmTxDma BcmPktDma_LocalXtmTxDma
 #endif
 
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 
 typedef struct BcmXtm_TxQueue
 {
@@ -281,6 +282,7 @@ typedef struct BcmXtm_TxBdmfObj {
    bdmf_object_handle   xtmchannel; //tcont;
    bdmf_object_handle   egress_tm;
    bdmf_object_handle   xtmflow[MAX_CIRCUIT_TYPES];  //gem[MAX_CIRCUIT_TYPES];
+   rdpa_tm_queue_cfg_t  queue_cfg;
 } BcmXtm_TxBdmfObj;
 
 #endif
@@ -356,7 +358,7 @@ typedef struct bcmxtmrt_dev_context
 #define ATM_BONDED_CELL_HDR_VCI_MASK           0x00000FF0
 #define ATM_CELL_HDR_VCI_SHIFT                 4
 
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
 
 #define MAX_Q_LOGS              100
 #define Q_SETUP                   0
@@ -438,7 +440,7 @@ typedef struct bcmxtmrt_global_info
     struct kmem_cache *xtmSkbCache;
 #endif
 
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM963146)
     bdmf_object_handle  bdmfXtm;
     bdmf_object_handle  bdmfWan;
     BcmXtm_TxBdmfObj    txBdmfObjs[MAX_TRANSMIT_QUEUES];
@@ -455,7 +457,7 @@ extern BCMXTMRT_GLOBAL_INFO g_GlobalInfo;
 int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev);
 UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
                              UINT8  *pData, UINT16 bufStatus, UINT32 len, UINT32 flow_key,
-                             UINT8 is_group_fwd_exp);
+                             UINT8 is_group_fwd_exp, INT iq_prio);
 void bcmxtmrt_processRxCell(UINT8 *pData);
                              
                              
@@ -644,5 +646,30 @@ static inline int bcmxtmrt_get_bufStatus(PBCMXTMRT_DEV_CONTEXT pDevCtx,
    }
    return 0;
 }
+
+/* PPP protocol field size (2 bytes) */
+#define PPP_PROTO_FIELD_SIZE   sizeof(UINT16)
+
+/* Check if PPPoA packet contains PPP control protocols (LCP, IPCP, IPV6CP, CHAP, PAP)
+ * For PPPoA (VCMUX/LLC-encapsulated), the PPP protocol field is at the start of the packet
+ * (no Ethernet/VLAN headers). SAR HW handles VC/LLC encapsulations.
+ * Parameters:
+ *   pkt_p: pointer to packet data (should point to start of PPP protocol field)
+ *   pkt_len: total packet length
+ *   ret_val: output parameter, set to 1 if control protocol detected, 0 otherwise
+ */
+#define check_pppoa_control_pkts(pkt_p, pkt_len, ret_val)   {                                                     \
+            ret_val = 0;                                                                                          \
+            /* Check if packet is long enough to read PPP protocol field */                                       \
+            if ((pkt_len) >= PPP_PROTO_FIELD_SIZE)                                                                \
+            {                                                                                                     \
+                UINT16 ppp_proto = ntohs(*(UINT16 *)(pkt_p));                                                     \
+                /* Check for PPP control protocols: LCP, IPCP, IPV6CP, CHAP, PAP */                               \
+                if ((ppp_proto == PPP_LCP) || (ppp_proto == PPP_IPCP) || (ppp_proto == PPP_IPV6CP) ||             \
+                    (ppp_proto == PPP_CHAP) || (ppp_proto == PPP_PAP)) {                                          \
+                    ret_val = 1;                                                                                  \
+                }                                                                                                 \
+            }                                                                                                     \
+    }
 
 #endif /* _BCMXTMRTIMPL_H */

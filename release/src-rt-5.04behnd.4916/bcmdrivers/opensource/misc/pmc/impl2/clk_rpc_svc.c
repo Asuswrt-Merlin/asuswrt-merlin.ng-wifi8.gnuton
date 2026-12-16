@@ -287,6 +287,7 @@ int bcm_rpc_clk_set_rate(char *name, uint8_t name_size, uint32_t rate)
     return ret;
 }
 
+#if 0
 char bcm_rpc_clk_is_enabled(char *name, uint8_t name_size)
 {
     int ret = 0;
@@ -319,6 +320,7 @@ char bcm_rpc_clk_is_enabled(char *name, uint8_t name_size)
 
     return enabled;
 }
+#endif
 
 int bcm_rpc_clk_enable_disable(char *name, uint8_t name_size, char enable)
 {

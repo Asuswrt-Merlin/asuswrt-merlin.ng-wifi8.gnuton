@@ -44,7 +44,7 @@ unsigned char *virt_base;
 /***************************************************************************
  *CORE_CNTRL - MACSec Core Control Register
  ***************************************************************************/
-soc_ubus_field_s MACSEC_CNTRLreg_FLDS[BCHP_ETH_PHY_TOP_REG_MACSEC_CNTRL_NUM_FLDS] =
+soc_ubus_field_s MACSEC_CNTRLreg_FLDS[ETH_PHY_TOP_MACSEC_CNTRL_NUM_FLDS] =
 {
     { ETH_PHY_TOP_REG_FIELD_MASK(MACSEC_CNTRL, true_ieee_std_802pt1ae_authentication_enable), ETH_PHY_TOP_REG_FIELD_SHIFT(MACSEC_CNTRL, true_ieee_std_802pt1ae_authentication_enable) },
     { ETH_PHY_TOP_REG_FIELD_MASK(MACSEC_CNTRL, egress_bypass_en), ETH_PHY_TOP_REG_FIELD_SHIFT(MACSEC_CNTRL, egress_bypass_en) },
@@ -56,9 +56,9 @@ soc_ubus_field_s MACSEC_CNTRLreg_FLDS[BCHP_ETH_PHY_TOP_REG_MACSEC_CNTRL_NUM_FLDS
 
 soc_ubus_reg_s MACSEC_CNTRL = 
 {
-    BCHP_ETH_PHY_TOP_REG_MACSEC_CNTRL,
-    BCHP_ETH_PHY_TOP_REG_MACSEC_CNTRL_WIDTH,
-    BCHP_ETH_PHY_TOP_REG_MACSEC_CNTRL_NUM_FLDS,
+    ETH_PHY_TOP_MACSEC_CNTRL,
+    ETH_PHY_TOP_MACSEC_CNTRL_WIDTH,
+    ETH_PHY_TOP_MACSEC_CNTRL_NUM_FLDS,
     &MACSEC_CNTRLreg_FLDS[0]
 };
 
@@ -749,7 +749,7 @@ soc_ubus_reg_t reg= &;
 /***************************************************************************
  *PORT0_XLMAC_CTRL - MAC control for XLMAC0/port0
  ***************************************************************************/
-soc_ubus_field_s XLMAC_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_CTRL_NUM_FLDS] =
+soc_ubus_field_s XLMAC_CTRLreg_FLDS[XPORT_C0P0_XLMAC_CTRL_NUM_FLDS] =
 {
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_CTRL, TX_EN), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_CTRL, TX_EN) },
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_CTRL, RX_EN), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_CTRL, RX_EN) },
@@ -770,9 +770,9 @@ soc_ubus_field_s XLMAC_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_CTRL_NUM
 
 soc_ubus_reg_s XLMAC_CTRL = 
 {
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_CTRL,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_CTRL_WIDTH,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_CTRL_NUM_FLDS,
+    XPORT_C0P0_XLMAC_CTRL,
+    XPORT_C0P0_XLMAC_CTRL_WIDTH,
+    XPORT_C0P0_XLMAC_CTRL_NUM_FLDS,
     &XLMAC_CTRLreg_FLDS[0]
 };
 soc_ubus_reg_t XLMAC_CTRLreg= &XLMAC_CTRL;
@@ -780,7 +780,7 @@ soc_ubus_reg_t XLMAC_CTRLreg= &XLMAC_CTRL;
 /***************************************************************************
  *PORT0_XLMAC_TX_CTRL - Transmit control for XLMAC0/port0 (NETPORT port0)
  ***************************************************************************/
-soc_ubus_field_s XLMAC_TX_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_TX_CTRL_NUM_FLDS] =
+soc_ubus_field_s XLMAC_TX_CTRLreg_FLDS[XPORT_C0P0_XLMAC_TX_CTRL_NUM_FLDS] =
 {
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_TX_CTRL, TX_THRESHOLD), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_TX_CTRL, TX_THRESHOLD) },
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_TX_CTRL, EP_DISCARD), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_TX_CTRL, EP_DISCARD) },
@@ -797,9 +797,9 @@ soc_ubus_field_s XLMAC_TX_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_TX_CT
 
 soc_ubus_reg_s XLMAC_TX_CTRL = 
 {
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_TX_CTRL,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_TX_CTRL_WIDTH,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_TX_CTRL_NUM_FLDS,
+    XPORT_C0P0_XLMAC_TX_CTRL,
+    XPORT_C0P0_XLMAC_TX_CTRL_WIDTH,
+    XPORT_C0P0_XLMAC_TX_CTRL_NUM_FLDS,
     &XLMAC_TX_CTRLreg_FLDS[0]
 };
 soc_ubus_reg_t XLMAC_TX_CTRLreg= &XLMAC_TX_CTRL;
@@ -807,7 +807,7 @@ soc_ubus_reg_t XLMAC_TX_CTRLreg= &XLMAC_TX_CTRL;
 /***************************************************************************
  *PORT0_XLMAC_RX_CTRL - Receive control for XLMAC0/port0 (NETPORT port0)
  ***************************************************************************/
-soc_ubus_field_s XLMAC_RX_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_RX_CTRL_NUM_FLDS] =
+soc_ubus_field_s XLMAC_RX_CTRLreg_FLDS[XPORT_C0P0_XLMAC_RX_CTRL_NUM_FLDS] =
 {
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_RX_CTRL, RSVD_1), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_RX_CTRL, RSVD_1) },
     { MACSEC_XLMAC_PORT_FIELD_MASK(XLMAC_RX_CTRL, RX_ANY_START), MACSEC_XLMAC_PORT_FIELD_SHIFT(XLMAC_RX_CTRL, RX_ANY_START) },
@@ -823,9 +823,9 @@ soc_ubus_field_s XLMAC_RX_CTRLreg_FLDS[BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_RX_CT
 
 soc_ubus_reg_s XLMAC_RX_CTRL = 
 {
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_RX_CTRL,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_RX_CTRL_WIDTH,
-    BCHP_XPORT_XLMAC_CORE_0_PORT0_XLMAC_RX_CTRL_NUM_FLDS,
+    XPORT_C0P0_XLMAC_RX_CTRL,
+    XPORT_C0P0_XLMAC_RX_CTRL_WIDTH,
+    XPORT_C0P0_XLMAC_RX_CTRL_NUM_FLDS,
     &XLMAC_RX_CTRLreg_FLDS[0]
 };
 soc_ubus_reg_t XLMAC_RX_CTRLreg= &XLMAC_RX_CTRL;

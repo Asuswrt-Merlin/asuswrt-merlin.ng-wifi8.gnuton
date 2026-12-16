@@ -22,6 +22,8 @@ Boston, MA 02111-1307, USA.
 */
 
 #include <linux/debugfs.h>
+#include <linux/ctype.h>
+#include <linux/kstrtox.h>
 
 #include "cipher.h"
 #include "util.h"
@@ -287,6 +289,7 @@ do_shash_err:
 }
 
 /* Dump len bytes of a scatterlist starting at skip bytes into the sg */
+void __dump_sg(struct scatterlist *sg, unsigned int skip, unsigned int len);
 void __dump_sg(struct scatterlist *sg, unsigned int skip, unsigned int len)
 {
 	u8 dbuf[16];
@@ -477,7 +480,7 @@ static ssize_t spu_debugfs_read(struct file *file, char __user *ubuf,
 				       "                (ds)...%u\n",
 				       atomic_read(&ipriv->blogged[SPU_STREAM_DS]));
 
-	read_lock(&ipriv->ctxListLock[SPU_STREAM_US]);
+	read_lock_bh(&ipriv->ctxListLock[SPU_STREAM_US]);
 	out_offset += scnprintf(buf + out_offset, out_count - out_offset,
 				"US chan 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
 				ipriv->blog_chan_bitmap[SPU_STREAM_US][0],
@@ -497,9 +500,9 @@ static ssize_t spu_debugfs_read(struct file *file, char __user *ubuf,
 						ctx->spi, atomic_read(&ctx->offload_id));
 		}
 	}
-	read_unlock(&ipriv->ctxListLock[SPU_STREAM_US]);
+	read_unlock_bh(&ipriv->ctxListLock[SPU_STREAM_US]);
 
-	read_lock(&ipriv->ctxListLock[SPU_STREAM_DS]);
+	read_lock_bh(&ipriv->ctxListLock[SPU_STREAM_DS]);
 	out_offset += scnprintf(buf + out_offset, out_count - out_offset,
 				"DS chan 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
 				ipriv->blog_chan_bitmap[SPU_STREAM_DS][0],
@@ -520,7 +523,7 @@ static ssize_t spu_debugfs_read(struct file *file, char __user *ubuf,
 		}
 	}
 
-	read_unlock(&ipriv->ctxListLock[SPU_STREAM_DS]);
+	read_unlock_bh(&ipriv->ctxListLock[SPU_STREAM_DS]);
 #endif
 	if (ipriv->spu.spu_type == SPU_TYPE_SPUM)
 		for (i = 0; i < ipriv->spu.num_spu; i++) {
@@ -553,6 +556,7 @@ static const struct file_operations spu_debugfs_stats = {
  * SPU2_TEST_BATCHSIZE, crypto results are compared with expected
  * results, regardless of what value "spu_test_check_output" is set to.
  */
+void spu_test_wait_for_complete(void);
 static long long test_size = 0;
 static ssize_t spu_debugfs_test_start_write (struct file *file,
 			    const char __user *user_buf, size_t count, loff_t *ppos)
@@ -561,6 +565,7 @@ static ssize_t spu_debugfs_test_start_write (struct file *file,
 	char buf[32];
 	size_t buf_size;
 
+	spu_test_wait_for_complete();
 	buf_size = min(count, (sizeof(buf)-1));
 	if (copy_from_user(buf, user_buf, buf_size))
 	    return -EFAULT;
@@ -578,6 +583,51 @@ static const struct file_operations spu_debugfs_test_start = {
 	.write = spu_debugfs_test_start_write,
 };
 
+void set_blocking_test(bool);
+static ssize_t spu_debugfs_blocking_test_write (struct file *file,
+			    const char __user *user_buf, size_t count, loff_t *ppos)
+{
+	char buf[32];
+	size_t buf_size;
+
+	buf_size = min(count, (sizeof(buf)-1));
+	if (copy_from_user(buf, user_buf, buf_size))
+	    return -EFAULT;
+
+	buf[buf_size] = '\0';
+	test_size = simple_strtoll(buf, NULL, 10);
+	set_blocking_test(test_size&0x1);
+	return count;
+}
+
+static const struct file_operations spu_debugfs_blocking_test = {
+	.owner = THIS_MODULE,
+	.open = simple_open,
+	.write = spu_debugfs_blocking_test_write,
+};
+
+void set_iterations(int);
+static ssize_t spu_debugfs_test_iterations_write (struct file *file,
+			    const char __user *user_buf, size_t count, loff_t *ppos)
+{
+	char buf[32];
+	size_t buf_size, iter;
+
+	buf_size = min(count, (sizeof(buf)-1));
+	if (copy_from_user(buf, user_buf, buf_size))
+	    return -EFAULT;
+
+	buf[buf_size] = '\0';
+	iter = simple_strtoll(buf, NULL, 10);
+	set_iterations(iter);
+	return count;
+}
+
+static const struct file_operations spu_debugfs_iterations = {
+	.owner = THIS_MODULE,
+	.open = simple_open,
+	.write = spu_debugfs_test_iterations_write,
+};
 int spu_test_preinit = 0;
 static ssize_t spu_debugfs_test_preinit_write (struct file *file,
 			    const char __user *user_buf, size_t count, loff_t *ppos)
@@ -968,29 +1018,63 @@ static const struct file_operations spu_debugfs_test_same_ddr_bank = {
 
 #if defined(CONFIG_BCM_SPU_HW_OFFLOAD)
 int flow_offload_enable = 3; /* bit 0 for DS bit 1 for US */
+extern void spu_blog_offload_enable(int enable);
 static ssize_t spu_debugfs_offload_enable_write (struct file *file,
 			    const char __user *user_buf, size_t count, loff_t *ppos)
 {
 	char buf[32];
 	size_t buf_size;
+	unsigned long val;
+	int i;
 
 	buf_size = min(count, (sizeof(buf)-1));
 	if (copy_from_user(buf, user_buf, buf_size))
-	    return -EFAULT;
+		return -EFAULT;
 
 	buf[buf_size] = '\0';
-	flow_offload_enable = simple_strtoul(buf, NULL, 10);
+	for (i = 0; i < buf_size; i++) {
+		/* coverity[tainted_data] ignored: buf[i] is within [0, 255] */
+		if (buf[i] != '\0' && !isdigit(buf[i]) && !isspace(buf[i])) {
+			return -EINVAL;
+		}
+	}
+
+	if (kstrtoul(buf, 10, &val))
+		return -EINVAL;
+
+	if(flow_offload_enable != val) {
+		/* there is a change is offload_enable, take care of session cleanup */
+		spu_blog_offload_enable(val);
+	}
+
+	flow_offload_enable = val;
 	printk("setting flow_offload_enable to %d\n", flow_offload_enable);
 	return count;
 }
 
+static ssize_t spu_debugfs_offload_enable_read (struct file *file,
+			    char __user *user_buf, size_t count, loff_t *ppos)
+{
+	char *buf;
+	ssize_t ret, out_offset = 0, out_count = 2048;
+
+	buf = kmalloc(out_count, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
+
+	out_offset += snprintf(buf + out_offset, out_count - out_offset,
+		"%d\n", flow_offload_enable);
+
+	ret = simple_read_from_buffer(user_buf, count, ppos, buf, out_offset);
+	kfree(buf);
+	return ret;
+}
 static const struct file_operations spu_debugfs_offload_enable = { 
 	.owner = THIS_MODULE,
 	.open = simple_open,
 	.write = spu_debugfs_offload_enable_write,
+	.read = spu_debugfs_offload_enable_read,
 };
-
-extern ssize_t spu_offload_debug_info(char *buf, ssize_t buf_size);
 
 static ssize_t spu_debugfs_offload_session_info(struct file *file, char __user *ubuf,
 						size_t count, loff_t *offp)
@@ -1049,6 +1133,14 @@ void spu_setup_debugfs(void)
 			/* Create file with permissions S_IRUSR */
 			debugfs_create_file("start", 0200, iproc_priv.debugfs_test_dir,
 					    &iproc_priv, &spu_debugfs_test_start);
+		if (!iproc_priv.debugfs_test_start)
+			/* Create file with permissions S_IRUSR */
+			debugfs_create_file("blocking_test", 0200, iproc_priv.debugfs_test_dir,
+					    &iproc_priv, &spu_debugfs_blocking_test);
+		if (!iproc_priv.debugfs_test_start)
+			/* Create file with permissions S_IRUSR */
+			debugfs_create_file("iterations", 0200, iproc_priv.debugfs_test_dir,
+					    &iproc_priv, &spu_debugfs_iterations);
 
 		if (!iproc_priv.debugfs_test_vector)
 			/* Create file with permissions S_IRUSR */

@@ -275,6 +275,13 @@ start_emf(char *lan_ifname)
 		FREE_MTLAN((void *)pmtl);
 	}
 #endif
+#if defined(IPVLAN3)
+	if (nvram_match("switch_wantag", "movistar")) {
+		eval("bcmmcastctl", "mode", "-i",  "br0",  "-p", "1",  "-m", "0");
+		eval("bcmmcastctl", "mode", "-i",  "br0",  "-p", "2",  "-m", "0");
+		return;
+	}
+#endif
 	if (nvram_match("switch_wantag", "hinet_mesh")) {
 		eval("bcmmcastctl", "mode", "-i",  "br0",  "-p", "1",  "-m", "1");
 		eval("bcmmcastctl", "mode", "-i",  "br0",  "-p", "2",  "-m", "1");
@@ -468,7 +475,7 @@ void start_wl(void)
 		/* specific non-bridged lan iface */
 		eval("wlconf", lan_ifname, "start");
 	}
-#if defined(BQ16) || defined(BQ16_PRO)
+#if defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 	wl_defer_conf("start_wl");
 #endif
 #if 0
@@ -2072,7 +2079,7 @@ void start_lan(void)
 #endif
 				}
 
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
                                 if ((re_mode()) && !strcmp(ifname, "vlan4094")) continue;
 #endif
 				/* Set the logical bridge address to that of the first interface */
@@ -4877,7 +4884,7 @@ lan_up(char *lan_ifname)
 #endif
 	update_srv_cert_if_lan_ip_changed();
 #if defined(RTCONFIG_AMAS) && defined(RTCONFIG_HND_ROUTER_AX)
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2) || defined(BN12) || defined(BN12X)
 	_dprintf("[%s][%d] skip (GPY211)\n", __FUNCTION__, __LINE__);
 #else
 	if (nvram_get_int("re_mode") == 1 && nvram_get_int("gpy211_war")) {
@@ -5389,7 +5396,9 @@ void start_lan_wl(void)
 	wlconf_pre();
 #endif
 #endif
-
+#if defined(RTCONFIG_AMAS) && defined(RTCONFIG_VIF_ONBOARDING) && defined(RTCONFIG_AMAS_5G_ONBOARDING)
+	set_onboarding_vif_ifnames();
+#endif
 
 	check_wps_enable();
 
@@ -6631,11 +6640,12 @@ void restart_wireless(void)
 	// But let conn_diag to start ariq_monitor.
 	stop_airiq_monitor();
 #endif
-
 #ifdef RTCONFIG_CISCAN_MONITOR
 	stop_ciscan_monitor();
 #endif
 
+#ifdef RTCONFIG_WIFI8
+#else
 #if defined(RTCONFIG_HND_ROUTER_BE_4916) && defined(RTCONFIG_MLO)
 #if defined(RPBE58) || defined(RTBE58_GO)
 #if defined(RPBE58)
@@ -6648,6 +6658,7 @@ void restart_wireless(void)
 	} else
 #endif
         mlo_toggle_fb();
+#endif
 #endif
 
 #if defined(RTCONFIG_RALINK) && defined(RTCONFIG_AMAS_WDS)
@@ -7178,7 +7189,7 @@ void start_lan_port(int dt)
 	lanport_ctrl(1);
 #endif
 #ifdef RTCONFIG_HND_ROUTER_AX
-#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
+#if defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2) || defined(BN12) || defined(BN12X)
 	_dprintf("[%s][%d] skip (GPY211)\n", __FUNCTION__, __LINE__);
 #elif defined(RTAX86U_PRO)
 	if(client_mode()){
@@ -7501,28 +7512,64 @@ int start_qtn(void)
 #if defined(RTCONFIG_AMAS) && defined(RTCONFIG_VIF_ONBOARDING)
 void set_onboarding_vif_status()
 {
-	char prefix[] = "wlXXXXXXXXXX_", tmp[64];
-	int unit = WL_2G_BAND;
-	char wl_radio[] = "wlXXXX_radio";
+	char prefix[sizeof("wlXXXXX_")], wl_radio[sizeof("wlXXXX_radio")], tmp[64], wl_ifnames[64], word[16], *next;
+	int unit = 0;
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+	char wl_prefix[sizeof("wlXXXXX_")];
+	int nband_type = 0;
+#endif
 
-	if (nvram_get_int("re_mode") == 1)
-		snprintf(prefix, sizeof(prefix), "wl%d.1_", unit);
-	else
-	{
-		/* not router mode or ap mode, return it */
-		if (!is_router_mode() && !access_point_mode())
-			return;
-		snprintf(prefix, sizeof(prefix), "wl%d_", unit);
-	}
+	if (nvram_get_int("re_mode") == 0 && !is_router_mode() && !access_point_mode())
+		return;
 
-	if (nvram_match(strcat_r(prefix, "auth_mode_x", tmp), "sae") || nvram_match(strcat_r(prefix, "closed", tmp), "1")) {
-		snprintf(wl_radio, sizeof(wl_radio), "wl%d_radio", unit);
-		if (nvram_get_int(wl_radio)) //radio on
-			nvram_set_int("obvif_bss", 1);
-		else //radio off
+	strlcpy(wl_ifnames, nvram_safe_get("wl_ifnames"), sizeof(wl_ifnames));
+
+	foreach (word, wl_ifnames, next) {
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+		snprintf(wl_prefix, sizeof(wl_prefix), "wl%d_", unit);
+		nband_type = nvram_get_int(strcat_r(wl_prefix, "nband_type", tmp));
+		/* skip none 2g & 5g band based on nband_type */
+		if (nband_type < 0 || nband_type > 3 || nband_type == 2) {
+			unit++;
+			continue;
+		}
+#else
+		if (unit != WL_2G_BAND) {
+			unit++;
+			continue;
+		}
+#endif
+
+		if (nvram_get_int("re_mode") == 1)
+			snprintf(prefix, sizeof(prefix), "wl%d.1_", unit);
+		else
+			snprintf(prefix, sizeof(prefix), "wl%d_", unit);
+
+		if (nvram_match(strcat_r(prefix, "auth_mode_x", tmp), "sae") || nvram_match(strcat_r(prefix, "closed", tmp), "1")) {
+			snprintf(wl_radio, sizeof(wl_radio), "wl%d_radio", unit);
+			if (nvram_get_int(wl_radio)) //radio on
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+				nvram_set_int(strcat_r(wl_prefix, "obvif_bss", tmp), 1);
+#else
+				nvram_set_int("obvif_bss", 1);
+#endif
+			else
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+				nvram_set_int(strcat_r(wl_prefix, "obvif_bss", tmp), 0);
+#else
+				nvram_set_int("obvif_bss", 0);
+#endif
+		}
+		else
+		{
+#ifdef RTCONFIG_AMAS_5G_ONBOARDING
+			nvram_set_int(strcat_r(wl_prefix, "obvif_bss", tmp), 0);
+#else
 			nvram_set_int("obvif_bss", 0);
+#endif
+		}
+
+		unit++;
 	}
-	else
-		nvram_set_int("obvif_bss", 0);
 }
 #endif

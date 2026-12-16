@@ -40,6 +40,7 @@
 #include "BPCM.h"
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/platform_device.h>
 #include <linux/slab.h>
 #include <linux/of_fdt.h>
 #include <linux/libfdt.h>
@@ -53,6 +54,7 @@
 #define PMC_RESOURCE_PRINT(fmt, ...) printk(fmt, ##__VA_ARGS__)
 #endif
 
+int __init bcm_pmc_early_scan_dt(unsigned long node, const char *uname, int depth, void *data);
 struct g_pmc_t *g_pmc = NULL;
 
 static int __init fdt_get_reg_prop(unsigned long node, int index, uint64_t* base, uint64_t* size)
@@ -105,6 +107,9 @@ static int __init fdt_get_resource_byname(unsigned long node, const char *name, 
     int found = 0;
 
     resource_name = of_get_flat_dt_prop(node, "reg-names", &ret_size);
+    if (!resource_name)
+        return -ENODEV;
+
     while (ret_size > 0)
     {
         if (strncmp(resource_name, name, ret_size) == 0)
@@ -367,14 +372,14 @@ static int bcm_pmc_probe(struct platform_device *pdev)
 {
     int virq;
 
-    virq = platform_get_irq_byname(pdev, "pmc-irq");
+    virq = platform_get_irq_byname_optional(pdev, "pmc-irq");
     if (virq > 0)
     {
         printk("IRQ virt [%d] registered as pmc interrupt\n", virq);
         install_pmc_isr(virq);
     }
 
-    virq = platform_get_irq_byname(pdev, "pmc-temp-irq");
+    virq = platform_get_irq_byname_optional(pdev, "pmc-temp-irq");
     if (virq > 0)
     {
         printk("IRQ virt [%d] registered as pmc temp warning interrupt\n", virq);

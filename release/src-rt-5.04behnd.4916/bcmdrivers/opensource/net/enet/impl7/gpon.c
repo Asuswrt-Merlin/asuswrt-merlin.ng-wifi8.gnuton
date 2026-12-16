@@ -42,15 +42,18 @@
 #include "enet_defs.h"
 #include <net/genetlink.h>
 
+#if defined(CONFIG_BCM_ENET_EGRESS_TC)
+#include "runner_egress_tc.h"
+#endif
+
 extern rdpa_system_init_cfg_t init_cfg;
-static int gpon_shutdown_done = 0;
 static uint32_t gpc_pid = 0; /* gponpwrctl pid */
 
 static const struct genl_multicast_group genl_gpc_mcgrps[] = {
 	[0] = { .name = GENL_GPC_MCGRP0_NAME, }
 };
 
-int netlink_subscribe(struct sk_buff *skb, struct genl_info* info)
+static int netlink_subscribe(struct sk_buff *skb, struct genl_info* info)
 {
     int rc = -1;
 
@@ -85,6 +88,14 @@ static struct genl_family genl_gpc_family = {
     .mcgrps = genl_gpc_mcgrps,
     .n_mcgrps = ARRAY_SIZE(genl_gpc_mcgrps),
 };
+
+int genl_gpc_init(void) {
+    return genl_register_family(&genl_gpc_family);
+}
+
+int genl_gpc_release(void) {
+    return genl_unregister_family(&genl_gpc_family);
+}
 
 #if !defined(CONFIG_BCM963158) && !defined(CONFIG_BCM96813) && !defined(RDP_UFC)
 
@@ -280,14 +291,20 @@ static int port_runner_gpon_init(enetx_port_t *self)
     rdpa_port_interface_t rdpa_port_interface;
     int rc;
 
-    /* dev name will be configured in post_init stage */
-    /*memcpy(rdpa_port_interface.name, self->name, IFNAMSIZ);*/
     rdpa_port_interface.index = 0;
     rdpa_port_interface.is_wan = 1;
     rdpa_port_interface.handle = self->p.port_id;
 
     self->p.port_cap = PORT_CAP_WAN_ONLY;
     self->n.port_netdev_role = PORT_NETDEV_ROLE_WAN;
+
+#if defined(CONFIG_BCM_ENET_EGRESS_TC)
+    hash_init(self->nodes_hash_table);
+    self->tc_setup_egress_tm = runner_pon_tc_config_egress_tm;
+    self->tc_remove_egress_tm = runner_tc_remove_egress_tm;
+    self->tc_ets_update_stat = port_runner_pon_update_queues_stat;
+    self->tc_get_egress_tm_caps = runner_tc_get_caps;
+#endif
 
     blog_chnl_with_mark_set(BLOG_GPONPHY, self); /* blog_chnl will be set to/from gem */
 
@@ -322,6 +339,12 @@ static int port_runner_gpon_init(enetx_port_t *self)
         goto exit;
     }
 
+    if ((rc = rdpa_port_name_set(rdpa_port_attrs, self->dev->name)))
+    {
+        enet_err("Failed to set RDPA port name %s. rc=%d\n", self->dev->name, rc);
+        goto exit;
+    }
+
     if (rdpa_port_interface.type == rdpa_port_gpon)
         rdpa_port_speed_set(rdpa_port_attrs,rdpa_speed_2_5g);
     else
@@ -338,7 +361,7 @@ static int port_runner_gpon_init(enetx_port_t *self)
         rdpa_port_dp_cfg_t port_cfg;
 
         rdpa_port_cfg_get(*(bdmf_object_handle *)&self->priv, &port_cfg);
-        /* XRDP: For WAN port, SAL and DAL should be disabled by default */
+        /* For WAN port, SAL and DAL should be disabled by default */
         port_cfg.sal_enable = 0;
         port_cfg.dal_enable = 0;
         rdpa_port_cfg_set(*(bdmf_object_handle *)&self->priv, &port_cfg);
@@ -358,17 +381,7 @@ static int port_runner_gpon_init(enetx_port_t *self)
         goto exit;
     }
 
-    rc = genl_register_family(&genl_gpc_family);
-    if (rc) 
-    {
-        enet_err("Error creating generic netlink socket for %s family.\n", genl_gpc_family.name);
-        rc = -EINVAL;
-        goto exit;
-    }    
-
-    if ((self->p.mac->mac_id == NET_PORT_SUBTYPE_GPON) ||
-        (self->p.mac->mac_drv->mac_type == MAC_TYPE_xGPON))
-            gpon_shutdown_done = 0;
+    self->dev->bcm_nd_ext.path.hw_subport_mcast_idx = NETDEV_PATH_HW_SUBPORTS_MAX;
 
     rc = 0;
 exit:
@@ -378,19 +391,10 @@ exit:
 
 static int port_runner_gpon_uninit(enetx_port_t *self)
 {
-    int rc;
     bdmf_object_handle port_obj = self->priv;
 
-    if ((self->p.mac->mac_id == NET_PORT_SUBTYPE_GPON) ||
-        (self->p.mac->mac_drv->mac_type == MAC_TYPE_xGPON))
-            gpon_shutdown_done = 1;
-
     mux_set_rx_index(self->p.parent_sw, self->p.port_id, NULL);
-    
-    /* Unregister the family */
-    rc = genl_unregister_family(&genl_gpc_family);
-    if(rc)
-        enet_err("Failed to unregister %s GENL family: %d\n",genl_gpc_family.name, rc);
+
     gpc_pid = 0;
 
     bdmf_destroy(port_obj);
@@ -437,16 +441,13 @@ nlmsg_fail:
     return -1;
 }
 
-#if defined(CONFIG_BCM_FTTDP_G9991) && defined(XRDP)
-extern void __dispatch_pkt_skb_check_bcast_mcast(dispatch_info_t *dispatch_info);
-#endif
 static int dispatch_pkt_gpon(dispatch_info_t *dispatch_info)
 {
     int rc;
     rdpa_cpu_tx_info_t info = {};
 
     info.method = rdpa_cpu_tx_port;
-    info.port_obj = dispatch_info->port->priv;      
+    info.port_obj = dispatch_info->port->priv;
     info.cpu_port = rdpa_cpu_host;
     info.x.wan.queue_id = dispatch_info->egress_queue;
     info.x.wan.flow = dispatch_info->channel;
@@ -455,14 +456,10 @@ static int dispatch_pkt_gpon(dispatch_info_t *dispatch_info)
 
     if (dispatch_info->channel == 0)
     {
+        /* Do not send Ethernet frames to the OMCI GEM port. */
         nbuff_flushfree(dispatch_info->pNBuff);
         return 0;
     }
-
-#if defined(CONFIG_BCM_FTTDP_G9991) && defined(XRDP)
-    if (IS_SKBUFF_PTR(dispatch_info->pNBuff))
-        __dispatch_pkt_skb_check_bcast_mcast(dispatch_info);
-#endif
 
     if (unlikely(gpc_pid))
     {
@@ -493,17 +490,9 @@ static int dispatch_pkt_gpon(dispatch_info_t *dispatch_info)
     return rc;
 }
 
-static int port_runner_gpon_post_init(enetx_port_t *self)
-{
-    self->dev->bcm_nd_ext.path.hw_subport_mcast_idx = NETDEV_PATH_HW_SUBPORTS_MAX;
-
-    return port_runner_port_post_init(self);
-}
-
 port_ops_t port_runner_gpon =
 {
     .init = port_runner_gpon_init,
-    .post_init = port_runner_gpon_post_init,
     .uninit = port_runner_gpon_uninit,
     .dispatch_pkt = dispatch_pkt_gpon,
 #if defined(CONFIG_BCM_DSL_XRDP) || defined(RDP_UFC)
@@ -526,14 +515,6 @@ port_ops_t port_runner_gpon =
 #endif
     .mib_dump_us = port_runner_mib_dump_us, // add by Andrew
 };
-
-int gpon_shutdown_done_by_enet(void)
-{
-    return gpon_shutdown_done;
-}
-#ifndef TEST_INGRESS
-EXPORT_SYMBOL(gpon_shutdown_done_by_enet);
-#endif
 
 static int tr_port_by_gpon(enetx_port_t *port, void *_ctx)
 {

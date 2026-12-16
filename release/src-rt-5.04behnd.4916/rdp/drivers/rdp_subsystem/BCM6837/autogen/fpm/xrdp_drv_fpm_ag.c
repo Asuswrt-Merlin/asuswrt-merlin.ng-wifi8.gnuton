@@ -46,7 +46,7 @@ bdmf_error_t ag_drv_fpm_init_mem_set(bdmf_boolean init_mem)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     reg_fpm_ctl = RU_FIELD_SET(0, FPM, FPM_CTL, INIT_MEM, reg_fpm_ctl, init_mem);
 
@@ -67,7 +67,7 @@ bdmf_error_t ag_drv_fpm_init_mem_get(bdmf_boolean *init_mem)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     *init_mem = RU_FIELD_GET(0, FPM, FPM_CTL, INIT_MEM, reg_fpm_ctl);
 
@@ -86,7 +86,7 @@ bdmf_error_t ag_drv_fpm_pool1_en_set(bdmf_boolean pool1_enable)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     reg_fpm_ctl = RU_FIELD_SET(0, FPM, FPM_CTL, POOL1_ENABLE, reg_fpm_ctl, pool1_enable);
 
@@ -107,7 +107,7 @@ bdmf_error_t ag_drv_fpm_pool1_en_get(bdmf_boolean *pool1_enable)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     *pool1_enable = RU_FIELD_GET(0, FPM, FPM_CTL, POOL1_ENABLE, reg_fpm_ctl);
 
@@ -126,7 +126,7 @@ bdmf_error_t ag_drv_fpm_bb_reset_set(bdmf_boolean fpm_bb_soft_reset)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     reg_fpm_ctl = RU_FIELD_SET(0, FPM, FPM_CTL, FPM_BB_SOFT_RESET, reg_fpm_ctl, fpm_bb_soft_reset);
 
@@ -147,7 +147,7 @@ bdmf_error_t ag_drv_fpm_bb_reset_get(bdmf_boolean *fpm_bb_soft_reset)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CTL, reg_fpm_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CTL, reg_fpm_ctl);
 
     *fpm_bb_soft_reset = RU_FIELD_GET(0, FPM, FPM_CTL, FPM_BB_SOFT_RESET, reg_fpm_ctl);
 
@@ -161,7 +161,7 @@ bdmf_error_t ag_drv_fpm_ddr0_weight_set(uint8_t ddr0_alloc_weight, uint8_t ddr0_
 #ifdef VALIDATE_PARMS
 #endif
 
-    RU_REG_READ(0, FPM, FPM_WEIGHT, reg_fpm_weight);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_WEIGHT, reg_fpm_weight);
 
     reg_fpm_weight = RU_FIELD_SET(0, FPM, FPM_WEIGHT, DDR0_ALLOC_WEIGHT, reg_fpm_weight, ddr0_alloc_weight);
     reg_fpm_weight = RU_FIELD_SET(0, FPM, FPM_WEIGHT, DDR0_FREE_WEIGHT, reg_fpm_weight, ddr0_free_weight);
@@ -183,7 +183,7 @@ bdmf_error_t ag_drv_fpm_ddr0_weight_get(uint8_t *ddr0_alloc_weight, uint8_t *ddr
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_WEIGHT, reg_fpm_weight);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_WEIGHT, reg_fpm_weight);
 
     *ddr0_alloc_weight = RU_FIELD_GET(0, FPM, FPM_WEIGHT, DDR0_ALLOC_WEIGHT, reg_fpm_weight);
     *ddr0_free_weight = RU_FIELD_GET(0, FPM, FPM_WEIGHT, DDR0_FREE_WEIGHT, reg_fpm_weight);
@@ -198,7 +198,7 @@ bdmf_error_t ag_drv_fpm_ddr1_weight_set(uint8_t ddr1_alloc_weight, uint8_t ddr1_
 #ifdef VALIDATE_PARMS
 #endif
 
-    RU_REG_READ(0, FPM, FPM_WEIGHT, reg_fpm_weight);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_WEIGHT, reg_fpm_weight);
 
     reg_fpm_weight = RU_FIELD_SET(0, FPM, FPM_WEIGHT, DDR1_ALLOC_WEIGHT, reg_fpm_weight, ddr1_alloc_weight);
     reg_fpm_weight = RU_FIELD_SET(0, FPM, FPM_WEIGHT, DDR1_FREE_WEIGHT, reg_fpm_weight, ddr1_free_weight);
@@ -220,7 +220,7 @@ bdmf_error_t ag_drv_fpm_ddr1_weight_get(uint8_t *ddr1_alloc_weight, uint8_t *ddr
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_WEIGHT, reg_fpm_weight);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_WEIGHT, reg_fpm_weight);
 
     *ddr1_alloc_weight = RU_FIELD_GET(0, FPM, FPM_WEIGHT, DDR1_ALLOC_WEIGHT, reg_fpm_weight);
     *ddr1_free_weight = RU_FIELD_GET(0, FPM, FPM_WEIGHT, DDR1_FREE_WEIGHT, reg_fpm_weight);
@@ -274,9 +274,9 @@ bdmf_error_t ag_drv_fpm_pool_cfg_get(fpm_pool_cfg *pool_cfg)
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_CFG1, reg_pool1_cfg1);
-    RU_REG_READ(0, FPM, POOL1_CFG2, reg_pool1_cfg2);
-    RU_REG_READ(0, FPM, POOL1_CFG3, reg_pool1_cfg3);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_CFG1, reg_pool1_cfg1);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_CFG2, reg_pool1_cfg2);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_CFG3, reg_pool1_cfg3);
 
     pool_cfg->fp_buf_size = RU_FIELD_GET(0, FPM, POOL1_CFG1, FP_BUF_SIZE, reg_pool1_cfg1);
     pool_cfg->pool_base_address = RU_FIELD_GET(0, FPM, POOL1_CFG2, POOL_BASE_ADDRESS, reg_pool1_cfg2);
@@ -359,13 +359,13 @@ bdmf_error_t ag_drv_fpm_pool_stat_get(fpm_pool_stat *pool_stat)
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_STAT1, reg_pool1_stat1);
-    RU_REG_READ(0, FPM, POOL1_STAT2, reg_pool1_stat2);
-    RU_REG_READ(0, FPM, POOL1_STAT3, reg_pool1_stat3);
-    RU_REG_READ(0, FPM, POOL1_STAT4, reg_pool1_stat4);
-    RU_REG_READ(0, FPM, POOL1_STAT6, reg_pool1_stat6);
-    RU_REG_READ(0, FPM, POOL1_STAT7, reg_pool1_stat7);
-    RU_REG_READ(0, FPM, POOL1_STAT8, reg_pool1_stat8);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT1, reg_pool1_stat1);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT2, reg_pool1_stat2);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT3, reg_pool1_stat3);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT4, reg_pool1_stat4);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT6, reg_pool1_stat6);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT7, reg_pool1_stat7);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT8, reg_pool1_stat8);
 
     pool_stat->ovrfl = RU_FIELD_GET(0, FPM, POOL1_STAT1, OVRFL, reg_pool1_stat1);
     pool_stat->undrfl = RU_FIELD_GET(0, FPM, POOL1_STAT1, UNDRFL, reg_pool1_stat1);
@@ -421,7 +421,7 @@ bdmf_error_t ag_drv_fpm_pool4_alloc_dealloc_get(bdmf_boolean *token_valid, bdmf_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL4_ALLOC_DEALLOC, reg_pool4_alloc_dealloc);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL4_ALLOC_DEALLOC, reg_pool4_alloc_dealloc);
 
     *token_valid = RU_FIELD_GET(0, FPM, POOL4_ALLOC_DEALLOC, TOKEN_VALID, reg_pool4_alloc_dealloc);
     *ddr = RU_FIELD_GET(0, FPM, POOL4_ALLOC_DEALLOC, DDR, reg_pool4_alloc_dealloc);
@@ -468,7 +468,7 @@ bdmf_error_t ag_drv_fpm_pool3_alloc_dealloc_get(bdmf_boolean *token_valid, bdmf_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL3_ALLOC_DEALLOC, reg_pool3_alloc_dealloc);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL3_ALLOC_DEALLOC, reg_pool3_alloc_dealloc);
 
     *token_valid = RU_FIELD_GET(0, FPM, POOL3_ALLOC_DEALLOC, TOKEN_VALID, reg_pool3_alloc_dealloc);
     *ddr = RU_FIELD_GET(0, FPM, POOL3_ALLOC_DEALLOC, DDR, reg_pool3_alloc_dealloc);
@@ -515,7 +515,7 @@ bdmf_error_t ag_drv_fpm_pool2_alloc_dealloc_get(bdmf_boolean *token_valid, bdmf_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL2_ALLOC_DEALLOC, reg_pool2_alloc_dealloc);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL2_ALLOC_DEALLOC, reg_pool2_alloc_dealloc);
 
     *token_valid = RU_FIELD_GET(0, FPM, POOL2_ALLOC_DEALLOC, TOKEN_VALID, reg_pool2_alloc_dealloc);
     *ddr = RU_FIELD_GET(0, FPM, POOL2_ALLOC_DEALLOC, DDR, reg_pool2_alloc_dealloc);
@@ -562,7 +562,7 @@ bdmf_error_t ag_drv_fpm_pool1_alloc_dealloc_get(bdmf_boolean *token_valid, bdmf_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_ALLOC_DEALLOC, reg_pool1_alloc_dealloc);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_ALLOC_DEALLOC, reg_pool1_alloc_dealloc);
 
     *token_valid = RU_FIELD_GET(0, FPM, POOL1_ALLOC_DEALLOC, TOKEN_VALID, reg_pool1_alloc_dealloc);
     *ddr = RU_FIELD_GET(0, FPM, POOL1_ALLOC_DEALLOC, DDR, reg_pool1_alloc_dealloc);
@@ -602,8 +602,8 @@ bdmf_error_t ag_drv_fpm_back_door_mem_get(uint32_t *mem_data1, uint32_t *mem_dat
     }
 #endif
 
-    RU_REG_READ(0, FPM, MEM_DATA1, reg_mem_data1);
-    RU_REG_READ(0, FPM, MEM_DATA2, reg_mem_data2);
+    RU_REG_READ_IN_PLACE(0, FPM, MEM_DATA1, reg_mem_data1);
+    RU_REG_READ_IN_PLACE(0, FPM, MEM_DATA2, reg_mem_data2);
 
     *mem_data1 = RU_FIELD_GET(0, FPM, MEM_DATA1, MEM_DATA1, reg_mem_data1);
     *mem_data2 = RU_FIELD_GET(0, FPM, MEM_DATA2, MEM_DATA2, reg_mem_data2);
@@ -624,8 +624,8 @@ bdmf_error_t ag_drv_fpm_pool1_count_get(uint32_t *expired_count, uint32_t *recov
     }
 #endif
 
-    RU_REG_READ(0, FPM, EXPIRED_TOKEN_COUNT_POOL1, reg_expired_token_count_pool1);
-    RU_REG_READ(0, FPM, RECOVERED_TOKEN_COUNT_POOL1, reg_recovered_token_count_pool1);
+    RU_REG_READ_IN_PLACE(0, FPM, EXPIRED_TOKEN_COUNT_POOL1, reg_expired_token_count_pool1);
+    RU_REG_READ_IN_PLACE(0, FPM, RECOVERED_TOKEN_COUNT_POOL1, reg_recovered_token_count_pool1);
 
     *expired_count = RU_FIELD_GET(0, FPM, EXPIRED_TOKEN_COUNT_POOL1, COUNT, reg_expired_token_count_pool1);
     *recovered_count = RU_FIELD_GET(0, FPM, RECOVERED_TOKEN_COUNT_POOL1, COUNT, reg_recovered_token_count_pool1);
@@ -672,9 +672,9 @@ bdmf_error_t ag_drv_fpm_timer_get(fpm_timer *timer)
     }
 #endif
 
-    RU_REG_READ(0, FPM, LONG_AGING_TIMER, reg_long_aging_timer);
-    RU_REG_READ(0, FPM, SHORT_AGING_TIMER, reg_short_aging_timer);
-    RU_REG_READ(0, FPM, CACHE_RECYCLE_TIMER, reg_cache_recycle_timer);
+    RU_REG_READ_IN_PLACE(0, FPM, LONG_AGING_TIMER, reg_long_aging_timer);
+    RU_REG_READ_IN_PLACE(0, FPM, SHORT_AGING_TIMER, reg_short_aging_timer);
+    RU_REG_READ_IN_PLACE(0, FPM, CACHE_RECYCLE_TIMER, reg_cache_recycle_timer);
 
     timer->long_aging_timer = RU_FIELD_GET(0, FPM, LONG_AGING_TIMER, TIMER, reg_long_aging_timer);
     timer->short_aging_timer = RU_FIELD_GET(0, FPM, SHORT_AGING_TIMER, TIMER, reg_short_aging_timer);
@@ -716,7 +716,7 @@ bdmf_error_t ag_drv_fpm_fpm_cfg1_get(bdmf_boolean *pool1_search_mode, bdmf_boole
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_CFG1, reg_fpm_cfg1);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_CFG1, reg_fpm_cfg1);
 
     *pool1_search_mode = RU_FIELD_GET(0, FPM, FPM_CFG1, POOL1_SEARCH_MODE, reg_fpm_cfg1);
     *enable_jumbo_support = RU_FIELD_GET(0, FPM, FPM_CFG1, ENABLE_JUMBO_SUPPORT, reg_fpm_cfg1);
@@ -755,7 +755,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_cfg_get(uint8_t *bb_ddr_sel)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_CFG, reg_fpm_bb_cfg);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_CFG, reg_fpm_bb_cfg);
 
     *bb_ddr_sel = RU_FIELD_GET(0, FPM, FPM_BB_CFG, BB_DDR_SEL, reg_fpm_bb_cfg);
 
@@ -826,7 +826,7 @@ bdmf_error_t ag_drv_fpm_pool1_intr_msk_get(fpm_pool1_intr_msk *pool1_intr_msk)
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_INTR_MSK, reg_pool1_intr_msk);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_INTR_MSK, reg_pool1_intr_msk);
 
     pool1_intr_msk->alloc_fifo_full_msk = RU_FIELD_GET(0, FPM, POOL1_INTR_MSK, ALLOC_FIFO_FULL_MSK, reg_pool1_intr_msk);
     pool1_intr_msk->free_fifo_full_msk = RU_FIELD_GET(0, FPM, POOL1_INTR_MSK, FREE_FIFO_FULL_MSK, reg_pool1_intr_msk);
@@ -911,7 +911,7 @@ bdmf_error_t ag_drv_fpm_pool1_intr_sts_get(fpm_pool1_intr_sts *pool1_intr_sts)
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_INTR_STS, reg_pool1_intr_sts);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_INTR_STS, reg_pool1_intr_sts);
 
     pool1_intr_sts->alloc_fifo_full_sts = RU_FIELD_GET(0, FPM, POOL1_INTR_STS, ALLOC_FIFO_FULL_STS, reg_pool1_intr_sts);
     pool1_intr_sts->free_fifo_full_sts = RU_FIELD_GET(0, FPM, POOL1_INTR_STS, FREE_FIFO_FULL_STS, reg_pool1_intr_sts);
@@ -976,7 +976,7 @@ bdmf_error_t ag_drv_fpm_pool1_stall_msk_get(fpm_pool1_stall_msk *pool1_stall_msk
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_STALL_MSK, reg_pool1_stall_msk);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STALL_MSK, reg_pool1_stall_msk);
 
     pool1_stall_msk->free_token_no_valid_stall_msk = RU_FIELD_GET(0, FPM, POOL1_STALL_MSK, FREE_TOKEN_NO_VALID_STALL_MSK, reg_pool1_stall_msk);
     pool1_stall_msk->free_token_index_out_of_range_stall_msk = RU_FIELD_GET(0, FPM, POOL1_STALL_MSK, FREE_TOKEN_INDEX_OUT_OF_RANGE_STALL_MSK, reg_pool1_stall_msk);
@@ -1018,7 +1018,7 @@ bdmf_error_t ag_drv_fpm_pool1_cfg4_get(uint32_t *pool_base_address_pool3)
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_CFG4, reg_pool1_cfg4);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_CFG4, reg_pool1_cfg4);
 
     *pool_base_address_pool3 = RU_FIELD_GET(0, FPM, POOL1_CFG4, POOL_BASE_ADDRESS_POOL3, reg_pool1_cfg4);
 
@@ -1051,7 +1051,7 @@ bdmf_error_t ag_drv_fpm_pool1_stat5_get(uint32_t *mem_corrupt_sts_related_alloc_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_STAT5, reg_pool1_stat5);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_STAT5, reg_pool1_stat5);
 
     *mem_corrupt_sts_related_alloc_token = RU_FIELD_GET(0, FPM, POOL1_STAT5, MEM_CORRUPT_STS_RELATED_ALLOC_TOKEN, reg_pool1_stat5);
 
@@ -1085,7 +1085,7 @@ bdmf_error_t ag_drv_fpm_pool1_xon_xoff_cfg_get(uint16_t *xoff_threshold, uint16_
     }
 #endif
 
-    RU_REG_READ(0, FPM, POOL1_XON_XOFF_CFG, reg_pool1_xon_xoff_cfg);
+    RU_REG_READ_IN_PLACE(0, FPM, POOL1_XON_XOFF_CFG, reg_pool1_xon_xoff_cfg);
 
     *xoff_threshold = RU_FIELD_GET(0, FPM, POOL1_XON_XOFF_CFG, XOFF_THRESHOLD, reg_pool1_xon_xoff_cfg);
     *xon_threshold = RU_FIELD_GET(0, FPM, POOL1_XON_XOFF_CFG, XON_THRESHOLD, reg_pool1_xon_xoff_cfg);
@@ -1124,7 +1124,7 @@ bdmf_error_t ag_drv_fpm_fpm_not_empty_cfg_get(uint8_t *not_empty_threshold)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_NOT_EMPTY_CFG, reg_fpm_not_empty_cfg);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_NOT_EMPTY_CFG, reg_fpm_not_empty_cfg);
 
     *not_empty_threshold = RU_FIELD_GET(0, FPM, FPM_NOT_EMPTY_CFG, NOT_EMPTY_THRESHOLD, reg_fpm_not_empty_cfg);
 
@@ -1167,7 +1167,7 @@ bdmf_error_t ag_drv_fpm_mem_ctl_get(uint16_t *mem_addr, uint8_t *mem_sel, bdmf_b
     }
 #endif
 
-    RU_REG_READ(0, FPM, MEM_CTL, reg_mem_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, MEM_CTL, reg_mem_ctl);
 
     *mem_addr = RU_FIELD_GET(0, FPM, MEM_CTL, MEM_ADDR, reg_mem_ctl);
     *mem_sel = RU_FIELD_GET(0, FPM, MEM_CTL, MEM_SEL, reg_mem_ctl);
@@ -1225,7 +1225,7 @@ bdmf_error_t ag_drv_fpm_token_recover_ctl_get(fpm_token_recover_ctl *token_recov
     }
 #endif
 
-    RU_REG_READ(0, FPM, TOKEN_RECOVER_CTL, reg_token_recover_ctl);
+    RU_REG_READ_IN_PLACE(0, FPM, TOKEN_RECOVER_CTL, reg_token_recover_ctl);
 
     token_recover_ctl->token_recover_ena = RU_FIELD_GET(0, FPM, TOKEN_RECOVER_CTL, TOKEN_RECOVER_ENA, reg_token_recover_ctl);
     token_recover_ctl->single_pass_ena = RU_FIELD_GET(0, FPM, TOKEN_RECOVER_CTL, SINGLE_PASS_ENA, reg_token_recover_ctl);
@@ -1265,7 +1265,7 @@ bdmf_error_t ag_drv_fpm_token_recover_start_end_pool1_get(uint16_t *end_index, u
     }
 #endif
 
-    RU_REG_READ(0, FPM, TOKEN_RECOVER_START_END_POOL1, reg_token_recover_start_end_pool1);
+    RU_REG_READ_IN_PLACE(0, FPM, TOKEN_RECOVER_START_END_POOL1, reg_token_recover_start_end_pool1);
 
     *end_index = RU_FIELD_GET(0, FPM, TOKEN_RECOVER_START_END_POOL1, END_INDEX, reg_token_recover_start_end_pool1);
     *start_index = RU_FIELD_GET(0, FPM, TOKEN_RECOVER_START_END_POOL1, START_INDEX, reg_token_recover_start_end_pool1);
@@ -1306,7 +1306,7 @@ bdmf_error_t ag_drv_fpm_prbs_invalid_gen_get(uint32_t *mask, bdmf_boolean *enabl
     }
 #endif
 
-    RU_REG_READ(0, FPM, PRBS_INVALID_GEN, reg_prbs_invalid_gen);
+    RU_REG_READ_IN_PLACE(0, FPM, PRBS_INVALID_GEN, reg_prbs_invalid_gen);
 
     *mask = RU_FIELD_GET(0, FPM, PRBS_INVALID_GEN, MASK, reg_prbs_invalid_gen);
     *enable = RU_FIELD_GET(0, FPM, PRBS_INVALID_GEN, ENABLE, reg_prbs_invalid_gen);
@@ -1366,7 +1366,7 @@ bdmf_error_t ag_drv_fpm_search_data_1_get(uint32_t search1, fpm_search_data_1 *s
     }
 #endif
 
-    RU_REG_RAM_READ(0, search1, FPM, SEARCH_DATA_1, reg_search_data_1);
+    RU_REG_RAM_READ_IN_PLACE(0, search1, FPM, SEARCH_DATA_1, reg_search_data_1);
 
     search_data_1->searchdata10_m = RU_FIELD_GET(0, FPM, SEARCH_DATA_1, SEARCHDATA10_M, reg_search_data_1);
     search_data_1->searchdata11 = RU_FIELD_GET(0, FPM, SEARCH_DATA_1, SEARCHDATA11, reg_search_data_1);
@@ -1440,7 +1440,7 @@ bdmf_error_t ag_drv_fpm_search_data_2_get(uint32_t search1, fpm_search_data_2 *s
     }
 #endif
 
-    RU_REG_RAM_READ(0, search1, FPM, SEARCH_DATA_2, reg_search_data_2);
+    RU_REG_RAM_READ_IN_PLACE(0, search1, FPM, SEARCH_DATA_2, reg_search_data_2);
 
     search_data_2->searchdata0 = RU_FIELD_GET(0, FPM, SEARCH_DATA_2, SEARCHDATA0, reg_search_data_2);
     search_data_2->searchdata1 = RU_FIELD_GET(0, FPM, SEARCH_DATA_2, SEARCHDATA1, reg_search_data_2);
@@ -1509,7 +1509,7 @@ bdmf_error_t ag_drv_fpm_search_data_3_get(uint32_t search3, fpm_search_data_3 *s
     }
 #endif
 
-    RU_REG_RAM_READ(0, search3, FPM, SEARCH_DATA_3, reg_search_data_3);
+    RU_REG_RAM_READ_IN_PLACE(0, search3, FPM, SEARCH_DATA_3, reg_search_data_3);
 
     search_data_3->searchdata10_m = RU_FIELD_GET(0, FPM, SEARCH_DATA_3, SEARCHDATA10_M, reg_search_data_3);
     search_data_3->searchdata11 = RU_FIELD_GET(0, FPM, SEARCH_DATA_3, SEARCHDATA11, reg_search_data_3);
@@ -1557,7 +1557,7 @@ bdmf_error_t ag_drv_fpm_multicast_data_get(uint32_t multicast_data, uint32_t *mu
     }
 #endif
 
-    RU_REG_RAM_READ(0, multicast_data, FPM, MULTICAST_DATA, reg_multicast_data);
+    RU_REG_RAM_READ_IN_PLACE(0, multicast_data, FPM, MULTICAST_DATA, reg_multicast_data);
 
     *multicast = RU_FIELD_GET(0, FPM, MULTICAST_DATA, MULTICAST, reg_multicast_data);
 
@@ -1581,7 +1581,7 @@ bdmf_error_t ag_drv_fpm_compute_pool_data_get(uint32_t compute_pool_data, uint8_
     }
 #endif
 
-    RU_REG_RAM_READ(0, compute_pool_data, FPM, COMPUTE_POOL_DATA, reg_compute_pool_data);
+    RU_REG_RAM_READ_IN_PLACE(0, compute_pool_data, FPM, COMPUTE_POOL_DATA, reg_compute_pool_data);
 
     *poolid = RU_FIELD_GET(0, FPM, COMPUTE_POOL_DATA, POOLID, reg_compute_pool_data);
 
@@ -1619,7 +1619,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_force_get(bdmf_boolean *force)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_FORCE, reg_fpm_bb_force);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_FORCE, reg_fpm_bb_force);
 
     *force = RU_FIELD_GET(0, FPM, FPM_BB_FORCE, FORCE, reg_fpm_bb_force);
 
@@ -1657,7 +1657,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_forced_ctrl_get(uint16_t *ctrl)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_FORCED_CTRL, reg_fpm_bb_forced_ctrl);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_FORCED_CTRL, reg_fpm_bb_forced_ctrl);
 
     *ctrl = RU_FIELD_GET(0, FPM, FPM_BB_FORCED_CTRL, CTRL, reg_fpm_bb_forced_ctrl);
 
@@ -1696,7 +1696,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_forced_addr_get(uint16_t *ta_addr, uint8_t *dest_
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_FORCED_ADDR, reg_fpm_bb_forced_addr);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_FORCED_ADDR, reg_fpm_bb_forced_addr);
 
     *ta_addr = RU_FIELD_GET(0, FPM, FPM_BB_FORCED_ADDR, TA_ADDR, reg_fpm_bb_forced_addr);
     *dest_addr = RU_FIELD_GET(0, FPM, FPM_BB_FORCED_ADDR, DEST_ADDR, reg_fpm_bb_forced_addr);
@@ -1730,7 +1730,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_forced_data_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_FORCED_DATA, reg_fpm_bb_forced_data);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_FORCED_DATA, reg_fpm_bb_forced_data);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_FORCED_DATA, DATA, reg_fpm_bb_forced_data);
 
@@ -1772,7 +1772,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_decode_cfg_get(uint8_t *dest_id, bdmf_boolean *ov
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DECODE_CFG, reg_fpm_bb_decode_cfg);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DECODE_CFG, reg_fpm_bb_decode_cfg);
 
     *dest_id = RU_FIELD_GET(0, FPM, FPM_BB_DECODE_CFG, DEST_ID, reg_fpm_bb_decode_cfg);
     *override_en = RU_FIELD_GET(0, FPM, FPM_BB_DECODE_CFG, OVERRIDE_EN, reg_fpm_bb_decode_cfg);
@@ -1818,7 +1818,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_cfg_get(uint8_t *rxfifo_sw_addr, uint8_t *txf
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_CFG, reg_fpm_bb_dbg_cfg);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_CFG, reg_fpm_bb_dbg_cfg);
 
     *rxfifo_sw_addr = RU_FIELD_GET(0, FPM, FPM_BB_DBG_CFG, RXFIFO_SW_ADDR, reg_fpm_bb_dbg_cfg);
     *txfifo_sw_addr = RU_FIELD_GET(0, FPM, FPM_BB_DBG_CFG, TXFIFO_SW_ADDR, reg_fpm_bb_dbg_cfg);
@@ -1840,7 +1840,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_rxfifo_sts_get(fpm_fpm_bb_dbg_rxfifo_sts *fpm
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_RXFIFO_STS, reg_fpm_bb_dbg_rxfifo_sts);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_RXFIFO_STS, reg_fpm_bb_dbg_rxfifo_sts);
 
     fpm_bb_dbg_rxfifo_sts->fifo_empty = RU_FIELD_GET(0, FPM, FPM_BB_DBG_RXFIFO_STS, FIFO_EMPTY, reg_fpm_bb_dbg_rxfifo_sts);
     fpm_bb_dbg_rxfifo_sts->fifo_full = RU_FIELD_GET(0, FPM, FPM_BB_DBG_RXFIFO_STS, FIFO_FULL, reg_fpm_bb_dbg_rxfifo_sts);
@@ -1863,7 +1863,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_txfifo_sts_get(fpm_fpm_bb_dbg_txfifo_sts *fpm
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_TXFIFO_STS, reg_fpm_bb_dbg_txfifo_sts);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_TXFIFO_STS, reg_fpm_bb_dbg_txfifo_sts);
 
     fpm_bb_dbg_txfifo_sts->fifo_empty = RU_FIELD_GET(0, FPM, FPM_BB_DBG_TXFIFO_STS, FIFO_EMPTY, reg_fpm_bb_dbg_txfifo_sts);
     fpm_bb_dbg_txfifo_sts->fifo_full = RU_FIELD_GET(0, FPM, FPM_BB_DBG_TXFIFO_STS, FIFO_FULL, reg_fpm_bb_dbg_txfifo_sts);
@@ -1886,7 +1886,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_rxfifo_data1_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_RXFIFO_DATA1, reg_fpm_bb_dbg_rxfifo_data1);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_RXFIFO_DATA1, reg_fpm_bb_dbg_rxfifo_data1);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_DBG_RXFIFO_DATA1, DATA, reg_fpm_bb_dbg_rxfifo_data1);
 
@@ -1905,7 +1905,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_rxfifo_data2_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_RXFIFO_DATA2, reg_fpm_bb_dbg_rxfifo_data2);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_RXFIFO_DATA2, reg_fpm_bb_dbg_rxfifo_data2);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_DBG_RXFIFO_DATA2, DATA, reg_fpm_bb_dbg_rxfifo_data2);
 
@@ -1924,7 +1924,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_txfifo_data1_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_TXFIFO_DATA1, reg_fpm_bb_dbg_txfifo_data1);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_TXFIFO_DATA1, reg_fpm_bb_dbg_txfifo_data1);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_DBG_TXFIFO_DATA1, DATA, reg_fpm_bb_dbg_txfifo_data1);
 
@@ -1943,7 +1943,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_txfifo_data2_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_TXFIFO_DATA2, reg_fpm_bb_dbg_txfifo_data2);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_TXFIFO_DATA2, reg_fpm_bb_dbg_txfifo_data2);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_DBG_TXFIFO_DATA2, DATA, reg_fpm_bb_dbg_txfifo_data2);
 
@@ -1962,7 +1962,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_dbg_txfifo_data3_get(uint32_t *data)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_DBG_TXFIFO_DATA3, reg_fpm_bb_dbg_txfifo_data3);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_DBG_TXFIFO_DATA3, reg_fpm_bb_dbg_txfifo_data3);
 
     *data = RU_FIELD_GET(0, FPM, FPM_BB_DBG_TXFIFO_DATA3, DATA, reg_fpm_bb_dbg_txfifo_data3);
 
@@ -2015,7 +2015,7 @@ bdmf_error_t ag_drv_fpm_fpm_bb_misc_get(fpm_fpm_bb_misc *fpm_bb_misc)
     }
 #endif
 
-    RU_REG_READ(0, FPM, FPM_BB_MISC, reg_fpm_bb_misc);
+    RU_REG_READ_IN_PLACE(0, FPM, FPM_BB_MISC, reg_fpm_bb_misc);
 
     fpm_bb_misc->old_task_num = RU_FIELD_GET(0, FPM, FPM_BB_MISC, OLD_TASK_NUM, reg_fpm_bb_misc);
     fpm_bb_misc->alc_fre_arb_rr = RU_FIELD_GET(0, FPM, FPM_BB_MISC, ALC_FRE_ARB_RR, reg_fpm_bb_misc);
@@ -2069,7 +2069,7 @@ bdmf_error_t ag_drv_fpm_clk_gate_cntrl_get(fpm_clk_gate_cntrl *clk_gate_cntrl)
     }
 #endif
 
-    RU_REG_READ(0, FPM, CLK_GATE_CNTRL, reg_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(0, FPM, CLK_GATE_CNTRL, reg_clk_gate_cntrl);
 
     clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(0, FPM, CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_clk_gate_cntrl);
     clk_gate_cntrl->timer_val = RU_FIELD_GET(0, FPM, CLK_GATE_CNTRL, TIMER_VAL, reg_clk_gate_cntrl);
@@ -4554,7 +4554,7 @@ static int ag_drv_fpm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -4562,9 +4562,9 @@ static int ag_drv_fpm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -4577,11 +4577,11 @@ static int ag_drv_fpm_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

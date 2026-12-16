@@ -133,6 +133,23 @@ static void MirrorPacket(char *mirrorIntf, pNBuff_t pNBuf);
 
 static int bcm63xx_xtmrt_rx_thread(void *arg);
 
+/* Static inline helper functions for hardware acceleration control */
+static inline void xtmrt_blog_hw_accel_disable(pNBuff_t pNBuf, int enable)
+{
+#if !defined(HW_ACCEL_MIRRORING) && defined(CONFIG_BLOG)
+    blog_hw_accel_force_disable(pNBuf, enable ? BLOG_HW_ACCEL_FORCE_DISABLE_ON : BLOG_HW_ACCEL_FORCE_DISABLE_OFF);
+#endif
+}
+
+static inline int xtmrt_get_hw_accel_disable_value(int enable)
+{
+#if !defined(HW_ACCEL_MIRRORING) && defined(CONFIG_BLOG)
+    return enable ? BLOG_HW_ACCEL_FORCE_DISABLE_ON : BLOG_HW_ACCEL_FORCE_DISABLE_OFF;
+#else
+    return 0; /* Unused when not defined */
+#endif
+}
+
 //Proc files related definitions.
 struct proc_dir_entry *xtm_dir;
 static int add_proc_dir(void);
@@ -290,8 +307,8 @@ static int __init bcmxtmrt_init(void)
 
    g_GlobalInfo.ulChipRev = UtilGetChipRev();
 
-   //Set Loglevel for XTM (RT & CFG drivers)
-   bcmLog_setLogLevel(BCM_LOG_ID_XTM, BCM_LOG_LEVEL_NOTICE);
+   //Set Default loglevel for XTM (RT & CFG drivers)
+   bcmLog_setLogLevel(BCM_LOG_ID_XTM, BCM_LOG_LEVEL_ERROR);
 
 #ifdef CONFIG_PPP
    register_atm_ioctl(&g_PppoAtmIoctlOps);
@@ -444,13 +461,14 @@ static int bcmxtmrt_atm_ioctl(struct socket *sock, unsigned int cmd, unsigned lo
             break;
 
          case ATM_BACKEND_PPP_BCM_CLOSE_DEV:
-            if ((pDevCtx = FindDevCtx(pAtmVcc->vpi, pAtmVcc->vci)) != NULL)
+            pDevCtx = (PBCMXTMRT_DEV_CONTEXT)pAtmVcc->user_back;
+            if (pDevCtx || ((pDevCtx = FindDevCtx(pAtmVcc->vpi, pAtmVcc->vci)) != NULL))
             {
                bcmxtmrt_pppoatm_send(&pDevCtx->Chan, NULL);
                ppp_unregister_channel(&pDevCtx->Chan);
                pDevCtx->Chan.private = NULL;
             }
-            nRet = 0;
+            nRet = (pDevCtx) ? 0 : -EFAULT;
             break;
 
          default:
@@ -561,11 +579,12 @@ static int bcmxtmrt_atmdev_send(struct atm_vcc *pVcc, struct sk_buff *skb)
  */
 static int bcmxtmrt_pppoatm_send(struct ppp_channel *pChan, struct sk_buff *skb)
 {
+   int nRet;
    if (skb)
       skb->dev = (struct net_device *)pChan->private;
-   bcmxtmrt_xmit(SKBUFF_2_PNBUFF(skb), (struct net_device *)pChan->private);
+   nRet = bcmxtmrt_xmit(SKBUFF_2_PNBUFF(skb), (struct net_device *)pChan->private);
    
-   return 1;   /* Note: must return 1 for success */
+   return (nRet < 0) ? nRet : 1;
    
 }  /* bcmxtmrt_pppoatm_send() */
 #endif
@@ -604,22 +623,23 @@ static PBCMXTMRT_DEV_CONTEXT FindDevCtx(short vpi, int vci)
 
 /*---------------------------------------------------------------------------
  * BcmPktDma_XtmTxDma *find_xmit_channel(PBCMXTMRT_DEV_CONTEXT pDevCtx,
- *                                       UINT32 uMark)
+ *                                       pNBuff_t pNBuf)
  * Description:
- *    Finds the XTM TX iudma channel based on the skb->mark.
+ *    Finds the XTM TX iudma channel based on the flow-id and/or q_priority.
  * Returns:
  *    pointer to txdma structure
  *---------------------------------------------------------------------------
  */
 static inline BcmPktDma_XtmTxDma *find_xmit_channel(PBCMXTMRT_DEV_CONTEXT pDevCtx,
-                                                    UINT32 uMark)
+                                                    pNBuff_t pNBuf)
 {
-   int   qid;
+   int   qid = 0;
    BcmPktDma_XtmTxDma *txdma = NULL;
-   qid = 0;
+   /* Q field in mark is 5-bits, not assuming the bit position */
+   const uint32_t q_mark = nbuff_bcmmark_get_q(pNBuf);
 #ifdef CONFIG_NETFILTER
    /* See if this is a classified flow */
-   if (SKBMARK_GET_FLOW_ID(uMark))
+   if (nbuff_bcmmark_get_flow_id(pNBuf))
    {
       /* Non-zero flow id implies classified packet.
        * Find tx queue based on its qid.
@@ -638,12 +658,12 @@ static inline BcmPktDma_XtmTxDma *find_xmit_channel(PBCMXTMRT_DEV_CONTEXT pDevCt
           (pDevCtx->Addr.ulTrafficType == TRAFFIC_TYPE_PTM_BONDED))
       {
          /* For PTM, bit 2-0 of the 32-bit nfmark is the queue id. */
-         qid = uMark & 0x7;
+         qid = q_mark & 0x7;
       }
       else
       {
          /* For ATM, bit 3-0 of the 32-bit nfmark is the queue id. */
-         qid = uMark & 0xf;
+         qid = q_mark & 0xf;
       }
       txdma = pDevCtx->pTxQids[qid];
    }
@@ -667,7 +687,7 @@ static inline BcmPktDma_XtmTxDma *find_xmit_channel(PBCMXTMRT_DEV_CONTEXT pDevCt
        *   bit 4   of nfmark is the DSL latency, 0=PATH0, 1=PATH1
        */
 
-      UINT32 subprio = (uMark & 0x7);
+      UINT32 subprio = (q_mark & 0x7);
       
       /* If the subpriority is the highest (7), use the existing
        * highest priority queue.
@@ -690,7 +710,7 @@ static inline BcmPktDma_XtmTxDma *find_xmit_channel(PBCMXTMRT_DEV_CONTEXT pDevCt
    }
 #endif
 
-   BCM_XTM_TX_DEBUG("uMark:%08x qid:%u ",uMark,qid);
+   BCM_XTM_TX_DEBUG("uMark:%08x qid:%u ",q_mark,qid);
    /* If a transmit queue was not found or the queue was disabled,
     * use the default queue (qid 0).
     */
@@ -744,7 +764,7 @@ static UINT32 bcmxtmrt_pad (pNBuff_t pNBuf, UINT8 **ppData, UINT32 len, UINT32 i
 
 // #if !defined (CONFIG_BCM963158) /* No padding required for 158 onwards platforms due to short packet support. Currently DEFERRED. */
 
-#if !defined (CONFIG_BCM963138) && !defined (CONFIG_BCM963148) /* RDP FW pads for these platform so we save extra CPU cycles for this path */
+   /* RDP FW pads for these platform so we save extra CPU cycles for this path */
    if (len < ETH_ZLEN &&
        !isAtmCell &&
        (hdrType == HT_PTM ||
@@ -753,15 +773,6 @@ static UINT32 bcmxtmrt_pad (pNBuff_t pNBuf, UINT8 **ppData, UINT32 len, UINT32 i
       goto _doPad ;
    else
       goto _doNoPad ;
-#else
-      /* PTM bonded fragments cant go less than MinFragSize which is 64 per
-      ** standards. */
-   if ( (trafficType == TRAFFIC_TYPE_PTM_BONDED) &&
-        (len < ETH_ZLEN) )
-      goto _doPad ;
-   else 
-      goto _doNoPad ;
-#endif
 
 _doPad :
    nbuff_pad(pNBuf, ETH_ZLEN - len) ; /* Pad the buffer at the end, as SAR packet mode can not handle packets of lesser
@@ -793,16 +804,16 @@ int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev)
    spinlock_t           *xtmlock = &g_GlobalInfo.xtmlock_tx;
    UINT16 bufStatus;
    UINT8  *pData;
-   UINT32 len, skbMark, skbPrio;
+   UINT32 len, skbPrio;
    UINT32 hdrType             = pDevCtx->ulHdrType;
    UINT32 rfc2684Type         = RFC2684_NONE;
    UINT32 isAtmCell           = 0;
-   UINT32 txAvailable         = 0;
    struct sk_buff     *skb    = NULL; /* If pNBuf is sk_buff: protocol access */
    BcmPktDma_XtmTxDma *txdma  = NULL;
    int is_spdsvc_setup_packet = 0 ;
    uint32_t spdsvc_so_mark = 0;
-   UINT32 *pMark = NULL;
+   uint32_t q_mark = 0;
+
    spin_lock_bh(xtmlock);
 
    if (pDevCtx->ulLinkState != LINK_UP)
@@ -814,12 +825,14 @@ int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev)
    /* Free packets that have been transmitted. */
    bcmxapi_free_xmit_packets(pDevCtx);
 
-   if (nbuff_get_params(pNBuf, &pData, (uint32_t *)&len, (uint32_t *)&skbMark,
+   if (nbuff_get_params(pNBuf, &pData, (uint32_t *)&len,
                         (uint32_t *)&skbPrio) == (void *)NULL)
    {
       /* pNBuf must be NULL. This call is for freeing the xmit packets. */
       goto unlock_done_xmit;
    }
+   /* Q field in mark is 5-bits, not assuming the bit position */
+   q_mark = nbuff_bcmmark_get_q(pNBuf);
 
    if (pDevCtx->ulTxQInfosSize == 0)
    {
@@ -830,58 +843,82 @@ int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev)
    if (IS_SKBUFF_PTR(pNBuf))
    {
       skb = PNBUFF_2_SKBUFF(pNBuf);
-      pMark = (UINT32 *)&(skb->mark);
 
       if ((skb->protocol & htons(~FSTAT_CT_MASK)) == htons(SKB_PROTO_ATM_CELL) &&
           (pDevCtx->Addr.ulTrafficType & TRAFFIC_TYPE_ATM_MASK) == TRAFFIC_TYPE_ATM)
       {
          isAtmCell = 1;
          
-         /* Give the highest possible priority to oam cells */
-         skbMark |= 0x7;
-      }
+         /* Give the highest possible priority to all ATM cells (OAM/ASM).
+          * This ensures control and bonding protocol cells are prioritized
+          * over regular data traffic.
+          */
+         q_mark |= 0x7;
+         /* Write the modified sub-priority (lower 3 bits) back to the packet
+          * so that find_xmit_channel() can use it for queue selection.
+          * Since we're inside IS_SKBUFF_PTR check, use skb-specific API.
+          */
+         skb_bcmmark_set_q(skb, q_mark);
+      } /* if (ATM Cell) */
       else 
       {
           int hiPrioFlag=0;
-          check_arp_lcp_pkt(skb->data, hiPrioFlag);
+          
+          /* For PPPoA (VCMUX/LLC), check PPP protocol field directly.
+           * The check_arp_lcp_lacp_pkt macro only handles VLAN-tagged packets
+           * (PTM/VDSL), not ATM (ADSL PPPoA) packets.
+           */
+          if ((hdrType == HT_VC_MUX_PPPOA) || (hdrType == HT_LLC_ENCAPS_PPP))
+          {
+             /* For PPPoA: PPP protocol field is directly at skb->data (no header).
+              * SAR HW handles VC/LLC encapsulations.
+              */
+             check_pppoa_control_pkts(skb->data, len, hiPrioFlag);
+          }
+          else
+          {
+             /* For PTM/VDSL (VLAN-tagged Ethernet), use existing macro */
+             check_arp_lcp_lacp_pkt(skb->data, hiPrioFlag);
+          }
+          
           if (hiPrioFlag)
           {
-              /* Give the highest possible priority to ARP and LCP packets */
-              skbMark |= 0x7;
+              /* Give the highest possible priority to control packets
+               * (ARP/LCP/LACP for PTM, PPP control for PPPoA).
+               */
+              q_mark |= 0x7;
+              /* Write the modified sub-priority (lower 3 bits) back to the packet
+               * so that find_xmit_channel() can use it for queue selection.
+               * Since we're inside IS_SKBUFF_PTR check, use skb-specific API.
+               */
+              skb_bcmmark_set_q(skb, q_mark);
           }
-      }
+      } /* if (ATM Data/PTM data) */
 #ifdef CONFIG_BLOG
       if (pDevCtx->Addr.ulTrafficType == TRAFFIC_TYPE_PTM_BONDED)
          bcmxapi_blog_ptm_us_bonding (pDevCtx->ulTxPafEnabled, skb) ;
 
-#if !defined(HW_ACCEL_MIRRORING)
       if (pDevCtx->szMirrorIntfOut[0] != '\0' &&
             !isAtmCell &&
             (hdrType == HT_PTM ||
              hdrType == HT_LLC_SNAP_ETHERNET ||
              hdrType == HT_VC_MUX_ETHERNET)) {
 
-         blog_hw_accel_force_disable (pNBuf, BLOG_HW_ACCEL_FORCE_DISABLE_ON) ;
+         xtmrt_blog_hw_accel_disable(pNBuf, 1);
       }
       else {
-         blog_hw_accel_force_disable (pNBuf, BLOG_HW_ACCEL_FORCE_DISABLE_OFF) ;
+         xtmrt_blog_hw_accel_disable(pNBuf, 0);
       }
-#endif /* HW_Accel_Mirroring */
 #endif
 
-   } /* if (SKB) */
+   } /* if (IS_SKBUFF_PTR(pNBuf)) */
 
    BCM_XTM_TX_DEBUG("XTM TX: pNBuf<0x%08x> skb<0x%08x> pData<0x%08x>", pNBuf,skb,pData);
 
    /* Find the transmit queue to send on. */
-   txdma = find_xmit_channel(pDevCtx, skbMark);
+   txdma = find_xmit_channel(pDevCtx, pNBuf);
 
-   if (txdma && txdma->txEnabled == 1)
-   {
-       txAvailable = bcmxapi_xmit_available(txdma, skbMark);
-   }
-
-   if (!txAvailable || !bcmxapi_queue_packet(txdma, isAtmCell))
+   if (!txdma || !txdma->txEnabled || !bcmxapi_queue_packet(txdma, isAtmCell))
    {
       /* Transmit queue is full.  Free the socket buffer.  Don't call
        * netif_stop_queue because this device may use more than one
@@ -974,7 +1011,7 @@ int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev)
        (!(pDevCtx->ulFlags & CNI_HW_PTM_BONDING)))
    {
       /* bit 3 of the 32-bit nfmark is the PTM priority, 0=LOW, 1=HIGH */
-      UINT32 ptmPrioIdx = (skbMark >> 3) & 0x1;
+      UINT32 ptmPrioIdx = (q_mark >> 3) & 0x1;
 
       BCM_XTM_DEBUG ("XTM TX: PTM bonding hdr addition Flags=%x \n", pDevCtx->ulFlags) ;
 
@@ -996,10 +1033,10 @@ int bcmxtmrt_xmit(pNBuff_t pNBuf, struct net_device *dev)
 
    BCM_XTM_DEBUG  ("XTM TX: Len=%d \n", len) ;
    rc = bcmxapi_xmit_packet(&pNBuf, &pData, &len, txdma, txdma->ulDmaIndex,
-                            bufStatus, skbMark, is_spdsvc_setup_packet, &spdsvc_so_mark);
+                            bufStatus, is_spdsvc_setup_packet, &spdsvc_so_mark);
    if (rc)
    {
-#if defined (CONFIG_BCM963138) || defined (CONFIG_BCM963148) || defined(CONFIG_BCM963158)
+#if defined(CONFIG_BCM963158)
       pDevCtx->DevStats.tx_dropped++;
       goto unlock_done_xmit ;
 #else
@@ -1133,7 +1170,7 @@ static pNBuff_t AddRfc2684Hdr(pNBuff_t pNBuf, UINT32 hdrType)
  */
 UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
                              UINT8  *pData, UINT16 bufStatus, UINT32 len, UINT32 flow_key,
-                             UINT8 is_group_fwd_exp)
+                             UINT8 is_group_fwd_exp, INT iq_prio)
 {
    struct sk_buff *skb  = NULL;
    FkBuff_t       *pFkb = NULL;
@@ -1145,9 +1182,7 @@ UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
    pNBuff_t pNBuf = NULL;
    int    delLen        = 0;
    int    trailerDelLen = 0;
-#if !defined(HW_ACCEL_MIRRORING)
    int    hw_accel_force_disable;
-#endif
 #ifdef CONFIG_BLOG
    BlogFcArgs_t fcArgs={};
    BlogAction_t blogAction;
@@ -1299,8 +1334,9 @@ UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
 
    /* Initialize the FKB context for the received packet. */
    pFkb = bcmxapi_fkb_qinit(pBuf, pData, len, rxdma);
+   pFkb->iq_prio = iq_prio;
 
-#if defined(CONFIG_BCM_FCACHE_CLASSIFICATION_BYPASS)
+#if defined(CONFIG_BCM_FCACHE_CLASSIFICATION_BYPASS) && defined(CONFIG_BLOG)
    if (flow_key) 
         fcArgs.fc_ctxt = flow_key;   
 #endif
@@ -1313,15 +1349,11 @@ UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
         hdrType == HT_LLC_SNAP_ETHERNET ||
         hdrType == HT_VC_MUX_ETHERNET))
    {
-#if !defined(HW_ACCEL_MIRRORING)
-      hw_accel_force_disable = BLOG_HW_ACCEL_FORCE_DISABLE_ON ;
-#endif
+      hw_accel_force_disable = xtmrt_get_hw_accel_disable_value(1);
       MirrorPacket(pDevCtx->szMirrorIntfIn, pNBuf);
    }
    else {
-#if !defined(HW_ACCEL_MIRRORING)
-      hw_accel_force_disable = BLOG_HW_ACCEL_FORCE_DISABLE_OFF ;
-#endif
+      hw_accel_force_disable = xtmrt_get_hw_accel_disable_value(0);
    }
 
 #ifdef CONFIG_BLOG
@@ -1352,10 +1384,9 @@ UINT32 bcmxtmrt_processRxPkt(PBCMXTMRT_DEV_CONTEXT pDevCtx, void *rxdma,
       if ((skb != NULL))
       {
          skb->dev = pDevCtx->pDev;
+         skbuff_bcm_ext_iq_prio_set(skb, iq_prio); 
          
-#if !defined(HW_ACCEL_MIRRORING)
-         blog_hw_accel_force_disable (pNBuf, hw_accel_force_disable) ;
-#endif
+         xtmrt_blog_hw_accel_disable(pNBuf, hw_accel_force_disable);
 
          BCM_XTM_RX_DEBUG ("skb forward to net stack ") ;
          //DUMP_PKT(skb->data, skb->len);

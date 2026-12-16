@@ -37,7 +37,11 @@
  */
 
 #include "phy_drv.h"
+#ifdef PHY_MERLIN8_PHY1
+#include "serdes_wrapper.h"
+#endif /* #ifdef PHY_MERLIN8_PHY1 */
 #include <linux/bcm_log.h>
+#include <linux/workqueue.h>
 
 #define NETLINK_MSG_MAX_LEN 224
 
@@ -47,7 +51,7 @@ static phy_speed_t g_speed = PHY_SPEED_UNKNOWN;
 static phy_duplex_t g_duplex = PHY_DUPLEX_UNKNOWN;
 char msg[NETLINK_MSG_MAX_LEN] = {};
 
-static void _eyescope_link(int link)
+static void eyescope_link_cb(struct work_struct *work)
 {
 #if defined (CONFIG_BCM_PON)
     int (*cb)(const char *) = (int (*)(const char *))bcmFun_get(BCM_FUN_ID_EYESCOPE_MSG);
@@ -55,12 +59,14 @@ static void _eyescope_link(int link)
     if (!cb)
         return;
 
-    snprintf(msg, NETLINK_MSG_MAX_LEN, "link=%d", link);
+    snprintf(msg, NETLINK_MSG_MAX_LEN, "link=%d", g_link);
     cb(msg);
 #endif
 }
 
-phy_dev_t * enet_pon_phy_dev_get(void)
+DECLARE_WORK(eyescope_work, eyescope_link_cb);
+
+phy_dev_t *enet_pon_phy_dev_get(void)
 {
     return g_phy_dev;
 }
@@ -76,7 +82,11 @@ void enet_pon_drv_link_change(int link)
     if (g_phy_dev)
         phy_dev_link_change_notify(g_phy_dev);
 
-    _eyescope_link(link);
+#ifdef PHY_MERLIN8_PHY1
+	merlin_pon_link_set(link);
+#endif
+
+	schedule_work(&eyescope_work);
 }
 EXPORT_SYMBOL(enet_pon_drv_link_change);
 

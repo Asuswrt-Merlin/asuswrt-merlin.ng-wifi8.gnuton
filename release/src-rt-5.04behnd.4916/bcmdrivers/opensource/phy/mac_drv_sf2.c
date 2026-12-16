@@ -35,12 +35,11 @@
 #include "mac_drv.h"
 #include "mac_drv_sf2.h"
 #include <board.h>
-#include "bcm_misc_hw_init.h"
+
 
 /* Only necessary for ether_gphy_reset */
 #include <linux/delay.h>
 #include <linux/slab.h>
-#include "bcm_gpio.h"
 
 #include <bcm/bcmswapitypes.h>
 
@@ -57,6 +56,13 @@ extern int mdio_write_c22_register(uint32_t addr, uint16_t reg, uint16_t val);
 static DEFINE_SPINLOCK(sf2_reg_access);
 DEFINE_SPINLOCK(extsw_reg_config);
 EXPORT_SYMBOL(extsw_reg_config);
+
+void sf2_pseudo_mdio_switch_read(int page, int reg, void *data_out, int len);
+void sf2_pseudo_mdio_switch_write(int page, int reg, void *data_in, int len);
+void sf2_mmap_rreg(int page, int reg, void *data_out, int len);
+void sf2_mmap_wreg(int page, int reg, void *data_in, int len);
+void sf2_sw_rreg(int unit, int page, int reg, void *data_out, int len);
+void sf2_sw_wreg(int unit, int page, int reg, void *data_in, int len);
 
 void sf2_pseudo_mdio_switch_read(int page, int reg, void *data_out, int len)   //mdio
 {
@@ -287,9 +293,6 @@ EXPORT_SYMBOL(sf2_sw_wreg);
 
 /********** MAC API **********/
 
-static int port_sf2mac_stats_clear(mac_dev_t *mac_dev);
-
-
 static int port_sf2mac_init(mac_dev_t *mac_dev)
 {
     sf2_mac_dev_priv_data_t *p_priv = (sf2_mac_dev_priv_data_t *)mac_dev->priv;
@@ -312,9 +315,6 @@ static int port_sf2mac_enable(mac_dev_t *mac_dev)
 {
     // based on impl5\bcmsw.c:bcmsw_mac_rxtx_op()
     uint8_t v8;
-    
-    /* Clear MIB counters */
-    port_sf2mac_stats_clear(mac_dev);
 
     spin_lock_bh(&extsw_reg_config);
     sf2_rreg(PAGE_CONTROL, REG_PORT_CTRL + mac_dev->mac_id, &v8, 1);
@@ -764,14 +764,56 @@ static int port_sf2mac_stats_clear(mac_dev_t *mac_dev)
     return 0;
 }
 
+#if defined(CONFIG_BCM_JUMBO_FRAME) && defined(ARCHER_DEVICE)
+ // record current port mtu, and find max mtu in the switch
+static int _sw_max_mtu(mac_dev_t *mac_dev, int mtu)
+{
+    int ndx;
+#if defined(MAC_SF2_DUAL)
+    sf2_mac_dev_priv_data_t *p_priv = (sf2_mac_dev_priv_data_t *)mac_dev->priv;
+    static int sw2_mtu[2][IMP_PORT_ID+1];
+    uint32_t max = 0;
+    uint32_t max1 = 0;
+
+    sw2_mtu[(p_priv->priv_flags & SF2MAC_DRV_PRIV_FLAG_SW_EXT)?1:0][mac_dev->mac_id] = mtu;
+
+    for (ndx=0; ndx <= IMP_PORT_ID; ndx++) {
+        if (max < sw2_mtu[0][ndx]) max = sw2_mtu[0][ndx];
+        if (max1 < sw2_mtu[1][ndx]) max1 = sw2_mtu[1][ndx];
+    }
+    if (max1) {  // if external sw exists
+        if (max < max1) max = max1;
+        sf2_sw_wreg(1, PAGE_JUMBO, REG_JUMBO_FRAME_SIZE, (uint8_t *)&max, 4);
+    }
+    sf2_sw_wreg(0, PAGE_JUMBO, REG_JUMBO_FRAME_SIZE, (uint8_t *)&max, 4);
+
+#else
+    static int sw_mtu[IMP_PORT_ID+1];
+    uint32_t max = 0;
+
+    sw_mtu[mac_dev->mac_id] = mtu;
+
+    for (ndx=0; ndx <= IMP_PORT_ID; ndx++) {
+        if (max < sw_mtu[ndx]) max = sw_mtu[ndx];
+    }
+    sf2_wreg(PAGE_JUMBO, REG_JUMBO_FRAME_SIZE, (uint8_t *)&max, 4);
+#endif    
+    return max;
+}
+#endif
+
 static int port_sf2mac_mtu_set(mac_dev_t *mac_dev, int mtu)
 {
+    sf2_mac_dev_priv_data_t *p_priv = (sf2_mac_dev_priv_data_t *)mac_dev->priv;
     uint32_t mask, max;
+
+    if (p_priv->priv_flags & (SF2MAC_DRV_PRIV_FLAG_MGMT | SF2MAC_DRV_PRIV_FLAG_EXTSW_CONNECTED))
+        return 0;
     
 #if defined(CONFIG_BCM_JUMBO_FRAME)
 #if defined(ARCHER_DEVICE)
     /* Archer based devices need switch to enforce dropping of oversize packets */
-    max = mtu;
+    max = _sw_max_mtu(mac_dev, mtu);
 #else
     /* 
        Set MIB values for jumbo frames to reflect our maximum frame size.
@@ -779,8 +821,8 @@ static int port_sf2mac_mtu_set(mac_dev_t *mac_dev, int mtu)
        frame counters in hardware will be inconsistent
      */
     max = MAX_HW_JUMBO_FRAME_SIZE;
-#endif
     sf2_wreg(PAGE_JUMBO, REG_JUMBO_FRAME_SIZE, (uint8_t *)&max, 4);
+#endif
 #else
     sf2_rreg(PAGE_JUMBO, REG_JUMBO_FRAME_SIZE, (uint8_t *)&max, 4);
     max &= 0x3fff;
@@ -795,6 +837,28 @@ static int port_sf2mac_mtu_set(mac_dev_t *mac_dev, int mtu)
     
     sf2_wreg(PAGE_JUMBO, REG_JUMBO_PORT_MASK, (uint8_t *)&mask, 4);
     spin_unlock_bh(&extsw_reg_config);
+    return 0;
+}
+
+static int port_sf2mac_eee_get(mac_dev_t *mac_dev, int *enable, int *sleep_timer, int *wakeup_timer)
+{
+    uint16 v16;
+    uint32_t port_id =  mac_dev->mac_id;
+    uint32_t v32;
+
+    spin_lock_bh(&extsw_reg_config);
+
+    sf2_rreg (PAGE_EEE, REG_EEE_EN_CTRL, (uint8_t *)&v16, 2);
+    *enable = (v16 & (1 << port_id)) > 0;
+
+    sf2_rreg (PAGE_EEE, REG_EEE_SLEEP_TIMER_G + (port_id * 4), (uint8_t *)&v32, 4);
+    *sleep_timer = v32;
+
+    sf2_rreg (PAGE_EEE, REG_EEE_WAKE_TIMER_G + (port_id * 2), (uint8_t *)&v16, 2);
+    *wakeup_timer = v16;
+
+    spin_unlock_bh(&extsw_reg_config);
+   
     return 0;
 }
 
@@ -841,6 +905,10 @@ static int port_sf2mac_loopback_set(mac_dev_t *mac_dev, mac_loopback_t loopback_
             sf2_wreg(PAGE_PORT_BASED_VLAN, REG_VLAN_CTRL(mac_dev->mac_id),(uint8_t*)&v16, 2);
 
             p_priv->priv_flags |= SF2MAC_DRV_PRIV_FLAG_RMT_LPBK_EN;
+            
+            printk("Note: sf2 mac does not support loopback.\n"
+                   "      This debug command modifies sf2 switch config to allow\n"
+                   "      ingress broadcast packet to remote loopback for testing!!\n");
         }
     } else if (loopback_set == MAC_LOOPBACK_NONE) {
         if ((p_priv->priv_flags & SF2MAC_DRV_PRIV_FLAG_RMT_LPBK_EN)) {
@@ -915,6 +983,74 @@ static int port_sf2mac_drv_init(mac_drv_t *mac_drv)
     return 0;
 }
 
+static int port_sf2mac_ipg_get(mac_dev_t *mac_dev, int* ipg)
+{
+    uint32_t val32;
+#if defined(MAC_SF2_DUAL)
+    sf2_mac_dev_priv_data_t *p_priv = (sf2_mac_dev_priv_data_t*)mac_dev->priv;
+
+    if (!(p_priv->priv_flags & SF2MAC_DRV_PRIV_FLAG_SW_EXT))
+    {
+        uint8_t val;
+        sf2_rreg(PAGE_MANAGEMENT, TXIPG_REG(mac_dev->mac_id), (uint8_t *)&val, 1);
+        if (val & TXIPG_LEN_OVR)
+        {
+            *ipg = val & ~TXIPG_LEN_OVR;
+            return 0;
+        }
+    }
+#endif
+    sf2_rreg(PAGE_MANAGEMENT, REG_IPG_SHRNK_CTRL, &val32, 4);
+    val32 = (val32 >> (2*mac_dev->mac_id)) & 3;
+    switch (val32) {
+        case IPG_1BYTE_SHRNK:   *ipg = 12-1; break;
+        case IPG_4BYTE_SHRNK:   *ipg = 12-4; break;
+        case IPG_5BYTE_SHRNK:   *ipg = 12-5; break;
+        default:                *ipg = 12; break;
+    }
+
+    return 0;
+}
+
+static int port_sf2mac_ipg_set(mac_dev_t *mac_dev, int ipg)
+{
+    uint32_t val32;
+#if defined(MAC_SF2_DUAL)
+    sf2_mac_dev_priv_data_t *p_priv = (sf2_mac_dev_priv_data_t*)mac_dev->priv;
+
+    if (!(p_priv->priv_flags & SF2MAC_DRV_PRIV_FLAG_SW_EXT))
+    {
+        uint8_t val;
+        if (ipg < 4 || ipg > 127 )
+        {
+            printk("SF2MAC[%d]: Valid IPG range is 4 .. 127!\n", mac_dev->mac_id);
+            return 0;
+        }
+        val = TXIPG_LEN_OVR | ipg;
+        sf2_wreg(PAGE_MANAGEMENT, TXIPG_REG(mac_dev->mac_id), (uint8_t *)&val, 1);
+        return 0;
+    }
+#endif
+
+    switch (ipg) {
+        case 12:    ipg = IPG_NO_SHRNK;     break;
+        case 11:    ipg = IPG_1BYTE_SHRNK;  break;
+        case  8:    ipg = IPG_4BYTE_SHRNK;  break;
+        case  7:    ipg = IPG_5BYTE_SHRNK;  break;
+        default:    printk("SF2MAC[%d]: Valid IPG range is 7, 8 , 11, 12!!\n", mac_dev->mac_id); 
+                    return 0;
+    }
+
+    spin_lock_bh(&extsw_reg_config);
+    sf2_rreg(PAGE_MANAGEMENT, REG_IPG_SHRNK_CTRL, &val32, 4);
+    val32 &= ~IPG_SHRNK_MASK(mac_dev->mac_id);
+    val32 |= IPG_SHRNK_VAL(mac_dev->mac_id, ipg);
+    sf2_wreg(PAGE_MANAGEMENT, REG_IPG_SHRNK_CTRL, &val32, 4);
+    spin_unlock_bh(&extsw_reg_config);
+
+    return 0;
+}
+
 static int port_sf2mac_dt_priv(const dt_handle_t handle, int mac_id, void **priv)
 {
     unsigned long priv_flags = 0;
@@ -956,11 +1092,14 @@ mac_drv_t mac_drv_sf2 =
     .stats_clear = port_sf2mac_stats_clear,
     .mtu_set = port_sf2mac_mtu_set,
     .eee_set = port_sf2mac_eee_set,
+    .eee_get = port_sf2mac_eee_get,
     .dev_add = port_sf2mac_dev_add,
     .dev_del = port_sf2mac_dev_del,
     .loopback_set = port_sf2mac_loopback_set,
     .loopback_get = port_sf2mac_loopback_get,
     .drv_init = port_sf2mac_drv_init,
+    .ipg_set = port_sf2mac_ipg_set,
+    .ipg_get = port_sf2mac_ipg_get,
     .dt_priv = port_sf2mac_dt_priv,
 };
 

@@ -124,8 +124,6 @@ while read line; do
 		cat $KSM_ENTRY_TEMP >> $blob_file
 		cat $KSM_ENTRY_TEMP.tmp >> $blob_file
 		entry_counter=$((entry_counter+1))
-	else
-		clean_up
 	fi
 done < $config_file
 

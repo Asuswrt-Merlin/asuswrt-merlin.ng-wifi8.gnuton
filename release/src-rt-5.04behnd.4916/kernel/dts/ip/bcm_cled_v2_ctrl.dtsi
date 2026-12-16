@@ -11,6 +11,18 @@
         status = "disabled";\
     }
 
+#define HW_CROSSBAR_SERIAL_PORT_LED_BIT_DUAL(_name_, _port, _led, _bit, _bit_b) \
+    _name_ {\
+        compatible = "brcm,serial-cled"; \
+        hardware_led; \
+        crossbar;\
+        port = <(_port)>;\
+        led = <(_led)>;\
+        bit = <(_bit)>;\
+        bit_b = <(_bit_b)>;\
+        status = "disabled";\
+    }
+
 #define SW_CROSSBAR_SERIAL_BIT(_name_, _bit) \
     _name_ {\
         compatible = "brcm,serial-cled"; \
@@ -37,6 +49,19 @@
         port = <(_port)>;\
         led = <(_led)>;\
         bit = <(_bit)>;\
+        pinctrl-names = "default";\
+        status = "disabled";\
+    }
+
+#define HW_CROSSBAR_PARALLEL_PORT_LED_BIT_DUAL(_name_, _port, _led, _bit, _bit_b) \
+    _name_ {\
+        compatible = "brcm,parallel-cled"; \
+        hardware_led; \
+        crossbar;\
+        port = <(_port)>;\
+        led = <(_led)>;\
+        bit = <(_bit)>;\
+        bit_b = <(_bit_b)>;\
         pinctrl-names = "default";\
         status = "disabled";\
     }

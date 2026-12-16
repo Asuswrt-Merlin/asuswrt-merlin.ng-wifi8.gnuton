@@ -39,8 +39,15 @@ written consent.
 #include "vfbio_priv.h"
 #include "vfbio_proc.h"
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,17,0)
+#define pde_data PDE_DATA
+#endif
+
 #define VFBIO_PROC_DIR "driver/vfbio"
 #define VFBIO_DH_PROC_FILE	"device_health"
+#define VFBIO_EMMC_SINFO_PROC_FILE "emmc_standard_info"
+#define VFBIO_RPC_TIMEOUT	5
+
 #define EST_MAX 12
 #define PRE_EOL_MAX 5
 
@@ -74,11 +81,70 @@ struct dh_res {
 	u8 pre_eol;
 };
 
+struct emmc_info {
+	bool end;
+	u16 size;
+	u16 len;
+};
+
 static struct proc_dir_entry *vfbio_proc_dir;
 static struct proc_dir_entry *vfbio_dh_proc_file;
+static struct proc_dir_entry *vfbio_emmc_sinfo_proc_file;
 static bool vbio_dh_end;
 static bool vbio_dh_begin;
 static u32 device_cnt;
+static void *emmc_info_buf;
+static bool vbio_emmc_info_end;
+static bool vbio_emmc_info_begin;
+static u32 emmc_info_data_offset;
+static DEFINE_MUTEX(emmc_info_mutex);
+
+//extern struct device *vfbio_device;
+
+static inline int vfbio_get_emmc_info(struct vfbio_device *vfbio_device, struct emmc_info *info,
+			bool begin, enum vfbio_func_idx rpc_func)
+{
+	int status = 0;
+	rpc_msg msg;
+	dma_addr_t dma_addr;
+	struct device *dev = &vfbio_device->pdev->dev;
+
+	BUG_ON(!info);
+
+	dma_addr = dma_map_single(dev, emmc_info_buf, info->size,
+				  DMA_FROM_DEVICE);
+	if (dma_mapping_error(dev, dma_addr)) {
+		pr_err(RED("failure mapping emmc_info_buf\n"));
+		status = -ENOMEM;
+		goto done;
+	}
+	pr_debug(MAG("dma addr: 0x%llx\n"), dma_addr);
+	rpc_msg_init(&msg, RPC_SERVICE_VFBIO, rpc_func, 0,
+		     0, 0, 0);
+	vfbio_msg_set_begin(&msg, begin);
+	vfbio_msg_set_emmc_info_addr(&msg, (u64)dma_addr);
+	vfbio_msg_set_emmc_info_size(&msg, (u16)info->size);
+	status = rpc_send_request_timeout(vfbio_device->tunnel, &msg, VFBIO_RPC_TIMEOUT);
+	if (unlikely(status)) {
+		pr_err(RED("rpc_send_request_timeout failure (%d)\n"),
+			status);
+		rpc_dump_msg(&msg);
+		goto done;
+	}
+	dma_unmap_single(dev, dma_addr, info->size,
+			 DMA_FROM_DEVICE);
+	status = vfbio_msg_get_retcode(&msg);
+	if (unlikely(status)) {
+		pr_err(RED("vfbio msg retcode %d\n"), (s8)status);
+		rpc_dump_msg(&msg);
+		status = -EIO;
+	}
+	info->len = vfbio_msg_get_emmc_info_len(&msg);
+	info->end = vfbio_msg_get_end(&msg);
+
+done:
+	return status;
+}
 
 static inline int vfbio_get_device_health(int tunnel,
 			struct dh_res *res, bool begin)
@@ -104,13 +170,84 @@ static inline int vfbio_get_device_health(int tunnel,
 		rpc_dump_msg(&msg);
 		status = -EIO;
 	}
-	res->end = vfbio_msg_get_dh_end(&msg);
+	res->end = vfbio_msg_get_end(&msg);
 	res->est_a = vfbio_msg_get_dh_est_a(&msg);
 	res->est_b = vfbio_msg_get_dh_est_b(&msg);
 	res->pre_eol = vfbio_msg_get_dh_pre_eol(&msg);
 
 	return status;
 }
+
+static void *vfbio_emmc_info_proc_start(struct seq_file *seq, loff_t *pos)
+{
+	pr_debug("-->\n");
+
+	mutex_lock(&emmc_info_mutex);
+	if (*pos == 0) {
+		emmc_info_data_offset = 0;
+		vbio_emmc_info_begin = true;
+		vbio_emmc_info_end = false;
+	} else
+		vbio_emmc_info_begin = false;
+
+	if (vbio_emmc_info_end)
+		return NULL;
+
+	pr_debug("<--\n");
+	return list_first_entry(&vfdevs_list, struct vfbio_device, list);;
+}
+
+static void vfbio_emmc_info_proc_stop(struct seq_file *seq, void *v)
+{
+	pr_debug("-->\n");
+	mutex_unlock(&emmc_info_mutex);
+	pr_debug("<--\n");
+}
+
+static void *vfbio_emmc_info_proc_next(struct seq_file *seq, void *v,
+				      loff_t *pos)
+{
+	pr_debug("-->\n");
+
+	(*pos)++;
+	if (vbio_emmc_info_end)
+		return NULL;
+
+	pr_debug("<--\n");
+	return v;
+}
+
+static int vfbio_emmc_sinfo_proc_show(struct seq_file *seq, void *v)
+{
+	struct emmc_info info;
+	int status = 0;
+
+	pr_debug("-->\n");
+
+	if (!v)
+		return -EINVAL;
+
+	memset(&info, 0, sizeof(struct emmc_info));
+	info.size = PAGE_SIZE;
+	status = vfbio_get_emmc_info(v, &info, vbio_emmc_info_begin,
+					VFBIO_FUNC_EMMC_STANDARD_INFO);
+	if (unlikely(status))
+		return -EIO;
+	vbio_emmc_info_begin = false;
+	vbio_emmc_info_end = info.end;
+	seq_write(seq, (const void *)emmc_info_buf, (size_t)info.len);
+	emmc_info_data_offset += info.len;
+
+	pr_debug("<--\n");
+	return 0;
+}
+
+static const struct seq_operations vfbio_emmc_sinfo_seq_ops = {
+	.start = vfbio_emmc_info_proc_start,
+	.stop = vfbio_emmc_info_proc_stop,
+	.next = vfbio_emmc_info_proc_next,
+	.show = vfbio_emmc_sinfo_proc_show,
+};
 
 static void *vfbio_dh_proc_start(struct seq_file *seq, loff_t *pos)
 {
@@ -196,6 +333,30 @@ static const struct seq_operations vfbio_dh_seq_ops = {
 	.show = vfbio_dh_proc_show,
 };
 
+static int vfbio_emmc_sinfo_proc_seq_open(struct inode *inode, struct file *file)
+{
+	int status;
+
+	pr_debug("-->\n");
+
+	status = seq_open(file, &vfbio_emmc_sinfo_seq_ops);
+	if (!status) {
+		struct seq_file *sf = file->private_data;
+
+		sf->private = pde_data(inode);
+	}
+
+	pr_debug("<--\n");
+	return status;
+}
+
+static const struct proc_ops vfbio_emmc_sinfo_fops = {
+	.proc_open = vfbio_emmc_sinfo_proc_seq_open,
+	.proc_read = seq_read,
+	.proc_lseek = seq_lseek,
+	.proc_release = seq_release,
+};
+
 static int vfbio_dh_proc_open(struct inode *inode, struct file *file)
 {
 	int status;
@@ -206,7 +367,7 @@ static int vfbio_dh_proc_open(struct inode *inode, struct file *file)
 	if (!status) {
 		struct seq_file *sf = file->private_data;
 
-		sf->private = PDE_DATA(inode);
+		sf->private = pde_data(inode);
 	}
 
 	pr_debug("<--\n");
@@ -250,6 +411,29 @@ int __init vfbio_proc_init(void)
 		vfbio_proc_exit();
 		goto done;
 	}
+	vfbio_emmc_sinfo_proc_file = proc_create(VFBIO_EMMC_SINFO_PROC_FILE, 0444,
+					 vfbio_proc_dir, &vfbio_emmc_sinfo_fops);
+	if (!vfbio_emmc_sinfo_proc_file) {
+		pr_err("Failed to create %s\n", VFBIO_EMMC_SINFO_PROC_FILE);
+		status = -EIO;
+		vfbio_proc_exit();
+		goto done;
+	}
+
+	/*
+	 * Since we are requesting PAGE_SIZE bytes we are guaranteed by kmalloc
+	 * that it will allocate a buffer that is aligned to this power-of-2
+	 * size and also cache line aligned on the end. So it is safe to use
+	 * for DMA with the SMC.
+	 */
+	emmc_info_buf = kmalloc(PAGE_SIZE, GFP_KERNEL);
+	if (!emmc_info_buf) {
+		pr_err("Unable to allocate page to get EMMC standard info.\n");
+		status = -ENOMEM;
+		vfbio_proc_exit();
+		goto done;
+	}
+	pr_debug(MAG("emmc info_buf: 0x%px\n"), emmc_info_buf);
 
 done:
 	pr_debug("<--\n");
@@ -263,9 +447,18 @@ void vfbio_proc_exit(void)
 		remove_proc_entry(VFBIO_DH_PROC_FILE, vfbio_proc_dir);
 		vfbio_dh_proc_file = NULL;
 	}
+	if (vfbio_emmc_sinfo_proc_file) {
+		remove_proc_entry(VFBIO_EMMC_SINFO_PROC_FILE, vfbio_proc_dir);
+		vfbio_emmc_sinfo_proc_file = NULL;
+	}
 	if (vfbio_proc_dir) {
 		remove_proc_entry(VFBIO_PROC_DIR, NULL);
 		vfbio_proc_dir = NULL;
 	}
+	if (emmc_info_buf) {
+		kfree(emmc_info_buf);
+		emmc_info_buf = NULL;
+	}
+
 	pr_debug("<--\n");
 }

@@ -1174,6 +1174,13 @@ int check_wan_if(int unit)
 
 void start_dhcpfilter(const char *ifname)
 {
+#ifdef IPVLAN3
+	if (!nvram_match("switch_wantag", "none")
+	 && !nvram_match("switch_wantag", "hinet_mesh")) {
+		syslog(LOG_NOTICE, "skip %s: %s\n", __func__, ifname);
+		return;
+	}
+#endif
 	char iface[IFNAMSIZ];
 
 	if (!ifname || !*ifname)
@@ -1240,6 +1247,9 @@ void restore_wan_ebtables_rules()
 		if (nvram_pf_get_int(wan_prefix, "dhcpfilter_enable"))
 			start_dhcpfilter(nvram_pf_safe_get(wan_prefix, "ifname"));
 	}
+#endif
+#if defined(RTCONFIG_MSWAN_GENERIC) || defined(RTCONFIG_HINET_MESH_BRIDGE)
+	config_mswan_br_rule();
 #endif
 }
 
@@ -1857,7 +1867,7 @@ TRACE_PT("3g begin with %s.\n", wan_ifname);
 			doSystem("ethswctl -c wan -i %s -o %s", wan_ifname, "enable");
 		}
 #endif
-#if defined(BQ16) || defined(BQ16_PRO)
+#if defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 		if (!strcmp(wan_ifname, "eth4")){
 			doSystem("ethswctl -c wan -i %s -o %s", wan_ifname, "enable");
 		}
@@ -2941,6 +2951,14 @@ stop_wan_if(int unit)
 #endif // RTCONFIG_USB_MODEM
 		update_wan_state(prefix, WAN_STATE_STOPPED, end_wan_sbstate);
 
+#ifdef RTCONFIG_MULTISERVICE_WAN
+#if defined(HND_ROUTER) || defined(RTCONFIG_MSWAN_GENERIC)
+	// Destroy virtual interface
+	if (dualwan_unit__nonusbif(unit) && nvram_match("switch_wantag", "none"))
+		clean_mswan_vitf(unit);
+#endif
+#endif
+
 	// wait for release finished ?
 #ifdef RTCONFIG_MULTISERVICE_WAN
 	if(unit < WAN_UNIT_MAX && unit > WAN_UNIT_NONE) //GENERIC WAN
@@ -3188,11 +3206,6 @@ int update_resolvconf(void)
 				if (nvram_match("wans_mode", "lb") && !*wan_dns)
 					break;
 #endif
-#ifdef RTCONFIG_OPENVPN
-				/* We have a client with DNS set to Exclusive and routing set to All */
-				if (ovpn_skip_dnsmasq())
-					break;
-#endif
 #if defined(RTCONFIG_MULTILAN_CFG) && defined(RTCONFIG_MULTIWAN_IF)
 				if (write_sdnlan_resolv_dnsmasq(fp_servers))
 					break;
@@ -3366,24 +3379,15 @@ NOIP:
 
 	file_unlock(lock);
 
-#if defined(RTCONFIG_VPN_FUSION) && !defined(RTCONFIG_VPN_FUSION_MERLIN)
+#ifdef RTCONFIG_VPN_FUSION
 	if (is_vpnc_dns_active())
 		vpnc_update_resolvconf(nvram_get_int("vpnc_default_wan"));
 #endif
 
-#ifdef RTCONFIG_OPENVPN
-	if (ovpn_need_dnsmasq_restart())
 #ifdef RTCONFIG_MULTILAN_CFG
-		start_dnsmasq(ALL_SDN);	// add strict-order
+	reload_dnsmasq(LAN_IN_SDN_IDX);
 #else
-		start_dnsmasq();	// add strict-order
-#endif
-	else
-#endif
-#ifdef RTCONFIG_MULTILAN_CFG
-		reload_dnsmasq(LAN_IN_SDN_IDX);
-#else
-		reload_dnsmasq();
+	reload_dnsmasq();
 #endif
 	return 0;
 
@@ -4297,6 +4301,15 @@ NOIP:
 		stop_quagga();
 		start_quagga();
 	}
+#if defined(IPVLAN3)
+	/* movistar/IPVLAN3: VLAN 2/3 are RIP routing interfaces; their DHCP may
+	 * never complete (no DHCP server on those VLANs in all environments), so
+	 * also trigger quagga when the primary WAN (unit 0) comes up. */
+	else if (wan_unit == 0 && nvram_match("switch_wantag", "movistar")) {
+		stop_quagga();
+		start_quagga();
+	}
+#endif
 #endif
 #endif
 
@@ -4355,9 +4368,6 @@ NOIP:
 
 	/* default route via default gateway */
 	add_multi_routes(0, wan_unit);
-#if defined(RTCONFIG_WIREGUARD) || defined(RTCONFIG_OPENVPN)
-	amvpn_set_kilswitch_rules_all();
-#endif
 
 #ifdef RTCONFIG_MULTIWAN_PROFILE
 	mtwan_check_and_init_profile();
@@ -4888,16 +4898,8 @@ wan_down(char *wan_ifname)
 #endif
 
 #ifdef RTCONFIG_DUALWAN
-	if(nvram_match("wans_mode", "lb")) {
+	if(nvram_match("wans_mode", "lb"))
 		add_multi_routes(1, -1);
-#if defined(RTCONFIG_WIREGUARD) || defined(RTCONFIG_OPENVPN)
-		{
-			int lock = file_lock(VPNROUTING_LOCK);
-			amvpn_set_all_routing_rules();
-			file_unlock(lock);
-		}
-#endif
-	}
 #endif
 
 #ifdef RTCONFIG_MULTI_PPP

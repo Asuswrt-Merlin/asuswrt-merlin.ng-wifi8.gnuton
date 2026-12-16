@@ -41,6 +41,7 @@
 
 DEFINE_MUTEX(i2c_mutex);
 
+int phy_drv_dsl_i2c_create_lock(phy_dev_t *phy_dev);
 static int phy_i2c_speed_set_lock(phy_dev_t *phy_dev, phy_speed_t speed, phy_duplex_t duplex);
 static int phy_i2c_get_speed_caps(phy_dev_t *phy_dev, int caps_type, uint32_t *caps);
 static int phy_i2c_power_get(phy_dev_t *phy_dev, int *enable)
@@ -121,13 +122,8 @@ static int phy_i2c_module_detect_cb(int bus, void *opticaldet_desc)
         mutex_lock(&i2c_mutex);
         phy_i2c_priv->sfp_mod_in = 1;
         mutex_unlock(&i2c_mutex);
-//        printk(KERN_DEBUG "\n ****** %s:%d phy_i2c[%p] sfp_mod_in[%d] ****** \n", __FUNCTION__, __LINE__, phy_i2c, phy_i2c_priv->sfp_mod_in);
         rc = 1;
     }
-//    else
-//    {
-//        printk(KERN_DEBUG "\n ****** %s:%d phy_i2c IS NULL ****** \n", __FUNCTION__, __LINE__);
-//    }
 	
     return rc;
 }
@@ -143,13 +139,8 @@ static int phy_i2c_module_remove_cb(int bus)
         mutex_lock(&i2c_mutex);
         phy_i2c_priv->sfp_mod_in = 0;
         mutex_unlock(&i2c_mutex);
-//        printk(KERN_DEBUG "\n ****** %s:%d phy_i2c[%p] sfp_mod_in[%d] ****** \n", __FUNCTION__, __LINE__, phy_i2c, phy_i2c_priv->sfp_mod_in);
         rc = 1;
     }
-//    else
-//    {
-//        printk(KERN_DEBUG "\n ****** %s:%d phy_i2c IS NULL ****** \n", __FUNCTION__, __LINE__);
-//    }
 
     return rc;
 }
@@ -164,7 +155,6 @@ int phy_drv_dsl_i2c_create_lock(phy_dev_t *phy_dev)
     phy_serdes_t *phy_serdes;
     phy_i2c_priv_t *i2c_priv;
     static int phy_i2c_num = 0;
-//    printk("\n ************%s:%d  phy_dev [%p] ***************\n", __FUNCTION__, __LINE__, phy_dev );
 
     mutex_lock(&i2c_mutex);
 
@@ -195,20 +185,7 @@ int phy_drv_dsl_i2c_create_lock(phy_dev_t *phy_dev)
 
     i2c_phy = phy_dev_add(PHY_TYPE_I2C_PHY, bus_num, 0);
 
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    phy_dev->cascade_i2c = i2c_phy; /* combo phy - backup i2c dev */
-    if(PhyIsCombo(phy_dev))
-    {
-        phy_dev->cascade_i2c = i2c_phy; /* combo phy - backup i2c dev */
-        if(!phy_dev->i2c_dev_inactive)
-            phy_dev->cascade_next = i2c_phy;
-    }
-    else
-        phy_dev->cascade_next = i2c_phy;
-//    printk("\n ****** %s:%d phy_dev[%p] i2c_dev_inactive[%d] cascade_next[%p] cascade_i2c[%p] ****** \n", __FUNCTION__, __LINE__, phy_dev, phy_dev->i2c_dev_inactive, phy_dev->cascade_next, phy_dev->cascade_i2c);
-#else
     phy_dev->cascade_next = i2c_phy;
-#endif
     i2c_phy->cascade_prev = phy_dev;
     i2c_phy->flag = PHY_FLAG_NOT_PRESENTED|PHY_FLAG_DYNAMIC;
     i2c_phy->bus_drv = bus_drv_get(BUS_TYPE_DSL_I2C);
@@ -348,21 +325,9 @@ static int phy_i2c_writable(phy_dev_t *phy_i2c)
 
 int phy_i2c_module_detect(phy_dev_t *phy_dev)
 {
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    phy_dev_t *phy_i2c;
-#else
     phy_dev_t *phy_i2c = phy_dev->cascade_next;
-#endif
     phy_i2c_priv_t *phy_i2c_priv;
     int rc = 0;
-
-
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    if(PhyIsCombo(phy_dev))
-        phy_i2c = phy_dev->cascade_i2c;
-    else
-        phy_i2c = phy_dev->cascade_next;
-#endif
 
     if (phy_i2c == NULL) return 0;
 
@@ -377,21 +342,14 @@ int phy_i2c_module_detect(phy_dev_t *phy_dev)
 void phy_i2c_module_type_detect(phy_dev_t *phy_dev)
 {
     uint16_t v16;
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    phy_dev_t *phy_i2c;
-#else
     phy_dev_t *phy_i2c = phy_dev->cascade_next;
-#endif
     phy_i2c_priv_t *phy_i2c_priv;
+    phy_serdes_t *phy_serdes = phy_dev->priv;
+    int org_laser_enable = phy_serdes->laser_enable;
 
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    if(PhyIsCombo(phy_dev))
-        phy_i2c = phy_dev->cascade_i2c;
-    else
-        phy_i2c = phy_dev->cascade_next;
-#endif
+    if (phy_i2c == NULL)
+        return;
 
-    if (phy_i2c == NULL) return;
     phy_i2c_priv = phy_i2c->priv;
 
     if (!(phy_i2c->flag & PHY_FLAG_NOT_PRESENTED)) /* I2C detected. Skip rescan if SFP module detected already */
@@ -404,10 +362,10 @@ void phy_i2c_module_type_detect(phy_dev_t *phy_dev)
     }
 
     /* 
-        We have to turn on LBE here or SGMII SFP module using TX_DISABLE as
+        We have to turn on laser here or SGMII SFP module using TX_DISABLE as
         PHY address access enabling signal will not respond to the 0xAC scanning 
     */
-    dsl_serdes_sfp_lbe_op(phy_dev, LASER_ON); 
+    dsl_serdes_sfp_laser_op(phy_dev, 1); 
     msleep(I2C_LASER_ON_WAIT);
   
     /* If I2C read operation succeeds, I2C module is connected
@@ -439,7 +397,7 @@ void phy_i2c_module_type_detect(phy_dev_t *phy_dev)
             phy_i2c->inter_phy_types |= INTER_PHY_TYPE_2P5GBASE_R_M|INTER_PHY_TYPE_2P5GBASE_X_M|INTER_PHY_TYPE_2500BASE_X_M;
 
         if (phy_i2c_priv->speed_caps & PHY_CAP_1000_FULL)
-            phy_i2c->inter_phy_types |= INTER_PHY_TYPE_1000BASE_X_M;
+            phy_i2c->inter_phy_types |= INTER_PHY_TYPE_1000BASE_X_M|INTER_PHY_TYPE_1GBASE_X_M|INTER_PHY_TYPE_1GBASE_R;
 
         if (phy_i2c_priv->speed_caps & PHY_CAP_100_FULL)
             phy_i2c->inter_phy_types |= INTER_PHY_TYPE_100BASE_FX_M;
@@ -447,11 +405,11 @@ void phy_i2c_module_type_detect(phy_dev_t *phy_dev)
         if (phy_i2c->inter_phy_types == 0)
             phy_i2c->inter_phy_types = INTER_PHY_TYPE_FULLTYPES_M;
 
-        phy_i2c->inter_phy_types |= INTER_PHY_TYPE_MULTI_SPEED_AN_MASK_M;
+        phy_i2c->inter_phy_types |= INTER_PHY_TYPE_MULTI_SPEED_AN_M;
     }
 
-    if (!(phy_i2c->flag & PHY_FLAG_COPPER_SFP_TYPE) && dsl_serdes_silent_start_light_detected(phy_dev))
-        dsl_serdes_sfp_lbe_op(phy_dev, LASER_OFF);
+    if (!org_laser_enable)
+        dsl_serdes_sfp_laser_op(phy_dev, 0);
 
     mutex_unlock(&i2c_mutex);
 }

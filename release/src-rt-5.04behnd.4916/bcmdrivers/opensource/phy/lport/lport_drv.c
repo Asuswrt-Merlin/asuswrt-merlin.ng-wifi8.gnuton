@@ -51,6 +51,9 @@
 #include "bcm_bca_leds.h"
 #include "dt_access.h"
 
+int lport_led_init(void *_leds_info);
+int lport_get_rgmii_ib_status(uint32_t rgmii_id, lport_port_status_s *port_status);
+
 static void __iomem *lport_phys_base;
 static void __iomem *lport_virt_base;
 static void __iomem *misc_virt_base;
@@ -170,7 +173,6 @@ module_platform_driver(of_platform_driver);
 
 int lport_set_rgmii_ib_status(uint32_t rgmii_id, lport_port_status_s *port_status);
 
-#define LPORT_XLMAC_G9991_RSV_MASK (0x20058)
 /*
  *LPORT MUX OPTIONS:
  *
@@ -208,7 +210,7 @@ static lport_init_s lport_init_cfg = {};
 static lport_init_s lport_curr_cfg = {};
 static lport_rgmii_cfg_s local_lport_rgmii_cfg[LPORT_NUM_OF_RGMII] = {{}};
 
-int validate_lport_configuration(lport_init_s *init_params)
+static int validate_lport_configuration(lport_init_s *init_params)
 {
     int iter;
     LPORT_PORT_MUX_SELECT *prt_mux_sel = init_params->prt_mux_sel;
@@ -349,20 +351,6 @@ static int xlmac_init(lport_init_s *init_params)
             rc = ag_drv_lport_xlmac_ctrl_get(i, &ctrl);
             rc = rc ? rc : ag_drv_lport_xlmac_tx_ctrl_get(i, &tx_ctrl);
 
-#ifdef G9991_COMMON
-            /*In G9991 Application, DSP engine sends to XLMAC segmented frames which are not
-             * native ethernet frames, XLMAC will try to match ethertype to EthernetII and will fail
-             * then it will pass to BBH RX failure signal, need to mask this failure bit to prevent it*/
-            rc = rc ? rc : ag_drv_xlmac_conf_port_0_rxerr_mask_set(0, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_1_rxerr_mask_set(0, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_2_rxerr_mask_set(0, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_3_rxerr_mask_set(0, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_0_rxerr_mask_set(1, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_1_rxerr_mask_set(1, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_2_rxerr_mask_set(1, LPORT_XLMAC_G9991_RSV_MASK);
-            rc = rc ? rc : ag_drv_xlmac_conf_port_3_rxerr_mask_set(1, LPORT_XLMAC_G9991_RSV_MASK);
-
-#endif
             /*TODO: Change crc_mode to PER_PACKET when HW confirm usage
              * when doing REPLACE packet must be padded by 4 bytes*/
             tx_ctrl.crc_mode = XLMAC_CRC_PERPKT;
@@ -474,7 +462,7 @@ static int msbus_init(lport_init_s *init_params)
     return rc;
 }
 
-int lport_mux_init(lport_init_s *init_params)
+static int lport_mux_init(lport_init_s *init_params)
 {
     lport_ctrl_control control = {};
 

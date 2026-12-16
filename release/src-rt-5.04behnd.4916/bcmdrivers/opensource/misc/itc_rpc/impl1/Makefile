@@ -10,10 +10,10 @@ ifneq ($(CONFIG_BCM_ITC_RPC_DQM),)
 itc_rpc-objs += itc_rpc_fifo_dqm.o
 endif
 
-EXTRA_CFLAGS += -Werror -Wfatal-errors
-EXTRA_CFLAGS += -I. -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMSHARED_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMSHARED_PRIV_PATH)/$(BRCM_BOARD) 
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/misc/fpm/impl$(CONFIG_BCM_FPM_DRV_IMPL)
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/misc/dqm/impl$(CONFIG_BCM_DQM_DRV_IMPL)
+ccflags-y += -Werror -Wfatal-errors
+ccflags-y += -I. -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/misc/fpm/impl$(CONFIG_BCM_FPM_DRV_IMPL)
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/misc/dqm/impl$(CONFIG_BCM_DQM_DRV_IMPL)
 
 clean:
 	rm -f core *.o *.a *.s .*.cmd *.ko

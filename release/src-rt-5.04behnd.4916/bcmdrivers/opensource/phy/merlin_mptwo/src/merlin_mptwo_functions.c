@@ -55,6 +55,8 @@
 
 
 
+err_code_t merlin_mptwo_display_state (void);
+err_code_t merlin_mptwo_display_config (void);
 
 
 

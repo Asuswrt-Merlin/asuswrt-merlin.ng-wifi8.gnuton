@@ -1,0 +1,10 @@
+<PUBLISH>
+@@ -509,7 +509,7 @@
+ BRCM_TC=y
+ # BRCM_INGQOS is not set
+ BRCM_DRIVER_TC=m
+-# BRCM_TC_QCONF is not set
++BRCM_TC_QCONF=y
+ 
+ #
+ # Misc datapath configuration

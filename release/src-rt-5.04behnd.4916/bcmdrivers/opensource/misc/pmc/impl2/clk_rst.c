@@ -35,6 +35,10 @@ written consent.
 #include "clk_rpc_svc.h"
 #include "clk_rst.h"
 
+int rdppll_vco_freq_get(unsigned int pll_addr, unsigned int *fvco);
+int set_clk_mode(sys_block_e block, clk_mode_e mode);
+int get_clk_mode(sys_block_e block, clk_mode_e *mode);
+
 int rdppll_vco_freq_get(unsigned int pll_addr, unsigned int *fvco)
 {
     int ret = 0;
@@ -46,21 +50,44 @@ int rdppll_vco_freq_get(unsigned int pll_addr, unsigned int *fvco)
 unsigned long get_rdp_freq(unsigned int *rdp_freq)
 {
     int ret = 0;
-
+#if defined(CONFIG_BCM968375)
+   ret = bcm_rpc_clk_get_rate("sys_ch2", CLK_DOMAIN_NAME_MAX_LEN, rdp_freq);
+#else
    ret = bcm_rpc_clk_get_rate("rdp_pll", CLK_DOMAIN_NAME_MAX_LEN, rdp_freq);
+#endif
    return ret;
 }
 EXPORT_SYMBOL(get_rdp_freq);
 
+#if defined(CONFIG_BCM96837) || defined(CONFIG_BCM968880)
+unsigned long get_xrdp_freq(unsigned int *xrdp_freq)
+{
+    int ret = 0;
+
+#if defined(CONFIG_BCM96837) 
+   ret = bcm_rpc_clk_get_rate("sys_ch1", CLK_DOMAIN_NAME_MAX_LEN, xrdp_freq);
+#else
+   ret = bcm_rpc_clk_get_rate("xrdp_pll", CLK_DOMAIN_NAME_MAX_LEN, xrdp_freq);
+#endif
+   return ret;
+}
+EXPORT_SYMBOL(get_xrdp_freq);
+#endif
+
+#if defined(CONFIG_BCM968375)
+unsigned long get_ubus_freq(unsigned int *ubus_freq)
+{
+    int ret = 0;
+
+   ret = bcm_rpc_clk_get_rate("sys_ch4", CLK_DOMAIN_NAME_MAX_LEN, ubus_freq);
+   return ret;
+}
+EXPORT_SYMBOL(get_ubus_freq);
+#endif
 
 int pll_ch_freq_set_offs(unsigned int pll_addr, unsigned int ch, unsigned int mdiv, unsigned int offset)
 {
    return 0;
-}
-
-void set_vreg_clk(void)
-{
-    return;
 }
 
 void bcm_set_vreg_sync(void)
@@ -68,11 +95,6 @@ void bcm_set_vreg_sync(void)
     return;
 }
 EXPORT_SYMBOL(bcm_set_vreg_sync);
-
-void set_spike_mitigation(unsigned int spike_us)
-{
-    return;
-}
 
 int biu_ch_freq_get(unsigned int ch, unsigned int *freq)
 {
@@ -118,6 +140,9 @@ int get_clk_mode(sys_block_e block, clk_mode_e *mode)
 
 int xrdp_div_get(int *enable)
 {
+#if defined(CONFIG_BCM968375)
+	return -1;
+#else
     int ret = -1;
     clk_mode_e mode = CLK_DEAFULT_MODE;
 
@@ -125,11 +150,16 @@ int xrdp_div_get(int *enable)
         *enable = mode == CLK_PWR_SAVE_MODE ? 1 : 0;
 
     return ret;
+#endif
 }
 EXPORT_SYMBOL(xrdp_div_get);
 
 int xrdp_div_set(int enable)
 {
+#if defined(CONFIG_BCM968375)
+	return -1;
+#else
     return set_clk_mode(BLOCK_XRDP, enable ? CLK_PWR_SAVE_MODE : CLK_DEAFULT_MODE);
+#endif
 }
 EXPORT_SYMBOL(xrdp_div_set);

@@ -44,7 +44,6 @@ const ru_field_rec HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_VALUE_FIELD_MASK },
-    0,
     { HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_VALUE_FIELD_WIDTH },
     { HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_VALUE_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_REG =
     "PWR_SAV_EN Register",
     "Power saving mode -\ndetect that the accelerator has no activity and enter to power saving mode\n",
 #endif
+    32,
     { HASH_GENERAL_CONFIGURATION_PWR_SAV_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     528,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec HASH_GENERAL_CONFIGURATION_PAD_HIGH_VAL_FIELD =
     "Determines the padding value added to keys according to the selected MASK\n",
 #endif
     { HASH_GENERAL_CONFIGURATION_PAD_HIGH_VAL_FIELD_MASK },
-    0,
     { HASH_GENERAL_CONFIGURATION_PAD_HIGH_VAL_FIELD_WIDTH },
     { HASH_GENERAL_CONFIGURATION_PAD_HIGH_VAL_FIELD_SHIFT },
     89478485,
@@ -121,9 +120,10 @@ const ru_reg_rec HASH_GENERAL_CONFIGURATION_PAD_HIGH_REG =
     "PAD_VAL_HIGH Register",
     "Determines the padding value added to keys according to the selected MASK\n",
 #endif
+    32,
     { HASH_GENERAL_CONFIGURATION_PAD_HIGH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     529,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec HASH_GENERAL_CONFIGURATION_PAD_LOW_VAL_FIELD =
     "Determines the padding value added to keys according to the selected MASK\n",
 #endif
     { HASH_GENERAL_CONFIGURATION_PAD_LOW_VAL_FIELD_MASK },
-    0,
     { HASH_GENERAL_CONFIGURATION_PAD_LOW_VAL_FIELD_WIDTH },
     { HASH_GENERAL_CONFIGURATION_PAD_LOW_VAL_FIELD_SHIFT },
     1431655765,
@@ -173,9 +172,10 @@ const ru_reg_rec HASH_GENERAL_CONFIGURATION_PAD_LOW_REG =
     "PAD_VAL_LOW Register",
     "Determines the padding value added to keys according to the selected MASK\n",
 #endif
+    32,
     { HASH_GENERAL_CONFIGURATION_PAD_LOW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     530,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -200,7 +200,6 @@ const ru_field_rec HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_VAL_FIELD =
     "In case of multiple match this reg captures the hit indication per engine. This is a read clear reg.\n",
 #endif
     { HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_VAL_FIELD_MASK },
-    0,
     { HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_VAL_FIELD_WIDTH },
     { HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_VAL_FIELD_SHIFT },
     0,
@@ -225,9 +224,10 @@ const ru_reg_rec HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_REG =
     "MULT_HIT_ERR Register",
     "In case of multiple match this reg captures the hit indication per engine. This is a read clear reg.\n",
 #endif
+    32,
     { HASH_GENERAL_CONFIGURATION_MULT_HIT_ERR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     531,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -252,7 +252,6 @@ const ru_field_rec HASH_GENERAL_CONFIGURATION_UNDO_FIX_FRST_MUL_HIT_FIELD =
     "The bug fixed lacking in identification and reporting when a multiple hit occurs in the first search.\n\n",
 #endif
     { HASH_GENERAL_CONFIGURATION_UNDO_FIX_FRST_MUL_HIT_FIELD_MASK },
-    0,
     { HASH_GENERAL_CONFIGURATION_UNDO_FIX_FRST_MUL_HIT_FIELD_WIDTH },
     { HASH_GENERAL_CONFIGURATION_UNDO_FIX_FRST_MUL_HIT_FIELD_SHIFT },
     0,
@@ -277,9 +276,10 @@ const ru_reg_rec HASH_GENERAL_CONFIGURATION_UNDO_FIX_REG =
     "UNDO_FIX Register",
     "Consist of chicken bit per specific fix\n",
 #endif
+    32,
     { HASH_GENERAL_CONFIGURATION_UNDO_FIX_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     532,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -304,7 +304,6 @@ const ru_field_rec HASH_PM_COUNTERS_HITS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_HITS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_HITS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_HITS_CNT_FIELD_SHIFT },
     0,
@@ -329,9 +328,10 @@ const ru_reg_rec HASH_PM_COUNTERS_HITS_REG =
     "HITS Register",
     "Number of key hits\n\nThis reg is frozen when freeze bit asserted.\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_HITS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     533,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -356,7 +356,6 @@ const ru_field_rec HASH_PM_COUNTERS_SRCHS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_SRCHS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_SRCHS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_SRCHS_CNT_FIELD_SHIFT },
     0,
@@ -381,9 +380,10 @@ const ru_reg_rec HASH_PM_COUNTERS_SRCHS_REG =
     "SEARCHES Register",
     "Number of key searches\n\nThis register is updated only when freeze register is not set\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_SRCHS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     534,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -408,7 +408,6 @@ const ru_field_rec HASH_PM_COUNTERS_MISS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_MISS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_MISS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_MISS_CNT_FIELD_SHIFT },
     0,
@@ -433,9 +432,10 @@ const ru_reg_rec HASH_PM_COUNTERS_MISS_REG =
     "MISSES Register",
     "Total NUM of misses\nread clear register\nupdated only when freeze reg is 0\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_MISS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     535,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -460,7 +460,6 @@ const ru_field_rec HASH_PM_COUNTERS_HIT_1ST_ACS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_HIT_1ST_ACS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_HIT_1ST_ACS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_HIT_1ST_ACS_CNT_FIELD_SHIFT },
     0,
@@ -485,9 +484,10 @@ const ru_reg_rec HASH_PM_COUNTERS_HIT_1ST_ACS_REG =
     "HIT_1ST_ACS Register",
     "Total NUM of misses\nread clear register\nupdated only when freeze reg is 0\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_HIT_1ST_ACS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     536,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -512,7 +512,6 @@ const ru_field_rec HASH_PM_COUNTERS_HIT_2ND_ACS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_HIT_2ND_ACS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_HIT_2ND_ACS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_HIT_2ND_ACS_CNT_FIELD_SHIFT },
     0,
@@ -537,9 +536,10 @@ const ru_reg_rec HASH_PM_COUNTERS_HIT_2ND_ACS_REG =
     "HIT_2ND_ACS Register",
     "Total NUM of misses\nread clear register\nupdated only when freeze reg is 0\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_HIT_2ND_ACS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     537,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -564,7 +564,6 @@ const ru_field_rec HASH_PM_COUNTERS_HIT_3RD_ACS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_HIT_3RD_ACS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_HIT_3RD_ACS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_HIT_3RD_ACS_CNT_FIELD_SHIFT },
     0,
@@ -589,9 +588,10 @@ const ru_reg_rec HASH_PM_COUNTERS_HIT_3RD_ACS_REG =
     "HIT_3RD_ACS Register",
     "Total NUM of misses\nread clear register\nupdated only when freeze reg is 0\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_HIT_3RD_ACS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     538,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -616,7 +616,6 @@ const ru_field_rec HASH_PM_COUNTERS_HIT_4TH_ACS_CNT_FIELD =
     ".\n",
 #endif
     { HASH_PM_COUNTERS_HIT_4TH_ACS_CNT_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_HIT_4TH_ACS_CNT_FIELD_WIDTH },
     { HASH_PM_COUNTERS_HIT_4TH_ACS_CNT_FIELD_SHIFT },
     0,
@@ -641,9 +640,10 @@ const ru_reg_rec HASH_PM_COUNTERS_HIT_4TH_ACS_REG =
     "HIT_4TH_ACS Register",
     "Total NUM of misses\nread clear register\nupdated only when freeze reg is 0\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_HIT_4TH_ACS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     539,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -668,7 +668,6 @@ const ru_field_rec HASH_PM_COUNTERS_FRZ_CNT_VAL_FIELD =
     "Freezes counters update\n",
 #endif
     { HASH_PM_COUNTERS_FRZ_CNT_VAL_FIELD_MASK },
-    0,
     { HASH_PM_COUNTERS_FRZ_CNT_VAL_FIELD_WIDTH },
     { HASH_PM_COUNTERS_FRZ_CNT_VAL_FIELD_SHIFT },
     0,
@@ -693,9 +692,10 @@ const ru_reg_rec HASH_PM_COUNTERS_FRZ_CNT_REG =
     "FREEZE_CNT Register",
     "Freezes counters update - used to read all relevant counters at the same point.\n\n",
 #endif
+    32,
     { HASH_PM_COUNTERS_FRZ_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     540,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -720,7 +720,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_HASH_BASE_ADDR_FIELD =
     "Base address of the hash ram per engine.\nVaries between 0 to 1535\nIndicates from which address start looking the key.\nNote, base address must be aligned to table size - table size of 128 cant get base 64\n\nThis is true for all table sizes exclude 1.25K and 1.125K.\nFor those two table sizes, there is no limitation on base address and they can reside in any place in the hash RAM.\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_BASE_ADDR_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_BASE_ADDR_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_BASE_ADDR_FIELD_SHIFT },
     0,
@@ -740,7 +739,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_TBL_SIZE_FIELD =
     "Number of entries in the  table per engine.\nTotal  entries should be multiplied with the number of engines - by 4.\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_TBL_SIZE_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_TBL_SIZE_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_TBL_SIZE_FIELD_SHIFT },
     4,
@@ -760,7 +758,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_MAX_HOP_FIELD =
     "Max Search depth per engine.\nSupports up to 16 and cannot exceed table size.\nFor performance requirement it should be limited to 4\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_MAX_HOP_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_MAX_HOP_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_MAX_HOP_FIELD_SHIFT },
     3,
@@ -780,7 +777,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_CAM_EN_FIELD =
     "CAM Search is enabled.\nIf the key not found in the hash table and this flag enabled the key will be searched in the CAm.\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_CAM_EN_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_CAM_EN_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_CAM_EN_FIELD_SHIFT },
     0,
@@ -800,7 +796,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_DIRECT_LKUP_EN_FIELD =
     "Direct lookup enable.\nAllows accessing the table without hash calculation- direct access.\nNot supported\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_DIRECT_LKUP_EN_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_DIRECT_LKUP_EN_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_DIRECT_LKUP_EN_FIELD_SHIFT },
     0,
@@ -820,7 +815,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_HASH_TYPE_FIELD =
     "Hash function type\nNot supported\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_TYPE_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_TYPE_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_HASH_TYPE_FIELD_SHIFT },
     0,
@@ -840,7 +834,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_TBL_CFG_INT_CNTX_SIZE_FIELD =
     "If the key smaller than 60 bit, then it supported to store in the remaining bits an internal context data 3B or 6B.\n",
 #endif
     { HASH_LKUP_TBL_CFG_TBL_CFG_INT_CNTX_SIZE_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_TBL_CFG_INT_CNTX_SIZE_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_TBL_CFG_INT_CNTX_SIZE_FIELD_SHIFT },
     0,
@@ -871,9 +864,10 @@ const ru_reg_rec HASH_LKUP_TBL_CFG_TBL_CFG_REG =
     "TBL_CFG Register",
     "Look-up table :  Configuration of LUT: table params + main flag\n",
 #endif
+    32,
     { HASH_LKUP_TBL_CFG_TBL_CFG_REG_OFFSET },
-    HASH_LKUP_TBL_CFG_TBL_CFG_REG_RAM_CNT,
-    16,
+    { HASH_LKUP_TBL_CFG_TBL_CFG_REG_RAM_CNT, 16 },
+    { 0, 0 },
     541,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -898,7 +892,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_MASKH_FIELD =
     "MASK HIGH applied on the 28 msb of the current part of key for the current search table.\nThe value used for padding purpose and comparison to the hash content.\n\n",
 #endif
     { HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_MASKH_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_MASKH_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_MASKH_FIELD_SHIFT },
     0,
@@ -923,9 +916,10 @@ const ru_reg_rec HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_REG =
     "KEY_MASK_HIGH Register",
     "Look-up table : key Mask on bits [59:32]\nKey consist of 60-bit.\nby configuring mask the user can use different key lengths.\nif the key is smaller than 60 bit it is padded with constant value according the the mask register.\n",
 #endif
+    32,
     { HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_REG_OFFSET },
-    HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_REG_RAM_CNT,
-    16,
+    { HASH_LKUP_TBL_CFG_KEY_MASK_HIGH_REG_RAM_CNT, 16 },
+    { 0, 0 },
     542,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -950,7 +944,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_KEY_MASK_LOW_MASKL_FIELD =
     "MASK LOW applied on the 32 lsb of the current part of key for the current search table.\n\nThe value used for padding purpose and comparison to the hash content.\n",
 #endif
     { HASH_LKUP_TBL_CFG_KEY_MASK_LOW_MASKL_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_KEY_MASK_LOW_MASKL_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_KEY_MASK_LOW_MASKL_FIELD_SHIFT },
     0,
@@ -975,9 +968,10 @@ const ru_reg_rec HASH_LKUP_TBL_CFG_KEY_MASK_LOW_REG =
     "KEY_MASK_LOW Register",
     "Look-up table key Mask on bits [31:0]\nKey consist of 60-bit.\n\nBy configuring mask the user can use different key lengths.\n\nIf the key is smaller than 60 bit it is padded with constant value according to the mask register.\n",
 #endif
+    32,
     { HASH_LKUP_TBL_CFG_KEY_MASK_LOW_REG_OFFSET },
-    HASH_LKUP_TBL_CFG_KEY_MASK_LOW_REG_RAM_CNT,
-    16,
+    { HASH_LKUP_TBL_CFG_KEY_MASK_LOW_REG_RAM_CNT, 16 },
+    { 0, 0 },
     543,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1002,7 +996,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_CNTXT_CFG_BASE_ADDRESS_FIELD =
     "Context table base address in the RAM (6Bytes X 3264entries) .\nIndicates from which address start looking at the context.\nThe address varies between 0 to 3264 (including 196 CAM entries)\n\nIt should be calculated according below formula:\nContext_base_addr[12:0] = sum of (table_size_per_engine*num_of_eng*context_size)/6 for all preceding tables\n\n",
 #endif
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_BASE_ADDRESS_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_BASE_ADDRESS_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_BASE_ADDRESS_FIELD_SHIFT },
     0,
@@ -1022,7 +1015,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_CNTXT_CFG_FIRST_HASH_IDX_FIELD =
     "Indicates the first entry of the particular table in the context table.\n\nIt should be calculated according to below formula:\nFirst_hash_index = sum of (table_size_per_engine*num_of_eng) for all preceding tables\n",
 #endif
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_FIRST_HASH_IDX_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_FIRST_HASH_IDX_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_FIRST_HASH_IDX_FIELD_SHIFT },
     0,
@@ -1042,7 +1034,6 @@ const ru_field_rec HASH_LKUP_TBL_CFG_CNTXT_CFG_CNXT_SIZE_FIELD =
     "Context entry size (in the context RAM).\nVaries between 0B to 12B in steps of 3B\n\nContext may also be extracted directly from Look-up Table (up to 6B).\n",
 #endif
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_CNXT_SIZE_FIELD_MASK },
-    0,
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_CNXT_SIZE_FIELD_WIDTH },
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_CNXT_SIZE_FIELD_SHIFT },
     1,
@@ -1069,9 +1060,10 @@ const ru_reg_rec HASH_LKUP_TBL_CFG_CNTXT_CFG_REG =
     "CNTXT_CFG Register",
     "Look-up table: LUT Context Table configurations (base addr + entry context size)\n",
 #endif
+    32,
     { HASH_LKUP_TBL_CFG_CNTXT_CFG_REG_OFFSET },
-    HASH_LKUP_TBL_CFG_CNTXT_CFG_REG_RAM_CNT,
-    16,
+    { HASH_LKUP_TBL_CFG_CNTXT_CFG_REG_RAM_CNT, 16 },
+    { 0, 0 },
     544,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1096,7 +1088,6 @@ const ru_field_rec HASH_CAM_CONFIGURATION_CNTXT_CFG_BASE_ADDRESS_FIELD =
     "Context table base address in the RAM (6Bytes X 3264entries) .\nIndicates from which address start looking at the context.\nThe address varies between 0 to 3264 (including 196 CAM entries)\n\nIt should be calculated according below formula:\nContext_base_addr[12:0] = sum of (table_size*context_size)/6 for all preceding tables\n\n",
 #endif
     { HASH_CAM_CONFIGURATION_CNTXT_CFG_BASE_ADDRESS_FIELD_MASK },
-    0,
     { HASH_CAM_CONFIGURATION_CNTXT_CFG_BASE_ADDRESS_FIELD_WIDTH },
     { HASH_CAM_CONFIGURATION_CNTXT_CFG_BASE_ADDRESS_FIELD_SHIFT },
     0,
@@ -1121,9 +1112,10 @@ const ru_reg_rec HASH_CAM_CONFIGURATION_CNTXT_CFG_REG =
     "CNTXT_CFG Register",
     "Look-up table: LUT Context Table configurations (base addr + entry context size)\n",
 #endif
+    32,
     { HASH_CAM_CONFIGURATION_CNTXT_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     545,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1148,7 +1140,6 @@ const ru_field_rec HASH_CAM_CONFIGURATION_TM_CFG_VAL_FIELD =
     "16bit for tm control\n",
 #endif
     { HASH_CAM_CONFIGURATION_TM_CFG_VAL_FIELD_MASK },
-    0,
     { HASH_CAM_CONFIGURATION_TM_CFG_VAL_FIELD_WIDTH },
     { HASH_CAM_CONFIGURATION_TM_CFG_VAL_FIELD_SHIFT },
     0,
@@ -1173,9 +1164,10 @@ const ru_reg_rec HASH_CAM_CONFIGURATION_TM_CFG_REG =
     "TM_CTRL Register",
     "Functional control over CAMs TM bits\n",
 #endif
+    32,
     { HASH_CAM_CONFIGURATION_TM_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     546,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1200,7 +1192,6 @@ const ru_field_rec HASH_CAM_INDIRECT_OP_CMD_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_OP_CMD_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_OP_CMD_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_OP_CMD_FIELD_SHIFT },
     0,
@@ -1225,9 +1216,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_OP_REG =
     "OPERATION Register",
     "TCAM Operation:\n0 - CAM READ\n1 - CAM Write\n2 - CAM Compare\n3 - CAM valid bit reset\nWriting to this register triggers the operation. All other relevant register should be ready before SW writes to this register.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_OP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     547,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1252,7 +1244,6 @@ const ru_field_rec HASH_CAM_INDIRECT_OP_DONE_VAL_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_OP_DONE_VAL_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_OP_DONE_VAL_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_OP_DONE_VAL_FIELD_SHIFT },
     0,
@@ -1277,9 +1268,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_OP_DONE_REG =
     "OPERATION_DONE Register",
     "Raised when the CAM operation is completed (cleared by HW on writing to the OPERATION register)\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_OP_DONE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     548,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1304,7 +1296,6 @@ const ru_field_rec HASH_CAM_INDIRECT_ADDR_KEY1_IND_FIELD =
     "This bit indicate if the operation (RD/WR) is performed on the key0 or key1 part of the entry\n",
 #endif
     { HASH_CAM_INDIRECT_ADDR_KEY1_IND_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_ADDR_KEY1_IND_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_ADDR_KEY1_IND_FIELD_SHIFT },
     0,
@@ -1324,7 +1315,6 @@ const ru_field_rec HASH_CAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD =
     "Address of the entry\n",
 #endif
     { HASH_CAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_SHIFT },
     0,
@@ -1350,9 +1340,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_ADDR_REG =
     "ADDRESS Register",
     "Key Address to be used in RD/WR opoerations.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_ADDR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     549,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1377,7 +1368,6 @@ const ru_field_rec HASH_CAM_INDIRECT_VLID_IN_VALID_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_VLID_IN_VALID_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_VLID_IN_VALID_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_VLID_IN_VALID_FIELD_SHIFT },
     0,
@@ -1402,9 +1392,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_VLID_IN_REG =
     "VALID_IN Register",
     "Valid value to be written - this value is relevant during write operation on key0.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_VLID_IN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     550,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1429,7 +1420,6 @@ const ru_field_rec HASH_CAM_INDIRECT_VLID_OUT_VALID_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_VLID_OUT_VALID_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_VLID_OUT_VALID_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_VLID_OUT_VALID_FIELD_SHIFT },
     0,
@@ -1454,9 +1444,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_VLID_OUT_REG =
     "VALID_OUT Register",
     "Valid value read from the CAM - this value is relevant during read operation on key0.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_VLID_OUT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     551,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1481,7 +1472,6 @@ const ru_field_rec HASH_CAM_INDIRECT_RSLT_MATCH_FIELD =
     "indicate if a match was found\n",
 #endif
     { HASH_CAM_INDIRECT_RSLT_MATCH_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_RSLT_MATCH_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_RSLT_MATCH_FIELD_SHIFT },
     0,
@@ -1501,7 +1491,6 @@ const ru_field_rec HASH_CAM_INDIRECT_RSLT_INDEX_FIELD =
     "index related to a match result\n",
 #endif
     { HASH_CAM_INDIRECT_RSLT_INDEX_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_RSLT_INDEX_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_RSLT_INDEX_FIELD_SHIFT },
     0,
@@ -1527,9 +1516,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_RSLT_REG =
     "SEARCH_RESULT Register",
     "The result of a search operation\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_RSLT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     552,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1554,7 +1544,6 @@ const ru_field_rec HASH_CAM_INDIRECT_KEY_IN_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_KEY_IN_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_KEY_IN_VALUE_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_KEY_IN_VALUE_FIELD_SHIFT },
     0,
@@ -1579,9 +1568,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_KEY_IN_REG =
     "KEY_IN 0..1 Register",
     "Key to be used in Write/Compare operations.\nThe Key is 64bit long and is represented by 2 registers. The lower address register corresponds to the most significant bits of the key.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_KEY_IN_REG_OFFSET },
-    HASH_CAM_INDIRECT_KEY_IN_REG_RAM_CNT,
-    4,
+    { HASH_CAM_INDIRECT_KEY_IN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     553,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1606,7 +1596,6 @@ const ru_field_rec HASH_CAM_INDIRECT_KEY_OUT_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_INDIRECT_KEY_OUT_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_INDIRECT_KEY_OUT_VALUE_FIELD_WIDTH },
     { HASH_CAM_INDIRECT_KEY_OUT_VALUE_FIELD_SHIFT },
     0,
@@ -1631,9 +1620,10 @@ const ru_reg_rec HASH_CAM_INDIRECT_KEY_OUT_REG =
     "KEY_OUT 0..1 Register",
     "Key returned from the CAM in a read operation. The Key is 64bit long and is represented by 2 registers. The lower address register correspond to the most significant bits of the key.\n",
 #endif
+    32,
     { HASH_CAM_INDIRECT_KEY_OUT_REG_OFFSET },
-    HASH_CAM_INDIRECT_KEY_OUT_REG_RAM_CNT,
-    4,
+    { HASH_CAM_INDIRECT_KEY_OUT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     554,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1658,7 +1648,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_STATUS_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_STATUS_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_STATUS_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_STATUS_VALUE_FIELD_SHIFT },
     0,
@@ -1683,9 +1672,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_STATUS_REG =
     "BIST_STATUS Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     555,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1710,7 +1700,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_DBG_COMPARE_EN_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_DBG_COMPARE_EN_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_DBG_COMPARE_EN_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_DBG_COMPARE_EN_VALUE_FIELD_SHIFT },
     0,
@@ -1735,9 +1724,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_DBG_COMPARE_EN_REG =
     "BIST_DBG_COMPARE_EN Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_DBG_COMPARE_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     556,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1762,7 +1752,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_DBG_DATA_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_DBG_DATA_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_DBG_DATA_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_DBG_DATA_VALUE_FIELD_SHIFT },
     0,
@@ -1787,9 +1776,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_DBG_DATA_REG =
     "BIST_DBG_DATA Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_DBG_DATA_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     557,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1814,7 +1804,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_VALUE_FIELD_SHIFT },
     0,
@@ -1839,9 +1828,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_REG =
     "BIST_DBG_DATA_SLICE_OR_STATUS_SEL Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_DBG_DATA_SLICE_OR_STATUS_SEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     558,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1866,7 +1856,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_DBG_DATA_VALID_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_DBG_DATA_VALID_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_DBG_DATA_VALID_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_DBG_DATA_VALID_VALUE_FIELD_SHIFT },
     0,
@@ -1891,9 +1880,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_DBG_DATA_VALID_REG =
     "BIST_DBG_DATA_VALID Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_DBG_DATA_VALID_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     559,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1918,7 +1908,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_EN_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_EN_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_EN_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_EN_VALUE_FIELD_SHIFT },
     0,
@@ -1943,9 +1932,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_EN_REG =
     "BIST_EN Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     560,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1970,7 +1960,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_MODE_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_MODE_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_MODE_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_MODE_VALUE_FIELD_SHIFT },
     0,
@@ -1995,9 +1984,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_MODE_REG =
     "BIST_MODE Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_MODE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     561,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2022,7 +2012,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_RST_L_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_RST_L_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_RST_L_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_RST_L_VALUE_FIELD_SHIFT },
     0,
@@ -2047,9 +2036,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_RST_L_REG =
     "BIST_RST_L Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_RST_L_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     562,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2074,7 +2064,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_VALUE_FIELD_SHIFT },
     0,
@@ -2099,9 +2088,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_REG =
     "BIST_SKIP_ERROR_CNT Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_SKIP_ERROR_CNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     563,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2126,7 +2116,6 @@ const ru_field_rec HASH_CAM_BIST_DBG_EN_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_DBG_EN_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_DBG_EN_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_DBG_EN_VALUE_FIELD_SHIFT },
     0,
@@ -2151,9 +2140,10 @@ const ru_reg_rec HASH_CAM_BIST_DBG_EN_REG =
     "DBG_EN Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_DBG_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     564,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2178,7 +2168,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_CASCADE_SELECT_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_CASCADE_SELECT_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_CASCADE_SELECT_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_CASCADE_SELECT_VALUE_FIELD_SHIFT },
     0,
@@ -2203,9 +2192,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_CASCADE_SELECT_REG =
     "BIST_CASCADE_SELECT Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_CASCADE_SELECT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     565,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2230,7 +2220,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_BLOCK_SELECT_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_BLOCK_SELECT_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_BLOCK_SELECT_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_BLOCK_SELECT_VALUE_FIELD_SHIFT },
     0,
@@ -2255,9 +2244,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_BLOCK_SELECT_REG =
     "BIST_BLOCK_SELECT Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_BLOCK_SELECT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     566,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2282,7 +2272,6 @@ const ru_field_rec HASH_CAM_BIST_BIST_REPAIR_ENABLE_VALUE_FIELD =
     ".\n",
 #endif
     { HASH_CAM_BIST_BIST_REPAIR_ENABLE_VALUE_FIELD_MASK },
-    0,
     { HASH_CAM_BIST_BIST_REPAIR_ENABLE_VALUE_FIELD_WIDTH },
     { HASH_CAM_BIST_BIST_REPAIR_ENABLE_VALUE_FIELD_SHIFT },
     0,
@@ -2307,9 +2296,10 @@ const ru_reg_rec HASH_CAM_BIST_BIST_REPAIR_ENABLE_REG =
     "BIST_REPAIR_ENABLE Register",
     ".\n",
 #endif
+    32,
     { HASH_CAM_BIST_BIST_REPAIR_ENABLE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     567,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2334,7 +2324,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_INVLD_CMD_FIELD =
     "Command cfg field is invalid (equals to 0)\n",
 #endif
     { HASH_INTR_CTRL_ISR_INVLD_CMD_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_INVLD_CMD_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_INVLD_CMD_FIELD_SHIFT },
     0,
@@ -2354,7 +2343,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_MULT_MATCH_FIELD =
     "During the search process same key was found a valid in multiple engines.\n",
 #endif
     { HASH_INTR_CTRL_ISR_MULT_MATCH_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_MULT_MATCH_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_MULT_MATCH_FIELD_SHIFT },
     0,
@@ -2374,7 +2362,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_HASH_0_IDX_OVFLV_FIELD =
     "hash table index over flow at hash engine\n",
 #endif
     { HASH_INTR_CTRL_ISR_HASH_0_IDX_OVFLV_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_HASH_0_IDX_OVFLV_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_HASH_0_IDX_OVFLV_FIELD_SHIFT },
     0,
@@ -2394,7 +2381,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_HASH_1_IDX_OVFLV_FIELD =
     "hash table over flow at hash engine\n",
 #endif
     { HASH_INTR_CTRL_ISR_HASH_1_IDX_OVFLV_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_HASH_1_IDX_OVFLV_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_HASH_1_IDX_OVFLV_FIELD_SHIFT },
     0,
@@ -2414,7 +2400,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_HASH_2_IDX_OVFLV_FIELD =
     "hash table index over flow at hash engine\n",
 #endif
     { HASH_INTR_CTRL_ISR_HASH_2_IDX_OVFLV_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_HASH_2_IDX_OVFLV_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_HASH_2_IDX_OVFLV_FIELD_SHIFT },
     0,
@@ -2434,7 +2419,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_HASH_3_IDX_OVFLV_FIELD =
     "hash table index over flow at hash engine\n",
 #endif
     { HASH_INTR_CTRL_ISR_HASH_3_IDX_OVFLV_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_HASH_3_IDX_OVFLV_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_HASH_3_IDX_OVFLV_FIELD_SHIFT },
     0,
@@ -2454,7 +2438,6 @@ const ru_field_rec HASH_INTR_CTRL_ISR_CNTXT_IDX_OVFLV_FIELD =
     "Context table index over flow\n",
 #endif
     { HASH_INTR_CTRL_ISR_CNTXT_IDX_OVFLV_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISR_CNTXT_IDX_OVFLV_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISR_CNTXT_IDX_OVFLV_FIELD_SHIFT },
     0,
@@ -2485,9 +2468,10 @@ const ru_reg_rec HASH_INTR_CTRL_ISR_REG =
     "INTERRUPT_STATUS_REGISTER Register",
     "This register contains the current active hash interrupts. Each asserted bit represents an active interrupt source. The interrupt remains active until the software clears it by writing 1 to the corresponding bit.\n",
 #endif
+    32,
     { HASH_INTR_CTRL_ISR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     568,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2512,7 +2496,6 @@ const ru_field_rec HASH_INTR_CTRL_ISM_ISM_FIELD =
     "Status Masked of corresponding interrupt source in the ISR\n",
 #endif
     { HASH_INTR_CTRL_ISM_ISM_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ISM_ISM_FIELD_WIDTH },
     { HASH_INTR_CTRL_ISM_ISM_FIELD_SHIFT },
     0,
@@ -2537,9 +2520,10 @@ const ru_reg_rec HASH_INTR_CTRL_ISM_REG =
     "INTERRUPT_STATUS_MASKED_REGISTER Register",
     "This register provides only the  enabled interrupts for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { HASH_INTR_CTRL_ISM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     569,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2564,7 +2548,6 @@ const ru_field_rec HASH_INTR_CTRL_IER_IEM_FIELD =
     "Each bit in the mask controls the corresponding interrupt source in the IER\n",
 #endif
     { HASH_INTR_CTRL_IER_IEM_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_IER_IEM_FIELD_WIDTH },
     { HASH_INTR_CTRL_IER_IEM_FIELD_SHIFT },
     0,
@@ -2589,9 +2572,10 @@ const ru_reg_rec HASH_INTR_CTRL_IER_REG =
     "INTERRUPT_ENABLE_REGISTER Register",
     "This register provides an enable mask for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { HASH_INTR_CTRL_IER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     570,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2616,7 +2600,6 @@ const ru_field_rec HASH_INTR_CTRL_ITR_IST_FIELD =
     "Each bit in the mask tests the corresponding interrupt source in the ISR\n",
 #endif
     { HASH_INTR_CTRL_ITR_IST_FIELD_MASK },
-    0,
     { HASH_INTR_CTRL_ITR_IST_FIELD_WIDTH },
     { HASH_INTR_CTRL_ITR_IST_FIELD_SHIFT },
     0,
@@ -2641,9 +2624,10 @@ const ru_reg_rec HASH_INTR_CTRL_ITR_REG =
     "INTERRUPT_TEST_REGISTER Register",
     "This register enables testing by simulating interrupt sources. When the software sets a bit in the ITR, the corresponding bit in the ISR shows an active interrupt. The interrupt remains active until software clears the bit in the ITR\n",
 #endif
+    32,
     { HASH_INTR_CTRL_ITR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     571,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2668,7 +2652,6 @@ const ru_field_rec HASH_DEBUG_DBG0_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG0_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG0_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG0_VAL_FIELD_SHIFT },
     0,
@@ -2693,9 +2676,10 @@ const ru_reg_rec HASH_DEBUG_DBG0_REG =
     "DBG0 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     572,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2720,7 +2704,6 @@ const ru_field_rec HASH_DEBUG_DBG1_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG1_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG1_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG1_VAL_FIELD_SHIFT },
     0,
@@ -2745,9 +2728,10 @@ const ru_reg_rec HASH_DEBUG_DBG1_REG =
     "DBG1 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     573,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2772,7 +2756,6 @@ const ru_field_rec HASH_DEBUG_DBG2_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG2_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG2_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG2_VAL_FIELD_SHIFT },
     0,
@@ -2797,9 +2780,10 @@ const ru_reg_rec HASH_DEBUG_DBG2_REG =
     "DBG2 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     574,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2824,7 +2808,6 @@ const ru_field_rec HASH_DEBUG_DBG3_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG3_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG3_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG3_VAL_FIELD_SHIFT },
     0,
@@ -2849,9 +2832,10 @@ const ru_reg_rec HASH_DEBUG_DBG3_REG =
     "DBG3 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     575,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2876,7 +2860,6 @@ const ru_field_rec HASH_DEBUG_DBG4_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG4_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG4_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG4_VAL_FIELD_SHIFT },
     0,
@@ -2901,9 +2884,10 @@ const ru_reg_rec HASH_DEBUG_DBG4_REG =
     "DBG4 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG4_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     576,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2928,7 +2912,6 @@ const ru_field_rec HASH_DEBUG_DBG5_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG5_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG5_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG5_VAL_FIELD_SHIFT },
     0,
@@ -2953,9 +2936,10 @@ const ru_reg_rec HASH_DEBUG_DBG5_REG =
     "DBG5 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG5_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     577,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2980,7 +2964,6 @@ const ru_field_rec HASH_DEBUG_DBG6_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG6_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG6_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG6_VAL_FIELD_SHIFT },
     0,
@@ -3005,9 +2988,10 @@ const ru_reg_rec HASH_DEBUG_DBG6_REG =
     "DBG6 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG6_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     578,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3032,7 +3016,6 @@ const ru_field_rec HASH_DEBUG_DBG7_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG7_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG7_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG7_VAL_FIELD_SHIFT },
     0,
@@ -3057,9 +3040,10 @@ const ru_reg_rec HASH_DEBUG_DBG7_REG =
     "DBG7 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG7_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     579,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3084,7 +3068,6 @@ const ru_field_rec HASH_DEBUG_DBG8_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG8_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG8_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG8_VAL_FIELD_SHIFT },
     0,
@@ -3109,9 +3092,10 @@ const ru_reg_rec HASH_DEBUG_DBG8_REG =
     "DBG8 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG8_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     580,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3136,7 +3120,6 @@ const ru_field_rec HASH_DEBUG_DBG9_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG9_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG9_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG9_VAL_FIELD_SHIFT },
     0,
@@ -3161,9 +3144,10 @@ const ru_reg_rec HASH_DEBUG_DBG9_REG =
     "DBG9 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG9_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     581,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3188,7 +3172,6 @@ const ru_field_rec HASH_DEBUG_DBG10_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG10_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG10_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG10_VAL_FIELD_SHIFT },
     0,
@@ -3213,9 +3196,10 @@ const ru_reg_rec HASH_DEBUG_DBG10_REG =
     "DBG10 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG10_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     582,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3240,7 +3224,6 @@ const ru_field_rec HASH_DEBUG_DBG11_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG11_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG11_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG11_VAL_FIELD_SHIFT },
     0,
@@ -3265,9 +3248,10 @@ const ru_reg_rec HASH_DEBUG_DBG11_REG =
     "DBG11 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG11_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     583,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3292,7 +3276,6 @@ const ru_field_rec HASH_DEBUG_DBG12_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG12_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG12_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG12_VAL_FIELD_SHIFT },
     0,
@@ -3317,9 +3300,10 @@ const ru_reg_rec HASH_DEBUG_DBG12_REG =
     "DBG12 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG12_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     584,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3344,7 +3328,6 @@ const ru_field_rec HASH_DEBUG_DBG13_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG13_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG13_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG13_VAL_FIELD_SHIFT },
     0,
@@ -3369,9 +3352,10 @@ const ru_reg_rec HASH_DEBUG_DBG13_REG =
     "DBG13 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG13_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     585,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3396,7 +3380,6 @@ const ru_field_rec HASH_DEBUG_DBG14_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG14_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG14_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG14_VAL_FIELD_SHIFT },
     0,
@@ -3421,9 +3404,10 @@ const ru_reg_rec HASH_DEBUG_DBG14_REG =
     "DBG14 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG14_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     586,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3448,7 +3432,6 @@ const ru_field_rec HASH_DEBUG_DBG15_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG15_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG15_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG15_VAL_FIELD_SHIFT },
     0,
@@ -3473,9 +3456,10 @@ const ru_reg_rec HASH_DEBUG_DBG15_REG =
     "DBG15 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG15_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     587,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3500,7 +3484,6 @@ const ru_field_rec HASH_DEBUG_DBG16_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG16_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG16_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG16_VAL_FIELD_SHIFT },
     0,
@@ -3525,9 +3508,10 @@ const ru_reg_rec HASH_DEBUG_DBG16_REG =
     "DBG16 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG16_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     588,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3552,7 +3536,6 @@ const ru_field_rec HASH_DEBUG_DBG17_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG17_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG17_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG17_VAL_FIELD_SHIFT },
     0,
@@ -3577,9 +3560,10 @@ const ru_reg_rec HASH_DEBUG_DBG17_REG =
     "DBG17 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG17_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     589,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3604,7 +3588,6 @@ const ru_field_rec HASH_DEBUG_DBG18_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG18_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG18_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG18_VAL_FIELD_SHIFT },
     0,
@@ -3629,9 +3612,10 @@ const ru_reg_rec HASH_DEBUG_DBG18_REG =
     "DBG18 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG18_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     590,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3656,7 +3640,6 @@ const ru_field_rec HASH_DEBUG_DBG19_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG19_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG19_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG19_VAL_FIELD_SHIFT },
     0,
@@ -3681,9 +3664,10 @@ const ru_reg_rec HASH_DEBUG_DBG19_REG =
     "DBG19 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG19_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     591,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3708,7 +3692,6 @@ const ru_field_rec HASH_DEBUG_DBG20_VAL_FIELD =
     "read debug register\n",
 #endif
     { HASH_DEBUG_DBG20_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG20_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG20_VAL_FIELD_SHIFT },
     0,
@@ -3733,9 +3716,10 @@ const ru_reg_rec HASH_DEBUG_DBG20_REG =
     "DBG20 Register",
     "debug reg\n",
 #endif
+    32,
     { HASH_DEBUG_DBG20_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     592,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3760,7 +3744,6 @@ const ru_field_rec HASH_DEBUG_DBG_SEL_VAL_FIELD =
     "debug sel\n",
 #endif
     { HASH_DEBUG_DBG_SEL_VAL_FIELD_MASK },
-    0,
     { HASH_DEBUG_DBG_SEL_VAL_FIELD_WIDTH },
     { HASH_DEBUG_DBG_SEL_VAL_FIELD_SHIFT },
     0,
@@ -3785,9 +3768,10 @@ const ru_reg_rec HASH_DEBUG_DBG_SEL_REG =
     "DBG_SELECT Register",
     "debug select mux\n",
 #endif
+    32,
     { HASH_DEBUG_DBG_SEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     593,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3812,7 +3796,6 @@ const ru_field_rec HASH_AGING_RAM_AGING_DATA_FIELD =
     ".\n",
 #endif
     { HASH_AGING_RAM_AGING_DATA_FIELD_MASK },
-    0,
     { HASH_AGING_RAM_AGING_DATA_FIELD_WIDTH },
     { HASH_AGING_RAM_AGING_DATA_FIELD_SHIFT },
     0,
@@ -3837,9 +3820,10 @@ const ru_reg_rec HASH_AGING_RAM_AGING_REG =
     "AGING 0..129 Register",
     "Each bit in the ram represents hash/CAM entry.\n(6K hash entries + 64 CAM entries)/32= 194 rows\nBit 0 at the ram corresponds to entry 0 (eng0), Bit 1 at the ram corresponds to entry 1 (eng1), and so on..\n",
 #endif
+    32,
     { HASH_AGING_RAM_AGING_REG_OFFSET },
-    HASH_AGING_RAM_AGING_REG_RAM_CNT,
-    4,
+    { HASH_AGING_RAM_AGING_REG_RAM_CNT, 4 },
+    { 0, 0 },
     594,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3864,7 +3848,6 @@ const ru_field_rec HASH_CONTEXT_RAM_CONTEXT_47_24_DATA_FIELD =
     ".\n",
 #endif
     { HASH_CONTEXT_RAM_CONTEXT_47_24_DATA_FIELD_MASK },
-    0,
     { HASH_CONTEXT_RAM_CONTEXT_47_24_DATA_FIELD_WIDTH },
     { HASH_CONTEXT_RAM_CONTEXT_47_24_DATA_FIELD_SHIFT },
     0,
@@ -3889,9 +3872,10 @@ const ru_reg_rec HASH_CONTEXT_RAM_CONTEXT_47_24_REG =
     "CONTEXT_47_24 Register",
     "24 most significant bits of an entry (first 3B)\n",
 #endif
+    32,
     { HASH_CONTEXT_RAM_CONTEXT_47_24_REG_OFFSET },
-    HASH_CONTEXT_RAM_CONTEXT_47_24_REG_RAM_CNT,
-    8,
+    { HASH_CONTEXT_RAM_CONTEXT_47_24_REG_RAM_CNT, 8 },
+    { 0, 0 },
     595,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3916,7 +3900,6 @@ const ru_field_rec HASH_CONTEXT_RAM_CONTEXT_23_0_DATA_FIELD =
     ".\n",
 #endif
     { HASH_CONTEXT_RAM_CONTEXT_23_0_DATA_FIELD_MASK },
-    0,
     { HASH_CONTEXT_RAM_CONTEXT_23_0_DATA_FIELD_WIDTH },
     { HASH_CONTEXT_RAM_CONTEXT_23_0_DATA_FIELD_SHIFT },
     0,
@@ -3941,9 +3924,10 @@ const ru_reg_rec HASH_CONTEXT_RAM_CONTEXT_23_0_REG =
     "CONTEXT_23_0 Register",
     "24 least significant bits of an entry (second 3B)\n",
 #endif
+    32,
     { HASH_CONTEXT_RAM_CONTEXT_23_0_REG_OFFSET },
-    HASH_CONTEXT_RAM_CONTEXT_23_0_REG_RAM_CNT,
-    8,
+    { HASH_CONTEXT_RAM_CONTEXT_23_0_REG_RAM_CNT, 8 },
+    { 0, 0 },
     596,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3968,7 +3952,6 @@ const ru_field_rec HASH_RAM_ENG_HIGH_KEY_59_28_OR_DAT_FIELD =
     "This field contains one of the two: key extension or internal context data.\nIt defined by table configuration.\n",
 #endif
     { HASH_RAM_ENG_HIGH_KEY_59_28_OR_DAT_FIELD_MASK },
-    0,
     { HASH_RAM_ENG_HIGH_KEY_59_28_OR_DAT_FIELD_WIDTH },
     { HASH_RAM_ENG_HIGH_KEY_59_28_OR_DAT_FIELD_SHIFT },
     0,
@@ -3993,9 +3976,10 @@ const ru_reg_rec HASH_RAM_ENG_HIGH_REG =
     "ENG_BITS_63_32 Register",
     "Includes the MSB field of the hash entry\n",
 #endif
+    32,
     { HASH_RAM_ENG_HIGH_REG_OFFSET },
-    HASH_RAM_ENG_HIGH_REG_RAM_CNT,
-    8,
+    { HASH_RAM_ENG_HIGH_REG_RAM_CNT, 8 },
+    { 0, 0 },
     597,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4020,7 +4004,6 @@ const ru_field_rec HASH_RAM_ENG_LOW_SKP_FIELD =
     "Indicates not to search at this entry due to the ongoing update of the entry.\n",
 #endif
     { HASH_RAM_ENG_LOW_SKP_FIELD_MASK },
-    0,
     { HASH_RAM_ENG_LOW_SKP_FIELD_WIDTH },
     { HASH_RAM_ENG_LOW_SKP_FIELD_SHIFT },
     0,
@@ -4040,7 +4023,6 @@ const ru_field_rec HASH_RAM_ENG_LOW_CFG_FIELD =
     "Determines the table config number, between 1-7.\n\nConfig 0 is used to indicate invalid entry\n",
 #endif
     { HASH_RAM_ENG_LOW_CFG_FIELD_MASK },
-    0,
     { HASH_RAM_ENG_LOW_CFG_FIELD_WIDTH },
     { HASH_RAM_ENG_LOW_CFG_FIELD_SHIFT },
     0,
@@ -4060,7 +4042,6 @@ const ru_field_rec HASH_RAM_ENG_LOW_KEY_11_0_FIELD =
     "Includes the first part of the key.\nThis field is preserved for key use only.\n",
 #endif
     { HASH_RAM_ENG_LOW_KEY_11_0_FIELD_MASK },
-    0,
     { HASH_RAM_ENG_LOW_KEY_11_0_FIELD_WIDTH },
     { HASH_RAM_ENG_LOW_KEY_11_0_FIELD_SHIFT },
     0,
@@ -4080,7 +4061,6 @@ const ru_field_rec HASH_RAM_ENG_LOW_KEY_27_12_OR_DAT_FIELD =
     "This field contains one of the two: key extension or internal context data.\nIt defined by table configuration.\n",
 #endif
     { HASH_RAM_ENG_LOW_KEY_27_12_OR_DAT_FIELD_MASK },
-    0,
     { HASH_RAM_ENG_LOW_KEY_27_12_OR_DAT_FIELD_WIDTH },
     { HASH_RAM_ENG_LOW_KEY_27_12_OR_DAT_FIELD_SHIFT },
     0,
@@ -4108,9 +4088,10 @@ const ru_reg_rec HASH_RAM_ENG_LOW_REG =
     "ENG_BITS_31_0 Register",
     "Includes the MSB field of the hash entry\n",
 #endif
+    32,
     { HASH_RAM_ENG_LOW_REG_OFFSET },
-    HASH_RAM_ENG_LOW_REG_RAM_CNT,
-    8,
+    { HASH_RAM_ENG_LOW_REG_RAM_CNT, 8 },
+    { 0, 0 },
     598,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4204,8 +4185,11 @@ static const ru_reg_rec *HASH_REGS[] =
 const ru_block_rec HASH_BLOCK =
 {
     "HASH",
-    HASH_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x00018004 },
+#endif
+    { HASH_ADDRS },
+    { 1 },
     71,
     HASH_REGS,
 };

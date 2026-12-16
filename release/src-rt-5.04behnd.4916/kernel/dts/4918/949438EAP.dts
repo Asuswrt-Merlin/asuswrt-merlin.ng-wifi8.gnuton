@@ -1,0 +1,76 @@
+#include "4918.dtsi"
+
+/ {
+
+	sfp0: sfp0 {
+		compatible = "brcm,sfp";
+		pinctrl-names = "default", "rx-sd";
+//		pinctrl-0 = <&serdes1_rx_los_pin_1>;
+//		pinctrl-1 = <&serdes1_rx_los_pin_1>;
+
+//		i2c-bus = <&i2c0>;
+//		 mod-def0 = <&bca_extintr 4 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_BOTH_EDGE | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+	};
+
+	sfp1: sfp1 {
+		compatible = "brcm,sfp";
+		pinctrl-names = "default", "rx-sd";
+//		pinctrl-0 = <&serdes1_rx_los_pin_1>;
+//		pinctrl-1 = <&serdes1_rx_los_pin_1>;
+
+//		i2c-bus = <&i2c0>;
+//		 mod-def0 = <&bca_extintr 4 GPIO_ACTIVE_LOW (BCA_EXTINTR_TYPE_BOTH_EDGE | BCA_EXTINTR_TYPE_SENSE_EDGE)>;
+	};
+};
+
+&mdio_bus {
+	/* Port PHY mapping:
+	 *  xport0.0    port_xphy0 <-----> phy_xphy0
+	 *  xport0.2    port_xphy1 <-----> phy_xphy1
+	 *  xport1.0    port_sgmii0 <----> phy_serdes0   - sfp0
+	 *  xport1.2    port_sgmii1 <----> phy_serdes1   - sfp1
+	 */
+
+	phy_xphy0:phy_xphy0 {
+		status = "okay";
+	};
+
+	phy_xphy1:phy_xphy1 {
+		status = "okay";
+	};
+
+	phy_serdes0:phy_serdes0 {
+		trx = <&sfp0>;
+		status = "okay";
+	};
+	phy_serdes1:phy_serdes1 {
+		trx = <&sfp1>;
+		status = "okay";
+	};
+};
+
+&ethphytop {
+    xphy0-enabled;
+    xphy2-enabled;
+    status = "okay";
+};
+
+&switch0 {
+	ports {
+		port_xphy0 {
+			status = "okay";
+		};
+
+		port_xphy1 {
+			status = "okay";
+		};
+
+		port_sgmii0 {
+			status = "okay";
+		};
+
+		port_sgmii1 {
+			status = "okay";
+		};
+	};
+};

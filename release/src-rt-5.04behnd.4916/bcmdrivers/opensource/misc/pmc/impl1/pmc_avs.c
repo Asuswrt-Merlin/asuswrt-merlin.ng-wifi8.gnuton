@@ -30,7 +30,7 @@ written consent.
 #include <linux/string.h>
 #include <linux/workqueue.h>
 #include <linux/delay.h>
-#include <stdarg.h>
+#include <linux/stdarg.h>
 #include <linux/slab.h>
 #include "pmc_drv.h"
 #include "BPCM.h"
@@ -126,6 +126,8 @@ static pmc_ctx_t g_pmc_ctx;
 static struct workqueue_struct *avs_workqueue;
 static struct delayed_work tracking_task;
 static DECLARE_DELAYED_WORK(tracking_task, track_AVS);
+void pmc_tracking_init(void);
+void set_console_output(int value);
 
 #define SET_ADDR(sw, reg)  (((sw) << 5 | ((reg) & 0x1f)) & 0x2ff)
 
@@ -232,7 +234,7 @@ void set_console_output(int value)
     console_output = value;
 }
 
-void printf_log(char *format, ...)
+static void printf_log(char *format, ...)
 {
     char str[256];
     va_list va_args;
@@ -253,7 +255,7 @@ void printf_log(char *format, ...)
         printk(KERN_INFO "%s", str);
 }
 
-void printf_log_only(char *format, ...)
+static void printf_log_only(char *format, ...)
 {
     char str[256];
     va_list va_args;

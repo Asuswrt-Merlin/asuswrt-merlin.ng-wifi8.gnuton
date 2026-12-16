@@ -44,7 +44,10 @@ written consent.
 #include <bcm_bca_extintr.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/of.h>
+#include <linux/of_irq.h>
 #include "trxbus.h"
+#include <linux/version.h>
+#include <linux/platform_device.h>
 
 struct sfp_eeprom_base
 {
@@ -135,7 +138,7 @@ typedef enum
     GPIO_TX_POWER,
     GPIO_RX_POWER,
     GPIO_MAX,
-}GPIOTypes;
+} GPIOTypes;
 
 /**
  * @brief defines gpio component
@@ -159,7 +162,11 @@ struct sfp_data
     unsigned int (*get_present)(struct sfp_data *);
 
     struct gpio_desc *gpio[GPIO_MAX];
+    int gpio_irq[GPIO_MAX];
+
+    struct pinctrl_state *default_state;
     struct pinctrl_state *txsd_state;
+    struct pinctrl_state *eth_state;
     int rxsd_pin;
     int mod_state;
     int present;
@@ -174,9 +181,14 @@ struct sfp_data
     int has_fixed_attribues;
 
     int force_tx_power;
+
+    int has_mux_attribues;
+    int selected_chan;
+    int selected_state;
+    struct gpio_descs *gpios;
 };
 
-enum { sff_data, sfp_data };
+enum { sff_data, sfp_data, mux_data, };
 
 /************** F O R W A R D  D E C L A R A T I O N S ************/
 static int sfp_mon_read(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int channel, long *value);
@@ -211,6 +223,7 @@ static struct bcmsfp_ops sfp_ops = {
 static const struct of_device_id of_platform_sfp_table[] = {
     { .compatible = "brcm,sfp", .data = (void *)sfp_data, },
     { .compatible = "brcm,sff", .data = (void *)sff_data, },
+    { .compatible = "brcm,sfp-mux", .data = (void *)mux_data, },
     { /* end of list */ },
 };
 
@@ -319,7 +332,7 @@ static enum bcmsfp_mon_attr get_mon_ext_attr(struct device_attribute *attr)
 static int sfp_mon_read_buf(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int channel, char **buf, int *len);
 static ssize_t _show_buf(struct device *dev, struct device_attribute *dev_attr, char *buf)
 {
-    char *s;
+    char *s = NULL;
     int ret, len = 0;
     enum bcmsfp_mon_attr attr = get_mon_ext_attr(dev_attr);
     struct sfp_data *psfp = dev_get_drvdata(dev);
@@ -328,14 +341,18 @@ static ssize_t _show_buf(struct device *dev, struct device_attribute *dev_attr, 
     if (ret < 0)
         return ret;
 
-    /* When len is not set - be cautious with non-NULL terminated buffers! */
-    if (len)
+    if (s != NULL)
     {
-        len = snprintf(buf, len + 1, "%s", s);
-        return len + sprintf(buf + len, "\n");
-    }
-    else
-        return sprintf(buf, "%s\n", s);
+        /* When len is not set - be cautious with non-NULL terminated buffers! */
+        if (len)
+        {
+            len = snprintf(buf, len + 1, "%s", s);
+            return len + sprintf(buf + len, "\n");
+        }
+        else
+            return sprintf(buf, "%s\n", s);
+   } 
+   return 0;
 }
 
 static int sfp_mon_write_buf(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int channel, char *buf, int count);
@@ -391,7 +408,10 @@ static ssize_t _store(struct device *dev, struct device_attribute *dev_attr, con
     static struct dev_ext_attribute dev_attr_##_name = \
         { __ATTR(_name, _mode, _show_buf, _store_buf), (void *)(_var) }
 
+DEVICE_SFP_MON_ATTR(chan, 0644, bcmsfp_mon_chan_select);
+
 /* SFP status & properties */
+DEVICE_SFP_MON_ATTR(selected_state, 0644, bcmsfp_mon_state_select);
 DEVICE_SFP_MON_ATTR(has_txsd, 0644, bcmsfp_mon_has_txsd);
 DEVICE_SFP_MON_ATTR(rxsd_pin, 0644, bcmsfp_mon_rxsd_pin);
 DEVICE_SFP_MON_ATTR(present, 0644, bcmsfp_mon_present);
@@ -399,6 +419,7 @@ DEVICE_SFP_MON_ATTR(los, 0644, bcmsfp_mon_los);
 DEVICE_SFP_MON_ATTR(tx_enable, 0644, bcmsfp_mon_tx_enable);
 DEVICE_SFP_MON_ATTR(rx_enable, 0644, bcmsfp_mon_rx_enable);
 DEVICE_SFP_MON_ATTR(tx_power_down, 0644, bcmsfp_mon_tx_power_down);
+DEVICE_SFP_MON_ATTR(tx_disable, 0644, bcmsfp_mon_tx_disable);
 DEVICE_SFP_MON_ATTR(force_tx_power, 0644, bcmsfp_mon_force_tx_power);
 DEVICE_SFP_MON_ATTR(trx_compliance, 0644, bcmsfp_mon_trx_compliance);
 
@@ -426,12 +447,19 @@ DEVICE_SFP_MON_STR_ATTR(mon_xfp_password, 0644, bcmsfp_mon_xfp_password);
 /* Ethernet PHY register monitoring */
 DEVICE_SFP_MON_STR_ATTR(mon_phy_reg, 0644, bcmsfp_mon_phy_reg);
 
+static struct attribute *sfp_mux_attributes[] = {
+    &dev_attr_chan.attr.attr,
+    NULL
+};
+
 static struct attribute *sfp_fixed_attributes[] = {
+    &dev_attr_selected_state.attr.attr,
     &dev_attr_present.attr.attr,
     &dev_attr_los.attr.attr,
     &dev_attr_tx_enable.attr.attr,
     &dev_attr_rx_enable.attr.attr,
     &dev_attr_tx_power_down.attr.attr,
+    &dev_attr_tx_disable.attr.attr,
     &dev_attr_force_tx_power.attr.attr,
     &dev_attr_has_txsd.attr.attr,
     &dev_attr_rxsd_pin.attr.attr,
@@ -464,6 +492,10 @@ static struct attribute *sfp_mon_attributes[] = {
 
     &dev_attr_mon_phy_reg.attr.attr,
     NULL,
+};
+
+static const struct attribute_group bcmsfp_mux_attribute_group = {
+    .attrs = sfp_mux_attributes,
 };
 
 static const struct attribute_group bcmsfp_fixed_attribute_group = {
@@ -591,34 +623,14 @@ static void sfp_sm_next(struct sfp_data *psfp, int mod_state, int timeout)
 static int _sfp_module_gpio_get(struct sfp_data *psfp, int gpio)
 {
     if (psfp->gpio[gpio])
-        return gpiod_get_value(psfp->gpio[gpio]);
+        return gpiod_get_value_cansleep(psfp->gpio[gpio]);
 
     return -1;
 }
 static void _sfp_module_gpio_set(struct sfp_data *psfp, int gpio, int value)
 {
     if (psfp->gpio[gpio])
-    {
         gpiod_direction_output(psfp->gpio[gpio], value);
-    }
-}
-static int sfp_module_tx_power_get(struct sfp_data *psfp)
-{
-    return _sfp_module_gpio_get(psfp, GPIO_TX_POWER);
-}
-static int sfp_module_rx_power_get(struct sfp_data *psfp)
-{
-    return _sfp_module_gpio_get(psfp, GPIO_RX_POWER);
-}
-
-static void sfp_module_power_set(struct sfp_data *psfp, GPIOTypes type, int value)
-{
-    _sfp_module_gpio_set(psfp, type, value);
-}
-
-static void sfp_module_tx_disable_set(struct sfp_data *psfp, int value)
-{
-    _sfp_module_gpio_set(psfp, GPIO_TX_DISABLE, value);
 }
 
 static void sfp_sm_mod_present(struct sfp_data *psfp)
@@ -631,7 +643,7 @@ static void sfp_sm_mod_remove(struct sfp_data *psfp)
     sfp_mon_remove(psfp);
 
     if (!psfp->force_tx_power)
-        sfp_module_power_set(psfp, GPIO_TX_POWER, 0);
+        _sfp_module_gpio_set(psfp, GPIO_TX_POWER, 0);
 
     trxbus_module_removed(psfp->i2c->nr);
     memset(&psfp->eeprom, 0, sizeof(struct sfp_eeprom));
@@ -693,7 +705,7 @@ static void sfp_sm_event(struct sfp_data *psfp, int event)
             {
                 psfp->retries_left = T_PROBE_RETRY_NUM;
                 dev_info(psfp->dev, "module inserted\n");
-                sfp_module_power_set(psfp, GPIO_RX_POWER, 1);
+                _sfp_module_gpio_set(psfp, GPIO_RX_POWER, 1);
                 sfp_sm_next(psfp, SFP_MOD_PROBING, T_PROBE_INIT);
             }
             break;
@@ -744,13 +756,16 @@ static irqreturn_t sfp_isr(int irq, void *arg)
 {
     struct sfp_data *psfp = arg;
 
+#if defined(CONFIG_BCM_BCA_EXTINTR)
     bcm_bca_extintr_mask(irq);
-
+#endif
     dev_dbg(psfp->dev, "sfp_isr interrupt called irq %d!\n", irq);
     mod_delayed_work(system_power_efficient_wq, &psfp->dwork_irq, msecs_to_jiffies(1)); 
 
+#if defined(CONFIG_BCM_BCA_EXTINTR)
     bcm_bca_extintr_clear(irq);
     bcm_bca_extintr_unmask(irq);
+#endif
 
     return IRQ_HANDLED;
 }
@@ -764,7 +779,9 @@ static struct sfp_data *sfp_data_alloc(struct device *dev)
         return ERR_PTR(-ENOMEM);
 
     psfp->dev = dev;
+    psfp->default_state = ERR_PTR(-ENODEV);
     psfp->txsd_state = ERR_PTR(-ENODEV);
+    psfp->eth_state = ERR_PTR(-ENODEV);
     psfp->rxsd_pin = -1;
 
     mutex_init(&psfp->st_mutex);
@@ -804,11 +821,16 @@ static void sfp_cleanup(void *data)
 
     if (psfp->has_fixed_attribues)
         sysfs_remove_group(&psfp->dev->kobj, &bcmsfp_fixed_attribute_group);
+    if (psfp->has_mux_attribues)
+        sysfs_remove_group(&psfp->dev->kobj, &bcmsfp_mux_attribute_group);
     cancel_delayed_work_sync(&psfp->dwork);
     cancel_delayed_work_sync(&psfp->dwork_poll);
     cancel_delayed_work_sync(&psfp->dwork_irq);
     if (psfp->i2c)
+    {
         i2c_put_adapter(psfp->i2c);
+        sfp_sm_event(psfp, SFP_E_REMOVE);
+    }
     kfree(psfp);
 }
 
@@ -840,33 +862,13 @@ static int sfp_get_rxsd_pin(struct device_node *np)
     return pin;
 }
 
-static int _probe(struct platform_device *pdev)
+static int pinctrl_set(struct sfp_data *psfp)
 {
-    struct device *dev = &pdev->dev;
+    int ret = 0;
+    struct device *dev = psfp->dev;
     struct device_node *np = dev->of_node;
-    struct sfp_data *psfp;
-    int ret, i, poll = false;
-    const struct of_device_id *of_id;
-    struct pinctrl *pctrl;
-    char *mode;
+    struct pinctrl *pctrl = devm_pinctrl_get(dev);
 
-    if (!np)
-        return -ENODEV;
-
-    psfp = sfp_data_alloc(&pdev->dev);
-    if (IS_ERR(psfp))
-        return PTR_ERR(psfp);
-
-    platform_set_drvdata(pdev, psfp);
-    ret = devm_add_action(psfp->dev, sfp_cleanup, psfp);
-    if (ret < 0)
-        return ret;
-
-    of_id = of_match_node(of_platform_sfp_table, np);
-    if (WARN_ON(!of_id))
-        return -EINVAL;
-
-    pctrl = devm_pinctrl_get(dev);
     if (IS_ERR(pctrl))
     {
         if (pctrl != ERR_PTR(-ENODEV))
@@ -876,34 +878,97 @@ static int _probe(struct platform_device *pdev)
         }
     }
     else {
+        psfp->default_state = pinctrl_lookup_state(pctrl, "default");
         psfp->txsd_state = pinctrl_lookup_state(pctrl, "tx-sd");
+        psfp->eth_state = pinctrl_lookup_state(pctrl, "eth");
         psfp->rxsd_pin = sfp_get_rxsd_pin(np);
     }
 
-#if defined(CONFIG_BCM_PON)
-    /* this code is not needed after PON board dts move tx-sd to default
-       state and have a dedicated pinctrl-n for tx-sd and other pins */
-    if (psfp->txsd_state != ERR_PTR(-ENODEV) && (ret = pinctrl_select_state(pctrl, psfp->txsd_state)))
-        return ret;
-#endif
+    return ret;
+}
 
-    if ((ret = i2c_configure(psfp, np)))
-        return ret;
-    if ((ret = sysfs_create_group(&psfp->dev->kobj, &bcmsfp_fixed_attribute_group)))
+static void i2c_mux_gpio_set(struct sfp_data *psfp, int desired_child)
+{
+    DECLARE_BITMAP(values, BITS_PER_TYPE(desired_child));
+
+    values[0] = desired_child;
+
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
+    /* XXX: Mux will not work for Kernel 4.19 */
+    gpiod_set_array_value_cansleep(psfp->gpios->ndescs, psfp->gpios->desc,
+            psfp->gpios->info, values);
+#endif
+}
+
+static int _mux_selection_put(struct sfp_data *psfp)
+{
+    struct device *dev = psfp->dev;
+    int i;
+
+    trxbus_module_uninit(psfp->i2c->nr);
+
+    cancel_delayed_work_sync(&psfp->dwork);
+    cancel_delayed_work_sync(&psfp->dwork_poll);
+    cancel_delayed_work_sync(&psfp->dwork_irq);
+    sfp_sm_event(psfp, SFP_E_REMOVE);
+    if (psfp->i2c)
+        i2c_put_adapter(psfp->i2c);
+
+    for (i = 0; i < GPIO_MAX; i++)
     {
-        dev_err(dev, "Failed to register sysfs (%d)\n", ret);
-        return ret;
+        if (psfp->gpio[i])
+        {
+            /* bcm_bca_extintr_free(), when applicable, will take care of releasing gpio_desc */
+            if (psfp->gpio_irq[i])
+            {
+#if defined(CONFIG_BCM_BCA_EXTINTR)
+                bcm_bca_extintr_free(dev, psfp->gpio_irq[i], psfp);
+#else
+                devm_free_irq(dev, psfp->gpio_irq[i], NULL);
+                devm_gpiod_put(dev, psfp->gpio[i]);
+#endif
+                psfp->gpio_irq[i] = 0;
+            }
+            else
+                devm_gpiod_put(dev, psfp->gpio[i]);
+
+            psfp->gpio[i] = NULL;
+        }
     }
-    psfp->has_fixed_attribues = 1;
+
+    return 0;
+}
+
+static int _probe_node(struct sfp_data *psfp, struct device_node *of_child)
+{
+    struct device *dev = psfp->dev;
+    struct device_node *np = dev->of_node;
+    int ret, i, poll = false;
+    char *mode;
+    struct device_node *of_save = dev->of_node;
+    const char *type = NULL;
+    const struct of_device_id *of_id;
+
+    of_id = of_match_node(of_platform_sfp_table, np);
+    if (WARN_ON(!of_id))
+        return -EINVAL;
+
+    if ((ret = i2c_configure(psfp, of_child)))
+        return ret;
+
+    dev->of_node = of_child;
     mutex_lock(&psfp->st_mutex);
     for (i = 0; i < GPIO_MAX; i++)
     {
         psfp->gpio[i] = devm_gpiod_get_optional(dev, gpio_components[i].name, gpio_components[i].flag);
         if (IS_ERR(psfp->gpio[i]))
         {
+            dev_err(psfp->dev, "failed to get GPIO %s from device tree\n", gpio_components[i].name);
             ret = PTR_ERR(psfp->gpio[i]);
             goto label_unlock_return;
         }
+
+#if defined(CONFIG_BCM_BCA_EXTINTR)
         if (psfp->gpio[i] && gpio_components[i].flag == GPIOD_IN)
         {
             gpiod_direction_input(psfp->gpio[i]);
@@ -931,11 +996,37 @@ static int _probe(struct platform_device *pdev)
             }
 
             psfp->gpio[i] = bcm_bca_extintr_get_gpiod(ret);
+            psfp->gpio_irq[i] = ret;
         }
-    }
+#else
+        if (psfp->gpio[i] && gpio_components[i].flag == GPIOD_IN) {
+            gpiod_direction_input(psfp->gpio[i]);
+            /* check interrupt for sfp moddef0 pin, fallback to i2c polling if no interrupt  */
+            if (i == GPIO_MODDEF0) {
+                unsigned long irqflags = 0;
+                ret = 0;
+                psfp->gpio_irq[i] = irq_of_parse_and_map(dev->of_node, 0);
+                if (!psfp->gpio_irq[i]) {
+                    /* interupt not defined, try gpiod_to_irq with default both edge interrupt type */
+                    psfp->gpio_irq[i] = gpiod_to_irq(psfp->gpio[i]);
+                    irqflags |= IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING;
+                }
 
-    sfp_module_power_set(psfp, GPIO_TX_POWER, 0);
-    sfp_module_tx_disable_set(psfp, 1);
+                if (psfp->gpio_irq[i]) {
+                    ret = devm_request_threaded_irq(dev, psfp->gpio_irq[i], sfp_isr, NULL, irqflags, dev_name(dev), psfp);
+                }
+
+                if (ret || !psfp->gpio_irq[i]) {
+                    poll = true;
+                }
+            }
+        }
+#endif
+    }
+    dev->of_node = of_save;
+
+    _sfp_module_gpio_set(psfp, GPIO_RX_POWER, 0);
+    _sfp_module_gpio_set(psfp, GPIO_TX_POWER, 0);
     psfp->mod_state = SFP_MOD_REMOVED;
 
     psfp->present = 0;
@@ -953,8 +1044,12 @@ static int _probe(struct platform_device *pdev)
             psfp->get_present = sfp_i2c_get_present;
         }
     }
+
+    if (of_id->data == (void *)mux_data)
+        of_property_read_string(of_child, "type", &type);
+
     /* SFF modules always present */
-    if (of_id->data == sff_data)
+    if (of_id->data == sff_data || (type && !strcmp("sff", type)))
     {
         psfp->get_present = sff_get_present;
         mode = "sff";
@@ -974,7 +1069,7 @@ static int _probe(struct platform_device *pdev)
     dev_info(psfp->dev, "registered: polling: %s present: %s\n", poll ? "true" : "false", mode);
     mutex_unlock(&psfp->st_mutex);
 
-    trxbus_module_init(psfp->i2c->nr, psfp, &sfp_ops, 0);
+    trxbus_module_init(psfp->i2c->nr, psfp, &sfp_ops, 0, of_save);
 
     if (poll)
         mod_delayed_work(system_wq, &psfp->dwork_poll, poll_jiffies);
@@ -986,6 +1081,99 @@ static int _probe(struct platform_device *pdev)
 label_unlock_return:
     mutex_unlock(&psfp->st_mutex);
     return ret;
+}
+
+static int probe_mux_chan(struct sfp_data *psfp, uint32_t chan)
+{
+    struct device_node *np = psfp->dev->of_node;
+    struct device_node *child;
+    uint32_t reg;
+    int ret;
+
+    for_each_child_of_node(np, child) {
+        if (of_property_read_u32(child, "reg", &reg))
+        {
+            dev_err(psfp->dev, "Missing reg property in the DT.\n");
+            return -1;
+        }
+
+        if (reg == chan)
+        {
+            i2c_mux_gpio_set(psfp, chan);
+            ret = _probe_node(psfp, child);
+            if (ret)
+                return ret;
+
+            psfp->selected_chan = chan;
+            return 0;
+        }
+    }
+
+    dev_err(psfp->dev, "Failed to find requested chan\n");
+    return -1;
+}
+
+static int _probe_mux(struct sfp_data *psfp)
+{
+    struct device *dev = psfp->dev;
+    struct device_node *np = dev->of_node;
+    uint32_t initial_state = 0;
+    int ret = 0;
+
+    if ((ret = sysfs_create_group(&psfp->dev->kobj, &bcmsfp_mux_attribute_group)))
+    {
+        dev_err(dev, "Failed to register sysfs (%d)\n", ret);
+        return ret;
+    }
+    psfp->has_mux_attribues = 1;
+
+    psfp->gpios = devm_gpiod_get_array(psfp->dev, "mux", GPIOD_OUT_LOW);
+    if (IS_ERR(psfp->gpios))
+        return PTR_ERR(psfp->gpios);
+
+    of_property_read_u32(np, "initial-state", &initial_state);
+
+    return probe_mux_chan(psfp, initial_state);
+}
+
+static int _probe(struct platform_device *pdev)
+{
+    struct device *dev = &pdev->dev;
+    struct device_node *np = dev->of_node;
+    struct sfp_data *psfp;
+    int ret;
+    const struct of_device_id *of_id;
+
+    if (!np)
+        return -ENODEV;
+
+    of_id = of_match_node(of_platform_sfp_table, np);
+    if (WARN_ON(!of_id))
+        return -EINVAL;
+
+    psfp = sfp_data_alloc(&pdev->dev);
+    if (IS_ERR(psfp))
+        return PTR_ERR(psfp);
+
+    platform_set_drvdata(pdev, psfp);
+    ret = devm_add_action(psfp->dev, sfp_cleanup, psfp);
+    if (ret < 0)
+        return ret;
+
+    if ((ret = pinctrl_set(psfp)))
+        return ret;
+
+    if ((ret = sysfs_create_group(&psfp->dev->kobj, &bcmsfp_fixed_attribute_group)))
+    {
+        dev_err(dev, "Failed to register sysfs (%d)\n", ret);
+        return ret;
+    }
+    psfp->has_fixed_attribues = 1;
+
+    if (of_id->data == (void *)mux_data)
+        return _probe_mux(psfp);
+
+    return _probe_node(psfp, np);
 }
 
 static long bcmsfp_trx_compliance_get(struct sfp_data *psfp)
@@ -1006,7 +1194,40 @@ static long bcmsfp_trx_compliance_get(struct sfp_data *psfp)
     return compliance_bitmap;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
+static int _remove(struct platform_device *pdev)
+#else
+static void _remove(struct platform_device *pdev)
+#endif
+{
+    struct sfp_data *psfp = platform_get_drvdata(pdev);
+    int i;
+
+    trxbus_module_uninit(psfp->i2c->nr);
+
+    for (i = 0; i < GPIO_MAX; i++)
+    {
+        if (!psfp->gpio_irq[i])
+            continue;
+#if defined(CONFIG_BCM_BCA_EXTINTR)
+        bcm_bca_extintr_free(psfp->dev, psfp->gpio_irq[i], psfp);
+#else
+        devm_free_irq(psfp->dev, psfp->gpio_irq[i], NULL);
+        devm_gpiod_put(psfp->dev, psfp->gpio[i]);
+        psfp->gpio[i] = NULL;
+#endif
+        psfp->gpio_irq[i] = 0;
+    }
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
+    return 0;
+#else
+    return;
+#endif
+}
+
 struct platform_driver of_platform_sfp_driver = {
+    .remove = _remove,
     .driver = {
         .name = "brcm_sfp",
         .of_match_table = of_platform_sfp_table,
@@ -1047,7 +1268,7 @@ static int sfp_mon_write_phy_reg(struct sfp_data *psfp, int reg, long value)
     uint16_t val = (uint16_t)value;
 
     val = cpu_to_be16(val);
-    if ((ret = i2c_write(psfp, SFP_I2C_PHY_ADDR, reg, &val, sizeof(val))) < 0)
+    if ((ret = i2c_write(psfp, SFP_I2C_AC_PHY_ADDR, reg, &val, sizeof(val))) < 0)
         return ret;
 
     return 0;
@@ -1058,7 +1279,7 @@ static int sfp_mon_read_phy_reg(struct sfp_data *psfp, int reg, long *value)
     int ret;
     uint16_t val;
 
-    if ((ret = i2c_read(psfp, SFP_I2C_PHY_ADDR, reg, &val, sizeof(val))) < 0)
+    if ((ret = i2c_read(psfp, SFP_I2C_AC_PHY_ADDR, reg, &val, sizeof(val))) < 0)
         return ret;
 
     *value = be16_to_cpu(val);
@@ -1184,6 +1405,12 @@ static int sfp_mon_read(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int ch
     /* Common attributes, if not returned in above section */
     switch (attr)
     {
+        case bcmsfp_mon_state_select:
+            *value = psfp->selected_state;
+            return 0;
+        case bcmsfp_mon_chan_select:
+            *value = psfp->selected_chan;
+            return 0;
         case bcmsfp_mon_has_txsd:
             *value = (psfp->txsd_state != ERR_PTR(-ENODEV));
             return 0;
@@ -1234,10 +1461,13 @@ static int sfp_mon_read(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int ch
         case bcmsfp_mon_phy_reg:
             return sfp_mon_read_phy_reg(psfp, channel, value);
         case bcmsfp_mon_tx_enable:
-            *value = (long)sfp_module_tx_power_get(psfp);
+            *value = (long)_sfp_module_gpio_get(psfp, GPIO_TX_POWER);
             return 0;
         case bcmsfp_mon_rx_enable:
-            *value = (long)sfp_module_rx_power_get(psfp);
+            *value = (long)_sfp_module_gpio_get(psfp, GPIO_RX_POWER);
+            return 0;
+        case bcmsfp_mon_tx_disable:
+            *value = (long)_sfp_module_gpio_get(psfp, GPIO_TX_DISABLE);
             return 0;
         default:
             return -EOPNOTSUPP;
@@ -1321,6 +1551,7 @@ static int sfp_mon_write_buf(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, i
 static int sfp_mon_write(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int channel, long value)
 {
     uint8_t byte = value;
+    struct pinctrl *pctrl = devm_pinctrl_get(psfp->dev);
 
     if (psfp->eeprom.base.phys_id == PHYS_ID_XFP)
     {
@@ -1339,23 +1570,71 @@ static int sfp_mon_write(struct sfp_data *psfp, enum bcmsfp_mon_attr attr, int c
 
     switch (attr)
     {
+    case bcmsfp_mon_state_select:
+        if (value)
+        {
+            if (psfp->gpio[GPIO_TX_DISABLE])
+            {
+                devm_gpiod_put(psfp->dev, psfp->gpio[GPIO_TX_DISABLE]);
+                psfp->gpio[GPIO_TX_DISABLE] = NULL;
+            }
+
+            if (psfp->txsd_state != ERR_PTR(-ENODEV))
+                pinctrl_select_state(pctrl, psfp->txsd_state);
+            else if (psfp->default_state != ERR_PTR(-ENODEV))
+                pinctrl_select_state(pctrl, psfp->default_state);
+        }
+        else
+        {
+            if (psfp->eth_state != ERR_PTR(-ENODEV))
+            	pinctrl_select_state(pctrl, psfp->eth_state);
+            else if (psfp->default_state != ERR_PTR(-ENODEV))
+                pinctrl_select_state(pctrl, psfp->default_state);
+
+            if (!psfp->gpio[GPIO_TX_DISABLE])
+            {
+                psfp->gpio[GPIO_TX_DISABLE] = devm_gpiod_get_optional(
+                    psfp->dev,
+                    gpio_components[GPIO_TX_DISABLE].name,
+                    gpio_components[GPIO_TX_DISABLE].flag);
+
+                if (IS_ERR(psfp->gpio[GPIO_TX_DISABLE]))
+                {
+                    psfp->gpio[GPIO_TX_DISABLE] = NULL;
+                    dev_err(psfp->dev, "failed to get GPIO %s from device tree\n",
+                        gpio_components[GPIO_TX_DISABLE].name);
+                }
+            }
+        }
+        psfp->selected_state = value;
+        return 0;
+    case bcmsfp_mon_chan_select:
+        if (psfp->selected_chan >= 0)
+            _mux_selection_put(psfp);
+        return probe_mux_chan(psfp, value);
     case bcmsfp_mon_tx_enable:
-        sfp_module_power_set(psfp, GPIO_TX_POWER, value);
-        dev_dbg(psfp->dev, "tx %sable\n",  value ? "en" : "dis");
+        _sfp_module_gpio_set(psfp, GPIO_TX_POWER, value);
+        dev_dbg(psfp->dev, "tx power %sable\n",  value ? "en" : "dis");
         return 0;
     case bcmsfp_mon_rx_enable:
-        sfp_module_power_set(psfp, GPIO_RX_POWER, value);
-        dev_dbg(psfp->dev, "rx %sable\n",  value ? "en" : "dis");
+        _sfp_module_gpio_set(psfp, GPIO_RX_POWER, value);
+        dev_dbg(psfp->dev, "rx power %sable\n",  value ? "en" : "dis");
+        return 0;
+    case bcmsfp_mon_tx_disable:
+        _sfp_module_gpio_set(psfp, GPIO_TX_DISABLE, value);
+        dev_dbg(psfp->dev, "tx disable %sable\n",  value ? "en" : "dis");
         return 0;
     case bcmsfp_mon_tx_power_down:
         _sfp_module_gpio_set(psfp, GPIO_TX_POWER_DOWN, value);
+        dev_dbg(psfp->dev, "tx power down %sable\n",  value ? "en" : "dis");
         return 0;
     case bcmsfp_mon_force_tx_power:
         /* This mode is required for some AE SFP, which must have TX power enabled in
         * order to read EEPROM.
         * XXX: note if set too late after insert interrupt, bcmsfp will fail detect sfp. */
         psfp->force_tx_power = value;
-        sfp_module_power_set(psfp, GPIO_TX_POWER, value);
+        _sfp_module_gpio_set(psfp, GPIO_TX_POWER, value);
+        dev_dbg(psfp->dev, "force tx power %sable\n",  value ? "en" : "dis");
         return 0;
     case bcmsfp_mon_phy_reg:
         return sfp_mon_write_phy_reg(psfp, channel, value);

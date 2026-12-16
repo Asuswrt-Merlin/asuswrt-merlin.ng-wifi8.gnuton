@@ -7,8 +7,7 @@
 			BP_DDR_TOTAL_SIZE_2048MB   | \
 			BP_DDR_DEVICE_WIDTH_8      | \
 			BP_DDR_TOTAL_WIDTH_16BIT   | \
-			BP_DDR_6756_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;
+			BP_DDR_6756_DEFAULT)>;
 	};
 
 	buttons {
@@ -34,7 +33,7 @@
 	};
 	phy_cascade0 {
 		reg = <1>;
-		phy-reset = <&gpioc 33 GPIO_ACTIVE_LOW>;
+		phy-reset-gpio = <&gpioc 33 GPIO_ACTIVE_LOW>;
 		enet-phy-lane-swap;
 		status = "okay";
 	};

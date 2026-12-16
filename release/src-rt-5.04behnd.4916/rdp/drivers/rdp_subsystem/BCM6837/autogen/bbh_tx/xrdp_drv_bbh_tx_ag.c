@@ -71,7 +71,7 @@ bdmf_error_t ag_drv_bbh_tx_mac_type_get(uint8_t bbh_id, uint8_t *type)
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_MACTYPE, reg_common_configurations_mactype);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_MACTYPE, reg_common_configurations_mactype);
 
     *type = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_MACTYPE, TYPE, reg_common_configurations_mactype);
 
@@ -100,7 +100,7 @@ bdmf_error_t ag_drv_bbh_tx_cfg_src_id_set(uint8_t bbh_id, const bbh_tx_cfg_src_i
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
 
     reg_common_configurations_bbcfg_1_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, FPMSRC, reg_common_configurations_bbcfg_1_tx, cfg_src_id->fpmsrc);
     reg_common_configurations_bbcfg_1_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, SBPMSRC, reg_common_configurations_bbcfg_1_tx, cfg_src_id->sbpmsrc);
@@ -131,8 +131,8 @@ bdmf_error_t ag_drv_bbh_tx_cfg_src_id_get(uint8_t bbh_id, bbh_tx_cfg_src_id *cfg
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_3_TX, reg_common_configurations_bbcfg_3_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_3_TX, reg_common_configurations_bbcfg_3_tx);
 
     cfg_src_id->fpmsrc = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, FPMSRC, reg_common_configurations_bbcfg_1_tx);
     cfg_src_id->sbpmsrc = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, SBPMSRC, reg_common_configurations_bbcfg_1_tx);
@@ -156,7 +156,7 @@ bdmf_error_t ag_drv_bbh_tx_rnr_src_id_set(uint8_t bbh_id, uint8_t pdrnr0src, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, reg_common_configurations_bbcfg_2_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, reg_common_configurations_bbcfg_2_tx);
 
     reg_common_configurations_bbcfg_2_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, PDRNR0SRC, reg_common_configurations_bbcfg_2_tx, pdrnr0src);
     reg_common_configurations_bbcfg_2_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, PDRNR1SRC, reg_common_configurations_bbcfg_2_tx, pdrnr1src);
@@ -183,7 +183,7 @@ bdmf_error_t ag_drv_bbh_tx_rnr_src_id_get(uint8_t bbh_id, uint8_t *pdrnr0src, ui
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, reg_common_configurations_bbcfg_2_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, reg_common_configurations_bbcfg_2_tx);
 
     *pdrnr0src = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, PDRNR0SRC, reg_common_configurations_bbcfg_2_tx);
     *pdrnr1src = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_2_TX, PDRNR1SRC, reg_common_configurations_bbcfg_2_tx);
@@ -212,8 +212,8 @@ bdmf_error_t ag_drv_bbh_tx_bbh_dma_cfg_set(uint8_t bbh_id, const bbh_tx_bbh_dma_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     reg_common_configurations_bbcfg_1_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, DMASRC, reg_common_configurations_bbcfg_1_tx, bbh_dma_cfg->dmasrc);
     reg_common_configurations_dmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, DESCBASE, reg_common_configurations_dmacfg_tx, bbh_dma_cfg->descbase);
@@ -243,8 +243,8 @@ bdmf_error_t ag_drv_bbh_tx_bbh_dma_cfg_get(uint8_t bbh_id, bbh_tx_bbh_dma_cfg *b
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     bbh_dma_cfg->dmasrc = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, DMASRC, reg_common_configurations_bbcfg_1_tx);
     bbh_dma_cfg->descbase = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, DESCBASE, reg_common_configurations_dmacfg_tx);
@@ -266,7 +266,7 @@ bdmf_error_t ag_drv_bbh_tx_dma_max_otf_read_request_set(uint8_t bbh_id, uint8_t 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     reg_common_configurations_dmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, MAXREQ, reg_common_configurations_dmacfg_tx, maxreq);
 
@@ -292,7 +292,7 @@ bdmf_error_t ag_drv_bbh_tx_dma_max_otf_read_request_get(uint8_t bbh_id, uint8_t 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     *maxreq = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, MAXREQ, reg_common_configurations_dmacfg_tx);
 
@@ -312,7 +312,7 @@ bdmf_error_t ag_drv_bbh_tx_dma_epon_urgent_set(uint8_t bbh_id, bdmf_boolean epnu
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     reg_common_configurations_dmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, EPNURGNT, reg_common_configurations_dmacfg_tx, epnurgnt);
 
@@ -338,7 +338,7 @@ bdmf_error_t ag_drv_bbh_tx_dma_epon_urgent_get(uint8_t bbh_id, bdmf_boolean *epn
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, reg_common_configurations_dmacfg_tx);
 
     *epnurgnt = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DMACFG_TX, EPNURGNT, reg_common_configurations_dmacfg_tx);
 
@@ -366,8 +366,8 @@ bdmf_error_t ag_drv_bbh_tx_bbh_sdma_cfg_set(uint8_t bbh_id, const bbh_tx_bbh_sdm
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     reg_common_configurations_bbcfg_1_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, SDMASRC, reg_common_configurations_bbcfg_1_tx, bbh_sdma_cfg->sdmasrc);
     reg_common_configurations_sdmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, DESCBASE, reg_common_configurations_sdmacfg_tx, bbh_sdma_cfg->descbase);
@@ -397,8 +397,8 @@ bdmf_error_t ag_drv_bbh_tx_bbh_sdma_cfg_get(uint8_t bbh_id, bbh_tx_bbh_sdma_cfg 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, reg_common_configurations_bbcfg_1_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     bbh_sdma_cfg->sdmasrc = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBCFG_1_TX, SDMASRC, reg_common_configurations_bbcfg_1_tx);
     bbh_sdma_cfg->descbase = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, DESCBASE, reg_common_configurations_sdmacfg_tx);
@@ -420,7 +420,7 @@ bdmf_error_t ag_drv_bbh_tx_sdma_max_otf_read_request_set(uint8_t bbh_id, uint8_t
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     reg_common_configurations_sdmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, MAXREQ, reg_common_configurations_sdmacfg_tx, maxreq);
 
@@ -446,7 +446,7 @@ bdmf_error_t ag_drv_bbh_tx_sdma_max_otf_read_request_get(uint8_t bbh_id, uint8_t
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     *maxreq = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, MAXREQ, reg_common_configurations_sdmacfg_tx);
 
@@ -466,7 +466,7 @@ bdmf_error_t ag_drv_bbh_tx_sdma_epon_urgent_set(uint8_t bbh_id, bdmf_boolean epn
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     reg_common_configurations_sdmacfg_tx = RU_FIELD_SET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, EPNURGNT, reg_common_configurations_sdmacfg_tx, epnurgnt);
 
@@ -492,7 +492,7 @@ bdmf_error_t ag_drv_bbh_tx_sdma_epon_urgent_get(uint8_t bbh_id, bdmf_boolean *ep
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, reg_common_configurations_sdmacfg_tx);
 
     *epnurgnt = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SDMACFG_TX, EPNURGNT, reg_common_configurations_sdmacfg_tx);
 
@@ -549,7 +549,7 @@ bdmf_error_t ag_drv_bbh_tx_bbh_ddr_cfg_get(uint8_t bbh_id, bbh_tx_bbh_ddr_cfg *b
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX, reg_common_configurations_ddrcfg_tx);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX, reg_common_configurations_ddrcfg_tx);
 
     bbh_ddr_cfg->bufsize = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX, BUFSIZE, reg_common_configurations_ddrcfg_tx);
     bbh_ddr_cfg->byteresul = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX, BYTERESUL, reg_common_configurations_ddrcfg_tx);
@@ -577,7 +577,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_ddrbyte_get(uint8_t bbh_id, uint32_t *
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRBYTE, reg_debug_counters_txddrbyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRBYTE, reg_debug_counters_txddrbyte);
 
     *ddrbyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRBYTE, DDRBYTE, reg_debug_counters_txddrbyte);
 
@@ -601,7 +601,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_srambyte_get(uint8_t bbh_id, uint32_t 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMBYTE, reg_debug_counters_txsrambyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMBYTE, reg_debug_counters_txsrambyte);
 
     *srambyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMBYTE, SRAMBYTE, reg_debug_counters_txsrambyte);
 
@@ -612,14 +612,9 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_get(uint8_t bbh_id, bbh_tx_debug_count
 {
     uint32_t reg_debug_counters_txsrampd;
     uint32_t reg_debug_counters_txddrpd;
-    uint32_t reg_debug_counters_pddrop;
     uint32_t reg_debug_counters_stscnt;
-    uint32_t reg_debug_counters_stsdrop;
     uint32_t reg_debug_counters_msgcnt;
-    uint32_t reg_debug_counters_msgdrop;
     uint32_t reg_debug_counters_getnextnull;
-    uint32_t reg_debug_counters_lenerr;
-    uint32_t reg_debug_counters_aggrlenerr;
     uint32_t reg_debug_counters_srampkt;
     uint32_t reg_debug_counters_ddrpkt;
     uint32_t reg_debug_counters_flushpkts;
@@ -639,37 +634,63 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_get(uint8_t bbh_id, bbh_tx_debug_count
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMPD, reg_debug_counters_txsrampd);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRPD, reg_debug_counters_txddrpd);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_PDDROP, reg_debug_counters_pddrop);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_STSCNT, reg_debug_counters_stscnt);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_STSDROP, reg_debug_counters_stsdrop);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGCNT, reg_debug_counters_msgcnt);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGDROP, reg_debug_counters_msgdrop);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_GETNEXTNULL, reg_debug_counters_getnextnull);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_LENERR, reg_debug_counters_lenerr);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_AGGRLENERR, reg_debug_counters_aggrlenerr);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_SRAMPKT, reg_debug_counters_srampkt);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_DDRPKT, reg_debug_counters_ddrpkt);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_FLUSHPKTS, reg_debug_counters_flushpkts);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNPKT, reg_debug_counters_ecnpkt);
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNBYTES, reg_debug_counters_ecnbytes);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMPD, reg_debug_counters_txsrampd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRPD, reg_debug_counters_txddrpd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_STSCNT, reg_debug_counters_stscnt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGCNT, reg_debug_counters_msgcnt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_GETNEXTNULL, reg_debug_counters_getnextnull);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_SRAMPKT, reg_debug_counters_srampkt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_DDRPKT, reg_debug_counters_ddrpkt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_FLUSHPKTS, reg_debug_counters_flushpkts);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNPKT, reg_debug_counters_ecnpkt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNBYTES, reg_debug_counters_ecnbytes);
 
     debug_counters->srampd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_TXSRAMPD, SRAMPD, reg_debug_counters_txsrampd);
     debug_counters->ddrpd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_TXDDRPD, DDRPD, reg_debug_counters_txddrpd);
-    debug_counters->pddrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_PDDROP, PDDROP, reg_debug_counters_pddrop);
     debug_counters->stscnt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_STSCNT, STSCNT, reg_debug_counters_stscnt);
-    debug_counters->stsdrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_STSDROP, STSDROP, reg_debug_counters_stsdrop);
     debug_counters->msgcnt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGCNT, MSGCNT, reg_debug_counters_msgcnt);
-    debug_counters->msgdrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGDROP, MSGDROP, reg_debug_counters_msgdrop);
     debug_counters->getnextnull = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_GETNEXTNULL, GETNEXTNULL, reg_debug_counters_getnextnull);
-    debug_counters->lenerr = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_LENERR, LENERR, reg_debug_counters_lenerr);
-    debug_counters->aggrlenerr = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_AGGRLENERR, AGGRLENERR, reg_debug_counters_aggrlenerr);
     debug_counters->srampkt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_SRAMPKT, SRAMPKT, reg_debug_counters_srampkt);
     debug_counters->ddrpkt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_DDRPKT, DDRPKT, reg_debug_counters_ddrpkt);
     debug_counters->flshpkts = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_FLUSHPKTS, FLSHPKTS, reg_debug_counters_flushpkts);
     debug_counters->ecnpkt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNPKT, ECNPKT, reg_debug_counters_ecnpkt);
     debug_counters->ecnbytes = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNBYTES, ECNBYTES, reg_debug_counters_ecnbytes);
+
+    return BDMF_ERR_OK;
+}
+
+bdmf_error_t ag_drv_bbh_tx_debug_counters_err_get(uint8_t bbh_id, bbh_tx_debug_counters_err *debug_counters_err)
+{
+    uint32_t reg_debug_counters_pddrop;
+    uint32_t reg_debug_counters_stsdrop;
+    uint32_t reg_debug_counters_msgdrop;
+    uint32_t reg_debug_counters_lenerr;
+    uint32_t reg_debug_counters_aggrlenerr;
+
+#ifdef VALIDATE_PARMS
+    if (!debug_counters_err)
+    {
+        bdmf_trace("ERROR driver %s:%u| err=%s (%d)\n", __FILE__, __LINE__, bdmf_strerror(BDMF_ERR_PARM), BDMF_ERR_PARM);
+        return BDMF_ERR_PARM;
+    }
+    if ((bbh_id >= BLOCK_ADDR_COUNT))
+    {
+        bdmf_trace("ERROR driver %s:%u| err=%s (%d)\n", __FILE__, __LINE__, bdmf_strerror(BDMF_ERR_RANGE), BDMF_ERR_RANGE);
+        return BDMF_ERR_RANGE;
+    }
+#endif
+
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_PDDROP, reg_debug_counters_pddrop);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_STSDROP, reg_debug_counters_stsdrop);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGDROP, reg_debug_counters_msgdrop);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_LENERR, reg_debug_counters_lenerr);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_AGGRLENERR, reg_debug_counters_aggrlenerr);
+
+    debug_counters_err->pddrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_PDDROP, PDDROP, reg_debug_counters_pddrop);
+    debug_counters_err->stsdrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_STSDROP, STSDROP, reg_debug_counters_stsdrop);
+    debug_counters_err->msgdrop = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_MSGDROP, MSGDROP, reg_debug_counters_msgdrop);
+    debug_counters_err->lenerr = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_LENERR, LENERR, reg_debug_counters_lenerr);
+    debug_counters_err->aggrlenerr = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_AGGRLENERR, AGGRLENERR, reg_debug_counters_aggrlenerr);
 
     return BDMF_ERR_OK;
 }
@@ -730,7 +751,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_sbpmcfg_get(uint8_t bbh_id, bbh
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SBPMCFG, reg_common_configurations_sbpmcfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SBPMCFG, reg_common_configurations_sbpmcfg);
 
     common_configurations_sbpmcfg->freenocntxt = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SBPMCFG, FREENOCNTXT, reg_common_configurations_sbpmcfg);
     common_configurations_sbpmcfg->specialfree = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_SBPMCFG, SPECIALFREE, reg_common_configurations_sbpmcfg);
@@ -782,8 +803,8 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ddrtmbasel_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, zero * 2 + 0, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEL, common_configurations_ddrtmbasel->addr[0]);
-    RU_REG_RAM_READ(bbh_id, zero * 2 + 1, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEL, common_configurations_ddrtmbasel->addr[1]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 2 + 0, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEL, common_configurations_ddrtmbasel->addr[0]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 2 + 1, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEL, common_configurations_ddrtmbasel->addr[1]);
 
     return BDMF_ERR_OK;
 }
@@ -826,8 +847,8 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ddrtmbaseh_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, zero * 2 + 0, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEH, common_configurations_ddrtmbaseh->addr[0]);
-    RU_REG_RAM_READ(bbh_id, zero * 2 + 1, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEH, common_configurations_ddrtmbaseh->addr[1]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 2 + 0, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEH, common_configurations_ddrtmbaseh->addr[0]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 2 + 1, BBH_TX, COMMON_CONFIGURATIONS_DDRTMBASEH, common_configurations_ddrtmbaseh->addr[1]);
 
     return BDMF_ERR_OK;
 }
@@ -875,7 +896,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_dfifoctrl_get(uint8_t bbh_id, u
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DFIFOCTRL, reg_common_configurations_dfifoctrl);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DFIFOCTRL, reg_common_configurations_dfifoctrl);
 
     *psramsize = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DFIFOCTRL, PSRAMSIZE, reg_common_configurations_dfifoctrl);
     *ddrsize = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DFIFOCTRL, DDRSIZE, reg_common_configurations_dfifoctrl);
@@ -922,7 +943,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_arb_cfg_get(uint8_t bbh_id, bdm
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ARB_CFG, reg_common_configurations_arb_cfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ARB_CFG, reg_common_configurations_arb_cfg);
 
     *hightrxq = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ARB_CFG, HIGHTRXQ, reg_common_configurations_arb_cfg);
 
@@ -970,7 +991,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_bbroute_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBROUTE, reg_common_configurations_bbroute);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBROUTE, reg_common_configurations_bbroute);
 
     *route = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBROUTE, ROUTE, reg_common_configurations_bbroute);
     *dest = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_BBROUTE, DEST, reg_common_configurations_bbroute);
@@ -1018,7 +1039,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ddrcfg_tx2_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX2, reg_common_configurations_ddrcfg_tx2);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX2, reg_common_configurations_ddrcfg_tx2);
 
     *agg_poolid = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX2, AGG_POOLID, reg_common_configurations_ddrcfg_tx2);
     *mcst_poolid = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRCFG_TX2, MCST_POOLID, reg_common_configurations_ddrcfg_tx2);
@@ -1065,7 +1086,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_rnrcfg_1_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, rnr_cfg_index_1, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_1, reg_common_configurations_rnrcfg_1);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, rnr_cfg_index_1, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_1, reg_common_configurations_rnrcfg_1);
 
     *tcontaddr = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_1, TCONTADDR, reg_common_configurations_rnrcfg_1);
     *skbaddr = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_1, SKBADDR, reg_common_configurations_rnrcfg_1);
@@ -1113,7 +1134,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_rnrcfg_2_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, rnr_cfg_index_2, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_2, reg_common_configurations_rnrcfg_2);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, rnr_cfg_index_2, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_2, reg_common_configurations_rnrcfg_2);
 
     *ptraddr = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_2, PTRADDR, reg_common_configurations_rnrcfg_2);
     *task = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_RNRCFG_2, TASK, reg_common_configurations_rnrcfg_2);
@@ -1177,7 +1198,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_perqtask_get(uint8_t bbh_id, bb
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_PERQTASK, reg_common_configurations_perqtask);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_PERQTASK, reg_common_configurations_perqtask);
 
     common_configurations_perqtask->task0 = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_PERQTASK, TASK0, reg_common_configurations_perqtask);
     common_configurations_perqtask->task1 = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_PERQTASK, TASK1, reg_common_configurations_perqtask);
@@ -1261,7 +1282,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_txrstcmd_get(uint8_t bbh_id, bb
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_TXRSTCMD, reg_common_configurations_txrstcmd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_TXRSTCMD, reg_common_configurations_txrstcmd);
 
     common_configurations_txrstcmd->cntxtrst = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_TXRSTCMD, CNTXTRST, reg_common_configurations_txrstcmd);
     common_configurations_txrstcmd->pdfiforst = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_TXRSTCMD, PDFIFORST, reg_common_configurations_txrstcmd);
@@ -1319,7 +1340,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_dbgsel_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DBGSEL, reg_common_configurations_dbgsel);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DBGSEL, reg_common_configurations_dbgsel);
 
     *dbgsel = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DBGSEL, DBGSEL, reg_common_configurations_dbgsel);
 
@@ -1374,7 +1395,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_clk_gate_cntrl_get(uint8_t bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_CLK_GATE_CNTRL, reg_common_configurations_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_CLK_GATE_CNTRL, reg_common_configurations_clk_gate_cntrl);
 
     common_configurations_clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_common_configurations_clk_gate_cntrl);
     common_configurations_clk_gate_cntrl->timer_val = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_CLK_GATE_CNTRL, TIMER_VAL, reg_common_configurations_clk_gate_cntrl);
@@ -1421,7 +1442,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_gpr_get(uint8_t bbh_id, uint32_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GPR, reg_common_configurations_gpr);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GPR, reg_common_configurations_gpr);
 
     *gpr = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GPR, GPR, reg_common_configurations_gpr);
 
@@ -1490,7 +1511,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_general_cfg_get(uint8_t bbh_id,
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GENERAL_CFG, reg_common_configurations_general_cfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GENERAL_CFG, reg_common_configurations_general_cfg);
 
     common_configurations_general_cfg->dsdma = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GENERAL_CFG, DSDMA, reg_common_configurations_general_cfg);
     common_configurations_general_cfg->agg640 = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_GENERAL_CFG, AGG640, reg_common_configurations_general_cfg);
@@ -1557,7 +1578,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ecncfg_get(uint8_t bbh_id, bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ECNCFG, reg_common_configurations_ecncfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ECNCFG, reg_common_configurations_ecncfg);
 
     common_configurations_ecncfg->ecnbyteipv4 = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ECNCFG, ECNBYTEIPV4, reg_common_configurations_ecncfg);
     common_configurations_ecncfg->ecnbitipv4 = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_ECNCFG, ECNBITIPV4, reg_common_configurations_ecncfg);
@@ -1604,7 +1625,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ddrfpminibasel_get(uint8_t bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEL, reg_common_configurations_ddrfpminibasel);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEL, reg_common_configurations_ddrfpminibasel);
 
     *ddrfpminibase = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEL, DDRFPMINIBASE, reg_common_configurations_ddrfpminibasel);
 
@@ -1647,7 +1668,7 @@ bdmf_error_t ag_drv_bbh_tx_common_configurations_ddrfpminibaseh_get(uint8_t bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEH, reg_common_configurations_ddrfpminibaseh);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEH, reg_common_configurations_ddrfpminibaseh);
 
     *ddrfpminibase = RU_FIELD_GET(bbh_id, BBH_TX, COMMON_CONFIGURATIONS_DDRFPMINIBASEH, DDRFPMINIBASE, reg_common_configurations_ddrfpminibaseh);
 
@@ -1695,7 +1716,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_q2rnr_get(uint8_t bbh_id, uint8_t 
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, q_2_rnr_index, BBH_TX, WAN_CONFIGURATIONS_Q2RNR, reg_wan_configurations_q2rnr);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, q_2_rnr_index, BBH_TX, WAN_CONFIGURATIONS_Q2RNR, reg_wan_configurations_q2rnr);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_Q2RNR, Q0, reg_wan_configurations_q2rnr);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_Q2RNR, Q1, reg_wan_configurations_q2rnr);
@@ -1748,7 +1769,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_qprof_get(uint8_t bbh_id, uint8_t 
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_q_profile_index, BBH_TX, WAN_CONFIGURATIONS_QPROF, reg_wan_configurations_qprof);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_q_profile_index, BBH_TX, WAN_CONFIGURATIONS_QPROF, reg_wan_configurations_qprof);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_QPROF, Q0, reg_wan_configurations_qprof);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_QPROF, Q1, reg_wan_configurations_qprof);
@@ -1797,7 +1818,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_pdsize_get(uint8_t bbh_id, uint16_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDSIZE, reg_wan_configurations_pdsize);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDSIZE, reg_wan_configurations_pdsize);
 
     *fifosize0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDSIZE, FIFOSIZE0, reg_wan_configurations_pdsize);
     *fifosize1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDSIZE, FIFOSIZE1, reg_wan_configurations_pdsize);
@@ -1842,7 +1863,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_pdwkuph_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDWKUPH, reg_wan_configurations_pdwkuph);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDWKUPH, reg_wan_configurations_pdwkuph);
 
     *wkupthresh0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDWKUPH, WKUPTHRESH0, reg_wan_configurations_pdwkuph);
     *wkupthresh1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDWKUPH, WKUPTHRESH1, reg_wan_configurations_pdwkuph);
@@ -1887,7 +1908,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_pd_byte_th_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH, reg_wan_configurations_pd_byte_th);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH, reg_wan_configurations_pd_byte_th);
 
     *pdlimit0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH, PDLIMIT0, reg_wan_configurations_pd_byte_th);
     *pdlimit1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH, PDLIMIT1, reg_wan_configurations_pd_byte_th);
@@ -1936,7 +1957,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_qmq_get(uint8_t bbh_id, uint8_t wa
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_qm_q_index, BBH_TX, WAN_CONFIGURATIONS_QMQ, reg_wan_configurations_qmq);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_qm_q_index, BBH_TX, WAN_CONFIGURATIONS_QMQ, reg_wan_configurations_qmq);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_QMQ, Q0, reg_wan_configurations_qmq);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_QMQ, Q1, reg_wan_configurations_qmq);
@@ -1983,7 +2004,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_stssize_get(uint8_t bbh_id, uint16
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSSIZE, reg_wan_configurations_stssize);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSSIZE, reg_wan_configurations_stssize);
 
     *fifosize0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSSIZE, FIFOSIZE0, reg_wan_configurations_stssize);
     *fifosize1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSSIZE, FIFOSIZE1, reg_wan_configurations_stssize);
@@ -2028,7 +2049,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_stswkuph_get(uint8_t bbh_id, uint8
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSWKUPH, reg_wan_configurations_stswkuph);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSWKUPH, reg_wan_configurations_stswkuph);
 
     *wkupthresh0 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSWKUPH, WKUPTHRESH0, reg_wan_configurations_stswkuph);
     *wkupthresh1 = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSWKUPH, WKUPTHRESH1, reg_wan_configurations_stswkuph);
@@ -2073,7 +2094,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_pd_byte_th_en_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH_EN, reg_wan_configurations_pd_byte_th_en);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH_EN, reg_wan_configurations_pd_byte_th_en);
 
     *pdlimiten = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PD_BYTE_TH_EN, PDLIMITEN, reg_wan_configurations_pd_byte_th_en);
 
@@ -2116,7 +2137,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_pdempty_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDEMPTY, reg_wan_configurations_pdempty);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDEMPTY, reg_wan_configurations_pdempty);
 
     *empty = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_PDEMPTY, EMPTY, reg_wan_configurations_pdempty);
 
@@ -2159,7 +2180,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_stsempty_get(uint8_t bbh_id, uint8
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSEMPTY, reg_wan_configurations_stsempty);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSEMPTY, reg_wan_configurations_stsempty);
 
     *empty = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSEMPTY, EMPTY, reg_wan_configurations_stsempty);
 
@@ -2204,7 +2225,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_stsrnrcfg_1_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_sts_rnr_cfg_1_index, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_1, reg_wan_configurations_stsrnrcfg_1);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_sts_rnr_cfg_1_index, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_1, reg_wan_configurations_stsrnrcfg_1);
 
     *tcontaddr = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_1, TCONTADDR, reg_wan_configurations_stsrnrcfg_1);
 
@@ -2251,7 +2272,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_stsrnrcfg_2_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_sts_rnr_cfg_2_index, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_2, reg_wan_configurations_stsrnrcfg_2);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_sts_rnr_cfg_2_index, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_2, reg_wan_configurations_stsrnrcfg_2);
 
     *ptraddr = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_2, PTRADDR, reg_wan_configurations_stsrnrcfg_2);
     *task = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_STSRNRCFG_2, TASK, reg_wan_configurations_stsrnrcfg_2);
@@ -2297,7 +2318,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_msgrnrcfg_1_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_msg_rnr_cfg_1_index, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_1, reg_wan_configurations_msgrnrcfg_1);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_msg_rnr_cfg_1_index, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_1, reg_wan_configurations_msgrnrcfg_1);
 
     *tcontaddr = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_1, TCONTADDR, reg_wan_configurations_msgrnrcfg_1);
 
@@ -2344,7 +2365,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_msgrnrcfg_2_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, wan_msg_rnr_cfg_2_index, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_2, reg_wan_configurations_msgrnrcfg_2);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, wan_msg_rnr_cfg_2_index, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_2, reg_wan_configurations_msgrnrcfg_2);
 
     *ptraddr = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_2, PTRADDR, reg_wan_configurations_msgrnrcfg_2);
     *task = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_MSGRNRCFG_2, TASK, reg_wan_configurations_msgrnrcfg_2);
@@ -2404,7 +2425,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_epncfg_get(uint8_t bbh_id, bbh_tx_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_EPNCFG, reg_wan_configurations_epncfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_EPNCFG, reg_wan_configurations_epncfg);
 
     wan_configurations_epncfg->stplenerr = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_EPNCFG, STPLENERR, reg_wan_configurations_epncfg);
     wan_configurations_epncfg->cmp_width = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_EPNCFG, CMP_WIDTH, reg_wan_configurations_epncfg);
@@ -2456,7 +2477,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_flow2port_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_FLOW2PORT, reg_wan_configurations_flow2port);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_FLOW2PORT, reg_wan_configurations_flow2port);
 
     *wdata = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_FLOW2PORT, WDATA, reg_wan_configurations_flow2port);
     *a = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_FLOW2PORT, A, reg_wan_configurations_flow2port);
@@ -2502,7 +2523,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_ts_get(uint8_t bbh_id, bdmf_boolea
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_TS, reg_wan_configurations_ts);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_TS, reg_wan_configurations_ts);
 
     *en = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_TS, EN, reg_wan_configurations_ts);
 
@@ -2558,7 +2579,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_dsl_cfg_get(uint8_t bbh_id, bbh_tx
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG, reg_wan_configurations_dsl_cfg);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG, reg_wan_configurations_dsl_cfg);
 
     wan_configurations_dsl_cfg->maxwlen = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG, MAXWLEN, reg_wan_configurations_dsl_cfg);
     wan_configurations_dsl_cfg->min_credit = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG, MIN_CREDIT, reg_wan_configurations_dsl_cfg);
@@ -2622,7 +2643,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_dsl_cfg2_get(uint8_t bbh_id, bbh_t
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG2, reg_wan_configurations_dsl_cfg2);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG2, reg_wan_configurations_dsl_cfg2);
 
     wan_configurations_dsl_cfg2->flush_wait_cycles = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG2, FLUSH_WAIT_CYCLES, reg_wan_configurations_dsl_cfg2);
     wan_configurations_dsl_cfg2->sw_flush_done = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_DSL_CFG2, SW_FLUSH_DONE, reg_wan_configurations_dsl_cfg2);
@@ -2674,7 +2695,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_gemctrinit_get(uint8_t bbh_id, bdm
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRINIT, reg_wan_configurations_gemctrinit);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRINIT, reg_wan_configurations_gemctrinit);
 
     *init = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRINIT, INIT, reg_wan_configurations_gemctrinit);
     *initdone = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRINIT, INITDONE, reg_wan_configurations_gemctrinit);
@@ -2720,7 +2741,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_gemctrrd_get(uint8_t bbh_id, uint8
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD, reg_wan_configurations_gemctrrd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD, reg_wan_configurations_gemctrrd);
 
     *rdaddress = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD, RDADDRESS, reg_wan_configurations_gemctrrd);
     *rd = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD, RD, reg_wan_configurations_gemctrrd);
@@ -2745,7 +2766,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_gemctrrd0_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD0, reg_wan_configurations_gemctrrd0);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD0, reg_wan_configurations_gemctrrd0);
 
     *rddata = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD0, RDDATA, reg_wan_configurations_gemctrrd0);
 
@@ -2769,7 +2790,7 @@ bdmf_error_t ag_drv_bbh_tx_wan_configurations_gemctrrd1_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD1, reg_wan_configurations_gemctrrd1);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD1, reg_wan_configurations_gemctrrd1);
 
     *rddata = RU_FIELD_GET(bbh_id, BBH_TX, WAN_CONFIGURATIONS_GEMCTRRD1, RDDATA, reg_wan_configurations_gemctrrd1);
 
@@ -2817,7 +2838,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_q2rnr_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, q_2_rnr_index, BBH_TX, UNIFIED_CONFIGURATIONS_Q2RNR, reg_unified_configurations_q2rnr);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, q_2_rnr_index, BBH_TX, UNIFIED_CONFIGURATIONS_Q2RNR, reg_unified_configurations_q2rnr);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_Q2RNR, Q0, reg_unified_configurations_q2rnr);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_Q2RNR, Q1, reg_unified_configurations_q2rnr);
@@ -2866,7 +2887,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_chksumq_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_CHKSUMQ, reg_unified_configurations_chksumq);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_CHKSUMQ, reg_unified_configurations_chksumq);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_CHKSUMQ, Q0, reg_unified_configurations_chksumq);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_CHKSUMQ, Q1, reg_unified_configurations_chksumq);
@@ -2919,7 +2940,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_qprof_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_QPROF, reg_unified_configurations_qprof);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_QPROF, reg_unified_configurations_qprof);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_QPROF, Q0, reg_unified_configurations_qprof);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_QPROF, Q1, reg_unified_configurations_qprof);
@@ -2968,7 +2989,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_pdsize_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDSIZE, reg_unified_configurations_pdsize);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDSIZE, reg_unified_configurations_pdsize);
 
     *fifosize0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDSIZE, FIFOSIZE0, reg_unified_configurations_pdsize);
     *fifosize1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDSIZE, FIFOSIZE1, reg_unified_configurations_pdsize);
@@ -3013,7 +3034,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_pdwkuph_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDWKUPH, reg_unified_configurations_pdwkuph);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDWKUPH, reg_unified_configurations_pdwkuph);
 
     *wkupthresh0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDWKUPH, WKUPTHRESH0, reg_unified_configurations_pdwkuph);
     *wkupthresh1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDWKUPH, WKUPTHRESH1, reg_unified_configurations_pdwkuph);
@@ -3058,7 +3079,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_pd_byte_th_get(uint8_t bbh_id,
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH, reg_unified_configurations_pd_byte_th);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH, reg_unified_configurations_pd_byte_th);
 
     *pdlimit0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH, PDLIMIT0, reg_unified_configurations_pd_byte_th);
     *pdlimit1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH, PDLIMIT1, reg_unified_configurations_pd_byte_th);
@@ -3107,7 +3128,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_qmq_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_qm_q_index, BBH_TX, UNIFIED_CONFIGURATIONS_QMQ, reg_unified_configurations_qmq);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_qm_q_index, BBH_TX, UNIFIED_CONFIGURATIONS_QMQ, reg_unified_configurations_qmq);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_QMQ, Q0, reg_unified_configurations_qmq);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_QMQ, Q1, reg_unified_configurations_qmq);
@@ -3156,7 +3177,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_motf_get(uint8_t bbh_id, uint8
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_motf_index, BBH_TX, UNIFIED_CONFIGURATIONS_MOTF, reg_unified_configurations_motf);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_motf_index, BBH_TX, UNIFIED_CONFIGURATIONS_MOTF, reg_unified_configurations_motf);
 
     *q0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_MOTF, Q0, reg_unified_configurations_motf);
     *q1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_MOTF, Q1, reg_unified_configurations_motf);
@@ -3201,7 +3222,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_pd_byte_th_en_get(uint8_t bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN, reg_unified_configurations_pd_byte_th_en);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN, reg_unified_configurations_pd_byte_th_en);
 
     *pdlimiten = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PD_BYTE_TH_EN, PDLIMITEN, reg_unified_configurations_pd_byte_th_en);
 
@@ -3244,7 +3265,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_pdempty_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDEMPTY, reg_unified_configurations_pdempty);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDEMPTY, reg_unified_configurations_pdempty);
 
     *empty = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_PDEMPTY, EMPTY, reg_unified_configurations_pdempty);
 
@@ -3290,7 +3311,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_gtxthresh_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_GTXTHRESH, reg_unified_configurations_gtxthresh);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_GTXTHRESH, reg_unified_configurations_gtxthresh);
 
     *ddrthresh = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_GTXTHRESH, DDRTHRESH, reg_unified_configurations_gtxthresh);
     *sramthresh = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_GTXTHRESH, SRAMTHRESH, reg_unified_configurations_gtxthresh);
@@ -3334,7 +3355,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_eee_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_EEE, reg_unified_configurations_eee);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_EEE, reg_unified_configurations_eee);
 
     *en = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_EEE, EN, reg_unified_configurations_eee);
 
@@ -3377,7 +3398,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_ts_get(uint8_t bbh_id, uint8_t
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TS, reg_unified_configurations_ts);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TS, reg_unified_configurations_ts);
 
     *en = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TS, EN, reg_unified_configurations_ts);
 
@@ -3426,7 +3447,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_fe_credits_get(uint8_t bbh_id,
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FE_CREDITS, reg_unified_configurations_fe_credits);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FE_CREDITS, reg_unified_configurations_fe_credits);
 
     *init = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FE_CREDITS, INIT, reg_unified_configurations_fe_credits);
     *min_pd = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FE_CREDITS, MIN_PD, reg_unified_configurations_fe_credits);
@@ -3477,7 +3498,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_febase_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_fe_base_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEBASE, reg_unified_configurations_febase);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_fe_base_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEBASE, reg_unified_configurations_febase);
 
     *fifobase0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEBASE, FIFOBASE0, reg_unified_configurations_febase);
     *fifobase1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEBASE, FIFOBASE1, reg_unified_configurations_febase);
@@ -3526,7 +3547,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_fesize_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_fe_size_index, BBH_TX, UNIFIED_CONFIGURATIONS_FESIZE, reg_unified_configurations_fesize);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_fe_size_index, BBH_TX, UNIFIED_CONFIGURATIONS_FESIZE, reg_unified_configurations_fesize);
 
     *fifosize0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FESIZE, FIFOSIZE0, reg_unified_configurations_fesize);
     *fifosize1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FESIZE, FIFOSIZE1, reg_unified_configurations_fesize);
@@ -3575,7 +3596,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_fepdbase_get(uint8_t bbh_id, u
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_fe_pd_base_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDBASE, reg_unified_configurations_fepdbase);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_fe_pd_base_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDBASE, reg_unified_configurations_fepdbase);
 
     *fifobase0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDBASE, FIFOBASE0, reg_unified_configurations_fepdbase);
     *fifobase1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDBASE, FIFOBASE1, reg_unified_configurations_fepdbase);
@@ -3624,7 +3645,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_fepdsize_get(uint8_t bbh_id, u
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_fe_pd_size_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDSIZE, reg_unified_configurations_fepdsize);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_fe_pd_size_index, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDSIZE, reg_unified_configurations_fepdsize);
 
     *fifosize0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDSIZE, FIFOSIZE0, reg_unified_configurations_fepdsize);
     *fifosize1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_FEPDSIZE, FIFOSIZE1, reg_unified_configurations_fepdsize);
@@ -3673,7 +3694,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_txwrr_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_tx_wrr_index, BBH_TX, UNIFIED_CONFIGURATIONS_TXWRR, reg_unified_configurations_txwrr);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_tx_wrr_index, BBH_TX, UNIFIED_CONFIGURATIONS_TXWRR, reg_unified_configurations_txwrr);
 
     *w0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TXWRR, W0, reg_unified_configurations_txwrr);
     *w1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TXWRR, W1, reg_unified_configurations_txwrr);
@@ -3722,7 +3743,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_sgmtwrr_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_SGMTWRR, reg_unified_configurations_sgmtwrr);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_q_profile_index, BBH_TX, UNIFIED_CONFIGURATIONS_SGMTWRR, reg_unified_configurations_sgmtwrr);
 
     *w0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_SGMTWRR, W0, reg_unified_configurations_sgmtwrr);
     *w1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_SGMTWRR, W1, reg_unified_configurations_sgmtwrr);
@@ -3771,7 +3792,7 @@ bdmf_error_t ag_drv_bbh_tx_unified_configurations_txthresh_get(uint8_t bbh_id, u
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, unified_tx_thr_index, BBH_TX, UNIFIED_CONFIGURATIONS_TXTHRESH, reg_unified_configurations_txthresh);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, unified_tx_thr_index, BBH_TX, UNIFIED_CONFIGURATIONS_TXTHRESH, reg_unified_configurations_txthresh);
 
     *thresh0 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TXTHRESH, THRESH0, reg_unified_configurations_txthresh);
     *thresh1 = RU_FIELD_GET(bbh_id, BBH_TX, UNIFIED_CONFIGURATIONS_TXTHRESH, THRESH1, reg_unified_configurations_txthresh);
@@ -3883,7 +3904,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_swrden_get(uint8_t bbh_id, bbh_tx_debu
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDEN, reg_debug_counters_swrden);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDEN, reg_debug_counters_swrden);
 
     debug_counters_swrden->pdsel = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDEN, PDSEL, reg_debug_counters_swrden);
     debug_counters_swrden->pdvsel = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDEN, PDVSEL, reg_debug_counters_swrden);
@@ -3958,7 +3979,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_swrdaddr_get(uint8_t bbh_id, uint16_t 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDADDR, reg_debug_counters_swrdaddr);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDADDR, reg_debug_counters_swrdaddr);
 
     *rdaddr = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDADDR, RDADDR, reg_debug_counters_swrdaddr);
 
@@ -3982,7 +4003,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_swrddata_get(uint8_t bbh_id, uint32_t 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDDATA, reg_debug_counters_swrddata);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDDATA, reg_debug_counters_swrddata);
 
     *data = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_SWRDDATA, DATA, reg_debug_counters_swrddata);
 
@@ -4007,7 +4028,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_unifiedpkt_get(uint8_t bbh_id, uint8_t
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, debug_unified_pkt_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIEDPKT, reg_debug_counters_unifiedpkt);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, debug_unified_pkt_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIEDPKT, reg_debug_counters_unifiedpkt);
 
     *unified_pkt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_UNIFIEDPKT, UNIFIED_PKT, reg_debug_counters_unifiedpkt);
 
@@ -4032,7 +4053,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_unifiedbyte_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, debug_unified_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIEDBYTE, reg_debug_counters_unifiedbyte);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, debug_unified_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIEDBYTE, reg_debug_counters_unifiedbyte);
 
     *ddrbyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_UNIFIEDBYTE, DDRBYTE, reg_debug_counters_unifiedbyte);
 
@@ -4056,7 +4077,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_dsl_sts_get(uint8_t bbh_id, bbh_tx_deb
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_DSL_STS, reg_debug_counters_dsl_sts);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_DSL_STS, reg_debug_counters_dsl_sts);
 
     debug_counters_dsl_sts->oflw_q = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_DSL_STS, OFLW_Q, reg_debug_counters_dsl_sts);
     debug_counters_dsl_sts->oflw = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_DSL_STS, OFLW, reg_debug_counters_dsl_sts);
@@ -4086,14 +4107,14 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_dsl_credits_get(uint8_t bbh_id, uint8_
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 0, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[0]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 1, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[1]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 2, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[2]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 3, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[3]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 4, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[4]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 5, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[5]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 6, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[6]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 7, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[7]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 0, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[0]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 1, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[1]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 2, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[2]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 3, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[3]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 4, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[4]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 5, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[5]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 6, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[6]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 7, BBH_TX, DEBUG_COUNTERS_DSL_CREDITS, debug_counters_dsl_credits->debug_counters_dsl_credits[7]);
 
     return BDMF_ERR_OK;
 }
@@ -4114,14 +4135,14 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_dbgoutreg_get(uint8_t bbh_id, uint8_t 
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 0, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[0]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 1, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[1]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 2, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[2]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 3, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[3]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 4, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[4]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 5, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[5]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 6, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[6]);
-    RU_REG_RAM_READ(bbh_id, zero * 8 + 7, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[7]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 0, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[0]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 1, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[1]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 2, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[2]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 3, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[3]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 4, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[4]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 5, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[5]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 6, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[6]);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, zero * 8 + 7, BBH_TX, DEBUG_COUNTERS_DBGOUTREG, debug_counters_dbgoutreg->debug_out_reg[7]);
 
     return BDMF_ERR_OK;
 }
@@ -4144,7 +4165,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_in_segmentation_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, index, BBH_TX, DEBUG_COUNTERS_IN_SEGMENTATION, reg_debug_counters_in_segmentation);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, index, BBH_TX, DEBUG_COUNTERS_IN_SEGMENTATION, reg_debug_counters_in_segmentation);
 
     *in_segmentation = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_IN_SEGMENTATION, IN_SEGMENTATION, reg_debug_counters_in_segmentation);
 
@@ -4169,7 +4190,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_unified_data_credits_get(uint8_t bbh_i
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, bbh_tx_debug_counters_unified_data_credits_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIED_DATA_CREDITS, reg_debug_counters_unified_data_credits);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, bbh_tx_debug_counters_unified_data_credits_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIED_DATA_CREDITS, reg_debug_counters_unified_data_credits);
 
     *credits = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_UNIFIED_DATA_CREDITS, CREDITS, reg_debug_counters_unified_data_credits);
 
@@ -4194,7 +4215,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_unified_pd_credits_get(uint8_t bbh_id,
     }
 #endif
 
-    RU_REG_RAM_READ(bbh_id, bbh_tx_debug_counters_unified_pd_credits_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIED_PD_CREDITS, reg_debug_counters_unified_pd_credits);
+    RU_REG_RAM_READ_IN_PLACE(bbh_id, bbh_tx_debug_counters_unified_pd_credits_byte_ctr_idx, BBH_TX, DEBUG_COUNTERS_UNIFIED_PD_CREDITS, reg_debug_counters_unified_pd_credits);
 
     *credits = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_UNIFIED_PD_CREDITS, CREDITS, reg_debug_counters_unified_pd_credits);
 
@@ -4218,7 +4239,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_fifos_overrun_get(uint8_t bbh_id, bbh_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_FIFOS_OVERRUN, reg_debug_counters_fifos_overrun);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_FIFOS_OVERRUN, reg_debug_counters_fifos_overrun);
 
     debug_counters_fifos_overrun->ddr_fifo = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_FIFOS_OVERRUN, DDR_FIFO, reg_debug_counters_fifos_overrun);
     debug_counters_fifos_overrun->sram_fifo = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_FIFOS_OVERRUN, SRAM_FIFO, reg_debug_counters_fifos_overrun);
@@ -4252,7 +4273,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumsrampd_get(uint8_t bbh_id, uint3
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMPD, reg_debug_counters_chksumsrampd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMPD, reg_debug_counters_chksumsrampd);
 
     *srampd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMPD, SRAMPD, reg_debug_counters_chksumsrampd);
 
@@ -4276,7 +4297,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumddrpd_get(uint8_t bbh_id, uint32
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRPD, reg_debug_counters_chksumddrpd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRPD, reg_debug_counters_chksumddrpd);
 
     *ddrpd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRPD, DDRPD, reg_debug_counters_chksumddrpd);
 
@@ -4300,7 +4321,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumsrambyte_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMBYTE, reg_debug_counters_chksumsrambyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMBYTE, reg_debug_counters_chksumsrambyte);
 
     *srambyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMSRAMBYTE, SRAMBYTE, reg_debug_counters_chksumsrambyte);
 
@@ -4324,7 +4345,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumddrbyte_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRBYTE, reg_debug_counters_chksumddrbyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRBYTE, reg_debug_counters_chksumddrbyte);
 
     *ddrbyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMDDRBYTE, DDRBYTE, reg_debug_counters_chksumddrbyte);
 
@@ -4348,7 +4369,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumbypsrampd_get(uint8_t bbh_id, ui
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMPD, reg_debug_counters_chksumbypsrampd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMPD, reg_debug_counters_chksumbypsrampd);
 
     *srampd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMPD, SRAMPD, reg_debug_counters_chksumbypsrampd);
 
@@ -4372,7 +4393,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumbypddrpd_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRPD, reg_debug_counters_chksumbypddrpd);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRPD, reg_debug_counters_chksumbypddrpd);
 
     *ddrpd = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRPD, DDRPD, reg_debug_counters_chksumbypddrpd);
 
@@ -4396,7 +4417,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumbypsrambyte_get(uint8_t bbh_id, 
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE, reg_debug_counters_chksumbypsrambyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE, reg_debug_counters_chksumbypsrambyte);
 
     *srambyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPSRAMBYTE, SRAMBYTE, reg_debug_counters_chksumbypsrambyte);
 
@@ -4420,7 +4441,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_chksumbypddrbyte_get(uint8_t bbh_id, u
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRBYTE, reg_debug_counters_chksumbypddrbyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRBYTE, reg_debug_counters_chksumbypddrbyte);
 
     *ddrbyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_CHKSUMBYPDDRBYTE, DDRBYTE, reg_debug_counters_chksumbypddrbyte);
 
@@ -4444,7 +4465,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_disgemdroppkt_get(uint8_t bbh_id, uint
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPPKT, reg_debug_counters_disgemdroppkt);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPPKT, reg_debug_counters_disgemdroppkt);
 
     *droppkt = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPPKT, DROPPKT, reg_debug_counters_disgemdroppkt);
 
@@ -4468,7 +4489,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_disgemdropbyte_get(uint8_t bbh_id, uin
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPBYTE, reg_debug_counters_disgemdropbyte);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPBYTE, reg_debug_counters_disgemdropbyte);
 
     *dropbyte = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_DISGEMDROPBYTE, DROPBYTE, reg_debug_counters_disgemdropbyte);
 
@@ -4492,7 +4513,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_ecnmarkerr_get(uint8_t bbh_id, uint16_
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNMARKERR, reg_debug_counters_ecnmarkerr);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNMARKERR, reg_debug_counters_ecnmarkerr);
 
     *v1 = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNMARKERR, V1, reg_debug_counters_ecnmarkerr);
     *v2 = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNMARKERR, V2, reg_debug_counters_ecnmarkerr);
@@ -4517,7 +4538,7 @@ bdmf_error_t ag_drv_bbh_tx_debug_counters_ecnlenerr_get(uint8_t bbh_id, uint16_t
     }
 #endif
 
-    RU_REG_READ(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNLENERR, reg_debug_counters_ecnlenerr);
+    RU_REG_READ_IN_PLACE(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNLENERR, reg_debug_counters_ecnlenerr);
 
     *v1 = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNLENERR, V1, reg_debug_counters_ecnlenerr);
     *v2 = RU_FIELD_GET(bbh_id, BBH_TX, DEBUG_COUNTERS_ECNLENERR, V2, reg_debug_counters_ecnlenerr);
@@ -5032,19 +5053,25 @@ int bcm_bbh_tx_cli_get(bdmf_session_handle session, const bdmfmon_cmd_parm_t par
         ag_err = ag_drv_bbh_tx_debug_counters_get(parm[1].value.unumber, &debug_counters);
         bdmf_session_print(session, "srampd = %u = 0x%x\n", debug_counters.srampd, debug_counters.srampd);
         bdmf_session_print(session, "ddrpd = %u = 0x%x\n", debug_counters.ddrpd, debug_counters.ddrpd);
-        bdmf_session_print(session, "pddrop = %u = 0x%x\n", debug_counters.pddrop, debug_counters.pddrop);
         bdmf_session_print(session, "stscnt = %u = 0x%x\n", debug_counters.stscnt, debug_counters.stscnt);
-        bdmf_session_print(session, "stsdrop = %u = 0x%x\n", debug_counters.stsdrop, debug_counters.stsdrop);
         bdmf_session_print(session, "msgcnt = %u = 0x%x\n", debug_counters.msgcnt, debug_counters.msgcnt);
-        bdmf_session_print(session, "msgdrop = %u = 0x%x\n", debug_counters.msgdrop, debug_counters.msgdrop);
         bdmf_session_print(session, "getnextnull = %u = 0x%x\n", debug_counters.getnextnull, debug_counters.getnextnull);
-        bdmf_session_print(session, "lenerr = %u = 0x%x\n", debug_counters.lenerr, debug_counters.lenerr);
-        bdmf_session_print(session, "aggrlenerr = %u = 0x%x\n", debug_counters.aggrlenerr, debug_counters.aggrlenerr);
         bdmf_session_print(session, "srampkt = %u = 0x%x\n", debug_counters.srampkt, debug_counters.srampkt);
         bdmf_session_print(session, "ddrpkt = %u = 0x%x\n", debug_counters.ddrpkt, debug_counters.ddrpkt);
         bdmf_session_print(session, "flshpkts = %u = 0x%x\n", debug_counters.flshpkts, debug_counters.flshpkts);
         bdmf_session_print(session, "ecnpkt = %u = 0x%x\n", debug_counters.ecnpkt, debug_counters.ecnpkt);
         bdmf_session_print(session, "ecnbytes = %u = 0x%x\n", debug_counters.ecnbytes, debug_counters.ecnbytes);
+        break;
+    }
+    case cli_bbh_tx_debug_counters_err:
+    {
+        bbh_tx_debug_counters_err debug_counters_err;
+        ag_err = ag_drv_bbh_tx_debug_counters_err_get(parm[1].value.unumber, &debug_counters_err);
+        bdmf_session_print(session, "pddrop = %u = 0x%x\n", debug_counters_err.pddrop, debug_counters_err.pddrop);
+        bdmf_session_print(session, "stsdrop = %u = 0x%x\n", debug_counters_err.stsdrop, debug_counters_err.stsdrop);
+        bdmf_session_print(session, "msgdrop = %u = 0x%x\n", debug_counters_err.msgdrop, debug_counters_err.msgdrop);
+        bdmf_session_print(session, "lenerr = %u = 0x%x\n", debug_counters_err.lenerr, debug_counters_err.lenerr);
+        bdmf_session_print(session, "aggrlenerr = %u = 0x%x\n", debug_counters_err.aggrlenerr, debug_counters_err.aggrlenerr);
         break;
     }
     case cli_bbh_tx_common_configurations_sbpmcfg:
@@ -6199,17 +6226,29 @@ static int ag_drv_bbh_tx_cli_test(bdmf_session_handle session, const bdmfmon_cmd
     }
 
     {
-        bbh_tx_debug_counters debug_counters = {.srampd = gtmv(m, 32), .ddrpd = gtmv(m, 32), .pddrop = gtmv(m, 16), .stscnt = gtmv(m, 32), .stsdrop = gtmv(m, 16), .msgcnt = gtmv(m, 32), .msgdrop = gtmv(m, 16), .getnextnull = gtmv(m, 16), .lenerr = gtmv(m, 16), .aggrlenerr = gtmv(m, 16), .srampkt = gtmv(m, 32), .ddrpkt = gtmv(m, 32), .flshpkts = gtmv(m, 16), .ecnpkt = gtmv(m, 32), .ecnbytes = gtmv(m, 32)};
+        bbh_tx_debug_counters debug_counters = {.srampd = gtmv(m, 32), .ddrpd = gtmv(m, 32), .stscnt = gtmv(m, 32), .msgcnt = gtmv(m, 32), .getnextnull = gtmv(m, 16), .srampkt = gtmv(m, 32), .ddrpkt = gtmv(m, 32), .flshpkts = gtmv(m, 16), .ecnpkt = gtmv(m, 32), .ecnbytes = gtmv(m, 32)};
         if (!ag_err)
             ag_err = ag_drv_bbh_tx_debug_counters_get(bbh_id, &debug_counters);
 
         if (!ag_err)
         {
-            bdmf_session_print(session, "ag_drv_bbh_tx_debug_counters_get(%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u)\n", bbh_id,
-                debug_counters.srampd, debug_counters.ddrpd, debug_counters.pddrop, debug_counters.stscnt, 
-                debug_counters.stsdrop, debug_counters.msgcnt, debug_counters.msgdrop, debug_counters.getnextnull, 
-                debug_counters.lenerr, debug_counters.aggrlenerr, debug_counters.srampkt, debug_counters.ddrpkt, 
-                debug_counters.flshpkts, debug_counters.ecnpkt, debug_counters.ecnbytes);
+            bdmf_session_print(session, "ag_drv_bbh_tx_debug_counters_get(%u %u %u %u %u %u %u %u %u %u %u)\n", bbh_id,
+                debug_counters.srampd, debug_counters.ddrpd, debug_counters.stscnt, debug_counters.msgcnt, 
+                debug_counters.getnextnull, debug_counters.srampkt, debug_counters.ddrpkt, debug_counters.flshpkts, 
+                debug_counters.ecnpkt, debug_counters.ecnbytes);
+        }
+    }
+
+    {
+        bbh_tx_debug_counters_err debug_counters_err = {.pddrop = gtmv(m, 16), .stsdrop = gtmv(m, 16), .msgdrop = gtmv(m, 16), .lenerr = gtmv(m, 16), .aggrlenerr = gtmv(m, 16)};
+        if (!ag_err)
+            ag_err = ag_drv_bbh_tx_debug_counters_err_get(bbh_id, &debug_counters_err);
+
+        if (!ag_err)
+        {
+            bdmf_session_print(session, "ag_drv_bbh_tx_debug_counters_err_get(%u %u %u %u %u %u)\n", bbh_id,
+                debug_counters_err.pddrop, debug_counters_err.stsdrop, debug_counters_err.msgdrop, debug_counters_err.lenerr, 
+                debug_counters_err.aggrlenerr);
         }
     }
 
@@ -10318,7 +10357,7 @@ static int ag_drv_bbh_tx_cli_address(bdmf_session_handle session, const bdmfmon_
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -10326,9 +10365,9 @@ static int ag_drv_bbh_tx_cli_address(bdmf_session_handle session, const bdmfmon_
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -10341,11 +10380,11 @@ static int ag_drv_bbh_tx_cli_address(bdmf_session_handle session, const bdmfmon_
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */
@@ -11145,6 +11184,7 @@ bdmfmon_handle_t ag_drv_bbh_tx_cli_init(bdmfmon_handle_t root_dir)
             { .name = "debug_counters_ddrbyte", .val = cli_bbh_tx_debug_counters_ddrbyte, .parms = get_default },
             { .name = "debug_counters_srambyte", .val = cli_bbh_tx_debug_counters_srambyte, .parms = get_default },
             { .name = "debug_counters", .val = cli_bbh_tx_debug_counters, .parms = get_default },
+            { .name = "debug_counters_err", .val = cli_bbh_tx_debug_counters_err, .parms = get_default },
             { .name = "common_configurations_sbpmcfg", .val = cli_bbh_tx_common_configurations_sbpmcfg, .parms = get_default },
             { .name = "common_configurations_ddrtmbasel", .val = cli_bbh_tx_common_configurations_ddrtmbasel, .parms = get_common_configurations_ddrtmbasel },
             { .name = "common_configurations_ddrtmbaseh", .val = cli_bbh_tx_common_configurations_ddrtmbaseh, .parms = get_common_configurations_ddrtmbaseh },

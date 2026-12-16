@@ -27,12 +27,12 @@ written consent.
 :>
 */
 
+#include <linux/spinlock.h>
 #include "bcm_mcast_priv.h"
-/* Global variable to hold mode = PRV/Flow-cache */
-int bcm_mcast_mode_prv = 0;
 static int bcm_mcast_fc_flow_add(Blog_t *blog_p, BlogTraffic_t traffic, bcm_mcast_flowkey_t *flow_key_p);
 static Blog_t* bcm_mcast_fc_flow_delete(bcm_mcast_flowkey_t flow_key, BlogTraffic_t traffic);
 
+DEFINE_SPINLOCK(flowhdl_list_lock);
 struct list_head      flowhdl_list;
 struct kmem_cache    *flowhdl_cache = NULL;
 struct kmem_cache    *flowkey_cache = NULL;
@@ -73,12 +73,12 @@ static inline void bcm_mcast_flowkey_free(bcm_mcast_flowkey_t *flowkey_p)
     kmem_cache_free(flowkey_cache, flowkey_p);
 }
 
-void bcm_mcast_flowkey_dump(bcm_mcast_flowkey_t *flowkey_p)
+static void bcm_mcast_flowkey_dump(bcm_mcast_flowkey_t *flowkey_p)
 {
     printk("\tFlowkey 0x%px\n", flowkey_p->hdl_p);
 }
 
-void bcm_mcast_flowhdl_dump(bcm_mcast_flowhdl_t *flowhdl_p)
+static void bcm_mcast_flowhdl_dump(bcm_mcast_flowhdl_t *flowhdl_p)
 {
     bcm_mcast_flowkey_t *flowkey_p=NULL;
     printk("flowhdl_p 0x%px numflowkeys %d\n", flowhdl_p, flowhdl_p->numkeys);
@@ -102,8 +102,11 @@ void bcm_mcast_fc_flowhdl_dump()
 {
     bcm_mcast_flowhdl_t *flowhdl_p = NULL;
 
+    spin_lock_bh(&flowhdl_list_lock);
+
     if ( list_empty(&flowhdl_list) )
     {
+        spin_unlock_bh(&flowhdl_list_lock);
         printk("***No flowhdl entries found***\n");
         return;
     }
@@ -115,6 +118,8 @@ void bcm_mcast_fc_flowhdl_dump()
             bcm_mcast_flowhdl_dump(flowhdl_p);
         }
     }
+
+    spin_unlock_bh(&flowhdl_list_lock);
 }
 
 static inline int bcm_mcast_flowhdl_init(uintptr_t flowhdl)
@@ -160,7 +165,9 @@ int bcm_mcast_create_flow(bcm_mcast_ifdata  *pif,
     __logInfo("numactivates %d", numactivates);
     if ( numactivates > 0 )
     {
+        spin_lock_bh(&flowhdl_list_lock);
         list_add(&flowhdl_p->list, &flowhdl_list); //success
+        spin_unlock_bh(&flowhdl_list_lock);
     } 
     else
     {
@@ -201,7 +208,9 @@ void bcm_mcast_delete_flow(int proto, uintptr_t *flowhdl)
         __logError("Number of flowkeys %d not 0 before deleting flow handle", flowhdl_p->numkeys);
         flowhdl_p->numkeys = 0;
     }
+    spin_lock_bh(&flowhdl_list_lock);
     list_del(&flowhdl_p->list);
+    spin_unlock_bh(&flowhdl_list_lock);
     bcm_mcast_flowhdl_free(flowhdl_p);
 
     //Reset the flow handle in the mcast fdb
@@ -233,19 +242,19 @@ static inline int bcm_mcast_hash_3words(const u32 w1, const u32 w2, const u32 w3
     return (jhash_3words(w1, w2, w3, flowctrl_p->hash_salt) & (BCM_MCAST_FLOWCTRL_HASH_SIZE - 1));
 }
 
-void bcm_mcast_dump_clientinfo(bcm_mcast_clientinfo_node_t *clientinfo_p)
+static void bcm_mcast_dump_clientinfo(bcm_mcast_clientinfo_node_t *clientinfo_p)
 {
     printk("\nclient_dev_p %s wl info 0x%x clientmac %pM\n", 
            clientinfo_p->client_dev_p ? clientinfo_p->client_dev_p->name:"NULL", 
            clientinfo_p->wl_info, clientinfo_p->clientmac);
 }
 
-void bcm_mcast_dump_rxinfo(bcm_mcast_rxinfo_node_t *rxinfo_p)
+static void bcm_mcast_dump_rxinfo(bcm_mcast_rxinfo_node_t *rxinfo_p)
 {
     printk("\t\trxinfo blog_p 0x%px\n", rxinfo_p->blog_p);
 }
 
-void bcm_mcast_dump_grpinfo(bcm_mcast_grpinfo_node_t *grpinfo_p)
+static void bcm_mcast_dump_grpinfo(bcm_mcast_grpinfo_node_t *grpinfo_p)
 {
     bcm_mcast_rxinfo_node_t *rxinfo_p;
     bcm_mcast_clientinfo_node_t *clientinfo_p;
@@ -402,7 +411,7 @@ static inline int bcm_mcast_get_hashidx_for_grpinfo(bcm_mcast_grpinfo_node_t *gr
     return hashix;
 }
 
-bcm_mcast_grpinfo_node_t* bcm_mcast_grpinfo_node_lookup(bcm_mcast_grpinfo_node_t *grpinfo_p)
+static bcm_mcast_grpinfo_node_t* bcm_mcast_grpinfo_node_lookup(bcm_mcast_grpinfo_node_t *grpinfo_p)
 {
     int hashix = 0;
     struct hlist_head *head;
@@ -456,7 +465,7 @@ static inline int bcm_mcast_grpinfo_node_fill_from_blog(bcm_mcast_grpinfo_node_t
     return 0;
 }
 
-bcm_mcast_grpinfo_node_t* bcm_mcast_grpinfo_node_add(bcm_mcast_grpinfo_node_t *grpinfo_p)
+static bcm_mcast_grpinfo_node_t* bcm_mcast_grpinfo_node_add(bcm_mcast_grpinfo_node_t *grpinfo_p)
 {
     bcm_mcast_grpinfo_node_t *grpinfo_node_p = NULL;
     int hashix = 0;
@@ -498,7 +507,7 @@ bcm_mcast_grpinfo_node_t* bcm_mcast_grpinfo_node_add(bcm_mcast_grpinfo_node_t *g
     return grpinfo_node_p;
 }
 
-int bcm_mcast_grpinfo_node_del(bcm_mcast_grpinfo_node_t *grpinfo_node_p)
+static int bcm_mcast_grpinfo_node_del(bcm_mcast_grpinfo_node_t *grpinfo_node_p)
 {
     if ( !grpinfo_node_p )
     {
@@ -549,7 +558,7 @@ static inline bcm_mcast_rxinfo_node_t* bcm_mcast_rxinfo_node_lookup(Blog_t *blog
     return NULL;
 }
 
-bcm_mcast_rxinfo_node_t* bcm_mcast_rxinfo_node_add(Blog_t *blog_p,
+static bcm_mcast_rxinfo_node_t* bcm_mcast_rxinfo_node_add(Blog_t *blog_p,
                                                    bcm_mcast_clientinfo_node_t *clientinfo_node_p)
 {
     bcm_mcast_rxinfo_node_t *rxinfo_node_p = NULL;
@@ -585,7 +594,7 @@ bcm_mcast_rxinfo_node_t* bcm_mcast_rxinfo_node_add(Blog_t *blog_p,
     return rxinfo_node_p;
 }
 
-int bcm_mcast_rxinfo_node_del(bcm_mcast_rxinfo_node_t *rxinfo_node_p)
+static int bcm_mcast_rxinfo_node_del(bcm_mcast_rxinfo_node_t *rxinfo_node_p)
 {
     bcm_mcast_clientinfo_node_t *parent_clientinfo_node_p;
 
@@ -629,7 +638,7 @@ static inline bcm_mcast_clientinfo_node_t* bcm_mcast_clientinfo_node_lookup(void
     return NULL;
 }
 
-bcm_mcast_clientinfo_node_t* bcm_mcast_clientinfo_node_add(Blog_t *blog_p, BlogTraffic_t traffic, 
+static bcm_mcast_clientinfo_node_t* bcm_mcast_clientinfo_node_add(Blog_t *blog_p, BlogTraffic_t traffic, 
                                                            void *client_dev_p,
                                                            uint32_t wl_info,
                                                            uint8_t *clientmac,
@@ -692,7 +701,7 @@ bcm_mcast_clientinfo_node_t* bcm_mcast_clientinfo_node_add(Blog_t *blog_p, BlogT
     return clientinfo_node_p;
 }
 
-int bcm_mcast_clientinfo_node_del(bcm_mcast_clientinfo_node_t *clientinfo_node_p)
+static int bcm_mcast_clientinfo_node_del(bcm_mcast_clientinfo_node_t *clientinfo_node_p)
 {
     bcm_mcast_grpinfo_node_t *grpinfo_node_p = clientinfo_node_p->parent_grpinfo_node;
     struct list_head *clientinfo_head_p = &grpinfo_node_p->clientinfo_list;
@@ -847,8 +856,6 @@ int bcm_mcast_fc_init()
     }
 
     /* Initialize FlowCache specific stuff */
-    if ( bcm_mcast_mode_prv ) return 0;
-
     bcm_mcast_flow_add_hook = bcm_mcast_fc_flow_add;
     bcm_mcast_flow_delete_hook = bcm_mcast_fc_flow_delete;
 
@@ -898,11 +905,13 @@ void bcm_mcast_fc_exit()
 {
     bcm_mcast_flowhdl_t *flowhdl_p;
 
+    spin_lock_bh(&flowhdl_list_lock);
     list_for_each_entry(flowhdl_p, &flowhdl_list, list)
     {
         list_del(&flowhdl_p->list);
         kmem_cache_free(flowhdl_cache, flowhdl_p);
     }
+    spin_unlock_bh(&flowhdl_list_lock);
 
     if ( flowhdl_cache )
     {
@@ -913,8 +922,6 @@ void bcm_mcast_fc_exit()
     {
         kmem_cache_destroy(flowkey_cache);
     }
-
-    if ( bcm_mcast_mode_prv ) return;
 
     /* Release FlowCache specific stuff */
     if ( flowctrl_p->grpinfo_cache )

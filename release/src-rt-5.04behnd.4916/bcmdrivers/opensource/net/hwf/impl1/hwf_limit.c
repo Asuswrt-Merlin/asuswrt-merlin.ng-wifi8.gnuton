@@ -56,6 +56,7 @@ struct bcm_hosts bcm_hosts_g;
 #define BCM_HWF_HOST_TABLE_LOCK()		spin_lock_bh(&bcm_hosts_g.lock)
 #define BCM_HWF_HOST_TABLE_UNLOCK()		spin_unlock_bh(&bcm_hosts_g.lock)
 
+#define BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID 0xFF /* valid prefix length can never be more than 128 */
 
 static unsigned int host_hash_rnd __read_mostly;
 
@@ -311,6 +312,99 @@ done:
 	return ret;
 }
 
+static bool hwf_limit_subnet_is_equal(const allowed_host_subnets_t *subnet_1, const allowed_host_subnets_t *subnet_2)
+{
+	if(subnet_1->is_ipv6 ^ subnet_2->is_ipv6)
+	{
+		/* IP types are different for both subnets */
+		return 0;
+	}
+	if(subnet_1->is_ipv6)
+	{
+		/* Both subnets are IPv6 */
+		return ( (subnet_1->addr[0] == subnet_2->addr[0]) &&
+			(subnet_1->addr[1] == subnet_2->addr[1]) &&
+			(subnet_1->addr[2] == subnet_2->addr[2]) &&
+			(subnet_1->addr[3] == subnet_2->addr[3]) &&
+			(subnet_1->prefix_len == subnet_2->prefix_len) );
+	}
+	else
+	{
+		/* Both subnets are IPv4 */
+		return ( (subnet_1->addr[0] == subnet_2->addr[0]) &&
+			(subnet_1->prefix_len == subnet_2->prefix_len) );
+	}
+}
+
+static int hwf_limit_add_allowed_subnet(hwfctl_data_t *hwfctl)
+{
+	int idx = 0;
+	int first_empty_spot = -1;
+	const allowed_host_subnets_t *subnet = (allowed_host_subnets_t*)&(hwfctl->info.allowed_subnets[0]);
+
+	/*convert to network order */
+	hwf_swap_ipaddr((union nf_inet_addr*)(subnet->addr));
+
+	for(idx = 0; idx<HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS; idx++)
+	{
+		if (bcm_hosts_g.allowed_subnets[idx].prefix_len == BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID)
+		{
+			if (first_empty_spot < 0)
+				first_empty_spot = idx;
+
+			continue;
+		}
+
+		if (hwf_limit_subnet_is_equal(bcm_hosts_g.allowed_subnets + idx, subnet))
+		{
+			pr_err("%s: Cannot add subnet. Entry already exists. \n", __func__);
+			return -1;
+		}
+	}
+
+	if(first_empty_spot >= 0)
+	{
+		bcm_hosts_g.allowed_subnets[first_empty_spot] = *subnet;
+
+		pr_info("%s: Added subnet.\n", __func__);
+		return 0;
+	}
+
+	pr_err("%s: Cannot add subnet. Allowed subnet table is already full (Maximum entries <%d>).\n", 
+				 __func__,
+				 HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS);
+
+	return -1;
+}
+
+static int hwf_limit_delete_allowed_subnet(hwfctl_data_t *hwfctl)
+{
+	int idx = 0;
+	const allowed_host_subnets_t *subnet = (allowed_host_subnets_t*)&(hwfctl->info.allowed_subnets[0]);
+
+	/*convert to network order */
+	hwf_swap_ipaddr((union nf_inet_addr*)(subnet->addr));
+
+	for(idx = 0; idx<HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS; idx++)
+	{
+		if (bcm_hosts_g.allowed_subnets[idx].prefix_len == BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID)
+		{
+			continue;
+		}
+
+		if(hwf_limit_subnet_is_equal(bcm_hosts_g.allowed_subnets + idx, subnet))
+		{
+			bcm_hosts_g.allowed_subnets[idx].prefix_len = BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID;
+
+			pr_info("%s: Deleted subnet.\n", __func__);
+			return 0;
+		}
+	}
+
+	pr_err("%s: Cannot delete subnet. Entry does not exists.\n", __func__);
+	return -1;
+}
+
 int bcm_hwf_limit_hosts_cfg_set(hwfctl_data_t *hwfctl)
 {
 	int ret = 0;
@@ -324,9 +418,17 @@ int bcm_hwf_limit_hosts_cfg_set(hwfctl_data_t *hwfctl)
 	if (hwfctl->info.hosts_default_ct_burst)
 		bcm_hosts_g.default_ct_burst = hwfctl->info.hosts_default_ct_burst;
 
-	
 	if (hwfctl->info.valid.allow_dynamic_hosts)
 		bcm_hosts_g.allow_dynamic_hosts = hwfctl->info.config.allow_dynamic_hosts;
+
+	if (hwfctl->info.valid.limit_subnets)
+		bcm_hosts_g.limit_subnets = hwfctl->info.config.limit_subnets;
+
+	if (hwfctl->info.valid.add_allowed_subnet)
+		hwf_limit_add_allowed_subnet(hwfctl);
+
+	if (hwfctl->info.valid.delete_allowed_subnet)
+		hwf_limit_delete_allowed_subnet(hwfctl);
 
 	if (hwfctl->info.valid.nohost_pkt_rate)
 		bcm_hosts_g.nohost_pkt_rate = hwfctl->info.nohost_pkt_rate;
@@ -345,6 +447,7 @@ int bcm_hwf_limit_hosts_cfg_get(hwfctl_data_t *hwfctl)
 	hwfctl->info.hosts_default_ct_rate = bcm_hosts_g.default_ct_rate_limit;
 	hwfctl->info.hosts_default_ct_burst = bcm_hosts_g.default_ct_burst;
 	hwfctl->info.config.allow_dynamic_hosts = bcm_hosts_g.allow_dynamic_hosts;
+	hwfctl->info.config.limit_subnets = bcm_hosts_g.limit_subnets;
 	hwfctl->info.nohost_pkt_rate = bcm_hosts_g.nohost_pkt_rate;
 	hwfctl->info.after_max_ct_rate = bcm_hosts_g.after_max_ct_rate;
 
@@ -380,19 +483,33 @@ static struct hlist_node *hosts_get_next(struct seq_file *seq,
 	return node;
 }
 
+static struct hlist_node *hosts_get_cur_idx_by_pos(struct seq_file *seq, loff_t pos)
+{
+	struct hlist_node *node = hosts_get_first(seq);
+
+	pos--; /*extra incremnet for SEQ_START_TOKEN */
+
+	if (node)
+		while (pos && (node = hosts_get_next(seq, node)))
+			pos--;
+
+	return pos ? NULL : node;
+}
+
 static void *hwf_hosts_seq_start(struct seq_file *seq, loff_t *pos)
 {
 	struct hosts_iter_state *st = seq->private;
 
 	BCM_HWF_HOST_TABLE_LOCK();
 
-	if (*pos != 0)
-		return NULL; /* needed to break loop for read() sycall */
 
 	st->hash = bcm_hosts_g.hashtbl;
 	st->htable_size = HASH_SIZE(bcm_hosts_g.hashtbl);
-	return SEQ_START_TOKEN;
-	//return hosts_get_idx(seq, *pos);
+
+	if (*pos == 0)
+		return SEQ_START_TOKEN;
+	else
+		return hosts_get_cur_idx_by_pos(seq, *pos);
 }
 
 static void *hwf_hosts_seq_next(struct seq_file *s, void *v, loff_t *pos)
@@ -409,7 +526,30 @@ static void hwf_hosts_seq_stop(struct seq_file *s, void *v)
 	BCM_HWF_HOST_TABLE_UNLOCK();
 }
 
-void hwf_hosts_seq_printhdr(struct seq_file *s)
+static void hwf_limit_seq_print_allowed_subnet_entries(struct seq_file *s)
+{
+	int idx = 0;
+	uint16_t l3proto;
+	union nf_inet_addr *l3addr;
+	seq_printf(s, " Allowed subnet entiries for dynamic hosts: \n");
+	for(idx = 0; idx<HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS; idx++)
+	{
+		l3proto = bcm_hosts_g.allowed_subnets[idx].is_ipv6 ? AF_INET6 : AF_INET;
+		l3addr = (union nf_inet_addr *)bcm_hosts_g.allowed_subnets[idx].addr;
+
+		if(bcm_hosts_g.allowed_subnets[idx].prefix_len == BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID)
+			seq_printf(s, "\t%d. --.--.--.--/-- \n", idx);
+		else
+		{
+			if(l3proto == AF_INET)
+				seq_printf(s, "\t%d. %pI4/%d \n", idx, &l3addr->ip, bcm_hosts_g.allowed_subnets[idx].prefix_len);
+			else
+				seq_printf(s, "\t%d. %pI6/%d \n", idx, &l3addr->ip, bcm_hosts_g.allowed_subnets[idx].prefix_len);
+		}
+	}
+}
+
+static void hwf_hosts_seq_printhdr(struct seq_file *s)
 {
 	seq_printf(s, "\t\t\t######## HWF Hosts ########\n");
 	seq_printf(s, "Active LAN Hosts : %u Max Hosts : %u \n", bcm_hosts_g.num_hosts, bcm_hosts_g.max_hosts);
@@ -423,6 +563,10 @@ void hwf_hosts_seq_printhdr(struct seq_file *s)
 	seq_printf(s, " Dynamic Host creation %s \n",
 			bcm_hosts_g.allow_dynamic_hosts ? "Enabled" : "Disabled");
 	seq_printf(s, " No Host allowed Packet/sec : %u \n", bcm_hosts_g.nohost_pkt_rate);
+	seq_printf(s, " Dynamic Host limit subnets %s \n",
+			bcm_hosts_g.limit_subnets ? "Enabled" : "Disabled");
+
+	hwf_limit_seq_print_allowed_subnet_entries(s);
 	
 	seq_printf(s, "IpAddr\t\t Static Max_Limit Ratelimit/Burst Total_Count/Max_Count Ratelimit_Drops Maxlimit_Drops\n");
 }
@@ -498,7 +642,7 @@ static inline bool host_update_rate(bcm_host_obj_t *host_obj)
 	return true;
 }
 
-bool host_pkt_hwf_limit_check_limit(bcm_host_obj_t *host_obj)
+static bool host_pkt_hwf_limit_check_limit(bcm_host_obj_t *host_obj)
 {
 	bool allow = host_update_rate(host_obj);
 
@@ -539,6 +683,45 @@ static inline void host_obj_ct_update(bcm_host_obj_t *host_obj, bool add)
 	}
 }
 
+inline bool hfw_limit_is_ip_prefix_equal(uint32_t *addr1, uint32_t *addr2, uint16_t netmask_len, uint16_t family)
+{
+	if(family == AF_INET)
+	{
+		uint32_t mask = htonl(0xFFFFFFFF << (32 - netmask_len));
+		return ((addr1[0] & mask) == (addr2[0] & mask));
+	}
+	else if(family == AF_INET6)
+	{
+		return ipv6_prefix_equal((struct in6_addr *)addr1, (struct in6_addr *)addr2, netmask_len);
+	}
+
+	pr_err("Invalid IP Family\n");
+	return 0;
+}
+
+static bool hfw_limit_is_l3addr_in_allowed_subnets(const union nf_inet_addr *l3addr, uint16_t l3proto)
+{
+	int idx = 0;
+	uint16_t allowed_subnet_l3proto;
+
+
+	for(idx = 0; idx<HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS; idx++)
+	{
+		allowed_subnet_l3proto = bcm_hosts_g.allowed_subnets[idx].is_ipv6 ? AF_INET6 : AF_INET;
+
+		if( bcm_hosts_g.allowed_subnets[idx].prefix_len != BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID &&
+			l3proto == allowed_subnet_l3proto ) 
+		{
+			if( hfw_limit_is_ip_prefix_equal( (uint32_t*)l3addr,
+				bcm_hosts_g.allowed_subnets[idx].addr,
+				bcm_hosts_g.allowed_subnets[idx].prefix_len,
+				l3proto ) )
+			return true;
+		}
+	}
+
+	return false;
+}
 
 int bcm_hwf_limit_ct_event_process(enum ip_conntrack_events events, 
 		const struct nf_conn *ct, struct sk_buff *skb)
@@ -551,6 +734,7 @@ int bcm_hwf_limit_ct_event_process(enum ip_conntrack_events events,
 	bool ct_add = false;
 	int ret = 0;
 	unsigned long curr_time = jiffies;
+	bool add_new_host = true;
 
 	if (skbuff_bcm_ext_indev_get(skb) &&
 			is_netdev_wan(skbuff_bcm_ext_indev_get(skb)))
@@ -576,14 +760,26 @@ int bcm_hwf_limit_ct_event_process(enum ip_conntrack_events events,
 	host_obj = hwf_limit_host_lookup(l3addr, l3proto);
 
 	if ((ct_add) && (host_obj == NULL) && bcm_hosts_g.allow_dynamic_hosts) {
-		/* create new host obj */
-		host_obj = hwf_limit_host_obj_create(l3addr, l3proto);
-		if (host_obj == NULL) {
-			/* TODO handle failures, add overflow objects */
-			ret = -1;
-			goto unlock_done;
+		if (bcm_hosts_g.limit_subnets)
+		{
+				/* Only add dynamic hosts whose ipaddr comes in the range of the allowed subnets */
+				if(!hfw_limit_is_l3addr_in_allowed_subnets(l3addr, l3proto))
+				{
+						add_new_host = false;
+						bcm_hosts_g.cnt_limit_subnets_rejected_hosts ++;
+				}
 		}
-		hwf_limit_hash_add(host_obj);
+
+		if(add_new_host) {
+				/* create new host obj */
+				host_obj = hwf_limit_host_obj_create(l3addr, l3proto);
+				if (host_obj == NULL) {
+						/* TODO handle failures, add overflow objects */
+						ret = -1;
+						goto unlock_done;
+				}
+				hwf_limit_hash_add(host_obj);
+		}
 	}
 
 	if (host_obj)
@@ -627,6 +823,7 @@ bool bcm_hwf_limit_pkt_rcv(union nf_inet_addr *l3addr, uint16_t l3proto)
 int __init bcm_ct_limit_init(void)
 {
 	int ret = 0;
+	int idx = 0;
 
 	get_random_once(&host_hash_rnd, sizeof(host_hash_rnd));
 	spin_lock_init(&bcm_hosts_g.lock);
@@ -639,6 +836,15 @@ int __init bcm_ct_limit_init(void)
 	bcm_hosts_g.after_max_ct_rate = BCM_HWF_HOST_DEFAULT_AFTER_MAX_CT_RATE;
 
 	bcm_hosts_g.allow_dynamic_hosts = true; 
+	bcm_hosts_g.limit_subnets = false; 
+
+	for(idx = 0; idx<HWF_MAX_ALLOWED_DYNAMIC_HOST_SUBNETS; idx++)
+	{
+		bcm_hosts_g.allowed_subnets[idx].prefix_len = BCM_HWF_HOST_SUBNET_PREFIX_LEN_INVALID;
+	}
+
+	bcm_hosts_g.cnt_limit_subnets_rejected_hosts = 0;
+
 	bcm_hosts_g.ct_rate_interval = msecs_to_jiffies(BCM_HWF_HOST_REFRESH_INTVL);
 	bcm_hosts_g.interval = msecs_to_jiffies(BCM_HWF_HOST_DEFAULT_PURGE_INTVL);
 	bcm_hosts_g.idle_timeout = msecs_to_jiffies(BCM_HWF_HOST_DEFAULT_TIMEOUT);
@@ -657,7 +863,6 @@ void __exit bcm_ct_limit_exit(void)
 }
 /* 
  * TODO
- * limit dynamic entires, and limit subnets upto 4 ipv4 and ipv6 
  * pass info from runner if ct lookup is done 
  * lookup for frags 
  */

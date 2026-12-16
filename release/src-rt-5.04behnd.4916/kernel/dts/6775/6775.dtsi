@@ -1,0 +1,125 @@
+/dts-v1/;
+
+//#include "linux_autoconf.h"
+
+/* bootstrap reserved memory */
+//#include "../boot_rsvdmem.dtsi"
+
+/ {
+
+	soc: soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges = <0x0 0x0 0x80000000 0x80000000>;
+
+		ethphytop:ethphytop {
+			compatible = "brcm,eth-phy-top";
+			reg = <0x8bc00000 0x2000>;
+			status = "okay";
+		};
+
+		serdes {
+			compatible = "brcm,serdes1";
+			reg	= <0x8bc03000 0x1000>;	/* serdes_reg */
+		};
+
+		swblks {
+			compatible = "brcm,swblks";
+
+			reg-names = "bcast-ctrl";
+			reg = 	<0x8bc001b0 0x4>;
+		};
+
+		mdio_bus: mdio_bus {
+			compatible = "simple-bus";
+			bus-type = "DSL_ETHSW";
+
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* Port PHY mapping:
+			    xport.0     port_xphy <-------> phy_xphy
+			    xport.1     port_sgmii0 <-----> phy_serdes0   - phy_cascade0
+			    xport.2     port_sgmii1 <-----> phy_serdes1   - phy_cascade1
+			 */
+			phy_xphy:phy_xphy {
+				compatible = "brcm,bcaphy";
+				phy-type = "EXT3";
+				reg = <1>;
+				status = "disabled";
+			};
+			phy_cascade0:phy_cascade0 {
+				compatible = "brcm,bcaphy";
+				phy-type = "EXT3";
+				reg = <20>;
+				status = "disabled";
+				phy-external;
+			};
+			phy_cascade1:phy_cascade1 {
+				compatible = "brcm,bcaphy";
+				phy-type = "EXT3";
+				reg = <21>;
+				status = "disabled";
+				phy-external;
+			};
+			phy_serdes0:phy_serdes0 {
+				compatible = "brcm,bcaphy";
+				phy-type = "10GAE";
+				reg = <6>;
+				serdes-core = <0>;
+				serdes-lane = <0>;
+				status = "disabled";
+			};
+			phy_serdes1:phy_serdes1 {
+				compatible = "brcm,bcaphy";
+				phy-type = "10GAE";
+				reg = <7>;
+				serdes-core = <1>;
+				serdes-lane = <0>;
+				status = "disabled";
+			};
+		};
+
+		switch0:switch0 {
+			compatible = "brcm,enet";
+			label = "bcmsw";
+			sw-type = "XBOWII_SW";
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port_xphy {
+					reg = <0>;
+					mac-type = "XPORT";
+					mac-index = <0>;
+					phy-mode = "xfi";
+					phy-handle = <&phy_xphy>;
+					status = "disabled";
+				};
+				port_sgmii0 {
+					reg = <1>;
+					mac-type = "XPORT";
+					mac-index = <1>;
+					phy-mode = "serdes";
+					phy-handle = <&phy_serdes0>;
+					status = "disabled";
+				};
+				port_sgmii1 {
+					reg = <2>;
+					mac-type = "XPORT";
+					mac-index = <2>;
+					phy-mode = "serdes";
+					phy-handle = <&phy_serdes1>;
+					status = "disabled";
+				};
+			};
+		};
+
+		mdio2:mdio2 {
+			compatible = "brcm,mdio2";
+			reg = <0x8bc08000 0x10>;
+		};
+	};
+

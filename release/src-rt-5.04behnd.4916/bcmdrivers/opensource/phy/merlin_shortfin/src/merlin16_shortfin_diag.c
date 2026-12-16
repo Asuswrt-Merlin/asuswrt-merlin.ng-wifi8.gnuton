@@ -57,6 +57,7 @@
 #include "merlin16_shortfin_prbs.h"
 #include "merlin16_shortfin_select_defns.h"
 
+static uint8_t eyeReportFormat;
 
 /************************************/
 /*  Display Eye Scan                */
@@ -93,7 +94,6 @@ err_code_t merlin16_shortfin_test_uc_timestamp(srds_access_t *sa__) {
     return(ERR_CODE_NONE);
 }
 
-
 /* This is best method for terminal ASCII display */
 err_code_t merlin16_shortfin_display_eye_scan(srds_access_t *sa__) {
     uint32_t   stripe[64] = {0};
@@ -106,7 +106,7 @@ err_code_t merlin16_shortfin_display_eye_scan(srds_access_t *sa__) {
     ESTM(core=merlin16_shortfin_get_core(sa__));
     ESTM(lane=merlin16_shortfin_get_lane(sa__));
     EFUN_PRINTF(("\n\n****  SERDES EYE SCAN CORE %d LANE %d   ****\n",core,lane));
-    EFUN(merlin16_shortfin_display_eye_scan_header(1));
+    EFUN(merlin16_shortfin_display_eye_scan_header(sa__, 1));
 
     /* start horizontal acquisition */
     {   err_code_t err_code = merlin16_shortfin_meas_eye_scan_start(sa__, EYE_SCAN_HORIZ);
@@ -134,7 +134,7 @@ err_code_t merlin16_shortfin_display_eye_scan(srds_access_t *sa__) {
     }
     /* stop acquisition */
     EFUN(merlin16_shortfin_meas_eye_scan_done(sa__));
-    EFUN(merlin16_shortfin_display_eye_scan_footer(1));
+    EFUN(merlin16_shortfin_display_eye_scan_footer(sa__, 1));
 
     return(ERR_CODE_NONE);
 }
@@ -215,7 +215,7 @@ typedef struct {
     uint32_t *buffer_ptr;
     } merlin16_shortfin_read_eye_scan_stripe_callback_arg_t;
 
-static err_code_t merlin16_shortfin_read_eye_scan_stripe_callback(void *arg, uint8_t byte_count, uint16_t data) {
+static err_code_t merlin16_shortfin_read_eye_scan_stripe_callback(srds_access_t *sa__, void *arg, uint8_t byte_count, uint16_t data) {
     merlin16_shortfin_read_eye_scan_stripe_callback_arg_t * const cast_arg = (merlin16_shortfin_read_eye_scan_stripe_callback_arg_t *)arg;
     *(cast_arg->buffer_ptr++) = merlin16_shortfin_INTERNAL_float8_to_int32((float8_t)(data & 0xFF));
     if (byte_count > 1) {
@@ -277,8 +277,14 @@ err_code_t merlin16_shortfin_display_eye_scan_stripe(srds_access_t *sa__, int8_t
         return(merlin16_shortfin_error(sa__, ERR_CODE_BAD_PTR_OR_INVALID_INPUT));
     }
 
-    EFUN_PRINTF(("%6dmV : ", level));
+#ifdef CONFIG_BCM_PHYDIAG_SERDES_ETH
+    if (EYE_FORMAT_RAW == eyeReportFormat) {
+        merlin16_shortfin_report_raw_eye_scan_stripe(sa__, buffer, 64);
+        return(ERR_CODE_NONE);
+    }
+#endif
 
+    EFUN_PRINTF(("%6dmV : ", level));
     for (x=-31;x<32;x++) {
         for (i=0;i<7;i++) {
             if (buffer[x+31]>=limits[i]) {
@@ -296,7 +302,7 @@ err_code_t merlin16_shortfin_display_eye_scan_stripe(srds_access_t *sa__, int8_t
     return(ERR_CODE_NONE);
 }
 
-err_code_t merlin16_shortfin_display_eye_scan_header(int8_t i) {
+err_code_t merlin16_shortfin_display_eye_scan_header(srds_access_t *sa__, int8_t i) {
 int8_t x;
     EFUN_PRINTF(("\n"));
     EFUN_PRINTF((" Each character N represents approximate error rate 1e-N at that location\n"));
@@ -311,7 +317,7 @@ int8_t x;
     return(ERR_CODE_NONE);
 }
 
-err_code_t merlin16_shortfin_display_eye_scan_footer(int8_t i) {
+err_code_t merlin16_shortfin_display_eye_scan_footer(srds_access_t *sa__, int8_t i) {
 int8_t x;
     for(x=1;x<=i;x++) {
         EFUN_PRINTF(("         : -|----|----|----|----|----|----|----|----|----|----|----|----|-"));
@@ -957,7 +963,7 @@ err_code_t merlin16_shortfin_display_ber_scan_data (srds_access_t *sa__, USR_DOU
 /*  Display Lane/Core State  */
 /*****************************/
 
-err_code_t merlin16_shortfin_display_lane_state_hdr(void) {
+err_code_t merlin16_shortfin_display_lane_state_hdr(srds_access_t *sa__) {
   EFUN_PRINTF(("LN (CDRxN  , UC_CFG,UC_STS, RST, STP) "));
   EFUN_PRINTF(("SD LCK RXPPM "));
   EFUN_PRINTF(("CLK90 CLKP1 "));
@@ -972,7 +978,7 @@ err_code_t merlin16_shortfin_display_lane_state_hdr(void) {
   return (ERR_CODE_NONE);
 }
 
-err_code_t merlin16_shortfin_display_lane_state_legend(void) {
+err_code_t merlin16_shortfin_display_lane_state_legend(srds_access_t *sa__) {
   EFUN_PRINTF(("\n"));
   EFUN_PRINTF(("**********************************************************************************************\n"));
   EFUN_PRINTF(("****                Legend of Entries in display_lane_state()                             ****\n"));
@@ -1018,7 +1024,7 @@ err_code_t merlin16_shortfin_display_lane_state(srds_access_t *sa__) {
   return (err_code);
 }
 
-err_code_t merlin16_shortfin_display_core_state_hdr(void) {
+err_code_t merlin16_shortfin_display_core_state_hdr(srds_access_t *sa__) {
     char core_type[20] = "merlin16_shortfin";
     EFUN_PRINTF(("SerDes type = %s\n",core_type));
 
@@ -1033,7 +1039,7 @@ err_code_t merlin16_shortfin_display_core_state_line(srds_access_t *sa__) {
   return (err_code);
 }
 
-err_code_t merlin16_shortfin_display_core_state_legend(void) {
+err_code_t merlin16_shortfin_display_core_state_legend(srds_access_t *sa__) {
   EFUN_PRINTF(("\n"));
   EFUN_PRINTF(("**************************************************************************************************************\n"));
   EFUN_PRINTF(("****                          Legend of Entries in display_core_state()                                   ****\n"));
@@ -1130,9 +1136,9 @@ err_code_t merlin16_shortfin_display_lane_config(srds_access_t *sa__) {
 
 
 err_code_t merlin16_shortfin_display_core_state(srds_access_t *sa__) {
-    EFUN(merlin16_shortfin_display_core_state_hdr());
+    EFUN(merlin16_shortfin_display_core_state_hdr(sa__));
     EFUN(merlin16_shortfin_display_core_state_line(sa__));
-    EFUN(merlin16_shortfin_display_core_state_legend());
+    EFUN(merlin16_shortfin_display_core_state_legend(sa__));
     return ERR_CODE_NONE;
 }
 
@@ -1298,6 +1304,7 @@ static err_code_t _display_ber_scan_data(srds_access_t *sa__, uint8_t ber_scan_m
 err_code_t merlin16_shortfin_display_diag_data(srds_access_t *sa__, uint16_t  diag_level) {
     uint8_t rx_lock, micro_stop, core, lane;
     uint32_t api_version;
+
     EFUN_PRINTF(("\n**** SERDES DISPLAY DIAG DATA ****\n"));
     ESTM_PRINTF(("Rev ID Letter  = %02X\n", rdc_revid_rev_letter()));
     ESTM_PRINTF(("Rev ID Process = %02X\n", rdc_revid_process()));
@@ -1320,12 +1327,12 @@ err_code_t merlin16_shortfin_display_diag_data(srds_access_t *sa__, uint16_t  di
     }
 
     if(diag_level & SRDS_DIAG_CORE) {
-        EFUN(merlin16_shortfin_display_core_state_hdr());
+        EFUN(merlin16_shortfin_display_core_state_hdr(sa__));
         EFUN(merlin16_shortfin_display_core_state_line(sa__));
         EFUN_PRINTF(("\n"));
     }
 
-    EFUN(merlin16_shortfin_display_lane_state_hdr());
+    EFUN(merlin16_shortfin_display_lane_state_hdr(sa__));
     EFUN(merlin16_shortfin_display_lane_state(sa__));
 
 
@@ -1339,7 +1346,7 @@ err_code_t merlin16_shortfin_display_diag_data(srds_access_t *sa__, uint16_t  di
             state.index = 0;
             state.line_start_index = 0;
             EFUN(merlin16_shortfin_INTERNAL_read_event_log_with_callback(sa__, micro_num, 1, &state, merlin16_shortfin_INTERNAL_event_log_dump_callback));
-            EFUN(merlin16_shortfin_INTERNAL_event_log_dump_callback(&state, 0, 0));
+            EFUN(merlin16_shortfin_INTERNAL_event_log_dump_callback(sa__, &state, 0, 0));
         }
     }
     if(diag_level & SRDS_DIAG_EVENT) {
@@ -1397,15 +1404,22 @@ err_code_t merlin16_shortfin_display_diag_data(srds_access_t *sa__, uint16_t  di
     EFUN_PRINTF(("\n**** SERDES DISPLAY DIAG DATA END ****\n"));
     EFUN_PRINTF(("\n\n"));
     return (ERR_CODE_NONE);
-
 }
+
+err_code_t merlin16_shortfin_display_diag_data_core(srds_access_t *sa__, uint16_t  diag_level, uint16_t lane_select) {
+    eyeReportFormat = (lane_select >> 8);
+
+    /* TBD: add multiple lane support */
+    return merlin16_shortfin_display_diag_data(sa__, diag_level);
+}
+
 
 typedef struct {
     uint16_t addr;
     uint8_t  line_byte_counter;
 } merlin16_shortfin_diag_access_callback_state_t;
 
-static err_code_t merlin16_shortfin_diag_access_read_byte_callback(void *arg, uint8_t byte_count, uint16_t data) {
+static err_code_t merlin16_shortfin_diag_access_read_byte_callback(srds_access_t *sa__, void *arg, uint8_t byte_count, uint16_t data) {
     merlin16_shortfin_diag_access_callback_state_t * const state_ptr = (merlin16_shortfin_diag_access_callback_state_t *)arg;
     while (byte_count > 0) {
         if (state_ptr->line_byte_counter == 0) {
@@ -1420,7 +1434,7 @@ static err_code_t merlin16_shortfin_diag_access_read_byte_callback(void *arg, ui
     return (ERR_CODE_NONE);
 }
 
-static err_code_t merlin16_shortfin_diag_access_read_word_callback(void *arg, uint8_t byte_count, uint16_t data) {
+static err_code_t merlin16_shortfin_diag_access_read_word_callback(srds_access_t *sa__, void *arg, uint8_t byte_count, uint16_t data) {
     merlin16_shortfin_diag_access_callback_state_t * const state_ptr = (merlin16_shortfin_diag_access_callback_state_t *)arg;
     UNUSED(byte_count);
 
@@ -1652,9 +1666,9 @@ err_code_t merlin16_shortfin_diag_access(srds_access_t *sa__, enum srds_diag_acc
 
 err_code_t merlin16_shortfin_display_state (srds_access_t *sa__) {
     EFUN(merlin16_shortfin_display_core_state(sa__));
-    EFUN(merlin16_shortfin_display_lane_state_hdr());
+    EFUN(merlin16_shortfin_display_lane_state_hdr(sa__));
     EFUN(merlin16_shortfin_display_lane_state(sa__));
-    EFUN(merlin16_shortfin_display_lane_state_legend());
+    EFUN(merlin16_shortfin_display_lane_state_legend(sa__));
     return(ERR_CODE_NONE);
 }
 

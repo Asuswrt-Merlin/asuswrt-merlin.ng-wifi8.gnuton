@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -97,7 +97,7 @@
 #define RDD_IMAGE_0_DIRECT_PROCESSING_PD_TABLE_LOG2_SIZE     1
 #define IMAGE_0_SRAM_DUMMY_STORE_ADDRESS 0x0160
 #define IMAGE_0_SRAM_DUMMY_STORE_BYTE_SIZE 0x0001
-#define IMAGE_0_SRAM_DUMMY_STORE_LOG2_BYTE_SIZE 0x0001
+#define IMAGE_0_SRAM_DUMMY_STORE_LOG2_BYTE_SIZE 0x0000
 #define RDD_IMAGE_0_SRAM_DUMMY_STORE_SIZE     1
 #define IMAGE_0_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE_ADDRESS 0x0180
 #define IMAGE_0_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE_BYTE_SIZE 0x0040

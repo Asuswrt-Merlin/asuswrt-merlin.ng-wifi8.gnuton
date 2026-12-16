@@ -133,7 +133,25 @@ LDFLAGS += -L$(WPA_SUPPLICANT_DIR)/wpa_supplicant -L$(INSTALLDIR)/wpa_supplicant
 WPS_PBCD := wps_pbcd
 ifeq ($(or $(RTCONFIG_WIFI6E),$(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916),$(RTCONFIG_BCM_502L07P2)),y)
 ifeq ($(RC_HOSTAPD_BE),y)
-ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260804)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.4.0_26.522.32.0.c),wps_pbcd_be_6.4.0_26.522.32.0.o,prebuild/wps_pbcd_be_6.4.0_26.522.32.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.32.0.c),hostapd_config_be_6.4.0_26.522.32.0.o,prebuild/hostapd_config_be_6.4.0_26.522.32.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260601)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.4.0_26.522.24.0.c),wps_pbcd_be_6.4.0_26.522.24.0.o,prebuild/wps_pbcd_be_6.4.0_26.522.24.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.24.0.c),hostapd_config_be_6.4.0_26.522.24.0.o,prebuild/hostapd_config_be_6.4.0_26.522.24.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.4.0_26.522.15.0.c),wps_pbcd_be_6.4.0_26.522.15.0.o,prebuild/wps_pbcd_be_6.4.0_26.522.15.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.15.0.c),hostapd_config_be_6.4.0_26.522.15.0.o,prebuild/hostapd_config_be_6.4.0_26.522.15.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.4.0rc1_26.522.5.0.c),wps_pbcd_be_6.4.0rc1_26.522.5.0.o,prebuild/wps_pbcd_be_6.4.0rc1_26.522.5.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0rc1_26.522.5.0.c),hostapd_config_be_6.4.0rc1_26.522.5.0.o,prebuild/hostapd_config_be_6.4.0rc1_26.522.5.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.3.0_17.10.515.0.c),wps_pbcd_be_6.3.0_17.10.515.0.o,prebuild/wps_pbcd_be_6.3.0_17.10.515.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.3.0_17.10.515.0.c),hostapd_config_be_6.3.0_17.10.515.0.o,prebuild/hostapd_config_be_6.3.0_17.10.515.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506)
+OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_6.2.0_25.438.64.0.c),wps_pbcd_be_6.2.0_25.438.64.0.o,prebuild/wps_pbcd_be_6.2.0_25.438.64.0.o)
+OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.2.0_25.438.64.0.c),hostapd_config_be_6.2.0_25.438.64.0.o,prebuild/hostapd_config_be_6.2.0_25.438.64.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
 OBJS_WPS_PBCD := $(if $(wildcard sysdeps/broadcom/wps_pbcd_be_369_39041.c),wps_pbcd_be_369_39041.o,prebuild/wps_pbcd_be_369_39041.o)
 OBJS_WPS_PBCD += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_369_39041.c),hostapd_config_be_369_39041.o,prebuild/hostapd_config_be_369_39041.o)
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20240103)
@@ -408,6 +426,10 @@ endif
 ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
 CFLAGS += -DWIFI7_SDK_20250122
 endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+# don't need -DWIFI7_SDK_20250506, move to src-rt/Makefile
+CFLAGS += -I$(HND_SRC)/router-sysdep/bcm_flashutil/
+endif
 endif
 
 ifeq ($(or $(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916)),y)
@@ -565,6 +587,11 @@ OBJS += $(if $(wildcard sysdeps/lantiq/obd-lantiq.c),obd-lantiq.o,prebuild/obd-l
 endif
 endif
 
+ifeq ($(or $(RTCONFIG_NETDEV_PER_PORT),$(RTCONFIG_EXT_SWITCH_LAN),$(RTCONFIG_EXT_SWITCH_ALL)),y)
+OBJS += ipvlan.o
+CFLAGS += -DIPVLAN3
+endif
+
 OBJS += $(if $(wildcard private.c),private.o,prebuild/private.o)
 
 # TODO, speedtest
@@ -644,9 +671,9 @@ OBJS += snmpd.o
 endif
 CFLAGS += -DRTCONFIG_CROND
 ifeq ($(RTCONFIG_OPENVPN),y)
-CFLAGS += -I$(TOP)/libovpn
-LDFLAGS += -L$(TOP)/libovpn -lovpn
-OBJS += ovpn.o openvpn.o
+CFLAGS += -I$(TOP)/libvpn
+LDFLAGS += -L$(TOP)/libvpn -lvpn
+OBJS += ovpn.o
 endif
 
 ifeq ($(RTCONFIG_TPVPN),y)
@@ -1110,7 +1137,19 @@ endif
 ifeq ($(RTCONFIG_BRCM_HOSTAPD),y)
 ifeq ($(or $(RTCONFIG_WIFI6E),$(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916),$(RTCONFIG_BCM_502L07P2)),y)
 ifeq ($(RC_HOSTAPD_BE),y)
-ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
+ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260804)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.32.0.c),hostapd_config_be_6.4.0_26.522.32.0.o,prebuild/hostapd_config_be_6.4.0_26.522.32.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260601)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.24.0.c),hostapd_config_be_6.4.0_26.522.24.0.o,prebuild/hostapd_config_be_6.4.0_26.522.24.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0_26.522.15.0.c),hostapd_config_be_6.4.0_26.522.15.0.o,prebuild/hostapd_config_be_6.4.0_26.522.15.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.4.0rc1_26.522.5.0.c),hostapd_config_be_6.4.0rc1_26.522.5.0.o,prebuild/hostapd_config_be_6.4.0rc1_26.522.5.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.3.0_17.10.515.0.c),hostapd_config_be_6.3.0_17.10.515.0.o,prebuild/hostapd_config_be_6.3.0_17.10.515.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506)
+OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_6.2.0_25.438.64.0.c),hostapd_config_be_6.2.0_25.438.64.0.o,prebuild/hostapd_config_be_6.2.0_25.438.64.0.o)
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
 OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_369_39041.c),hostapd_config_be_369_39041.o,prebuild/hostapd_config_be_369_39041.o)
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20240103)
 OBJS += $(if $(wildcard sysdeps/broadcom/hostapd_config_be_369_1808.c),hostapd_config_be_369_1808.o,prebuild/hostapd_config_be_369_1808.o)
@@ -1230,10 +1269,10 @@ ifeq ($(BUILD_NAME), GT10)
 export GT10=y
 endif
 
-ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-AX82U RT-AX82U_V2 GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-AX6000 GT10 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GS-BE18000 GS-BE12000 GS7_PRO GT7 GT-BE96_AI))
+ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-AX82U RT-AX82U_V2 GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-AX6000 GT10 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GS-BE18000 GS-BE12000 GS7_PRO GT7 GS7_PRO_MAX GT-BE96_AI GT-BN98_PRO GT-BN96X GT-BN98 GT-BN96))
 LDFLAGS += -lm
 OBJS += ledg.o
-ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-AX82U RT-AX82U_V2 GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-AX6000 GT10 GS-BE18000 GS-BE12000 GS7_PRO GT7))
+ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-AX82U RT-AX82U_V2 GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-AX6000 GT10 GS-BE18000 GS-BE12000 GS7_PRO GT7 GS7_PRO_MAX))
 OBJS += ledbtn.o
 CFLAGS += -DSW_LEDBTN
 endif
@@ -1254,7 +1293,8 @@ endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7))
 OBJS += mxlmonitor.o
 endif
-ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),GT7))
+OBJS += cdmonitor.o
+ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),GT7 GS7_PRO_MAX))
 OBJS += ext84991.o
 endif
 
@@ -1263,7 +1303,9 @@ CFLAGS += -I$(TOP)/json-c
 LDFLAGS += -L$(TOP)/json-c/.libs -ljson-c
 
 ifeq ($(RTCONFIG_MULTISERVICE_WAN),y)
-ifeq ($(CONFIG_BCMWL5),y)
+ifeq ($(RTCONFIG_MSWAN_GENERIC),y)
+OBJS += mswan.o
+else ifeq ($(CONFIG_BCMWL5),y)
 OBJS += mswan-broadcom.o
 else ifeq ($(RTCONFIG_RALINK),y)
 OBJS += mswan-ralink.o
@@ -1599,7 +1641,8 @@ endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7))
 	@cd $(INSTALLDIR)/sbin && ln -sf rc mxlmonitor
 endif
-ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),GT7))
+	@cd $(INSTALLDIR)/sbin && ln -sf rc cdmonitor
+ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),GT7 GS7_PRO_MAX))
 	@cd $(INSTALLDIR)/sbin && ln -sf rc ext84991
 endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-BE92U))
@@ -2749,6 +2792,13 @@ endif
 libai.so: $(AILIB_OBJS)
 	@echo " [rc] CC $@"
 	@$(LD) $(AILIB_LDFLAGS) -o $@ $(AILIB_OBJS)
+endif
+
+ifeq ($(RTCONFIG_MSWAN_GENERIC),y)
+ifneq ($(wildcard ./prebuild/mswan.o),)
+mswan.o:
+	@-cp -f ./prebuild/mswan.o .
+endif
 endif
 
 %.o: %.c

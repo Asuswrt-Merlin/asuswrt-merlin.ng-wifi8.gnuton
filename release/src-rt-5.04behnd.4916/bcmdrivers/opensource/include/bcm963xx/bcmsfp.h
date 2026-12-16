@@ -31,6 +31,8 @@ written consent.
 
 enum bcmsfp_mon_attr
 {
+    bcmsfp_mon_chan_select,
+    bcmsfp_mon_state_select,
     bcmsfp_mon_has_txsd,
     bcmsfp_mon_rxsd_pin,	
     bcmsfp_mon_present,
@@ -40,7 +42,7 @@ enum bcmsfp_mon_attr
     bcmsfp_mon_rx_enable,
     bcmsfp_mon_tx_power_down,
     bcmsfp_mon_force_tx_power,
-    bcmsfp_mon_smtc_tx_dis,
+    bcmsfp_mon_tx_disable,
 
     bcmsfp_mon_id_phys_id,
     bcmsfp_mon_id_phys_ext_id,
@@ -83,9 +85,10 @@ enum bcmsfp_connector
     SFF8024_CONNECTOR_COPPER_PIGTAIL    = 0x21,
     SFF8024_CONNECTOR_RJ45              = 0x22,
 };
+
 #define SFP_I2C_A0_ADDR (0xA0>>1)
 #define SFP_I2C_A2_ADDR (0xA2>>1)
-#define SFP_I2C_PHY_ADDR (0xAC>>1)
+#define SFP_I2C_AC_PHY_ADDR (0xAC>>1)
 #define XFP_I2C_ADDR SFP_I2C_A0_ADDR
 
 #define SFP_DIAGMON_ADDRMODE 0x4

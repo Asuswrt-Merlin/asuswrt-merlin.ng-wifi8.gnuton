@@ -177,10 +177,10 @@ exit:
 }
 EXPORT_SYMBOL(bcm68xx_set_pmap);
 
-int bcm68xx_get_pstate(uint32_t *cur_pstate, uint32_t *total_pstates, uint32_t *status)
+int bcm68xx_get_pstate(uint32_t core_idx, uint32_t *cur_pstate, uint32_t *total_pstates, uint32_t *status)
 {
     int ret = 0;
-    uint32_t p0 = 0;
+    uint32_t p0 = core_idx;
     uint32_t p1 = 0;
     uint32_t cmd_status;
 
@@ -211,10 +211,10 @@ exit:
 }
 EXPORT_SYMBOL(bcm68xx_get_pstate);
 
-int bcm68xx_set_pstate(uint32_t new_pstate, uint32_t *status)
+int bcm68xx_set_pstate(uint32_t new_pstate, uint32_t core_idx, uint32_t *status)
 {
     int ret = 0;
-    uint32_t p0 = new_pstate & 0xff;
+    uint32_t p0 = (new_pstate & 0xff) | (core_idx & 0xff)<<8;
     uint32_t cmd_status;
 
     ret = send_avs_host_cmd(CMD_SET_P_STATE, &p0, NULL, NULL, NULL, &cmd_status); 
@@ -301,4 +301,36 @@ exit:
     return ret;
 }
 EXPORT_SYMBOL(bcm68xx_get_sensor);
+
+int bcm68xx_get_rescal(uint32_t *val, uint32_t *status)
+{
+    int ret = 0;
+    uint32_t p0 = 0;
+    uint32_t p1 = 0;
+    uint32_t cmd_status;
+
+    ret = send_avs_host_cmd(CMD_GET_RESCAL, &p0, &p1, NULL, NULL, &cmd_status); 
+    if (ret)
+    {
+        printk("ERROR: avs_host_cmd: failure (%d)\n", ret);
+        goto exit;
+    }
+
+    if (status)
+        *status = cmd_status;
+
+    if (cmd_status != RSP_SUCCESS)
+    {
+        printk("ERROR: GET_RESCAL CMD %s 0x%x\n", avs_err2str(cmd_status) , cmd_status);
+        ret = -EINVAL;
+        goto exit;
+    }
+
+    if (val)
+        *val = p1;
+
+exit:
+    return ret;
+}
+EXPORT_SYMBOL(bcm68xx_get_rescal);
 

@@ -71,7 +71,7 @@ bdmf_error_t ag_drv_ubus_requ_xrdp_ubus_requester_xrdp_ubus_rqstr_en_get(uint8_t
     }
 #endif
 
-    RU_REG_READ(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_en);
+    RU_REG_READ_IN_PLACE(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_en);
 
     *en = RU_FIELD_GET(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_EN, EN, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_en);
 
@@ -117,7 +117,7 @@ bdmf_error_t ag_drv_ubus_requ_xrdp_ubus_requester_xrdp_ubus_rqstr_hyst_ctrl_get(
     }
 #endif
 
-    RU_REG_READ(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hyst_ctrl);
+    RU_REG_READ_IN_PLACE(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hyst_ctrl);
 
     *cmd_space = RU_FIELD_GET(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL, CMD_SPACE, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hyst_ctrl);
     *data_space = RU_FIELD_GET(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HYST_CTRL, DATA_SPACE, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hyst_ctrl);
@@ -162,7 +162,7 @@ bdmf_error_t ag_drv_ubus_requ_xrdp_ubus_requester_xrdp_ubus_rqstr_hp_get(uint8_t
     }
 #endif
 
-    RU_REG_READ(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hp);
+    RU_REG_READ_IN_PLACE(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hp);
 
     *hp_en = RU_FIELD_GET(ubus_requ_id, UBUS_REQU, XRDP_UBUS_REQUESTER_XRDP_UBUS_RQSTR_HP, HP_EN, reg_xrdp_ubus_requester_xrdp_ubus_rqstr_hp);
 
@@ -370,7 +370,7 @@ static int ag_drv_ubus_requ_cli_address(bdmf_session_handle session, const bdmfm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -378,9 +378,9 @@ static int ag_drv_ubus_requ_cli_address(bdmf_session_handle session, const bdmfm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -393,11 +393,11 @@ static int ag_drv_ubus_requ_cli_address(bdmf_session_handle session, const bdmfm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

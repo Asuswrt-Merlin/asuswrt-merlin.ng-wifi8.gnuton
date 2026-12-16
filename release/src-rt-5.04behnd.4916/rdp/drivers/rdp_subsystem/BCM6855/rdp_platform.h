@@ -63,6 +63,7 @@ extern int drv_qm_get_tm_core_per_image(int image_index);
 
 /* NATC */
 #define NATC_CACHE_ENTRIES_NUM   512
+#define NUM_OF_NATC_ENGINES 1
 
 /* DISP CONGESTION */
 #define DIS_REOR_LINKED_LIST_BUFFER_NUM   1024
@@ -84,8 +85,7 @@ extern int drv_qm_get_tm_core_per_image(int image_index);
 
 /* SBPM */
 #define SBPM_BASE_ADDRESS                   0
-#define SBPM_MAX_BUFFER_NUMBER              0x7FF
-#define SBPM_INIT_OFFSET                    SBPM_MAX_BUFFER_NUMBER
+#define SBPM_INIT_OFFSET                    PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER
 #define SBPM_UG0_BN_THRESHOLD               0x3FD
 #define SBPM_UG0_EXCL_LOW_THRESHOLD         0x320
 #define SBPM_UG0_EXCL_LOW_HIST              0x14
@@ -97,11 +97,11 @@ extern int drv_qm_get_tm_core_per_image(int image_index);
 #define SBPM_UG1_EXCL_HIGH_THRESHOLD        0x380
 #define SBPM_UG1_EXCL_HIGH_HIST             0xA
 #define SBPM_GLOBAL_HIST                    0xA
-#define SBPM_MAX_NUM_OF_BNS                 (SBPM_MAX_BUFFER_NUMBER + 1)
+#define SBPM_MAX_NUM_OF_BNS                 (PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER + 1)
 
 /* BBH_RX */
 #define DRV_BBH_RX_MAXIMAL_PACKET_HEADER_OFFSET 63
-#define BBH_FREQUENCY (466770000) /* 466.77 MHz */
+#define BBH_FREQUENCY (UBUS_SLV_FREQ_IN_MHZ*1000000)
 
 /* BBH_TX */
 #define BBH_TX_DS_PD_FIFO_SIZE_0 7
@@ -270,6 +270,7 @@ typedef enum tm_identifier_e
     TM_MAX = 2,
     TM_MAX_GROUP = TM_ETH_END - TM_ETH_START + 1,
     TM_ERROR = 3,
+    TM_STILL_NOT_DEFINED = 4,
     TM_NUM_OF_IDENTITY = 3
 } tm_identifier_e;
 

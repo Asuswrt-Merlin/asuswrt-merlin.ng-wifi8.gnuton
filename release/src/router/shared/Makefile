@@ -212,6 +212,12 @@ CFLAGS += -DWIFI8_SDK_20260601
 endif
 endif
 
+ifeq ($(HND_ROUTER_BE_4916), y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+CFLAGS += -DCONFIG_PASN
+endif
+endif
+
 OBJS = shutils.o defaults.o model.o rtstate.o boardapi.o
 OBJS += network_utility.o
 OBJS += misc.o version.o files.o strings.o process.o
@@ -463,6 +469,10 @@ ifeq ($(RTCONFIG_LP5523),y)
 OBJS += lp5523led.o
 endif
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+OBJS += qosmap_utils.o
+endif
+
 ifeq ($(RTCONFIG_AMAS),y)
 CFLAGS += -I$(TOP)/shared/sysdeps/amas
 ifeq ($(RTCONFIG_DWB),y)
@@ -559,7 +569,7 @@ endif
 
 ifeq ($(or $(RTCONFIG_VPN_FUSION),$(RTCONFIG_TPVPN),$(RTCONFIG_IG_SITE2SITE),$(RTCONFIG_WIREGUARD)),y)
 OBJS += vpn_utils.o
-CFLAGS += -I$(TOP)/libovpn/
+CFLAGS += -I$(TOP)/libvpn/
 endif
 
 ifeq ($(OPDBG),y)

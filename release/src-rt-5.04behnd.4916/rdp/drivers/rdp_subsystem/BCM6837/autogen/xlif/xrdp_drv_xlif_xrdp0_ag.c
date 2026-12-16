@@ -71,7 +71,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_rx_if_if_dis_get(uint8_t channel_id,
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_IF_DIS, reg_channel_xlif_rx_if_if_dis);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_IF_DIS, reg_channel_xlif_rx_if_if_dis);
 
     *disable = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_IF_DIS, DISABLE, reg_channel_xlif_rx_if_if_dis);
 
@@ -95,7 +95,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_rx_if_oflw_flag_get(uint8_t channel_
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_OFLW_FLAG, reg_channel_xlif_rx_if_oflw_flag);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_OFLW_FLAG, reg_channel_xlif_rx_if_oflw_flag);
 
     *oflw = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_OFLW_FLAG, OFLW, reg_channel_xlif_rx_if_oflw_flag);
 
@@ -119,7 +119,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_rx_if_err_flag_get(uint8_t channel_i
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_ERR_FLAG, reg_channel_xlif_rx_if_err_flag);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_ERR_FLAG, reg_channel_xlif_rx_if_err_flag);
 
     *err = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_IF_ERR_FLAG, ERR, reg_channel_xlif_rx_if_err_flag);
 
@@ -165,7 +165,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_rx_flow_control_cosmap_en_get(uint8_
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP_EN, reg_channel_xlif_rx_flow_control_cosmap_en);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP_EN, reg_channel_xlif_rx_flow_control_cosmap_en);
 
     *pfc_en = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP_EN, PFC_EN, reg_channel_xlif_rx_flow_control_cosmap_en);
     *llfc_en = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP_EN, LLFC_EN, reg_channel_xlif_rx_flow_control_cosmap_en);
@@ -209,7 +209,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_rx_flow_control_cosmap_get(uint8_t c
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP, reg_channel_xlif_rx_flow_control_cosmap);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP, reg_channel_xlif_rx_flow_control_cosmap);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_RX_FLOW_CONTROL_COSMAP, VALUE, reg_channel_xlif_rx_flow_control_cosmap);
 
@@ -255,7 +255,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_if_enable_get(uint8_t channel_
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_IF_ENABLE, reg_channel_xlif_tx_if_if_enable);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_IF_ENABLE, reg_channel_xlif_tx_if_if_enable);
 
     *disable_with_credits = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_IF_ENABLE, DISABLE_WITH_CREDITS, reg_channel_xlif_tx_if_if_enable);
     *disable_wo_credits = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_IF_ENABLE, DISABLE_WO_CREDITS, reg_channel_xlif_tx_if_if_enable);
@@ -280,7 +280,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_read_credits_get(uint8_t chann
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_READ_CREDITS, reg_channel_xlif_tx_if_read_credits);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_READ_CREDITS, reg_channel_xlif_tx_if_read_credits);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_READ_CREDITS, VALUE, reg_channel_xlif_tx_if_read_credits);
 
@@ -326,7 +326,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_set_credits_get(uint8_t channe
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_SET_CREDITS, reg_channel_xlif_tx_if_set_credits);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_SET_CREDITS, reg_channel_xlif_tx_if_set_credits);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_SET_CREDITS, VALUE, reg_channel_xlif_tx_if_set_credits);
     *en = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_SET_CREDITS, EN, reg_channel_xlif_tx_if_set_credits);
@@ -377,7 +377,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_out_ctrl_get(uint8_t channel_i
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_OUT_CTRL, reg_channel_xlif_tx_if_out_ctrl);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_OUT_CTRL, reg_channel_xlif_tx_if_out_ctrl);
 
     *mac_txerr = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_OUT_CTRL, MAC_TXERR, reg_channel_xlif_tx_if_out_ctrl);
     *mac_txcrcerr = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_OUT_CTRL, MAC_TXCRCERR, reg_channel_xlif_tx_if_out_ctrl);
@@ -424,7 +424,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_urun_port_enable_get(uint8_t c
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_URUN_PORT_ENABLE, reg_channel_xlif_tx_if_urun_port_enable);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_URUN_PORT_ENABLE, reg_channel_xlif_tx_if_urun_port_enable);
 
     *enable = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_URUN_PORT_ENABLE, ENABLE, reg_channel_xlif_tx_if_urun_port_enable);
 
@@ -468,7 +468,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_tx_threshold_get(uint8_t chann
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TX_THRESHOLD, reg_channel_xlif_tx_if_tx_threshold);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TX_THRESHOLD, reg_channel_xlif_tx_if_tx_threshold);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TX_THRESHOLD, VALUE, reg_channel_xlif_tx_if_tx_threshold);
 
@@ -512,7 +512,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_tdm_mode_get(uint8_t channel_i
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TDM_MODE, reg_channel_xlif_tx_if_tdm_mode);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TDM_MODE, reg_channel_xlif_tx_if_tdm_mode);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_TDM_MODE, VALUE, reg_channel_xlif_tx_if_tdm_mode);
 
@@ -558,7 +558,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_if_loopback_get(uint8_t channel_i
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_LOOPBACK, reg_channel_xlif_tx_if_loopback);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_LOOPBACK, reg_channel_xlif_tx_if_loopback);
 
     *xlmac_rx2tx = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_LOOPBACK, XLMAC_RX2TX, reg_channel_xlif_tx_if_loopback);
     *bbh_rx2tx = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_IF_LOOPBACK, BBH_RX2TX, reg_channel_xlif_tx_if_loopback);
@@ -583,7 +583,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_flow_control_cosmap_en_stat_get(u
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_EN_STAT, reg_channel_xlif_tx_flow_control_cosmap_en_stat);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_EN_STAT, reg_channel_xlif_tx_flow_control_cosmap_en_stat);
 
     *pfc_en = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_EN_STAT, PFC_EN, reg_channel_xlif_tx_flow_control_cosmap_en_stat);
     *llfc_en = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_EN_STAT, LLFC_EN, reg_channel_xlif_tx_flow_control_cosmap_en_stat);
@@ -608,7 +608,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_tx_flow_control_cosmap_stat_get(uint
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_STAT, reg_channel_xlif_tx_flow_control_cosmap_stat);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_STAT, reg_channel_xlif_tx_flow_control_cosmap_stat);
 
     *value = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_TX_FLOW_CONTROL_COSMAP_STAT, VALUE, reg_channel_xlif_tx_flow_control_cosmap_stat);
 
@@ -654,7 +654,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_debug_bus_sel_get(uint8_t channel_id, uin
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_DEBUG_BUS_SEL, reg_channel_debug_bus_sel);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_DEBUG_BUS_SEL, reg_channel_debug_bus_sel);
 
     *select_module = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_DEBUG_BUS_SEL, SELECT_MODULE, reg_channel_debug_bus_sel);
     *select_lane = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_DEBUG_BUS_SEL, SELECT_LANE, reg_channel_debug_bus_sel);
@@ -679,7 +679,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_xlif_eee_ind_get(uint8_t channel_id, bdmf
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_XLIF_EEE_IND, reg_channel_xlif_eee_ind);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_XLIF_EEE_IND, reg_channel_xlif_eee_ind);
 
     *lpi_rx_detect = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_EEE_IND, LPI_RX_DETECT, reg_channel_xlif_eee_ind);
     *lpi_tx_detect = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_XLIF_EEE_IND, LPI_TX_DETECT, reg_channel_xlif_eee_ind);
@@ -704,7 +704,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_q_off_ind_get(uint8_t channel_id, uint8_t
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_Q_OFF_IND, reg_channel_q_off_ind);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_Q_OFF_IND, reg_channel_q_off_ind);
 
     *q_off = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_Q_OFF_IND, Q_OFF, reg_channel_q_off_ind);
     *failover_on = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_Q_OFF_IND, FAILOVER_ON, reg_channel_q_off_ind);
@@ -755,7 +755,7 @@ bdmf_error_t ag_drv_xlif_xrdp0_channel_lane_to_port_map_port_map_get(uint8_t cha
     }
 #endif
 
-    RU_REG_READ(channel_id, XLIF_XRDP0, CHANNEL_LANE_TO_PORT_MAP_PORT_MAP, reg_channel_lane_to_port_map_port_map);
+    RU_REG_READ_IN_PLACE(channel_id, XLIF_XRDP0, CHANNEL_LANE_TO_PORT_MAP_PORT_MAP, reg_channel_lane_to_port_map_port_map);
 
     *lane0 = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_LANE_TO_PORT_MAP_PORT_MAP, LANE0, reg_channel_lane_to_port_map_port_map);
     *lane1 = RU_FIELD_GET(channel_id, XLIF_XRDP0, CHANNEL_LANE_TO_PORT_MAP_PORT_MAP, LANE1, reg_channel_lane_to_port_map_port_map);
@@ -1512,7 +1512,7 @@ static int ag_drv_xlif_xrdp0_cli_address(bdmf_session_handle session, const bdmf
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1520,9 +1520,9 @@ static int ag_drv_xlif_xrdp0_cli_address(bdmf_session_handle session, const bdmf
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1535,11 +1535,11 @@ static int ag_drv_xlif_xrdp0_cli_address(bdmf_session_handle session, const bdmf
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

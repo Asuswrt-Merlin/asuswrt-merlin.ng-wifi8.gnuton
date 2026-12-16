@@ -110,6 +110,13 @@ typedef struct {
     volatile uint32_t *cm7_p;
 } archer_gpl_crossbow_t;
 
+struct archer_gpl_dpi_hooks {
+    int (*mode_set)(archer_dpi_mode_t mode);
+    int (*ds_port_config)(int kbps, int mbs);
+    int (*ds_queue_config)(unsigned int queue_index, int min_kbps, int min_mbs, int max_kbps, int max_mbs);
+    int (*sq_is_enabled)(unsigned int queue_index);
+};
+
 #if defined(CONFIG_ARM64)
 #define CC_ARCHER_PHYS_ADDR_40BIT
 #endif
@@ -149,5 +156,15 @@ int archer_gpl_sysport_get(int intf_index, volatile sysport **sysport_p,
 void *archer_gpl_sar_iudma_get(void);
 
 void archer_gpl_crossbow_get(archer_gpl_crossbow_t *crossbow_p);
+
+int archer_gpl_nvram_get(char *key, char *buf, int len);
+int archer_gpl_nvram_set(char *key, char *buf, int len);
+
+int archer_gpl_dpi_mode_set(archer_dpi_mode_t mode);
+int archer_gpl_dpi_ds_port_config(int kbps, int mbs);
+int archer_gpl_dpi_ds_queue_config(unsigned int queue_index, int min_kbps, int min_mbsd, int max_kbps, int max_mbs);
+int archer_gpl_dpi_sq_is_enabled(unsigned int queue_index);
+int archer_gpl_dpi_hooks_register(struct archer_gpl_dpi_hooks *hooks);
+void archer_gpl_dpi_hooks_unregister(void);
 
 #endif  /* __ARCHER_GPL_H_INCLUDED__ */

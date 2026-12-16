@@ -25,6 +25,24 @@
 
 #define CHECK_NULL(ptr) ptr != NULL
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,17,0)
+#define pde_data PDE_DATA
+#endif
+
+uint32_t bcmbca_get_old_boot_reason(void);
+uint32_t bcmbca_get_boot_failed_count(void);
+void bcmbca_clear_boot_failed_count(void);
+void bcmbca_set_boot_failed_count(uint32_t value);
+void bcmbca_set_old_boot_reason(uint32_t value);
+int bcm_bootstate_probe(struct platform_device *pdev);
+
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
+int bcm_bootstate_remove(struct platform_device *pdev);
+#else
+void bcm_bootstate_remove(struct platform_device *pdev);
+#endif
+
 static inline void __iomem* DEVM_IOREMAP_RESOURCE(struct device *dev, const struct resource *res)
 {
 	void __iomem *base = devm_ioremap_shared_resource(dev, res);
@@ -72,6 +90,7 @@ typedef struct boot_state_data
 	set_sel_img_id_p set_sel_img_id;
 	get_sel_img_id_p get_sel_img_id;
 	clear_sel_img_id_p clear_sel_img_id;
+	int reset_reason_written;
 }boot_state_data;
 
 static boot_state_data b_state_data;
@@ -219,6 +238,7 @@ void bcmbca_set_boot_reason(uint32_t value)
 	if(CHECK_NULL(b_state_data.set_boot_reason))
 	{
 		b_state_data.set_boot_reason(value);
+		b_state_data.reset_reason_written=1;
 	}
 }
 
@@ -424,7 +444,8 @@ static uint32_t bcmbca_get_boot_reason_v2(void)
 #if defined(CONFIG_BRCM_SMC_BOOT)
 		rc=*b_state_data.reset_reason & BCM_RESET_REASON_FULL_MASK;
 #else
-		rc=(*b_state_data.reset_status & SW_RESET_STATUS) != 0 ? *b_state_data.reset_reason & BCM_RESET_REASON_FULL_MASK:-1;
+		rc=(((*b_state_data.reset_status & SW_RESET_STATUS) != 0) || b_state_data.reset_reason_written == 1) ? *b_state_data.reset_reason & BCM_RESET_REASON_FULL_MASK:-1;
+
 #endif
 	}
 	return rc;
@@ -629,20 +650,20 @@ static ssize_t old_reset_reason_proc_write(struct file *file, const char __user 
 
 static int boot_failed_count_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, boot_failed_count_proc_show, PDE_DATA(inode));
+	return single_open(file, boot_failed_count_proc_show, pde_data(inode));
 }
 static int reset_reason_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, reset_reason_proc_show, PDE_DATA(inode));
+	return single_open(file, reset_reason_proc_show, pde_data(inode));
 }
 static int sel_img_id_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, sel_img_id_proc_show, PDE_DATA(inode));
+	return single_open(file, sel_img_id_proc_show, pde_data(inode));
 }
 
 static int old_reset_reason_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, old_reset_reason_proc_show, PDE_DATA(inode));
+	return single_open(file, old_reset_reason_proc_show, pde_data(inode));
 }
 
 static int bootstate_v1_probe(struct platform_device *pdev)
@@ -869,6 +890,7 @@ int bcm_bootstate_probe(struct platform_device *pdev)
 	}
 
 	memset(&b_state_data, '\0', sizeof(b_state_data));
+	b_state_data.reset_reason_written=0;
 
 
 	compat=(char*)of_get_property(pdev->dev.of_node, "compatible", NULL);
@@ -891,7 +913,11 @@ int bcm_bootstate_probe(struct platform_device *pdev)
 	return rc;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 int bcm_bootstate_remove(struct platform_device *pdev)
+#else
+void bcm_bootstate_remove(struct platform_device *pdev)
+#endif
 {
 	if (bootstate_proc_dir != NULL)
 	{
@@ -900,7 +926,11 @@ int bcm_bootstate_remove(struct platform_device *pdev)
 		remove_proc_entry(BOOT_FAILED_COUNT_FILE, bootstate_proc_dir);
 		remove_proc_entry(BOOTSTATE_DIR, NULL);
 	}
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 	return 0;
+#else
+	return;
+#endif
 }
 
 static const struct of_device_id bcm_bootstate_dt_ids[] = {
@@ -942,7 +972,8 @@ static void __exit bootstate_module_exit(void)
 	platform_driver_unregister(&bcm_bootstate_driver);
 }
 
-module_init(bootstate_module_init);
+/*init bootstate after core init to enable other drivers(e.g. watchdog driver) to get reset status and reset reason*/
+postcore_initcall(bootstate_module_init);
 module_exit(bootstate_module_exit);
 
 

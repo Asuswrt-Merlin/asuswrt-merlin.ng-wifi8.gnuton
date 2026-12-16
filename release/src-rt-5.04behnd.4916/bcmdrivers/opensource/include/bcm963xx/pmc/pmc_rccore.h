@@ -40,7 +40,7 @@ enum{
     PMC_RCCORE_2_3,  	/* 2, 3 */ 
     PMC_RCCORE_4_5,  	/* 4, 5 */
     PMC_RCCORE_6_7,  	/* 6, 7 */
-#if defined(CONFIG_BCM968880)	
+#if defined(CONFIG_BCM968880)	|| defined(CONFIG_BCM968375)
     PMC_RCCORE_8_9,    	/* 8, 9 */
     PMC_RCCORE_10_11,  	/* 10, 11 */
     PMC_RCCORE_12_13,  	/* 12, 13 */

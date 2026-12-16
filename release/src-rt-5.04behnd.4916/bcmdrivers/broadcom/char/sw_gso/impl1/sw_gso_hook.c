@@ -32,6 +32,24 @@
 
 extern int sw_gso_log_init(void*);
 
+int sw_gso_boot_setting(void* buf)
+{
+    gso_boot_setting* setting;
+
+    setting = (gso_boot_setting*) buf;
+	
+    if(setting)
+    {
+        setting->enable = -1;
+        setting->socket_share_enable = -1;
+        setting->assist_share_enable = -1;
+        setting->debug_level = -1;
+        setting->active_thread_cnt = -1;
+    }
+
+    return 1;
+}
+
 int sw_gso_hook_init(void)
 {
     sw_gso_log_init((void *)bcmLog_logIsEnabled(BCM_LOG_ID_LOG, BCM_LOG_LEVEL_ERROR));

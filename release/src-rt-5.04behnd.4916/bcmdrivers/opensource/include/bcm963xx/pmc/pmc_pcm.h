@@ -30,7 +30,11 @@ written consent.
 #ifndef PMC_PCM_H
 #define PMC_PCM_H
 
+#define POWER_OFF   0
+#define POWER_ON    1
+
 void pmc_pcm_power_up(void);
 void pmc_pcm_power_down(void);
+int  pmc_pcm_apply_poweron_delay(int delay_ms);
 
 #endif

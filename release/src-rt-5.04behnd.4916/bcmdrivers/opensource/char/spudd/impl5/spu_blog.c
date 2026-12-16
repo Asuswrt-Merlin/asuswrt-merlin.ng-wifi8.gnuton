@@ -32,6 +32,8 @@ Boston, MA 02111-1307, USA.
 #include <crypto/des.h>
 #include <crypto/md5.h>
 #include <crypto/scatterwalk.h>
+#include <crypto/internal/aead.h>
+#include <crypto/internal/geniv.h>
 #include <linux/skbuff.h>
 #include <linux/nbuff.h>
 #include <linux/ip.h>
@@ -39,7 +41,6 @@ Boston, MA 02111-1307, USA.
 #include <net/xfrm.h>
 #include <net/dst.h>
 #include <linux/bcm_version_compat.h>
-#include <bcmspudrv.h>
 #include <pktHdr.h>
 #include <linux/platform_device.h>
 #include "spu.h"
@@ -69,31 +70,39 @@ static int spu_blog_ds_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
  * pktlen       : packet length (without MAC header)
  *------------------------------------------------------------------------------
  */
-void spu_blog_us_tx_dev_adjust(Blog_t *blog_p, struct net_device *dev_p,
-       uint16_t blksize, uint16_t pktlen)
+static void spu_blog_us_tx_dev_adjust(Blog_t *blog_p, struct net_device *dev_p,
+       BlogFcArgs_t *fcArgs, uint8_t tunl_overhead, uint8_t padlen,  uint16_t pktlen)
 {
-    int16_t len = pktlen;
     int16_t mtu = dev_p->mtu;
 
-    if (len != dev_p->mtu)
+    int16_t len = pktlen;
+    uint16_t blksize = fcArgs->esp_blksize;
+    int8_t adjust=0;
+
+    if (blksize && (len != dev_p->mtu))
     {
         if (len < dev_p->mtu)
         {
             while (len <= dev_p->mtu)
                 len += blksize;
 
-            blog_p->tx_dev_adjust = (len - blksize) - mtu;
+            adjust = (len - blksize) - mtu;
         }
         else
         {
             while (len > dev_p->mtu)
                 len -= blksize;
 
-            blog_p->tx_dev_adjust = len - mtu;
+            adjust = len - mtu;
         }
     }
     else
-        blog_p->tx_dev_adjust = 0;
+        adjust = 0;
+
+    /* reduce HDRs & trailer also */
+    adjust -= (tunl_overhead + fcArgs->esp_icvsize);
+    blog_p->tx_dev_mtu_padlen = padlen; 
+    blog_p->tx_dev_adjust = adjust;
 }
 
 static u8 spu_blog_chan_id_lookup(u32 *bitmap)
@@ -121,24 +130,29 @@ static u8 spu_blog_chan_id_lookup(u32 *bitmap)
         bitmap[i] |= 1 << pos;
     }
 
+    /* coverity[return_overflow] ignored: idx is within [0, 255] */
     return idx;
 }
 
-void spu_blog_ctx_add(struct iproc_ctx_s *ctx)
+static void spu_blog_ctx_add(struct iproc_ctx_s *ctx)
 {
     flow_log("%s: ctx %p\n", __func__, ctx);
     if (ctx->cipher.mode == CIPHER_MODE_CBC ||
         ctx->cipher.mode == CIPHER_MODE_GCM ||
         ctx->cipher.mode == CIPHER_MODE_NONE)
     {
-        write_lock(&iproc_priv.ctxListLock[ctx->stream]);
-	ctx->blog_chan_id = spu_blog_chan_id_lookup(iproc_priv.blog_chan_bitmap[ctx->stream]);
+        write_lock_bh(&iproc_priv.ctxListLock[ctx->stream]);
+        ctx->blog_chan_id = spu_blog_chan_id_lookup(iproc_priv.blog_chan_bitmap[ctx->stream]);
         atomic_set(&ctx->offload_id, -1);
-        list_add(&ctx->entry, &iproc_priv.ctxList[ctx->stream]);
-        write_unlock(&iproc_priv.ctxListLock[ctx->stream]);
+        if (likely(list_empty_careful(&ctx->entry)))
+            list_add(&ctx->entry, &iproc_priv.ctxList[ctx->stream]);
+        else
+            flow_log("ctx %p had been added into stream %d spi 0x%x(0x%x) chan_id %d iv_size %d blk_size %d\n",
+                ctx, ctx->stream, ctx->spi, ctx->xfrm->id.spi, ctx->blog_chan_id, ctx->iv_size, ctx->blk_size);
+        write_unlock_bh(&iproc_priv.ctxListLock[ctx->stream]);
     }
-    flow_log("%s - ctx added stream %d spi 0x%x(0x%x) chan_id %d\n", __func__,
-           ctx->stream, ctx->spi, ctx->xfrm->id.spi, ctx->blog_chan_id);
+    flow_log("%s - ctx added stream %d spi 0x%x(0x%x) chan_id %d iv_size %d blk_size %d\n", __func__,
+           ctx->stream, ctx->spi, ctx->xfrm->id.spi, ctx->blog_chan_id, ctx->iv_size, ctx->blk_size);
 }
 
 void spu_blog_evict(struct iproc_ctx_s *ctx)
@@ -151,16 +165,7 @@ void spu_blog_evict(struct iproc_ctx_s *ctx)
     else
         dev = iproc_priv.spu_dev_ds;
 
-#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
-    {
-        int offload_id = atomic_read(&ctx->offload_id);
-
-        if(offload_id != -1) {
-            atomic_set(&ctx->offload_id, -1);
-            spu_offload_session_free(offload_id);
-        }
-    }
-#endif
+    flow_log("%s stream %u chan %d from %pS\n", __func__, ctx->stream, ctx->blog_chan_id, __builtin_return_address(0));
     params.flush_dev = 1;
     params.devid = dev->ifindex;
     params.flush_chan = 1;
@@ -168,6 +173,10 @@ void spu_blog_evict(struct iproc_ctx_s *ctx)
     blog_lock();
     blog_notify(FLUSH, dev, (unsigned long)&params, 0);
     blog_unlock();
+
+#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+    spu_offload_session_evict(ctx);
+#endif
 }
 
 void spu_blog_ctx_del(struct iproc_ctx_s *ctx)
@@ -175,31 +184,43 @@ void spu_blog_ctx_del(struct iproc_ctx_s *ctx)
     struct iproc_ctx_s *sctx;
     struct iproc_ctx_s *pos;
     int evict_id = BLOG_CHAN_IDX_UNDEF;
+    int offload_id = -1;
 
     flow_log("%s: ctx %p\n", __func__, ctx);
 
-    write_lock(&iproc_priv.ctxListLock[ctx->stream]);
-    /* if a ctx does not get used it won't be in the list */
+    write_lock_bh(&iproc_priv.ctxListLock[ctx->stream]);
     list_for_each_entry_safe(sctx, pos, &iproc_priv.ctxList[ctx->stream], entry)
     {
         if (sctx == ctx)
         {
-            if (atomic_read(&ctx->offload_id) != -1)
-                flow_log("ctx for spi 0x%x still holding offload session %d\n",
-                         ctx->spi, atomic_read(&ctx->offload_id));
+            if(ctx->stream == SPU_STREAM_DS)
+                dev_put(ctx->dev);
+
+            offload_id = atomic_read(&ctx->offload_id);
+            flow_log("ctx for spi 0x%x offload_id %d blog_chan_id %u\n", ctx->spi,
+                     offload_id, ctx->blog_chan_id);
+
+            if(offload_id >= 0)
+                atomic_set(&ctx->offload_id, -1);
+
             if (ctx->blog_chan_id < BLOG_CHAN_IDX_UNDEF)
             {
                 evict_id = ctx->blog_chan_id;
                 iproc_priv.blog_chan_bitmap[ctx->stream][ctx->blog_chan_id >> 5] &= ~(1 << (ctx->blog_chan_id & 0x1F));
             }
-            list_del(&ctx->entry);
+            list_del_init(&ctx->entry);
             break;
         }
     }
-    write_unlock(&iproc_priv.ctxListLock[ctx->stream]);
+    write_unlock_bh(&iproc_priv.ctxListLock[ctx->stream]);
 
     if (evict_id < BLOG_CHAN_IDX_UNDEF)
         spu_blog_evict(ctx);
+
+#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+    if (offload_id >= 0)
+        spu_offload_session_del(offload_id);
+#endif
 }
 
 static inline struct iproc_ctx_s *spu_blog_lookup_ctx(uint32_t spi, enum spu_stream_type stream)
@@ -209,7 +230,7 @@ static inline struct iproc_ctx_s *spu_blog_lookup_ctx(uint32_t spi, enum spu_str
 
     flow_log("%s\n", __func__);
 
-    read_lock(&iproc_priv.ctxListLock[stream]);
+    read_lock_bh(&iproc_priv.ctxListLock[stream]);
     list_for_each_entry(ctx, &iproc_priv.ctxList[stream], entry)
     {
         if (ctx->spi == spi)
@@ -218,7 +239,7 @@ static inline struct iproc_ctx_s *spu_blog_lookup_ctx(uint32_t spi, enum spu_str
             break;
         }
     }
-    read_unlock(&iproc_priv.ctxListLock[stream]);
+    read_unlock_bh(&iproc_priv.ctxListLock[stream]);
     return rctx;
 }  /* spu_blog_lookup_ctx() */
 
@@ -227,8 +248,8 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     struct sk_buff    *pSkb;
     struct net_device *skb_dev;
     unsigned char     *pdata;
-    struct iphdr      *iph;
-    struct ipv6hdr    *ipv6h;
+    struct iphdr      *iph = NULL;
+    struct ipv6hdr    *ipv6h = NULL;
     struct ip_esp_hdr *esph;
     struct blog_t     *blog_p;
     BlogFcArgs_t       fcArgs={};
@@ -239,10 +260,19 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     struct aead_request *req;
     struct crypto_aead *aead;
     struct xfrm_state *xfrm;
+    unsigned char      padlen=0;
+    uint8_t            tunl_overhead;
+    int                session_id = -1;
 
     flow_log("%s\n", __func__);
 
     pSkb = rctx->parent->data;
+
+    if(skb_linearize(pSkb))
+    {
+        return 0;
+    }
+
     rctx->pNBuf = SKBUFF_2_PNBUFF(pSkb);
     xfrm = skb_dst(pSkb)->xfrm;
 
@@ -287,17 +317,26 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
             return 0;
         }
+
+	if(esp_mode == BLOG_ESP_MODE_TRANSPORT)
+        {
+            flow_log("US: esp_over_udp in transport mode not supported\n");
+            blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+            return 0;
+        }
     }
 
     /* pSkb->data should point to the outer IP header */
     pdata = pSkb->data;
     nexthdr = pdata[pSkb->len - rctx->ctx->digestsize - 1];
+    padlen  = pdata[pSkb->len - rctx->ctx->digestsize- 2];
 
     flow_log("*pdata 0x%x transport_mode %d nexthdr %d blog %px",
         *pdata, esp_mode, nexthdr, blog_ptr(pSkb));
     if (pSkb->protocol == htons(ETH_P_IP))
     {
-        if (*pdata != 0x45 || (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != IPPROTO_IPIP))
+        if (*pdata != 0x45 || (esp_mode != BLOG_ESP_MODE_TRANSPORT &&
+                               nexthdr != BLOG_IPPROTO_IPV6 && nexthdr != IPPROTO_IPIP))
         {
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
             return 0;
@@ -305,7 +344,8 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     }
     if (pSkb->protocol == htons(ETH_P_IPV6))
     {
-        if (*pdata != 0x60 || (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != BLOG_IPPROTO_IPV6))
+        if ((*pdata & 0xF0) != 0x60 || (esp_mode == BLOG_ESP_MODE_TRANSPORT) || 
+            (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != BLOG_IPPROTO_IPV6 && nexthdr != IPPROTO_IPIP))
         {
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
             return 0;
@@ -334,15 +374,21 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     }
 #endif
 
-    if (pSkb->protocol == htons(ETH_P_IP))
+    if ((*pdata & 0xFF) == 0x45)
     {
         iph = (struct iphdr *)pdata;
         esph_offset = BLOG_IPV4_HDR_LEN;
     }
-    else
+    else if((*pdata & 0xF0) == 0x60)
     {
         ipv6h = (struct ipv6hdr *)pdata;
         esph_offset = BLOG_IPV6_HDR_LEN;
+    }
+    else
+    {
+        /* outer IP header is neither IPv4 or IPv6 */
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+        return 0;
     }
 
     if (esp_over_udp)
@@ -350,14 +396,15 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
 
     esph = (struct ip_esp_hdr *)(pdata + esph_offset);
 
-    if (rctx->ctx->cipher.mode == CIPHER_MODE_GCM && xfrm->props.flags & XFRM_STATE_ESN)
+    if (xfrm->props.flags & XFRM_STATE_ESN)
     {
-        seq_hi = _read32_align16((uint16_t *)&esph->spi);
         memcpy(&esph->spi, (uint8_t *)esph - BLOG_ESP_SPI_LEN, BLOG_ESP_SPI_LEN);
         is_esn = 1;
+        if (rctx->ctx->cipher.mode == CIPHER_MODE_GCM)
+            seq_hi = _read32_align16((uint16_t *)&esph->spi);
     }
-    rctx->ctx->esn = is_esn;
 
+    rctx->ctx->esn = is_esn;
     esp_spi = _read32_align16((uint16_t *)&esph->spi);
 
     if (esp_over_udp &&
@@ -365,6 +412,7 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     {
         flow_log("skip learning on ISAKMP / NAT_keepalive packets (esp_spi = 0x%x)\n",
                  esp_spi);
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
         return 0;
     }
 
@@ -382,13 +430,14 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
     aead = crypto_aead_reqtfm(req);
 
     /* fill the dst IP address needed by outer checksum and blog_emit_args */
-    if (is_esn)
+    if (rctx->ctx->esn)
         memcpy((uint8_t *)esph - BLOG_ESP_SPI_LEN, ESP_SKB_CB(pSkb)->tmp, BLOG_ESP_SPI_LEN);
 
-    if (pSkb->protocol == htons(ETH_P_IP))
+    if (iph)
     {
         iph->tot_len = htons(pSkb->len);
         iph->check   = 0;
+        /* coverity[tainted_data] ignored: iph->ihl must be 5 since *pdata == 0x45 */
         iph->check   = ip_fast_csum((unsigned char *)iph, iph->ihl);
     }
     else
@@ -398,7 +447,15 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
 
     if (esp_spi != rctx->ctx->spi)
     {
-        if (pSkb->protocol == htons(ETH_P_IP))
+        /* sanity check, confirm ctx is already part of the database */
+        struct iproc_ctx_s *ctx_l = spu_blog_lookup_ctx(esp_spi, SPU_STREAM_US);
+        if(rctx->ctx != ctx_l)
+        {
+            /* do not accelerate this flow because ctx is of unknown */
+            rctx->ctx->blog_chan_id = BLOG_CHAN_IDX_UNDEF;
+        }
+
+        if (iph)
         {
             rctx->ctx->ipdaddr = _read32_align16((uint16_t *)&iph->daddr);
             rctx->ctx->ipsaddr = _read32_align16((uint16_t *)&iph->saddr);
@@ -409,7 +466,8 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
         }
         else
         {
-            memcpy(&rctx->ctx->v6_saddr, &ipv6h->saddr, sizeof(struct in6_addr) * 2);
+            memcpy(&rctx->ctx->v6_saddr, &ipv6h->saddr, sizeof(struct in6_addr));
+            memcpy(&rctx->ctx->v6_daddr, &ipv6h->daddr, sizeof(struct in6_addr));
             rctx->ctx->ipv6 = 1;
             flow_log("upstream ipv6 ips " BLOG_IPV6_ADDR_FMT " ipd " BLOG_IPV6_ADDR_FMT " spi %x seq %x nexthdr %d "
                      "flags %x esp_over_udp %d transport_mode %d",
@@ -417,6 +475,8 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
                      ntohl(esph->seq_no), nexthdr, rctx->parent->flags,
                      rctx->ctx->esp_over_udp, esp_mode);
         }
+        if (nexthdr == BLOG_IPPROTO_IPV6)
+            rctx->ctx->inner_ipv6 = 1;
         rctx->ctx->spi     = esp_spi;
         rctx->ctx->xfrm = xfrm;
         rctx->ctx->stream = SPU_STREAM_US;
@@ -424,61 +484,108 @@ int spu_blog_emit_aead_us(struct iproc_reqctx_s *rctx, int is_esn)
         rctx->ctx->esp_mode = esp_mode;
         rctx->ctx->iv_size = rctx->iv_ctr_len - rctx->ctx->salt_len;
         rctx->ctx->blk_size = ALIGN(crypto_aead_blocksize(aead), 4);
-        spu_blog_ctx_add(rctx->ctx);
     }
     /* skip learning the flow when no valid channel is allocated */
     if (rctx->ctx->blog_chan_id == BLOG_CHAN_IDX_UNDEF)
+    {
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
         goto spu_blog_done_emit_us;
+    }
 
     /* insert spu_dev_us as transmit device */
     skb_dev = pSkb->dev;
     pSkb->dev = iproc_priv.spu_dev_us;
+
+#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+    session_id = atomic_read(&rctx->ctx->offload_id);
+#endif
     if (blog_p)
     {
         fcArgs.esp_ivsize = rctx->ctx->iv_size;
         fcArgs.esp_icvsize = rctx->ctx->digestsize;
         fcArgs.esp_blksize = rctx->ctx->blk_size;
-        if (esp_over_udp)
-        {
-            fcArgs.esp_over_udp = esp_over_udp;
-            fcArgs.esp_spi = rctx->ctx->spi;
-        }
+        fcArgs.esp_over_udp = esp_over_udp;
+        fcArgs.esp_spi = rctx->ctx->spi;
         blog_p->use_xmit_args = 1;
+        if(session_id >= 0)
+        {
+#if IS_ENABLED(CONFIG_BCM_FPI)
+            int tun_id = spu_offload_get_tun_id(session_id);
+            if (tun_id > 0)
+            {
+                blog_p->spu.session_id = tun_id;
+                blog_p->spu.offload_us = 1;
+            }
+#else
+            blog_p->spu.session_id = session_id;
+            blog_p->spu.offload_us = 1;
+#endif
+        }
+
+        /* in tunnel mode include len before ESP header also*/
+        if(esp_mode == BLOG_ESP_MODE_TUNNEL)
+            tunl_overhead = esph_offset;
+        else
+            tunl_overhead = 0;
+
+        tunl_overhead += sizeof(struct ip_esp_hdr) + fcArgs.esp_ivsize
+            + BLOG_ESP_PADLEN_LEN + BLOG_ESP_NEXT_PROTO_LEN;
 
         fcArgs.dev_xmit = (unsigned long)spu_blog_us_dev_xmit_args;
-        spu_blog_us_tx_dev_adjust(blog_p, iproc_priv.spu_dev_us, fcArgs.esp_blksize, pSkb->len);
+        spu_blog_us_tx_dev_adjust(blog_p, iproc_priv.spu_dev_us, &fcArgs,
+                tunl_overhead, padlen, pSkb->len);
         blog_emit_args(rctx->pNBuf, iproc_priv.spu_dev_us, TYPE_IP, rctx->ctx->blog_chan_id, BLOG_SPU_US, &fcArgs);
     }
     pSkb->dev = skb_dev;
 
 #if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+    if (session_id >= 0)
     {
-        int session_id;
-        struct dst_entry *dst_p = NULL;
+        struct dst_entry *dst_p;
+        uint32_t payloadlen;
+        uint8_t ttl_hop;
+        void *tmp = ESP_SKB_CB(pSkb)->tmp;
 
-	if (blog_p)
-		dst_p = blog_p->esptx.dst_p;
+        if (blog_p && blog_p->esptx.dst_p)
+            dst_p = blog_p->esptx.dst_p;
+        else
+            dst_p = dst_clone(skb_dst(pSkb));
 
-        session_id = spu_offload_get_us_session_id(esp_spi, dst_p);
+        if (iph)
+            ttl_hop = iph->ttl;
+        else
+            ttl_hop = ipv6h->hop_limit;
 
-        if (session_id > 0)
+        /* fill the forwarding information of the encrypted packets for the offload session */
+        spu_offload_us_add_session_info(rctx->ctx, dst_p, ttl_hop);
+
+        if (!(blog_p && blog_p->esptx.dst_p))
+            dst_release(dst_p);
+
+        if (spu_offload_insert_us_pkt(rctx->pNBuf, session_id, rctx->ctx->digestsize, &payloadlen) == 0)
         {
-            uint32_t payloadlen;
-            if (spu_offload_insert_us_pkt(rctx->pNBuf, session_id, rctx->ctx->digestsize, &payloadlen) == 0)
-            {
-                /* packet arriving here has memory allocated from ESP framework as CB memory
-                 * packet inserted to the offload datapath will not be returned
-                 * to the ESP framework, free CB memory now */
-                void *tmp = ESP_SKB_CB(pSkb)->tmp;
-                if (req->src != req->dst)
-                    pr_err("%s src_sg != dst_sg\n", __func__);
-                kfree(tmp);
-                spin_lock_bh(&xfrm->lock);
-                xfrm->curlft.bytes -= payloadlen;
-                xfrm->curlft.packets--;
-                spin_unlock_bh(&xfrm->lock);
-                return 1;
-            }
+            /* packet arriving here has memory allocated from ESP framework as CB memory
+             * packet inserted to the offload datapath will not be returned
+             * to the ESP framework, free CB memory now */
+            struct bcmspu_message *mssg = &rctx->mssg;
+
+            if (mssg->src || mssg->dst)
+                pr_err("%s mssg src / dst not NULL\n", __func__);
+
+            if (req->src != req->dst)
+                pr_err("%s src_sg != dst_sg\n", __func__);
+            kfree(tmp);
+            spin_lock_bh(&xfrm->lock);
+            xfrm->curlft.bytes -= payloadlen;
+            xfrm->curlft.packets--;
+            spin_unlock_bh(&xfrm->lock);
+            return 1;
+        }
+        else
+        {
+            /* IPsec tunnel is already offloaded, let caller free this request when fail inerting this
+             * to offload engine to avoid sequence number conflict */
+            return -1;
         }
     }
 #endif
@@ -494,6 +601,10 @@ spu_blog_done_emit_us:
             _write32_align16((uint16_t *)&esph->spi, seq_hi);
     }
 
+    if (blog_ptr(pSkb))
+    {
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+    }
     return 0;
 }
 
@@ -519,12 +630,6 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
 
     pSkb = rctx->parent->data;
     rctx->pNBuf = SKBUFF_2_PNBUFF(pSkb);
-
-    if (pSkb->dev && !is_netdev_wan(pSkb->dev)) { /* ignore LAN side IPSec connections */
-        /* This use case is for IPsec tunnel started by the LAN device and terminated on the GW */
-        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
-        return;
-    }
 
     if ( pSkb->protocol != htons(ETH_P_IP) &&
          pSkb->protocol != htons(ETH_P_IPV6) )
@@ -558,6 +663,12 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
 
     if ( xfrm->props.mode == XFRM_MODE_TRANSPORT )
     {
+        if (pSkb->protocol == htons(ETH_P_IPV6))
+        {
+            flow_log("DS: IPV6 transport mode\n");
+            blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+            return;
+        }
         flow_log("transport mode");
         esp_mode = BLOG_ESP_MODE_TRANSPORT;
     }
@@ -574,6 +685,13 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
         if (pSkb->protocol == htons(ETH_P_IPV6))
         {
             flow_log("DS: IPV6 esp_over_udp\n");
+            blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+            return;
+        }
+
+	if(esp_mode == BLOG_ESP_MODE_TRANSPORT)
+        {
+            flow_log("DS: esp_over_udp in transport mode not supported\n");
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
             return;
         }
@@ -598,7 +716,8 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
         *pdata, esp_mode, nexthdr, blog_ptr(pSkb), esph_offset);
     if (pSkb->protocol == htons(ETH_P_IP))
     {
-        if (*pdata != 0x45 || (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != IPPROTO_IPIP))
+        if (*pdata != 0x45 || (esp_mode != BLOG_ESP_MODE_TRANSPORT &&
+                               nexthdr != BLOG_IPPROTO_IPV6 && nexthdr != IPPROTO_IPIP))
         {
             skb_pull(pSkb, esph_offset);
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
@@ -607,7 +726,8 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
     }
     if (pSkb->protocol == htons(ETH_P_IPV6))
     {
-        if (*pdata != 0x60 || (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != BLOG_IPPROTO_IPV6))
+        if ((*pdata & 0xF0) != 0x60 || (esp_mode == BLOG_ESP_MODE_TRANSPORT) ||
+            (esp_mode != BLOG_ESP_MODE_TRANSPORT && nexthdr != BLOG_IPPROTO_IPV6 && nexthdr != IPPROTO_IPIP))
         {
             skb_pull(pSkb, esph_offset);
             blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
@@ -655,6 +775,7 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
         flow_log("skip learning on ISAKMP / NAT_keepalive packets (esp_spi = 0x%x)\n",
                   esp_spi);
         skip_blog = 1;
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
     }
 
     if (pSkb->protocol == htons(ETH_P_IP))
@@ -684,6 +805,14 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
     {
         if (esp_spi != rctx->ctx->spi)
         {
+            /* sanity check, confirm ctx is already part of the database */
+            struct iproc_ctx_s *ctx_l = spu_blog_lookup_ctx(esp_spi, SPU_STREAM_US);
+            if(rctx->ctx != ctx_l)
+            {
+                /* do not accelerate this flow because ctx is of unknown */
+                rctx->ctx->blog_chan_id = BLOG_CHAN_IDX_UNDEF;
+            }
+
             if (pSkb->protocol == htons(ETH_P_IP))
             {
                 rctx->ctx->ipdaddr = _read32_align16((uint16_t *)&iph->daddr);
@@ -697,7 +826,8 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
             }
             else
             {
-                memcpy(&rctx->ctx->v6_saddr, &ipv6h->saddr,  sizeof(struct in6_addr) * 2);
+                memcpy(&rctx->ctx->v6_saddr, &ipv6h->saddr, sizeof(struct in6_addr));
+                memcpy(&rctx->ctx->v6_daddr, &ipv6h->daddr, sizeof(struct in6_addr));
                 rctx->ctx->ipv6 = 1;
                 flow_log("downstream ipv6 ips " BLOG_IPV6_ADDR_FMT " ipd " BLOG_IPV6_ADDR_FMT " spi %x seq %x nexthdr %d "
                          "flags %x esp_over_udp %d transport_mode %d",
@@ -710,7 +840,6 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
             rctx->ctx->xfrm = xfrm;
             rctx->ctx->stream = SPU_STREAM_DS;
             rctx->ctx->iv_size = rctx->iv_ctr_len - rctx->ctx->salt_len;
-            spu_blog_ctx_add(rctx->ctx);
         }
     
         flow_log("blog_chan_id %d", rctx->ctx->blog_chan_id);
@@ -727,7 +856,31 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
             fcArgs.esp_ivsize = rctx->ctx->iv_size;
             fcArgs.esp_icvsize = rctx->ctx->digestsize;
 
+#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+            {
+                int session_id = atomic_read(&rctx->ctx->offload_id);
+#if IS_ENABLED(CONFIG_BCM_FPI)
+                if(session_id >= 0)
+                {
+                    int tun_id = spu_offload_get_tun_id(session_id);
+                    if (tun_id >= 0)
+                        session_id = tun_id;
+                }
+#endif
+                if (session_id >= 0)
+                {
+                    spu_update_xfrm_offload_stats(xfrm);
+                    blog_ptr(pSkb)->spu.session_id = session_id;
+                    blog_ptr(pSkb)->spu.offload_ds = 1;
+                }
+            }
+#endif
             blog_emit_args(rctx->pNBuf, iproc_priv.spu_dev_ds, TYPE_IP, rctx->ctx->blog_chan_id, BLOG_SPU_DS, &fcArgs);
+        }
+        else
+        {
+            /* Should this be treated as error ? Need error print ? */
+            blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
         }
     }
 
@@ -739,6 +892,11 @@ void spu_blog_emit_aead_ds(struct iproc_reqctx_s *rctx)
             _write32_align16((uint16_t *)&esph->spi, seq_hi);
     }
 
+    if (blog_ptr(pSkb))
+    {
+        /* This should never happen */
+        blog_skip(pSkb, blog_skip_reason_spudd_check_failure);
+    }
     skb_pull(pSkb, esph_offset);
     pSkb->dev = skb_dev;
 }
@@ -827,12 +985,12 @@ static void spu_blog_fc_crypt_done_us(struct bcmspu_message *mssg)
             }
         }
         blogAction = blog_sinit(skb, iproc_priv.spu_dev_us,
-                                TYPE_IP, 0, BLOG_SPU_US, &fcArgs);
+                                TYPE_IP, rctx->ctx->blog_chan_id, BLOG_SPU_US, &fcArgs);
     }
     else
     {
         FkBuff_t *fkb = (FkBuff_t *)PNBUFF_2_FKBUFF(rctx->pNBuf);
-        headroom = (int)(fkb->data - PFKBUFF_TO_PHEAD(fkb));
+        headroom = (int)(fkb->data - BCM_PFKBUFF_TO_PHEAD(fkb));
         pData = fkb->data;
         pktlen = fkb->len;
         skb = NULL;
@@ -892,7 +1050,11 @@ static void spu_blog_fc_crypt_done_us(struct bcmspu_message *mssg)
         skb_dst_set(skb, dst_clone(rctx->dst));
         skb_reset_network_header(skb);
         skb->dev = iproc_priv.spu_dev_us;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
         xfrm_output_resume(skb, 0);
+#else
+        xfrm_output_resume(skb_to_full_sk(skb), skb, 0);
+#endif
     }
     else
     {
@@ -912,7 +1074,7 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
     int err = 0;
     struct sk_buff    *skb;
     FkBuff_t          *fkb;
-    struct xfrm_state *xfrm;
+    struct xfrm_state *xfrm = NULL;
     BlogAction_t       blogAction;
     unsigned int       hlen, tlen;
     unsigned int       pktlen;
@@ -952,7 +1114,8 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
     handle_aead_resp(rctx);
 
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5,15,0))
-    xfrm = rctx->sp->xvec[rctx->sp->len-1];
+    if (rctx->sp)
+        xfrm = rctx->sp->xvec[rctx->sp->len-1];
 #else
     xfrm = rctx->xfrm_st;
 #endif
@@ -985,6 +1148,8 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
     if (rctx->ctx->ipv6 == 0)
     {
         iph = (struct iphdr *)pData;
+        if (unlikely(iph->ihl != 5))
+            goto exit;
         esph_offset = BLOG_IPV4_HDR_LEN;
         if (iph->protocol == BLOG_IPPROTO_UDP)
             esph_offset += BLOG_UDP_HDR_LEN;
@@ -1024,6 +1189,7 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
                 tot_len += (BLOG_IPV4_HDR_LEN - hlen - tlen);
                 iph->tot_len = htons(tot_len);
                 iph->protocol = nexthdr;
+                /* coverity[tainted_data] ignored: iph->ihl must be 5 now */
                 ip_send_check(iph);
                 memmove(skb->data, iph, BLOG_IPV4_HDR_LEN);
             }
@@ -1041,7 +1207,7 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
         pData = skb->data;
 
         blogAction = blog_sinit(skb, iproc_priv.spu_dev_ds,
-                                TYPE_IP, 0, BLOG_SPU_DS, &fcArgs);
+                                TYPE_IP, rctx->ctx->blog_chan_id, BLOG_SPU_DS, &fcArgs);
     }
     else
     {
@@ -1060,6 +1226,7 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
                 tot_len += (BLOG_IPV4_HDR_LEN - hlen - tlen);
                 iph->tot_len = htons(tot_len);
                 iph->protocol = nexthdr;
+                /* coverity[tainted_data] ignored: iph->ihl must be 5 now */
                 ip_send_check(iph);
                 memmove(fkb->data, iph, BLOG_IPV4_HDR_LEN);
             }
@@ -1069,7 +1236,7 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
                 goto exit;
             }
         }
-        headroom = (int)(fkb->data - PFKBUFF_TO_PHEAD(fkb));
+        headroom = (int)(fkb->data - BCM_PFKBUFF_TO_PHEAD(fkb));
 
         pktlen = fkb->len;
         pData = fkb->data;
@@ -1135,7 +1302,9 @@ static void spu_blog_fc_crypt_done_ds(struct bcmspu_message *mssg)
             else
                 pr_err("ipv6 transport mode\n");
         }
+        local_bh_disable();
         xfrm_input_resume(skb, nexthdr);
+        local_bh_enable();
         rctx->pNBuf = NULL;
     }
     else
@@ -1159,8 +1328,10 @@ exit:
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5,15,0))
     secpath_put(rctx->sp);
 #else
-    xfrm_state_put(rctx->xfrm_st);
+    if (rctx->xfrm_st)
+        xfrm_state_put(rctx->xfrm_st);
 #endif
+
     if (rctx->pNBuf)
         nbuff_free(rctx->pNBuf);
     kfree(rctx);
@@ -1195,6 +1366,7 @@ static int spu_blog_us_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
     struct device *spu_dev = &iproc_priv.pdev->dev;
     int                    esph_offset;
     int                    free_buf = 1;
+    uint8_t                ttl_hop;
 
     flow_log("%s\n", __func__);
 
@@ -1231,6 +1403,7 @@ static int spu_blog_us_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
         esph_offset = BLOG_IPV4_HDR_LEN;
         if (iph->protocol == BLOG_IPPROTO_UDP)
             esph_offset += BLOG_UDP_HDR_LEN;
+        ttl_hop = iph->ttl;
     }
     else if (*pdata == 0x60)
     {
@@ -1242,6 +1415,7 @@ static int spu_blog_us_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
             ret = -1;
             goto exit;
         }
+        ttl_hop = iph->hop_limit;
     }
     else
     {
@@ -1262,15 +1436,15 @@ static int spu_blog_us_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
 
 #if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
     {
-        int session_id = spu_offload_get_us_session_id(spi, NULL);
+        int session_id = atomic_read(&ctx->offload_id);
         if (session_id > 0)
         {
             uint32_t payloadlen;
             /* packet inserted to offload path, exit here */
             if (spu_offload_insert_us_pkt(pNBuf, session_id, ctx->digestsize, &payloadlen) == 0) {
                 free_buf = 0;
-                goto exit;
             }
+            goto exit;
         }
     }
 #endif
@@ -1294,6 +1468,13 @@ static int spu_blog_us_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
         if (xfrm->genid)
         {
             spu_blog_evict(ctx);
+        }
+
+        if (unlikely(xfrm->km.state != XFRM_STATE_VALID))
+        {
+            XFRM_INC_STATS(net, LINUX_MIB_XFRMOUTSTATEINVALID);
+            ret = -EINVAL;
+            break;
         }
 
         ret = xfrm_state_check_expire(xfrm);
@@ -1559,6 +1740,12 @@ static int spu_blog_ds_dev_xmit_args (pNBuff_t pNBuf, struct net_device *dev, Bl
             return -1;
         }
     }
+    else
+    {
+         flow_log("Unsupported ip header, *pdata=%#02x\n", *pdata);
+         nbuff_free(pNBuf);
+         return -1;
+    }
 
     /* look up if the session is blogged */
     spi = _read32_align16((uint16_t *)&pdata[esph_offset]);
@@ -1759,11 +1946,33 @@ static int spu_blog_ctx_clean(void *x)
   
         if (ctx)
         {
+            flow_log("%s session 0x%x ctx stream %u\n", __func__, spi, ctx->stream);
             spu_blog_evict(ctx);
         }
     }
     return 0;
 } /* spu_blog_ctx_clean */
+
+static int spu_blog_device_map(void *a)
+{
+    struct spu_device_map *arg = (struct spu_device_map *)a;
+    struct iproc_ctx_s *ctx = NULL;
+
+    /* this function is intended for DS sessions */
+    ctx = spu_blog_lookup_ctx (arg->spi, SPU_STREAM_DS);
+
+    if (ctx)
+    {
+        dev_put (ctx->dev);
+        dev_hold (arg->dev);
+        ctx->dev = arg->dev;
+    }
+    else
+    {
+        flow_log("%s ctx for spi 0x%x not found\n", __func__, arg->spi);
+    }
+    return 0;
+} /* spu_blog_device_map */
 
 static struct net_device *spu_blog_create_device(char *name, uint32_t dir)
 {
@@ -1838,6 +2047,138 @@ static struct net_device *spu_blog_create_device(char *name, uint32_t dir)
     return dev;
 }  /* spu_blog_create_device() */
 
+static int spu_blog_ctx_init(struct xfrm_state *x, int stream, uint16_t family)
+{ 
+    struct iproc_ctx_s *ctx = NULL;
+    struct crypto_aead *aead = NULL;
+    int ret = 0;
+
+    ctx = spu_blog_lookup_ctx(x->id.spi, stream);
+
+    if(ctx) {
+        flow_log("ctx for spi 0x%x already added genid %u state %u\n",
+		x->id.spi, x->genid, x->km.state);
+        return -1;
+    }
+    if (x->geniv)
+    {
+        struct aead_geniv_ctx *iv_ctx = crypto_aead_ctx (x->data);
+        if (iv_ctx)
+            aead = iv_ctx->child;
+    }
+    else
+    {
+        aead = x->data;
+    }
+    if (aead == NULL)
+    {
+        pr_info ("this is not an AEAD session\n");
+        return -1;
+    }
+
+    ctx = crypto_tfm_ctx (crypto_aead_tfm(aead));
+    ctx->iv_size = crypto_aead_ivsize(aead);
+    ctx->spi = x->id.spi;
+    ctx->stream = stream;
+
+    if(stream == SPU_STREAM_DS)
+    {
+        dev_hold(iproc_priv.spu_dev_ds);
+        ctx->dev = iproc_priv.spu_dev_ds;
+    }
+    else
+    {
+        if(family == AF_INET6)
+            ctx->inner_ipv6 = 1;
+    }
+
+    if (x->encap && x->encap->encap_type == UDP_ENCAP_ESPINUDP)
+        ctx->esp_over_udp = 1;
+
+    /* only support tunnel mode or (IPV4) transport mode */
+    if (x->props.mode == XFRM_MODE_TUNNEL)
+        ctx->esp_mode = BLOG_ESP_MODE_TUNNEL;
+    else if (x->props.mode == XFRM_MODE_TRANSPORT)
+        ctx->esp_mode = BLOG_ESP_MODE_TRANSPORT;
+    else
+    {
+        pr_info("prop mode unsupported %u\n", x->props.mode);
+        return -1;
+    }
+
+    ctx->esn = (x->props.flags & XFRM_STATE_ESN) ? 1 : 0;
+    ctx->gcm = (ctx->cipher.mode == CIPHER_MODE_GCM) ? 1 : 0;
+    memcpy (&ctx->v6_daddr, &x->id.daddr, sizeof(xfrm_address_t));
+    memcpy (&ctx->v6_saddr, &x->props.saddr, sizeof(xfrm_address_t));
+    ctx->ipv6 = (x->props.family == AF_INET6) ? 1 : 0;
+    ctx->blk_size = ALIGN(crypto_aead_blocksize(aead), 4);
+    ctx->xfrm = x;
+
+    spu_blog_ctx_add(ctx);
+
+#if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
+    /* offload the IPsec tunnel */
+    if(stream == SPU_STREAM_US)
+        ret = spu_offload_get_us_session_id(x->id.spi);
+    else
+        ret = spu_offload_get_ds_session_id(x->id.spi);
+#endif
+    flow_log("%s 0x%x stream %u offload session %d added (esp_over_udp %u)\n",
+             __func__, x->id.spi, stream, ret, ctx->esp_over_udp);
+    return ret;
+} 
+
+static int spu_blog_session_add(void *arg)
+{
+    struct xfrm_state *x = NULL;
+    int ret = 0, i;
+    struct spu_session_add *a = (struct spu_session_add *)arg;
+    struct xfrm_policy *xp = a->xp;
+
+    if (a->dir == XFRM_POLICY_OUT)
+    {
+        for (i = 0; i < xp->xfrm_nr; i++)
+        {
+            x = xfrm_state_lookup_byspi(xp_net(xp), xp->xfrm_vec[i].id.spi, xp->family);
+            if (x != NULL)
+            {
+               ret |= spu_blog_ctx_init (x, SPU_STREAM_US, xp->family);
+               xfrm_state_put(x);
+            }
+            else { // handle 4in6 or 6in4
+                x = xfrm_state_lookup_byspi(xp_net(xp), xp->xfrm_vec[i].id.spi,
+                        (xp->family == AF_INET) ? AF_INET6 : AF_INET);
+                if (x) {
+                    ret |= spu_blog_ctx_init (x, SPU_STREAM_US, xp->family);
+                    xfrm_state_put(x);
+                }
+           }
+        }
+    }
+    else if (a->dir == XFRM_POLICY_IN)
+    {
+        for (i = 0; i < xp->xfrm_nr; i++)
+        {
+            x = xfrm_state_lookup_byaddr(xp_net(xp), (u32)-1, &xp->xfrm_vec[i].id.daddr,
+                    &xp->xfrm_vec[i].saddr, BLOG_IPPROTO_ESP, xp->family);
+
+            /* if lookup failed, retry using the select IP addresses for point to point tunnel */
+            if (x == NULL)
+            {
+                x = xfrm_state_lookup_byaddr(xp_net(xp), (u32)-1, &xp->selector.daddr,
+                        &xp->selector.saddr, BLOG_IPPROTO_ESP, xp->family);
+            }
+            if (x != NULL)
+            {
+               ret |= spu_blog_ctx_init (x, SPU_STREAM_DS, xp->family);
+               xfrm_state_put(x);
+            }
+        }
+    }
+
+    return ret;
+}
+
 int spu_blog_register(void)
 {
     int i;
@@ -1878,9 +2219,15 @@ int spu_blog_register(void)
         flow_log("spu_blog_register: failed on hw accelerator postinit\n");
         return -1;
     }
-    spu_blog_offload_register();
+    if (spu_blog_offload_register())
+    {
+        flow_log("spu_blog_register: failed on hw accelerator register\n");
+        return -1;
+    }
 #endif
     bcmFun_reg(BCM_FUN_ID_SPU_SESSION_DELETE, spu_blog_ctx_clean);
+    bcmFun_reg(BCM_FUN_ID_SPU_SESSION_ADD, spu_blog_session_add);
+    bcmFun_reg(BCM_FUN_ID_SPU_DEV_MAP, spu_blog_device_map);
 
     return 0;
 } /* spu_blog_register */
@@ -1890,6 +2237,7 @@ void spu_blog_unregister(void)
     flow_log("%s\n", __func__);
 
     bcmFun_dereg(BCM_FUN_ID_SPU_SESSION_DELETE);
+    bcmFun_dereg(BCM_FUN_ID_SPU_DEV_MAP);
 
 #if defined (CONFIG_BCM_SPU_HW_OFFLOAD)
     spu_blog_offload_deregister();

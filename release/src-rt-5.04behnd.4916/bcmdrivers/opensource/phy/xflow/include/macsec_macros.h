@@ -278,9 +278,9 @@ written consent.
 #define BRCM_MASK(c,r,f)    c##_##r##_##f##_MASK
 #define BRCM_SHIFT(c,r,f)   c##_##r##_##f##_SHIFT
 
-#define MACSEC_XLMAC_PORT_REG(reg, port)            (BCHP_XPORT_XLMAC_CORE_0_PORT0_##reg + (port << 12))
-#define MACSEC_XLMAC_PORT_FIELD_SHIFT(reg, field)   (BCHP_XPORT_XLMAC_CORE_0_PORT0_##reg##_##field##_SHIFT)
-#define MACSEC_XLMAC_PORT_FIELD_MASK(reg, mask)     (BCHP_XPORT_XLMAC_CORE_0_PORT0_##reg##_##mask##_MASK)
+#define MACSEC_XLMAC_PORT_REG(reg, port)            (XPORT_C0P0_##reg + (port << 12))
+#define MACSEC_XLMAC_PORT_FIELD_SHIFT(reg, field)   (XPORT_C0P0_##reg##_##field##_SHIFT)
+#define MACSEC_XLMAC_PORT_FIELD_MASK(reg, mask)     (XPORT_C0P0_##reg##_##mask##_MASK)
 
 #define MACSEC_ISEC_PORT_REG(reg, port)             (BCHP_ISEC_PORT_0_ISEC_##reg + (port << 12))
 #define MACSEC_ISEC_PORT_FIELD_SHIFT(reg, field)    (BCHP_ISEC_PORT_0_ISEC_##reg##_##field##_SHIFT)
@@ -306,7 +306,7 @@ written consent.
 #define MACSEC_FIELD_SHIFT(reg, field)              (BCHP_MACSEC_##reg##_##field##_SHIFT)
 #define MACSEC_FIELD_MASK(reg, mask)                (BCHP_MACSEC_##reg##_##mask##_MASK)
 
-#define ETH_PHY_TOP_REG_FIELD_SHIFT(reg, field)              (BCHP_ETH_PHY_TOP_REG_##reg##_##field##_SHIFT)
-#define ETH_PHY_TOP_REG_FIELD_MASK(reg, mask)                (BCHP_ETH_PHY_TOP_REG_##reg##_##mask##_MASK)
+#define ETH_PHY_TOP_REG_FIELD_SHIFT(reg, field)              (ETH_PHY_TOP_##reg##_##field##_SHIFT)
+#define ETH_PHY_TOP_REG_FIELD_MASK(reg, mask)                (ETH_PHY_TOP_##reg##_##mask##_MASK)
 
 #endif //MACSEC_MACROS_H

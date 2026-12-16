@@ -1,6 +1,10 @@
 #include "inc/68580.dtsi"
 
 / {
+    model = "968580XRND";
+};
+
+/ {
     memory_controller {
         memcfg = <(BP_DDR_SPEED_1067_14_14_14 | \
                    BP_DDR_TOTAL_SIZE_512MB    | \
@@ -33,7 +37,7 @@
         lportsrds4:4 {
                 pinctrl-names = "default";
                 pinctrl-0 = <&sfp_dserdes0_sig_det_1_pin_58 &sfp_dserdes0_mod_def_1_pin_25>;
-                tx-disable = <&gpioc 52 GPIO_ACTIVE_HIGH>;
+                tx-disable-gpio = <&gpioc 52 GPIO_ACTIVE_HIGH>;
                 status = "okay";
         };
 };

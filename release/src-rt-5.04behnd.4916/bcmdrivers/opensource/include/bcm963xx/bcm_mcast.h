@@ -30,7 +30,7 @@ written consent.
 #define _BCM_MCAST_H
 
 #define BCM_MCAST_MAX_SRC_IF      10
-#define BCM_MCAST_NL_RX_BUF_SIZE  2048
+#define BCM_MCAST_NL_RX_BUF_SIZE  8192
 #define OVS_MCPD_RX_BUF_SIZE 4096
 #define OVS_MCPD_SEND_BUF_SIZE 1024
 
@@ -440,6 +440,7 @@ typedef struct ovs_mcpd_brcfg_struct
    next 2 ports were chosen. */
 #define MCPD_2_OVS_SOCK_PORT 47754
 #define OVS_2_MCPD_SOCK_PORT 47755
+#define OVS_2_MCPD_HI_PRIO_SOCK_PORT 47756  /* High priority socket */
 
 /* 4 byte MSG marker for messages between OVS and MCPD */
 #define OVS_MCPD_MSG_MARKER "AABBCCD"  /* Last byte for NULL character*/
@@ -473,6 +474,13 @@ typedef struct ovs_mcpd_msg_snoopentry
     char portname[IFNAMSIZ];
 }t_ovs_mcpd_msg_snoopentry;
 
+#define OVS_MCPD_MSG_SNOOP_ENTRY_RESP 5
+
+typedef struct ovs_mcpd_snoop_entry_resp
+{
+    int status;
+}t_ovs_mcpd_snoop_entry_resp;
+
 typedef struct ovs_mcpd_msg_hdr
 {
     uint16_t msgtype;
@@ -488,6 +496,7 @@ typedef struct ovs_mcpd_msg_struct
         t_BCM_MCAST_PKT_INFO  pktInfo;
         t_ovs_mcpd_brcfg_info brcfgmsg;
         t_ovs_mcpd_msg_snoopentry snoopentry;
+        t_ovs_mcpd_snoop_entry_resp snoopentry_resp;
     };
 }t_ovs_mcpd_msg;
 
@@ -499,10 +508,9 @@ typedef struct ovs_mcpd_msg_struct
 #if defined(__KERNEL__)
 
 /* (1) Enable whitelist support only on platforms with PON(GPON/EPON) interfaces.
-   (2) rdpa Whitelist object is not enabled for DPU(G9991) profiles
-   (3) CONFIG_BCM_PON flag is not defined on 63158 GPON profile. So explicitly check for
+   (2) CONFIG_BCM_PON flag is not defined on 63158 GPON profile. So explicitly check for
         CONFIG_BCM_GPON_MODULE or CONFIG_EPON_SDK */
-#if defined(CONFIG_BCM_XRDP) && (defined(CONFIG_BCM_PON) || defined(CONFIG_BCM_GPON_MODULE) || defined(CONFIG_EPON_SDK)) && (!defined(CONFIG_BCM_FTTDP_G9991) || defined(G9991_FC))
+#if defined(CONFIG_BCM_XRDP) && (defined(CONFIG_BCM_PON) || defined(CONFIG_BCM_GPON_MODULE) || defined(CONFIG_EPON_SDK))
 #define CC_MCAST_WHITELIST_SUPPORT
 #endif
 

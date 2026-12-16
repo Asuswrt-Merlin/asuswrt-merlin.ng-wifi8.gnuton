@@ -36,7 +36,7 @@
 
 #include "bchp_regs_int.h"
 
-extern soc_driver_t soc_driver_bcm68880;
+extern soc_driver_t soc_driver_bcm;
 
 /*
  * Function:
@@ -77,7 +77,7 @@ int soc_attach(int unit)
      * Instantiate the driver -- Verify chip revision matches driver
      * compilation revision.
      */
-    soc->chip_driver = &soc_driver_bcm68880;
+    soc->chip_driver = &soc_driver_bcm;
 
     if (soc->chip_driver == NULL)
         return SOC_E_UNAVAIL;

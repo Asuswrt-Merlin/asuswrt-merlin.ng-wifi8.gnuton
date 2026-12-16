@@ -36,14 +36,24 @@
 
 
 //defines
-#if defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813)
+#if defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM94918)
 #define XPORT_NUM_OF_PORTS_PER_XLMAC    4
 #define XPORT_NUM_OF_XLMACS             2
 #define XPORT_NUM_M                     3
 #define XLMAC_NUM_S                     2
-#elif defined(CONFIG_BCM96888) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
+#elif defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837)
 #define XPORT_NUM_OF_PORTS_PER_XLMAC    4
 #define XPORT_NUM_OF_XLMACS             3
+#define XPORT_NUM_M                     3
+#define XLMAC_NUM_S                     2
+#elif defined(CONFIG_BCM968375)
+#define XPORT_NUM_OF_PORTS_PER_XLMAC    4
+#define XPORT_NUM_OF_XLMACS             2
+#define XPORT_NUM_M                     3
+#define XLMAC_NUM_S                     2
+#elif defined(CONFIG_BCM96776) || defined(CONFIG_BCM96775)
+#define XPORT_NUM_OF_PORTS_PER_XLMAC    4
+#define XPORT_NUM_OF_XLMACS             1
 #define XPORT_NUM_M                     3
 #define XLMAC_NUM_S                     2
 #elif defined(CONFIG_BCM963158)
@@ -183,9 +193,9 @@ typedef struct
     xport_xlmac_port_info_s port_info[XPORT_NUM_OF_PORTS];
 }xport_info_s;
 
-#define __xportDebug(fmt, arg...)   BCM_LOG_DEBUG(BCM_LOG_ID_XPORT, fmt, ##arg)
-#define __xportInfo(fmt, arg...)    BCM_LOG_INFO(BCM_LOG_ID_XPORT, fmt, ##arg)
-#define __xportNotice(fmt, arg...)  BCM_LOG_NOTICE(BCM_LOG_ID_XPORT, fmt, ##arg)
-#define __xportError(fmt, arg...)   BCM_LOG_ERROR(BCM_LOG_ID_XPORT, fmt, ##arg)
+#define xport_debug(fmt, arg...)   BCM_LOG_DEBUG(BCM_LOG_ID_XPORT, fmt, ##arg)
+#define xport_info(fmt, arg...)    BCM_LOG_INFO(BCM_LOG_ID_XPORT, fmt, ##arg)
+#define xport_notice(fmt, arg...)  BCM_LOG_NOTICE(BCM_LOG_ID_XPORT, fmt, ##arg)
+#define xport_error(fmt, arg...)   BCM_LOG_ERROR(BCM_LOG_ID_XPORT, fmt, ##arg)
 
 #endif /* _XPORT_DEFS_H_ */

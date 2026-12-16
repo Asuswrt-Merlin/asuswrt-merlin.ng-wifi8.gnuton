@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_port_drv);
  * order to create a port object.
  * \return port type handle
  */
+bdmf_type_handle rdpa_port_drv(void);
 bdmf_type_handle rdpa_port_drv(void)
 {
    if (!f_rdpa_port_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_port_get);
  * \param[out] port_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_port_get(const char * name_, bdmf_object_handle *port_obj);
 int rdpa_port_get(const char * name_, bdmf_object_handle *port_obj)
 {
    if (!f_rdpa_port_get)

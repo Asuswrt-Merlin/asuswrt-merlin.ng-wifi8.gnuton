@@ -28,6 +28,9 @@
 #ifndef _BCMXTM_RUNNER_H_
 #define _BCMXTM_RUNNER_H_
 
+/*
+ *   XTM subsystem Runner - Host CPU queue Ids
+ */
 #include "xtmrt_runner_ex.h"
 #if (defined(CONFIG_BCM_SPDTEST) || defined(CONFIG_BCM_SPDTEST_MODULE))
 #include "linux/bcm_log.h"
@@ -36,11 +39,7 @@ extern bcmFun_t *xtmrt_tcpspdtest_connect;
 #endif
 #include "bcmxtmrt.h"
 
-#if defined(CONFIG_BCM_XRDP)
 #define RDPA_XTM_CPU_RX_QUEUE_SIZE  1024
-#else
-#define RDPA_XTM_CPU_RX_QUEUE_SIZE  256
-#endif
 
 #define bcmxapi_XtmCreateDevice(_devId, _encapType, _headerLen, _trailerLen)
 #define bcmxapi_XtmLinkUp(_devId, _matchId)
@@ -95,7 +94,6 @@ static inline FkBuff_t *bcmxapi_fkb_qinit(UINT8 *pBuf, UINT8 *pData,
                                           UINT32 len, void *rxdma);
 static inline void bcmxapi_rx_pkt_drop(void *rxdma, UINT8 *pBuf, int len);
 static inline void bcmxapi_free_xmit_packets(PBCMXTMRT_DEV_CONTEXT pDevCtx);
-static inline UINT32 bcmxapi_xmit_available(void *txdma, UINT32 skbMark);
 static inline int bcmxapi_queue_packet(PTXQINFO pTqi, UINT32 isAtmCell);
 #ifdef CONFIG_BLOG
 static inline BlogAction_t bcmxapi_blog_emit (pNBuff_t pNBuf, struct net_device *dev,
@@ -105,7 +103,7 @@ static inline BlogAction_t bcmxapi_blog_emit (pNBuff_t pNBuf, struct net_device 
 #endif
 static inline int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
                                       BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
-                                      UINT16 bufStatus, UINT32 skbMark, int is_spdsvc_setup_packet,
+                                      UINT16 bufStatus, int is_spdsvc_setup_packet,
                                       void *pTcpSpdTstInfo);
 static inline void bcmxapi_clear_xtmrxint(UINT32 mask);
 
@@ -166,7 +164,7 @@ static inline FkBuff_t *bcmxapi_fkb_qinit(UINT8 *pBuf, UINT8 *pData,
    /* Unused parameters: len, rxdma */
    /* Fkb already initialized in rdpa_get_pkt_from_ring(). Just update
       pData, len and the recycle fields */
-   FkBuff_t *pFkb = PDATA_TO_PFKBUFF(pBuf, BCM_PKT_HEADROOM); 
+   FkBuff_t *pFkb = BCM_PDATA_TO_PFKBUFF(pBuf); 
       
    pFkb->data = pData;
    pFkb->len = len;
@@ -203,22 +201,6 @@ static inline void bcmxapi_free_xmit_packets(PBCMXTMRT_DEV_CONTEXT pDevCtx)
 {
    return;
 }
-
-
-/*---------------------------------------------------------------------------
- * UINT32 bcmxapi_xmit_available(void *txdma, UINT32 skbMark)
- * Description:
- *    Determine if there are free resources for the xmit.
- * Returns:
- *    0 - resource is not available
- *    1 - resource is available 
- *---------------------------------------------------------------------------
- */
-static inline UINT32 bcmxapi_xmit_available(void *txdma, UINT32 skbMark)
-{
-   return 1;
-}
-
 
 /*---------------------------------------------------------------------------
  * int bcmxapi_queue_packet(PTXQINFO pTqi, UINT32 isAtmCell)
@@ -276,7 +258,7 @@ static inline BlogAction_t bcmxapi_blog_emit (pNBuff_t pNBuf, struct net_device 
 /*---------------------------------------------------------------------------
  * int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
  *                         BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
- *                         UINT16 bufStatus, UINT32 skbMark,
+ *                         UINT16 bufStatus,
  *                         int is_spdsvc_setup_packet, void *pTcpSpdTstInfo) 
  * Description:
  *    Enqueue the packet to the tx queue specified by txdma for transmission.
@@ -287,7 +269,7 @@ static inline BlogAction_t bcmxapi_blog_emit (pNBuff_t pNBuf, struct net_device 
  */
 static inline int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
                                       BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
-                                      UINT16 bufStatus, UINT32 skbMark, int is_spdsvc_setup_packet,
+                                      UINT16 bufStatus, int is_spdsvc_setup_packet,
                                       void *pTcpSpdTstInfo)
 {
    int rc;

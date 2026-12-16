@@ -42,6 +42,15 @@
 #include <linux/of_fdt.h>
 #include <linux/libfdt.h>
 #include <bcm_strap_drv.h>
+#include <linux/platform_device.h>
+
+int __init of_fdt_property_read_u32_array(unsigned long node, const char *propname, u32 *out_val, size_t sz);
+int __init early_bcm_strap_parse_and_test(struct device_node *np, const char* consumer_name);
+void __init init_boot_device(void);
+void __init init_nand_ecc(void);
+int __init bcm_strap_early_scan_dt(unsigned long node, const char *uname, int depth, void *data);
+int init_strap_register(void);
+
 
     /* boot select bits 0-2 */
 #define BOOT_NAND_ECC_DISABLE                   0x0
@@ -494,7 +503,7 @@ static const struct of_device_id* fdt_match_node(unsigned long node, const struc
     if (!match_table)
         return NULL;
 
-    while (match_table->compatible)
+    while (match_table->compatible[0])
     {
         if (of_flat_dt_is_compatible(node, match_table->compatible))
             return match_table;

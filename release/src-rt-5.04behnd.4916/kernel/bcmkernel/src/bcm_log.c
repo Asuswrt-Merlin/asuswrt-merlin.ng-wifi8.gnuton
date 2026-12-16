@@ -73,6 +73,11 @@ static const char* qids[MAX_NUM_QIDS];
 
 static bcmFun_t* funTable[BCM_FUN_ID_MAX];
 
+/* Prototypes for missing-prototype warnings */
+int exp_gpio_request(void *in);
+int exp_gpio_dir_out(void *in);
+int bcmLog_init(void);
+
 /**
  ** Local Functions
  **/
@@ -637,14 +642,14 @@ bcmFun_t* bcmFun_get(bcmFunId_t funId) {
   return funTable[funId];
 }
 
-int exp_gpio_request(int gpio, char *name)
+int exp_gpio_request(void *in)
 {
-    return gpio_request(gpio, name);
+    return gpio_request(((gpio_request_t *)in)->gpio, ((gpio_request_t *)in)->name);
 }
 
-int exp_gpio_dir_out(int gpio, int val)
+int exp_gpio_dir_out(void *in)
 {
-    return gpio_direction_output(gpio, val);
+    return gpio_direction_output(((gpio_direction_output_t *)in)->gpio, ((gpio_direction_output_t *)in)->val);
 }
 
 #if defined(BCM_DATADUMP_SUPPORTED)

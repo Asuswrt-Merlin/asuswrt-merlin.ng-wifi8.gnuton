@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -5452,6 +5452,36 @@ extern uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE_ADDRESS_ARR[NUM_OF_RUNNER_
 /* <<<DS_TM_BBH_TX_EGRESS_COUNTER_TABLE */
 
 
+/* >>>DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1 */
+
+#define RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_SIZE     8
+typedef struct
+{
+	BBH_TX_EGRESS_COUNTER_ENTRY_STRUCT	entry[ RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_SIZE ];
+} DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_STRUCT;
+
+extern uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_ADDRESS_ARR[NUM_OF_RUNNER_CORES];
+
+#define RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_PTR(core_id)	( DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_STRUCT * )(DEVICE_ADDRESS( rdp_runner_core_addr[core_id] + RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_ADDRESS_ARR[core_id] ))
+
+/* <<<DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1 */
+
+
+/* >>>DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2 */
+
+#define RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_SIZE     8
+typedef struct
+{
+	BBH_TX_EGRESS_COUNTER_ENTRY_STRUCT	entry[ RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_SIZE ];
+} DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_STRUCT;
+
+extern uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_ADDRESS_ARR[NUM_OF_RUNNER_CORES];
+
+#define RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_PTR(core_id)	( DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_STRUCT * )(DEVICE_ADDRESS( rdp_runner_core_addr[core_id] + RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_ADDRESS_ARR[core_id] ))
+
+/* <<<DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2 */
+
+
 /* >>>REGISTERS_BUFFER */
 
 #define RDD_REGISTERS_BUFFER_SIZE     32
@@ -5660,8 +5690,8 @@ typedef enum
 	LAYER4_HEADER_SRC_PORT_OFFSET        = 0,
 	LAYER4_HEADER_ESP_SPI_OFFSET         = 0,
 	LAYER4_HEADER_DST_PORT_OFFSET        = 2,
-	LAYER4_HEADER_UDP_CHECKSUM_OFFSET    = 6,
 	LAYER4_HEADER_GRE_CALL_ID_OFFSET     = 6,
+	LAYER4_HEADER_UDP_CHECKSUM_OFFSET    = 6,
 	LAYER4_HEADER_TCP_FLAGS_OFFSET       = 13,
 	LAYER4_HEADER_TCP_CHECKSUM_OFFSET    = 16,
 	LAYER4_HEADER_LAST                   = 16
@@ -5682,8 +5712,8 @@ typedef enum
 	PARSER_L2_PROTOCOL_ARP               = 12,
 	PARSER_L2_PROTOCOL__1588             = 13,
 	PARSER_L2_PROTOCOL__802_1X           = 14,
-	PARSER_L2_PROTOCOL_MASK              = 15,
 	PARSER_L2_PROTOCOL__802_1AG_CFM      = 15,
+	PARSER_L2_PROTOCOL_MASK              = 15,
 	PARSER_L2_PROTOCOL_LAST              = 15
 } rdd_parser_l2_protocol;
 /* <<<RDD_PARSER_L2_PROTOCOL */
@@ -5898,10 +5928,10 @@ typedef enum
 {
 	RESOLUTION_CONTEXT_FIRST                          = 0,
 	RESOLUTION_CONTEXT_VIRTUAL_SRC_PORT_OFFSET        = 0,
-	RESOLUTION_CONTEXT_GPE_DMA_OFFSET_WIDTH           = 1,
 	RESOLUTION_CONTEXT_GPE_HEADER_LENGTH_WIDTH        = 1,
-	RESOLUTION_CONTEXT_GPE_HEADER_IH_PTR_WIDTH        = 2,
+	RESOLUTION_CONTEXT_GPE_DMA_OFFSET_WIDTH           = 1,
 	RESOLUTION_CONTEXT_GPE_COMMAND_LIST_PTR_WIDTH     = 2,
+	RESOLUTION_CONTEXT_GPE_HEADER_IH_PTR_WIDTH        = 2,
 	RESOLUTION_CONTEXT_GPE_PACKET_DRR_PTR_WIDTH       = 4,
 	RESOLUTION_CONTEXT_GPE_HEADER_LENGTH_OFFSET       = 6,
 	RESOLUTION_CONTEXT_GPE_DMA_OFFSET_OFFSET          = 7,
@@ -5988,26 +6018,26 @@ typedef enum
 typedef enum
 {
 	BBMSG_TYPE_FIRST                                              = 0,
-	BBMSG_TYPE_RUNNER_BBH_RX_FLOW_CONTROL                         = 0,
 	BBMSG_TYPE_QM_PD_FIFO_CREDIT_FREE                             = 0,
+	BBMSG_TYPE_RUNNER_BBH_RX_FLOW_CONTROL                         = 0,
 	BBMSG_TYPE_BBH_TX_PACKET_DESCRIPTOR                           = 1,
 	BBMSG_TYPE_RUNNER_SBPM_BUFFER_ALLOC                           = 1,
-	BBMSG_TYPE_QM_UPDATE_FIFO_CREDIT_FREE                         = 1,
 	BBMSG_TYPE_FPM_BUFFER_ALLOC                                   = 1,
-	BBMSG_TYPE_FPM_BUFFER_MCAST_INCREMENT                         = 2,
+	BBMSG_TYPE_QM_UPDATE_FIFO_CREDIT_FREE                         = 1,
 	BBMSG_TYPE_RUNNER_SBPM_MCAST_INC_REQUEST                      = 2,
 	BBMSG_TYPE_BBH_TX_NACK                                        = 2,
+	BBMSG_TYPE_FPM_BUFFER_MCAST_INCREMENT                         = 2,
 	BBMSG_TYPE_BBH_TX_ACK                                         = 3,
 	BBMSG_TYPE_FPM_BUFFER_FREE                                    = 3,
 	BBMSG_TYPE_BBH_SBPM_BUFFER_FREE                               = 3,
-	BBMSG_TYPE_BBH_GHOST_DBR                                      = 4,
 	BBMSG_TYPE_RUNNER_SBPM_CONNECT                                = 4,
+	BBMSG_TYPE_BBH_GHOST_DBR                                      = 4,
 	BBMSG_TYPE_RUNNER_SBPM_GET_NEXT                               = 5,
 	BBMSG_TYPE_BBH_TX_REPORT_ACK                                  = 5,
-	BBMSG_TYPE_BBH_SBPM_BUFFER_FREE_WITHOUT_CONTEXT               = 6,
 	BBMSG_TYPE_RUNNER_SBPM_BUFFER_FREE_WITHOUT_CONTEXT            = 6,
-	BBMSG_TYPE_BBH_TX_REPORT_NACK                                 = 7,
+	BBMSG_TYPE_BBH_SBPM_BUFFER_FREE_WITHOUT_CONTEXT               = 6,
 	BBMSG_TYPE_RUNNER_SBPM_INGRESS_TO_EGRESS                      = 7,
+	BBMSG_TYPE_BBH_TX_REPORT_NACK                                 = 7,
 	BBMSG_TYPE_RUNNER_REORDER_PD_WRITE                            = 8,
 	BBMSG_TYPE_RUNNER_DISPATCHER_PD_ACK                           = 9,
 	BBMSG_TYPE_RUNNER_DISPATCHER_PD_WRITE                         = 10,

@@ -270,7 +270,7 @@ config RTCONFIG_DDNS
 config RTCONFIG_INADYN
 	bool "Dynamic DNS"
 	depends on RTCONFIG_DDNS
-	default y
+	default n
 
 config RTCONFIG_L7
 	bool "Layer 7 Netfilter"
@@ -1536,6 +1536,10 @@ config RTCONFIG_SMART_HOME_MASTER_UI
 	bool "Smart Home Master UI of SDN"
 	default n
 
+config RTCONFIG_VLAN_UI
+	bool "VLAN UI"
+	default n
+
 config RTCONFIG_SDN_PRIORITY
 	bool "SDN Priority or Gaming UI of SDN"
 	default n
@@ -1755,6 +1759,10 @@ config RTCONFIG_TUF_UI
         bool "TUF theme support"
         default n
 
+config RTCONFIG_PROART_UI
+        bool "PROART theme support"
+        default n
+
 config RTCONFIG_GEOIP
 	bool "determine country by IP address"
 	default n
@@ -1799,6 +1807,12 @@ config RTCONFIG_RTL8221VB
 
 config RTCONFIG_EXTPHY_BCM84880
 	bool "BCM84880 external 2.5Gbps PHY"
+
+config RTCONFIG_BCM_EXT_SWITCH_RTK
+	bool "RTCONFIG_BCM_EXT_SWITCH_RTK"
+
+config RTCONFIG_BCM_EXT_SWITCH_MXL
+	bool "RTCONFIG_BCM_EXT_SWITCH_MXL"
 
 config RTCONFIG_BCM_HND_CRASHLOG
 	bool "BRCM HND crashlog"
@@ -2145,23 +2159,6 @@ config RTCONFIG_PERMISSION_MANAGEMENT
 	bool "Permission management support"
 	default n
 
-config RTCONFIG_NANO
-	bool "nano text editor"
-	default n
-
-config RTCONFIG_TELENET
-	bool "TELENET"
-	default y
-
-config RTCONFIG_NFS
-	bool "NFS Support"
-	depends on RTCONFIG_USB
-	default n
-
-config RTCONFIG_IGD2
-	bool "UPNP: IGD2 support"
-	default n
-
 config RTCONFIG_DNSSEC
 	bool "dnsmasq: Enable DNSSEC support"
 	default y
@@ -2179,19 +2176,6 @@ config RTCONFIG_DNSSEC_NETTLE
 	depends on RTCONFIG_DNSSEC
 
 endchoice
-
-config RTCONFIG_MERLINUPDATE
-	bool "Check for new firmware version - Merlin-only"
-	default n
-
-config RTCONFIG_VPN_FUSION_MERLIN
-	bool "Implements Merlin-specific code with Fusion enabled"
-	depends on RTCONFIG_VPN_FUSION
-	default n
-
-config RTCONFIG_OPENSSL11
-	bool "OpenSSL 1.1.x"
-	default n
 
 config RTCONFIG_DNSFILTER
 	bool "DNS-based filtering Support"
@@ -2530,10 +2514,6 @@ config RTCONFIG_REPEATER_STAALLBAND
 	bool "select one of tri band to connect P-AP"
 	default n
 
-config RTCONFIG_NTPD
-	bool "ntp & ntpd support"
-	default n
-
 config RTCONFIG_WTF_REDEEM
 	bool "wtf_redeem support"
 	default n
@@ -2815,6 +2795,11 @@ config RTCONFIG_MULTISERVICE_WAN
 	bool "setup multiple subunit wan"
 	default n
 
+config RTCONFIG_MSWAN_GENERIC
+	depends on RTCONFIG_MULTISERVICE_WAN
+	bool "cross platform multi-service wan support"
+	default n
+
 config RTCONFIG_VIF_ONBOARDING
 	bool "onboarding via virtual interface"
 	default n
@@ -2843,8 +2828,20 @@ config RTCONFIG_DISWIFI7
 	bool "Disable WiFi7"
 	default n
 
+config RTCONFIG_DISWIFI8
+	bool "Disable WiFi8"
+	default n
+
+config RTCONFIG_WIFI8
+	bool "WiFi 8"
+	default n
+
 config RTCONFIG_UAWIFI
 	bool "UA WiFi"
+	default n
+
+config RTCONFIG_UAWIFI_BN
+	bool "UA WiFi BN"
 	default n
 
 config RTCONFIG_QOSR1
@@ -3217,6 +3214,10 @@ config RTCONFIG_WPA3_ENTERPRISE
 	bool "WPA3 enterprise mode/transition mode/suite-b 192 bit mode"
 	default n
 
+config RTCONFIG_BCM_PRELINK_OPT
+	bool "BCM platform prelink optimization"
+	default n
+
 config RTCONFIG_MULTI_PPP
 	bool "Multiple PPP connection on single WAN port"
 	default n
@@ -3352,6 +3353,11 @@ config RTCONFIG_MLO_DEFAULT_ACTIVE
         bool "Enable MLO in default"
         default n
 
+config RTCONFIG_RE_MLO_VSIE_ACTIVE
+        bool "Enable add RE MLO in VSIE"
+        default n
+        depends on RTCONFIG_MLO
+
 config RTCONFIG_NO_AIDISK
 	bool "No AiDisk support"
 	default n
@@ -3435,3 +3441,88 @@ config RTCONFIG_LED_NIGHT_SCHED
 config RTCONFIG_CISCAN_MONITOR
 	bool "CI SCAN MONITOR FUNCTION"
 	default n
+
+config RTCONFIG_MXL_826XX
+	bool "MaxLinear MxL862XX"
+	default n
+
+config RTCONFIG_AMAS_5G_ONBOARDING
+	bool "onboarding via 5G"
+	default n
+
+config RTCONFIG_VLANCTL
+	bool "BRCM Wifi7 vlanctl support"
+	depends on RTCONFIG_HND_ROUTER_BE_4916
+	default n
+
+config RTCONFIG_WIFI_MODE
+	bool "WiFi mode selection feature support"
+	default n
+
+config RTCONFIG_NETDEV_PER_PORT
+	bool "iptv(ip link) support of dut having independent netdev port per utp port"
+	default n
+
+config RTCONFIG_EXT_SWITCH_LAN
+	bool "iptv(ip link) support of dut w/ soc-wan and ext-lan"
+	default n
+
+config RTCONFIG_EXT_SWITCH_ALL
+	bool "iptv(ip link) support of dut w/ all ext ports"
+	default n
+
+config RTCONFIG_ZASSOC_B4ACS
+	bool "Zero maxassoc before auto channel select"
+	depends on RTCONFIG_HND_ROUTER_AX
+	default n
+
+config RTCONFIG_HINET_MESH_SNOOPER
+	bool "hinet_mesh snooper support"
+
+config RTCONFIG_HINET_MESH_BRIDGE
+	bool "Generic hinet mesh support"
+	default n
+
+config RTCONFIG_WPA3_COMP_MODE
+	bool "WPA3 Compatibility Mode support"
+	default n
+
+config RTCONFIG_SEP_2G_MAC_FROM_BR0
+	bool "Separate WiFi 2G MAC address from br0"
+	default n
+
+# Merlin options restored during 5.15/GT-BN96X integration
+config RTCONFIG_NANO
+	bool "nano text editor"
+	default n
+
+config RTCONFIG_TELENET
+	bool "TELENET"
+	default y
+
+config RTCONFIG_NFS
+	bool "NFS Support"
+	depends on RTCONFIG_USB
+	default n
+
+config RTCONFIG_IGD2
+	bool "UPNP: IGD2 support"
+	default n
+
+config RTCONFIG_MERLINUPDATE
+	bool "Check for new firmware version - Merlin-only"
+	default n
+
+config RTCONFIG_VPN_FUSION_MERLIN
+	bool "Implements Merlin-specific code with Fusion enabled"
+	depends on RTCONFIG_VPN_FUSION
+	default n
+
+config RTCONFIG_OPENSSL11
+	bool "OpenSSL 1.1.x"
+	default n
+
+config RTCONFIG_NTPD
+	bool "ntp & ntpd support"
+	default n
+

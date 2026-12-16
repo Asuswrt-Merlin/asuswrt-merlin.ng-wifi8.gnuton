@@ -88,6 +88,7 @@ static int wan_eth_zones[]  = EWAN_POWER_ZONES;
    zone    : zone number
    on      : 1 = Power ON. 0 = Power OFF
 */
+int manual_zone_power_control(int devAddr, int zone, int on);
 int manual_zone_power_control(int devAddr, int zone, int on)
 {
     BPCM_PWR_ZONE_N_CONTROL ctrl;

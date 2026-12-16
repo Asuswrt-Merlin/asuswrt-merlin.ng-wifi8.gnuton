@@ -37,8 +37,16 @@ extern "C"
 
 #include "rdd_map_auto.h"
 extern int drv_qm_get_tm_core_per_image(int image_index);
-#define RNR_FREQ_IN_MHZ 1250
-#define UBUS_SLV_FREQ_IN_MHZ 1000 
+
+extern int rnr_freq_get(void);
+extern int ubus_freq_get(void);
+
+#define RNR_FREQ_IN_MHZ_DEFAULT      1250
+#define UBUS_SLV_FREQ_IN_MHZ_DEFAULT 1000
+
+#define RNR_FREQ_IN_MHZ rnr_freq_get()
+#define UBUS_SLV_FREQ_IN_MHZ ubus_freq_get()
+
 
 /* XLIF */
 #define XLIF0_ACTIVE_CHANNELS 3
@@ -52,22 +60,24 @@ extern int drv_qm_get_tm_core_per_image(int image_index);
 #endif
 
 /* CNPL */
+#define CNPL_PERIOD_CYCLES                      16384
 
-#ifdef POLICER_SHIFT_N_WA
-/* note i dont divide by 1000 as it should be because of policer bug in A0 */
-#define CNPL_PERIODIC_UPDATE_US        (CNPL_PERIODIC_UPDATE_QUANTA_NS)
-#else
-/* equation is : something close to:
-CNPL_PERIODIC_UPDATE_QUANTA_NS << n) >= _ns
-_ns is CNPL_PERIODIC_UPDATE_US   * 1000
-CNPL_PERIODIC_UPDATE_QUANTA_NS is 16,384 (16K) */
+/* 
+CNPL_PERIODIC_UPDATE_US should comply the following rule:
+CNPL_PERIODIC_UPDATE_QUANTA_NS << n) >= CNPL_PERIODIC_UPDATE_US * 1000
+*/
 
-#define CNPL_PERIODIC_UPDATE_US    2097  /*n = 7*/
-/*#define CNPL_PERIODIC_UPDATE_US  131 */ /* n = 3*/
+/* General configuration below is done for: UBUS=1000MHZ ; n=7 */
+#define UBUS_RATE_1000MHZ  1000
+#define HW_CNPL_N_VAL      7
+#define CNPL_PERIODIC_UPDATE_QUANTA_NS_FOR_UBUS_1000MHZ    ((CNPL_PERIOD_CYCLES * 1000) / UBUS_RATE_1000MHZ)
+#define CNPL_PERIODIC_UPDATE_US_FOR_UBUS_1000MHZ           ((CNPL_PERIODIC_UPDATE_QUANTA_NS_FOR_UBUS_1000MHZ << HW_CNPL_N_VAL) / 1000)  /* result -> 2097 */
 
-#endif
+/* CNPL_PERIODIC_UPDATE_US will be calculated as a precent of 1000MHZ accoridng to the current used UBUS rate */
+#define CNPL_PERIODIC_UPDATE_US    (UBUS_RATE_1000MHZ * CNPL_PERIODIC_UPDATE_US_FOR_UBUS_1000MHZ / UBUS_SLV_FREQ_IN_MHZ)
 
-/* TODO: implement */
+
+
 #define IS_WAN_TX_PORT(bbh_id) (bbh_id == BBH_TX_WAN_ID)
 #define IS_WAN_RX_PORT(bbh_id) (bbh_id == BBH_ID_PON)
 #define IS_SDMA(dma_id)  (dma_id > DMA0_ID)
@@ -96,6 +106,7 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 16,384 (16K) */
 
 /* NATC */
 #define NATC_CACHE_ENTRIES_NUM   512
+#define NUM_OF_NATC_ENGINES 1
 
 /* DISP CONGESTION */
 #define DIS_REOR_LINKED_LIST_BUFFER_NUM   1024
@@ -117,8 +128,7 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 16,384 (16K) */
 
 /* SBPM */
 #define SBPM_BASE_ADDRESS                   0
-#define SBPM_MAX_BUFFER_NUMBER              0xFFF
-#define SBPM_INIT_OFFSET                    SBPM_MAX_BUFFER_NUMBER
+#define SBPM_INIT_OFFSET                    PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER
 #define SBPM_UG0_BN_THRESHOLD               0x3FF
 #define SBPM_UG0_EXCL_LOW_THRESHOLD         0x380
 #define SBPM_UG0_EXCL_LOW_HIST              0xa
@@ -137,11 +147,11 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 16,384 (16K) */
 #define SBPM_UG1_EXCL_HIGH_HIST             0xa
 
 #define SBPM_GLOBAL_HIST                    0xA
-#define SBPM_MAX_NUM_OF_BNS                 (SBPM_MAX_BUFFER_NUMBER + 1)
+#define SBPM_MAX_NUM_OF_BNS                 (PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER + 1)
 
 /* BBH_RX */
 #define DRV_BBH_RX_MAXIMAL_PACKET_HEADER_OFFSET 63
-#define BBH_FREQUENCY (466770000) /* 466.77 MHz */
+#define BBH_FREQUENCY (UBUS_SLV_FREQ_IN_MHZ*1000000)
 
 /* BBH_TX */
 #define BBH_TX_DS_PD_FIFO_SIZE_0 7
@@ -331,7 +341,11 @@ typedef enum bbh_id_e
     
 } bbh_id_e;
 
+#define BBH_ID_AE_DEFINED
+
+#define PORT_DMA_RST_BIT 3
 #define BB_ID_RX_BBH_AE BB_ID_RX_BBH_6
+#define TM_IDENTITY_HAS_MULTI_ETH_ENUMS 1
 
 typedef enum tm_identifier_e
 {
@@ -346,6 +360,7 @@ typedef enum tm_identifier_e
     TM_MAX = 4,
     TM_MAX_GROUP = TM_ETH_END - TM_ETH_START + 1,
     TM_ERROR = 5,
+    TM_STILL_NOT_DEFINED = 6,
     TM_NUM_OF_IDENTITY = 5
 } tm_identifier_e;
 
@@ -405,6 +420,10 @@ typedef enum rnr_quad_id_e
 #define DISP_REOR_VIQ_BBH_PON_RX_EXCL DISP_REOR_VIQ_BBH_RX11_EXCL
 #define DISP_REOR_VIQ_BBH_PON_RX_NORMAL DISP_REOR_VIQ_BBH_RX11_NORMAL
 #define DISP_REOR_VIQ_BBH_RX_MAX_NUM DISP_REOR_VIQ_BBH_RX11_NORMAL
+
+#define UBUS_PORT_ID_MEMC        1
+#define UBUS_PORT_ID_BIU         2
+#define UBUS_PORT_ID_PSRAM       16
 
 typedef enum bac_if_id_e
 {

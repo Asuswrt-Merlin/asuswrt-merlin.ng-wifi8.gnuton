@@ -1,5 +1,6 @@
 
 bcm_uboot_reimage_format ?= split
+bcm_uboot_reimage_secure ?= 0
 
 reimage : uboot
 	-cp ../targets/$(PROFILE)/metadata.bin obj/binaries/
@@ -10,5 +11,5 @@ reimage : uboot
 		--blocksize=$(bcm_uboot_reimage_blocksize) \
 		--format=$(bcm_uboot_reimage_format) \
 		--btrm=$(bcm_uboot_reimage_btrm) \
-		--chip=$(BRCM_CHIP)
-
+		--chip=$(BRCM_CHIP) \
+		--secure=$(bcm_uboot_reimage_secure)

@@ -1,5 +1,10 @@
 #include "inc/65450.dtsi"
 
+
+/ {
+    model = "965450_424";
+};
+
 / {
     memory_controller {
         memcfg = <(BP_DDR_SPEED_1067_14_14_14 | \
@@ -228,7 +233,7 @@
     #address-cells = <1>;
     #size-cells = <0>;
 
-    dsl_dsp0 {
+    dsl_dsp@1 {
         compatible = "bcm-spi-rev2";
         reg = <1>; /* chip select 1 */
         spi-max-frequency = <20000000>;

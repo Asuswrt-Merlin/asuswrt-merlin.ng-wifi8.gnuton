@@ -10160,7 +10160,11 @@ typedef void (* wifi_sentAuthFrame_callback)(unsigned int ap_index, mac_address_
 typedef void (* wifi_receivedAssocReqFrame_callback)(unsigned int ap_index, mac_address_t sta, void *data, unsigned int len);
 typedef void (* wifi_sentAssocRspFrame_callback)(unsigned int ap_index, mac_address_t sta, void *data, unsigned int len);
 
+#if defined(RDKB_ONE_WIFI) && defined(RDKB_ONE_WIFI_PROD)
+typedef INT (* wifi_receivedMgmtFrame_callback)(INT apIndex, UCHAR *sta_mac, UCHAR *frame, UINT len, wifi_mgmtFrameType_t type, wifi_direction_t dir, INT sig_dbm, INT phy_rate);
+#else
 typedef INT (* wifi_receivedMgmtFrame_callback)(INT apIndex, UCHAR *sta_mac, UCHAR *frame, UINT len, wifi_mgmtFrameType_t type, wifi_direction_t dir);
+#endif
 
 int mgmt_frame_received_callback(INT ap_index, mac_address_t sta_mac, UCHAR *frame, UINT len, wifi_mgmtFrameType_t type, wifi_direction_t dir);
 INT wifi_mgmt_frame_callbacks_register(wifi_receivedMgmtFrame_callback dppRecvRxCallback);
@@ -10342,6 +10346,8 @@ typedef enum {
     wifi_encryption_tkip = 1,
     wifi_encryption_aes,
     wifi_encryption_aes_tkip,
+    wifi_encryption_aes_gcmp256,
+    wifi_encryption_gcmp256
 } wifi_encryption_method_t;
 
 typedef enum {

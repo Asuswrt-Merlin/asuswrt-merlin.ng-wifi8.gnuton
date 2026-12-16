@@ -71,7 +71,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_configurations_rslt_f_full_thr_get(
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR, reg_bacif_block_bacif_configurations_rslt_f_full_thr);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR, reg_bacif_block_bacif_configurations_rslt_f_full_thr);
 
     *thr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_RSLT_F_FULL_THR, THR, reg_bacif_block_bacif_configurations_rslt_f_full_thr);
 
@@ -119,7 +119,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_configurations_dec_rout_ovride_get(
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE, reg_bacif_block_bacif_configurations_dec_rout_ovride);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE, reg_bacif_block_bacif_configurations_dec_rout_ovride);
 
     *en = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE, EN, reg_bacif_block_bacif_configurations_dec_rout_ovride);
     *id = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_DEC_ROUT_OVRIDE, ID, reg_bacif_block_bacif_configurations_dec_rout_ovride);
@@ -169,7 +169,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_configurations_prgrm_m_prm_get(uint
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM, reg_bacif_block_bacif_configurations_prgrm_m_prm);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM, reg_bacif_block_bacif_configurations_prgrm_m_prm);
 
     *ba = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM, BA, reg_bacif_block_bacif_configurations_prgrm_m_prm);
     *bt = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_PRGRM_M_PRM, BT, reg_bacif_block_bacif_configurations_prgrm_m_prm);
@@ -226,7 +226,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_configurations_clk_gate_cntrl_get(u
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL, reg_bacif_block_bacif_configurations_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL, reg_bacif_block_bacif_configurations_clk_gate_cntrl);
 
     bacif_block_bacif_configurations_clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_bacif_block_bacif_configurations_clk_gate_cntrl);
     bacif_block_bacif_configurations_clk_gate_cntrl->timer_val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_CONFIGURATIONS_CLK_GATE_CNTRL, TIMER_VAL, reg_bacif_block_bacif_configurations_clk_gate_cntrl);
@@ -255,7 +255,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_fifos_ingfifo_get(uint8_t bacif_id,
     }
 #endif
 
-    RU_REG_RAM_READ(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_INGFIFO, reg_bacif_block_bacif_fifos_ingfifo);
+    RU_REG_RAM_READ_IN_PLACE(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_INGFIFO, reg_bacif_block_bacif_fifos_ingfifo);
 
     *entry = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_INGFIFO, ENTRY, reg_bacif_block_bacif_fifos_ingfifo);
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_INGFIFO, VAL, reg_bacif_block_bacif_fifos_ingfifo);
@@ -281,7 +281,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_fifos_cmdfifo_get(uint8_t bacif_id,
     }
 #endif
 
-    RU_REG_RAM_READ(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_CMDFIFO, reg_bacif_block_bacif_fifos_cmdfifo);
+    RU_REG_RAM_READ_IN_PLACE(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_CMDFIFO, reg_bacif_block_bacif_fifos_cmdfifo);
 
     *entry = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_CMDFIFO, ENTRY, reg_bacif_block_bacif_fifos_cmdfifo);
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_CMDFIFO, VAL, reg_bacif_block_bacif_fifos_cmdfifo);
@@ -307,7 +307,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_fifos_rsltfifo_get(uint8_t bacif_id
     }
 #endif
 
-    RU_REG_RAM_READ(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO, reg_bacif_block_bacif_fifos_rsltfifo);
+    RU_REG_RAM_READ_IN_PLACE(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO, reg_bacif_block_bacif_fifos_rsltfifo);
 
     *entry = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO, ENTRY, reg_bacif_block_bacif_fifos_rsltfifo);
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RSLTFIFO, VAL, reg_bacif_block_bacif_fifos_rsltfifo);
@@ -333,7 +333,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_fifos_egfifo_get(uint8_t bacif_id, 
     }
 #endif
 
-    RU_REG_RAM_READ(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_EGFIFO, reg_bacif_block_bacif_fifos_egfifo);
+    RU_REG_RAM_READ_IN_PLACE(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_EGFIFO, reg_bacif_block_bacif_fifos_egfifo);
 
     *entry = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_EGFIFO, ENTRY, reg_bacif_block_bacif_fifos_egfifo);
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_EGFIFO, VAL, reg_bacif_block_bacif_fifos_egfifo);
@@ -359,7 +359,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_fifos_rpprmarr_get(uint8_t bacif_id
     }
 #endif
 
-    RU_REG_RAM_READ(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RPPRMARR, reg_bacif_block_bacif_fifos_rpprmarr);
+    RU_REG_RAM_READ_IN_PLACE(bacif_id, fifo_idx, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RPPRMARR, reg_bacif_block_bacif_fifos_rpprmarr);
 
     *entry = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RPPRMARR, ENTRY, reg_bacif_block_bacif_fifos_rpprmarr);
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_FIFOS_RPPRMARR, VAL, reg_bacif_block_bacif_fifos_rpprmarr);
@@ -384,7 +384,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_ing_f_cnt_get(uint8_t b
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT, reg_bacif_block_bacif_pm_counters_ing_f_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT, reg_bacif_block_bacif_pm_counters_ing_f_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ING_F_CNT, CNTR, reg_bacif_block_bacif_pm_counters_ing_f_cnt);
 
@@ -408,7 +408,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_cmd_f_cnt_get(uint8_t b
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT, reg_bacif_block_bacif_pm_counters_cmd_f_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT, reg_bacif_block_bacif_pm_counters_cmd_f_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_CMD_F_CNT, CNTR, reg_bacif_block_bacif_pm_counters_cmd_f_cnt);
 
@@ -432,7 +432,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_eng_cmd_cnt_get(uint8_t
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT, reg_bacif_block_bacif_pm_counters_eng_cmd_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT, reg_bacif_block_bacif_pm_counters_eng_cmd_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_CMD_CNT, CNTR, reg_bacif_block_bacif_pm_counters_eng_cmd_cnt);
 
@@ -456,7 +456,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_eng_rslt_cnt_get(uint8_
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT, reg_bacif_block_bacif_pm_counters_eng_rslt_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT, reg_bacif_block_bacif_pm_counters_eng_rslt_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ENG_RSLT_CNT, CNTR, reg_bacif_block_bacif_pm_counters_eng_rslt_cnt);
 
@@ -480,7 +480,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_rslt_f_cnt_get(uint8_t 
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT, reg_bacif_block_bacif_pm_counters_rslt_f_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT, reg_bacif_block_bacif_pm_counters_rslt_f_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_RSLT_F_CNT, CNTR, reg_bacif_block_bacif_pm_counters_rslt_f_cnt);
 
@@ -504,7 +504,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_egr_f_cnt_get(uint8_t b
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT, reg_bacif_block_bacif_pm_counters_egr_f_cnt);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT, reg_bacif_block_bacif_pm_counters_egr_f_cnt);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_EGR_F_CNT, CNTR, reg_bacif_block_bacif_pm_counters_egr_f_cnt);
 
@@ -528,7 +528,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_err_cmdlng_c_get(uint8_
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C, reg_bacif_block_bacif_pm_counters_err_cmdlng_c);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C, reg_bacif_block_bacif_pm_counters_err_cmdlng_c);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_CMDLNG_C, CNTR, reg_bacif_block_bacif_pm_counters_err_cmdlng_c);
 
@@ -552,7 +552,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_err_params_of_c_get(uin
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C, reg_bacif_block_bacif_pm_counters_err_params_of_c);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C, reg_bacif_block_bacif_pm_counters_err_params_of_c);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_OF_C, CNTR, reg_bacif_block_bacif_pm_counters_err_params_of_c);
 
@@ -576,7 +576,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_err_params_uf_c_get(uin
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C, reg_bacif_block_bacif_pm_counters_err_params_uf_c);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C, reg_bacif_block_bacif_pm_counters_err_params_uf_c);
 
     *cntr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_ERR_PARAMS_UF_C, CNTR, reg_bacif_block_bacif_pm_counters_err_params_uf_c);
 
@@ -622,7 +622,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_pm_counters_gen_cfg_get(uint8_t bac
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG, reg_bacif_block_bacif_pm_counters_gen_cfg);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG, reg_bacif_block_bacif_pm_counters_gen_cfg);
 
     *rd_clr = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG, RD_CLR, reg_bacif_block_bacif_pm_counters_gen_cfg);
     *wrap = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_PM_COUNTERS_GEN_CFG, WRAP, reg_bacif_block_bacif_pm_counters_gen_cfg);
@@ -647,7 +647,7 @@ bdmf_error_t ag_drv_bac_if_bacif_block_bacif_debug_dbg0_get(uint8_t bacif_id, ui
     }
 #endif
 
-    RU_REG_READ(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_DEBUG_DBG0, reg_bacif_block_bacif_debug_dbg0);
+    RU_REG_READ_IN_PLACE(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_DEBUG_DBG0, reg_bacif_block_bacif_debug_dbg0);
 
     *val = RU_FIELD_GET(bacif_id, BAC_IF, BACIF_BLOCK_BACIF_DEBUG_DBG0, VAL, reg_bacif_block_bacif_debug_dbg0);
 
@@ -1291,7 +1291,7 @@ static int ag_drv_bac_if_cli_address(bdmf_session_handle session, const bdmfmon_
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1299,9 +1299,9 @@ static int ag_drv_bac_if_cli_address(bdmf_session_handle session, const bdmfmon_
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1314,11 +1314,11 @@ static int ag_drv_bac_if_cli_address(bdmf_session_handle session, const bdmfmon_
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

@@ -39,7 +39,11 @@
 #define BDMF_SESSION_H
 
 #include <bdmf_system.h>
+#if defined(__KERNEL__)
+#include <linux/stdarg.h>
+#else
 #include <stdarg.h>
+#endif
 
 /** \defgroup bdmf_session Management Session Control
  *
@@ -127,12 +131,18 @@ typedef struct bdmf_session_parm
  */
 int bdmf_session_open(const bdmf_session_parm_t *parm, bdmf_session_handle *p_session);
 
+/* Open dummy session */
+int bdmf_dummy_session_open(bdmf_session **p_session);
 
 /** Close management session.
  * \param[in]   session         Session handle
  */
 void bdmf_session_close(bdmf_session_handle session);
 
+/** Close dummy session.
+ * \param[in]   session         Session handle
+ */
+void bdmf_dummy_session_close(bdmf_session_handle session);
 
 /** Write function.
  * Write buffer to the current session.
@@ -183,7 +193,19 @@ void bdmf_session_vprint(bdmf_session_handle session, const char *format, va_lis
  * \param[in]   offset          Start offset in the buffer
  * \param[in]   count           Number of bytes to dump
  */
-void bdmf_session_hexdump(bdmf_session_handle session, void *buffer, uint32_t offset, uint32_t count);
+void bdmf_session_hexdump(bdmf_session_handle session, const void *buffer, uint32_t offset, uint32_t count);
+
+/** Print buffer in hexadecimal format
+ * \param[in]   session         Session handle. NULL=use stdout
+ * \param[in]   buffer          Buffer address
+ * \param[in]   offset          Start offset in the buffer
+ * \param[in]   count           Number of bytes to dump
+ * \param[in]   readp           Function to be sued when reading data 
+ *                              from buffer. NULL means use "=" to read
+ */
+void bdmf_session_hexdump_with_function(bdmf_session_handle session, const void *buffer,
+                                        uint32_t offset, uint32_t count,
+                                        uint8_t (*readp)(const uint8_t *src));
 
 /** Get extra data associated with the session
  * \param[in]       session         Session handle. NULL=default session

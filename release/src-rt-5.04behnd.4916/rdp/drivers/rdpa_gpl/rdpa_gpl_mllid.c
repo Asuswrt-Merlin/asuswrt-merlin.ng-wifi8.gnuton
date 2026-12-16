@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_mllid_drv);
  * order to create a mllid object.
  * \return mllid type handle
  */
+bdmf_type_handle rdpa_mllid_drv(void);
 bdmf_type_handle rdpa_mllid_drv(void)
 {
    if (!f_rdpa_mllid_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_mllid_get);
  * \param[out] mllid_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_mllid_get(bdmf_number index_, bdmf_object_handle *mllid_obj);
 int rdpa_mllid_get(bdmf_number index_, bdmf_object_handle *mllid_obj)
 {
    if (!f_rdpa_mllid_get)

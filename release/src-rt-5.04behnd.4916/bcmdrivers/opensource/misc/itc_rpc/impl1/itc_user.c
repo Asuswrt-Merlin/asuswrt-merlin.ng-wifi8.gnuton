@@ -1,28 +1,31 @@
- /****************************************************************************
- *
- * Broadcom Proprietary and Confidential. (c) 2017 Broadcom.  All rights reserved.
- * The term "Broadcom" refers to Broadcom Limited and/or its subsidiaries.
- *
- * Unless you and Broadcom execute a separate written software license
- * agreement governing use of this software, this software is licensed to
- * you under the terms of the GNU General Public License version 2 (the
- * "GPL"), available at [http://www.broadcom.com/licenses/GPLv2.php], with
- * the following added to such license:
- *
- * As a special exception, the copyright holders of this software give you
- * permission to link this software with independent modules, and to copy
- * and distribute the resulting executable under terms of your choice,
- * provided that you also meet, for each linked independent module, the
- * terms and conditions of the license of that module. An independent
- * module is a module which is not derived from this software. The special
- * exception does not apply to any modifications of the software.
- *
- * Notwithstanding the above, under no circumstances may you combine this
- * software in any way with any other Broadcom software provided under a
- * license other than the GPL, without Broadcom's express prior written
- * consent.
- *
- ****************************************************************************/
+/*
+<:copyright-BRCM:2017:DUAL/GPL:standard
+
+   Copyright (c) 2017 Broadcom
+   All Rights Reserved
+
+Unless you and Broadcom execute a separate written software license
+agreement governing use of this software, this software is licensed
+to you under the terms of the GNU General Public License version 2
+(the "GPL"), available at http://www.broadcom.com/licenses/GPLv2.php,
+with the following added to such license:
+
+   As a special exception, the copyright holders of this software give
+   you permission to link this software with independent modules, and
+   to copy and distribute the resulting executable under terms of your
+   choice, provided that you also meet, for each linked independent
+   module, the terms and conditions of the license of that module.
+   An independent module is a module which is not derived from this
+   software.  The special exception does not apply to any modifications
+   of the software.
+
+Not withstanding the above, under no circumstances may you combine
+this software in any way with any other Broadcom software provided
+under a license other than the GPL, without Broadcom's express prior
+written consent.
+
+:>
+*/
  /*******************************************************************************
  *
  * itc_user.c
@@ -30,6 +33,7 @@
  *
  *******************************************************************************/
 
+#include <linux/version.h>
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/types.h>
@@ -166,6 +170,8 @@ static long rpc_file_ioctl(struct file *file,
 	int		service, status;
 	rpc_queue	*fq;
 	rpc_msg_user	umsg;
+
+	memset(&umsg, 0, sizeof(rpc_msg_user));
 
 	if (cmd == ITC_IOCTL_SERVICE_REGISTER) {
 		service = arg;
@@ -311,7 +317,7 @@ static int rpc_rx(int tunnel, rpc_msg *msg)
 	return -1;
 }
 
-void rpc_user_cleanup(void)
+static void rpc_user_cleanup(void)
 {
 	if (rpc_class)
 		class_destroy(rpc_class);
@@ -321,7 +327,7 @@ void rpc_user_cleanup(void)
 }
 
 
-int __init rpc_user_init(void)
+static int __init rpc_user_init(void)
 {
 	int status;
 
@@ -331,7 +337,11 @@ int __init rpc_user_init(void)
 	}
 	user_pool = rpc_queue_msg_pool_create(RPC_USER_POOL_MSG_CNT);
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+	rpc_class = class_create(RPC_CLASS);
+#else
 	rpc_class = class_create(THIS_MODULE, RPC_CLASS);
+#endif
 	if (IS_ERR(rpc_class)) {
 		pr_err("class_create() failed for rpc_class\n");
 		return PTR_ERR(rpc_class);

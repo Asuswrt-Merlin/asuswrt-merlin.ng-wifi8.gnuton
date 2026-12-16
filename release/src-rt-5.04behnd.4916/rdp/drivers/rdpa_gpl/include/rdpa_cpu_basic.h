@@ -43,48 +43,38 @@ typedef enum
 
     rdpa_cpu_rx_reason_oam                 = 0, /**< OAM packet */
     rdpa_cpu_rx_reason_omci                = 1, /**< OMCI packet */
-    rdpa_cpu_rx_reason_flow                = 2,
     rdpa_cpu_rx_reason_mcast               = 3, /**< Multicast packet */
     rdpa_cpu_rx_reason_bcast               = 4, /**< Broadcast packet */
     rdpa_cpu_rx_reason_igmp                = 5, /**< IGMP packet */
     rdpa_cpu_rx_reason_icmpv6              = 6, /**< Icmpv6 packet */
 #if defined(RDP_UFC)
     rdpa_cpu_rx_reason_hw_firewall_miss    = 7,
-    rdpa_cpu_rx_reason_reserv_1            = 8,
 #else
     rdpa_cpu_rx_reason_mac_trap_0          = 7,
-    rdpa_cpu_rx_reason_mac_trap_1          = 8,
 #endif
-#if defined(XRDP)
-    rdpa_cpu_rx_reason_icmpv4              = 9,
-    rdpa_cpu_rx_reason_icmpv4_echo_reply   = 10,
-#else
-    rdpa_cpu_rx_reason_mac_trap_2          = 9,
-    rdpa_cpu_rx_reason_mac_trap_3          = 10,
-#endif
+    rdpa_cpu_rx_reason_icmpv4              = 9,  /**< ICMPv4 packet */
+    rdpa_cpu_rx_reason_icmpv4_echo_reply   = 10, /**< ICMPv4 Echo reply packet */
     rdpa_cpu_rx_reason_dhcp                = 11, /**< DHCP packet */
+#if !defined(RDP_UFC)
     rdpa_cpu_rx_reason_non_tcp_udp         = 12, /**< Packet is non TCP or UDP */
-    rdpa_cpu_rx_reason_local_ip            = 13, /**< CPU ingress packet copy */
+#endif
+    rdpa_cpu_rx_reason_cpu_mirror_tx       = 13, /**< CPU ingress packet copy */
     rdpa_cpu_rx_reason_hdr_err             = 14, /**< Packet with IP header error */
+#if !defined(RDP_UFC)
     rdpa_cpu_rx_reason_sa_moved            = 15, /**< SA move indication*/
     rdpa_cpu_rx_reason_unknown_sa          = 16, /**< Unknown SA indication */
     rdpa_cpu_rx_reason_unknown_da          = 17, /**< Unknown DA indication */
-    rdpa_cpu_rx_reason_ip_frag             = 18, /**< Packet is fragmented */
-    rdpa_cpu_rx_reason_mac_spoofing        = 19, /**< Mac spoofing \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_mac_da_eq_sa        = 19, /**< Mac SA eq DA DOS Attack \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_direct_flow         = 20, /**< Direct flow */
-    rdpa_cpu_rx_reason_mcast_miss          = 21, /**< Multicast flow lookup miss */
-    rdpa_cpu_rx_reason_ipsec               = 22, /**< IPSec RX offload */
-    rdpa_cpu_rx_reason_group_fwd_and_trap  = 23, /**< Multicast/Flooding group forward-and-trap (either forward and trap, TTL expiry, MTU exceed, etc.) \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_group_exception     = 24, /**< Multicast/Flooding group forwarding exception, packet was not forwarded to any port (TTL expiry, MTU exceed, etc.) */
-#if defined(XRDP) || defined(BCM_XRDP)
-    rdpa_cpu_rx_reason_bridge_da_mac       = 25, /* \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_l2cp                = 26, /* \XRDP_LIMITED */
-#else
-    rdpa_cpu_rx_reason_udp_csum_0          = 25, /**< MAP-T US with UDP CSUM==0 */
-    rdpa_cpu_rx_reason_unused              = 26, /* \RDP_LIMITED */
 #endif
-    rdpa_cpu_rx_reason_cpu_mirroring       = 27, /* */
+    rdpa_cpu_rx_reason_ip_frag             = 18, /**< Packet is fragmented */
+#if !defined(RDP_UFC)
+    rdpa_cpu_rx_reason_mac_spoofing        = 19, /**< Mac spoofing (= Mac SA eq DA DOS Attack) */
+    rdpa_cpu_rx_reason_mac_da_eq_sa        = 19,
+#endif
+    rdpa_cpu_rx_reason_mcast_miss          = 21, /**< Multicast flow lookup miss */
+    rdpa_cpu_rx_reason_group_fwd_and_trap  = 23, /**< Multicast/Flooding group forward-and-trap (either forward and trap, TTL expiry, MTU exceed, etc.) */
+    rdpa_cpu_rx_reason_group_exception     = 24, /**< Multicast/Flooding group forwarding exception, packet was not forwarded to any port (TTL expiry, MTU exceed, etc.) */
+    rdpa_cpu_rx_reason_l2cp                = 26, /**< L2CP */
+    rdpa_cpu_rx_reason_cpu_mirroring       = 27, /**< Mirrored traffic to CPU */
     rdpa_cpu_rx_reason_etype_udef_0        = 28, /**< User defined ethertype 1 */
     rdpa_cpu_rx_reason_etype_udef_1        = 29, /**< User defined ethertype 2 */
     rdpa_cpu_rx_reason_etype_udef_2        = 30, /**< User defined ethertype 3 */
@@ -95,22 +85,16 @@ typedef enum
     rdpa_cpu_rx_reason_etype_ptp_1588      = 35, /**< Packet with ethertype 1588 */
     rdpa_cpu_rx_reason_etype_802_1x        = 36, /**< Packet with ethertype 802_1x */
     rdpa_cpu_rx_reason_etype_802_1ag_cfm   = 37, /**< Packet with ethertype v801 Lag CFG*/
-#if defined(XRDP) || defined(BCM_XRDP)
-    rdpa_cpu_rx_reason_dns                 = 38, /**< For future use \XRDP_LIMITED*/
-    rdpa_cpu_rx_reason_udp_csum_0          = 39, /**< For future use \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_unknown_da_flood    = 40, /**< Unknown DA and Runner flooding, SFU only \XRDP_LIMITED */
-#else
-    rdpa_cpu_rx_reason_pci_ip_flow_miss_1  = 38, /**< DHD PCI flow miss radio 1 \RDP_LIMITED */
-    rdpa_cpu_rx_reason_pci_ip_flow_miss_2  = 39, /**< DHD PCI flow miss radio 2 \RDP_LIMITED */
-    rdpa_cpu_rx_reason_pci_ip_flow_miss_3  = 40, /**< DHD PCI flow miss radio 3 \RDP_LIMITED */
-#endif
+    rdpa_cpu_rx_reason_dns                 = 38, /**< DNS */
+    rdpa_cpu_rx_reason_udp_csum_0          = 39, /**< UDP CSUM is 0 */
     rdpa_cpu_rx_reason_ip_flow_miss        = 41, /**< Flow miss indication */
     rdpa_cpu_rx_reason_tcp_flags           = 42, /**< TCP flag indication */
     rdpa_cpu_rx_reason_ttl_expired         = 43, /**< TTL expired indication */
     rdpa_cpu_rx_reason_mtu_exceeded        = 44, /**< MTU exceeded indication */
-    rdpa_cpu_rx_reason_parser_error        = 45, /**< Error when parsing packet \XRDP_LIMITED */
+    rdpa_cpu_rx_reason_parser_error        = 45, /**< Error when parsing packet */
+#if !defined(RDP_UFC)
     rdpa_cpu_rx_reason_cpu_redirect        = 46, /**< CPU redirect */
-#if defined(XRDP) || defined(BCM_XRDP)
+#endif
     rdpa_cpu_rx_reason_l4_esp              = 47, /**< Layer-4 ESP protocol */
     rdpa_cpu_rx_reason_udef_0              = 48, /**< User defined 1 */
     rdpa_cpu_rx_reason_udef_1              = 49, /**< User defined 2 */
@@ -119,34 +103,15 @@ typedef enum
     rdpa_cpu_rx_reason_udef_4              = 52, /**< User defined 5 */
     rdpa_cpu_rx_reason_udef_5              = 53, /**< User defined 6 */
     rdpa_cpu_rx_reason_udef_6              = 54, /**< User defined 7 */
-    rdpa_cpu_rx_reason_udef_7              = 55, /**< User defined 8 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_8              = 56, /**< User defined 9 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_9              = 57, /**< User defined 10 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_10             = 58, /**< User defined 11 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_11             = 59, /**< User defined 12 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_12             = 60, /**< User defined 13 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_13             = 61, /**< User defined 14 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_14             = 62, /**< User defined 15 \XRDP_LIMITED */
-    rdpa_cpu_rx_reason_udef_15             = 63, /**< User defined 16 \XRDP_LIMITED */
-#else
-    rdpa_cpu_rx_reason_l4_icmp             = 47, /**< Layer-4 ICMP protocol */
-    rdpa_cpu_rx_reason_l4_esp              = 48, /**< Layer-4 ESP protocol */
-    rdpa_cpu_rx_reason_l4_gre              = 49, /**< Layer-4 GRE protocol */
-    rdpa_cpu_rx_reason_l4_ah               = 50, /**< Layer-4 AH protocol */
-    rdpa_cpu_rx_reason_l4_ipv6             = 51, /**< Layer-4 IPV6 protocol */
-    rdpa_cpu_rx_reason_l4_udef_0           = 52, /**< User defined layer-4 1 */
-    rdpa_cpu_rx_reason_l4_udef_1           = 53, /**< User defined layer-4 2 */
-    rdpa_cpu_rx_reason_l4_udef_2           = 54, /**< User defined layer-4 3 */
-    rdpa_cpu_rx_reason_l4_udef_3           = 55, /**< User defined layer-4 4 */
-    rdpa_cpu_rx_reason_udef_0              = 56, /**< User defined 1 */
-    rdpa_cpu_rx_reason_udef_1              = 57, /**< User defined 2 */
-    rdpa_cpu_rx_reason_udef_2              = 58, /**< User defined 3 */
-    rdpa_cpu_rx_reason_udef_3              = 59, /**< User defined 4 */
-    rdpa_cpu_rx_reason_udef_4              = 60, /**< User defined 5 */
-    rdpa_cpu_rx_reason_udef_5              = 61, /**< User defined 6 */
-    rdpa_cpu_rx_reason_udef_6              = 62, /**< User defined 7 */
-    rdpa_cpu_rx_reason_udef_7              = 63, /**< User defined 8 */
-#endif
+    rdpa_cpu_rx_reason_udef_7              = 55, /**< User defined 8 */
+    rdpa_cpu_rx_reason_udef_8              = 56, /**< User defined 9 */
+    rdpa_cpu_rx_reason_udef_9              = 57, /**< User defined 10 */
+    rdpa_cpu_rx_reason_udef_10             = 58, /**< User defined 11 */
+    rdpa_cpu_rx_reason_udef_11             = 59, /**< User defined 12 */
+    rdpa_cpu_rx_reason_udef_12             = 60, /**< User defined 13 */
+    rdpa_cpu_rx_reason_udef_13             = 61, /**< User defined 14 */
+    rdpa_cpu_rx_reason_udef_14             = 62, /**< User defined 15 */
+    rdpa_cpu_rx_reason_udef_15             = 63, /**< User defined 16 */
     rdpa_cpu_reason__num_of
 } rdpa_cpu_reason;
 
@@ -155,7 +120,7 @@ typedef enum
 #define WEB_ACCESS_SKB_MARK_PORT   0x5A
 #endif
 
-#if defined(CONFIG_BCM_DSL_XRDP) || defined(CONFIG_BCM_DSL_RDP)
+#if defined(CONFIG_BCM_DSL_XRDP)
 #define rdpa_cpu_rx_reason_hit_trap_high    rdpa_cpu_rx_reason_udef_4
 #define rdpa_cpu_rx_reason_hit_trap_low     rdpa_cpu_rx_reason_udef_5
 #define rdpa_cpu_rx_reason_ingqos           rdpa_cpu_rx_reason_udef_6
@@ -171,11 +136,6 @@ typedef enum
 typedef enum
 {
     rdpa_cpu_port_first = 0,
-#if !defined(XRDP) && !defined(BCM_XRDP)
-    rdpa_cpu_host = rdpa_cpu_port_first,      /**< Host RX */
-    rdpa_cpu_wlan0,     /**< WLAN 0 TX */
-    rdpa_cpu_wlan1,     /* Reserved for future use */
-#else
     rdpa_cpu0 = rdpa_cpu_port_first,
     rdpa_cpu_host = rdpa_cpu0, /**< Host RX */
     rdpa_cpu1,
@@ -185,17 +145,23 @@ typedef enum
     rdpa_cpu3,
     rdpa_cpu_spu = rdpa_cpu3,
     rdpa_cpu4,
-    rdpa_cpu_wlan0 = rdpa_cpu4,     /**< WLAN 0 TX */
+    rdpa_cpu_pon = rdpa_cpu4,
     rdpa_cpu5,
-    rdpa_cpu_wlan1 = rdpa_cpu5,
+    rdpa_cpu_mirror = rdpa_cpu5,
     rdpa_cpu6,
-    rdpa_cpu_wlan2 = rdpa_cpu6,
+    rdpa_cpu_wlan0 = rdpa_cpu6,      /**< WLAN 0 TX */
     rdpa_cpu7,
-    rdpa_cpu_wlan3 = rdpa_cpu7,
-#endif
+    rdpa_cpu_wlan1 = rdpa_cpu7,
+    rdpa_cpu8,
+    rdpa_cpu_wlan2 = rdpa_cpu8,
+    rdpa_cpu9,
+    rdpa_cpu_wlan3 = rdpa_cpu9,
+
     rdpa_cpu_port__num_of,
     rdpa_cpu_none
 } rdpa_cpu_port;
+
+#define RDPA_CPU_PON rdpa_cpu_pon
 
 #define RDPA_CPU_MAX_QUEUES 8 /**< Max number of RX queues per CPU port */
 
@@ -208,13 +174,11 @@ typedef enum
 #define RDPA_CPU_HW_FIREWALL_RSV_QUEUE 0
 #endif
 
-/* Enet RXQ = #0 + #1.  GPON/EPON OMCI/PLOAM/OAM RXQ = #2 + #3 */
+/* Enet RXQ = #0 + #1.  */
 /**< Min/RSV number of queues on CPU host port */
-#if defined(EPON) || defined(CONFIG_BCM_TCONT)
-#define RDPA_CPU_HOST_RSV_QUEUES (4 + RDPA_CPU_HW_FIREWALL_RSV_QUEUE)
-#else
+
 #define RDPA_CPU_HOST_RSV_QUEUES (2 + RDPA_CPU_HW_FIREWALL_RSV_QUEUE)
-#endif
+
 
 /**< Min/RSV number of queues on CPU XTM port */
 #define RDPA_CPU_XTM_RSV_QUEUES (2 + RDPA_CPU_HW_FIREWALL_RSV_QUEUE)
@@ -222,10 +186,6 @@ typedef enum
 #define RDPA_CPU_WLAN_RSV_QUEUES 3 /**< Reserved number of queues on CPU WLAN port */
 #define RDPA_CPU_GDX_RSV_QUEUES 2 /**< Min/RSV number of queues on CPU GDX port */
 #define RDPA_CPU_SPU_RSV_QUEUES 1 /**< Min/RSV number of queues on CPU SPU port */
-
-#if !defined(XRDP) && !defined(BCM_XRDP)
-#define RDPA_WLAN_MAX_QUEUES 7 /**< Max number of queues on WLAN port */
-#endif
 
 /** TC */
 #define RDPA_CPU_TC_DEFAULT 0
@@ -319,11 +279,8 @@ typedef struct
 } rdpa_cpu_tx_info_t;
 
 /** Max number of CPU interface meters */
-#if !defined(XRDP) && !defined(BCM_XRDP)
 #define RDPA_CPU_MAX_METERS   16 /**< Number of meters for packets received from WAN/LAN port(s) */
-#else
-#define RDPA_CPU_MAX_METERS   32 /**< Number of meters for packets received from WAN/LAN port(s) */
-#endif
+
 
 /* Number of reasons supporting per-port metering */
 #define RDPA_CPU_PER_PORT_REASON 3

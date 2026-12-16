@@ -35,6 +35,8 @@
 
 #define CCB_ENABLE_COHERENCY               0x1
 
+void bcm_coherency_init(void);
+
 struct bcm_coherency_ops {
     int (*init)(void* param);
     void (*enable)(void* param);

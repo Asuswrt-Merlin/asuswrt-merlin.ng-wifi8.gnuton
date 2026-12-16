@@ -127,7 +127,7 @@ typedef struct HsUartCtrlRegs {
 } HsUartCtrlRegs;
 
 
-#define UART_NR            1
+#define UART_NR            2
 #define MAX_HDR_DECODE_RFL 768
 
 extern struct uart_port hs_uart_ports[];

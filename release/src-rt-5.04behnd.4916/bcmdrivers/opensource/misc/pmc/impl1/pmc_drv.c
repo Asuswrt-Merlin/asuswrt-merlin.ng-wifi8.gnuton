@@ -44,7 +44,7 @@ written consent.
 #include <linux/slab.h>
 #include <linux/of_fdt.h>
 
-#if IS_BCMCHIP(6858) || defined(PMC_IMPL_3_X)
+#if defined(CONFIG_BCM96858) || defined(PMC_IMPL_3_X)
 #include "clk_rst.h"
 #endif
 #include "bcm_strap_drv.h"
@@ -95,34 +95,10 @@ int SendAndWait(TCommand * cmd, TCommand * rsp)
 	rsp->u.cmdGenericParams.params[1] = 0;
 	return 0;
 #else
-#if IS_BCMCHIP(63138)
-	/* translate new cmdID into old cmdID that the pmc will understand NB:
-	 * requires cmdIDs below to be the new versions
-	 */
-
-	static const unsigned char newToOldcmdIDMap[] = {
-		[cmdSetRunState] = 64,	// cmdSetRunState,
-		[cmdSetPowerState] = 65,	// cmdSetPowerState,
-		[cmdShutdownAllowed] = 66,	// cmdShutdownAllowed,
-		[cmdGetSelect0] = 67,	// cmdGetSelect0,
-		[cmdGetSelect3] = 68,	// cmdGetSelect3,
-		[cmdGetAvsDisableState] = 69,	// cmdGetAvsDisableState,
-		[cmdGetPVT] = 70,	// cmdGetPVT,
-		[cmdPowerDevOnOff] = 129,	// cmdPowerDevOnOff,
-		[cmdPowerZoneOnOff] = 130,	// cmdPowerZoneOnOff,
-		[cmdResetDevice] = 131,	// cmdResetDevice,
-		[cmdResetZone] = 132,	// cmdResetZone,
-		[cmdAllocateG2UDQM] = 133,	// cmdAllocateG2UDQM,
-		[cmdQSMAvailable] = 134,	// cmdQSMAvailable,
-		[cmdRevision] = 135,	// cmdRevision,
-	};
-
-	static int pmc_remap = 0;
-#endif
 	static uint32_t reqdID = 1;
 	int status = kPMC_COMMAND_TIMEOUT;
 	TCommand dummy;
-    int early_call = 0;
+	int early_call = 0;
 	volatile Pmc *pmc;
 #if defined(BOOT_MEMC_SRAM)
 	reqdID = 1;
@@ -159,12 +135,6 @@ int SendAndWait(TCommand * cmd, TCommand * rsp)
 		     rsp->u.cmdGenericParams.params[0],
 		     rsp->u.cmdGenericParams.params[1], rsp->word0.Bits.error);
 	}
-
-#if IS_BCMCHIP(63138)
-	if (pmc_remap && cmd->word0.Bits.cmdID < sizeof newToOldcmdIDMap &&
-	    newToOldcmdIDMap[cmd->word0.Bits.cmdID])
-		cmd->word0.Bits.cmdID = newToOldcmdIDMap[cmd->word0.Bits.cmdID];
-#endif
 
 #ifdef PMC_LOG_IN_DTCM
 	if (cmd->word0.Bits.cmdID == cmdCloseAVS)
@@ -208,11 +178,6 @@ int SendAndWait(TCommand * cmd, TCommand * rsp)
 	while (!(pmc->dqm.notEmptySts & PMC_DQM_RPL_STS) &&
 	       (pmc->ctrl.gpTmr2Ctl & (1 << 31))) 
 	{
-#if (IS_BCMCHIP(63148) || IS_BCMCHIP(4908))
-		/* Do not tight poll the PMC registers for longer command */
-		if (cmd->word0.Bits.cmdID == cmdCloseAVS)
-			udelay(1000);
-#endif
 	}
 #endif /* CONFIG_BRCM_IKOS */
 
@@ -458,25 +423,11 @@ EXIT:
 
 int GetPVT(int sel, int island, int *value)
 {
-#if defined(CONFIG_BCM96765) && !defined(CONFIG_BCM96764L)
-	if (sel == kTEMPERATURE) {
-		volatile MaestroMisc *maestro = (volatile MaestroMisc *)g_pmc->maestro_base;
-		*value = maestro->coreState.usrMbx[4];
-		return 0;
-	}
-#endif
 	return read_pvt_direct_keyhole(sel, 0, value);
 }
 
 int GetPVTKH2(int sel, int island, int *value)
 {
-#if defined(CONFIG_BCM96765) && !defined(CONFIG_BCM96764L)
-	if (sel == kTEMPERATURE) {
-		volatile MaestroMisc *maestro = (volatile MaestroMisc *)g_pmc->maestro_base;
-		*value = maestro->coreState.usrMbx[4];
-		return 0;
-	}
-#endif
 	return read_pvt_direct_keyhole(sel, 2, value);
 }
 #else // #if defined(PMC_IMPL_3_X) || defined(PMC_ON_HOSTCPU) || defined(PMC_DIRECT_MODE_ONLY)
@@ -593,7 +544,7 @@ int GetRCalSetting(int resistor, int *rcal)
 	int rc = kPMC_NO_ERROR;
 
 	if (pmc_mode == PMC_MODE_DQM) {
-#if IS_BCMCHIP(63178) || IS_BCMCHIP(47622) || IS_BCMCHIP(6756)
+#if defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || defined(CONFIG_BCM96756)
 		TCommand rsp;
 		int status;
 
@@ -849,7 +800,7 @@ int PowerOnZone(int devAddr, int zone)
 	BPCM_PWR_ZONE_N_STATUS sts;
 	int status;
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 	/* Do not use DQM command cmdPowerZoneOnOff for non 6858 because this command is only available if a
 	   PMC application has been uploaded to expand the PMC boot rom functionality */
 	if (pmc_mode == PMC_MODE_DQM) {
@@ -883,7 +834,7 @@ int PowerOffZone(int devAddr, int zone)
 	BPCM_PWR_ZONE_N_CONTROL ctrl;
 	int status;
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 	/* Do not use DQM command cmdPowerZoneOnOff for non 6858 because this command is only available if a
 	   PMC application has been uploaded to expand the PMC boot rom functionality */
 	if (pmc_mode == PMC_MODE_DQM) {
@@ -912,7 +863,7 @@ int ResetDevice(int devAddr)
 	BPCM_PWR_ZONE_N_STATUS sts;
 	int status;
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 	/* Do not use DQM command cmdResetDevice for non 6858 because this command is only available if a
 	   PMC application has been uploaded to expand the PMC boot rom functionality */
 	if (pmc_mode == PMC_MODE_DQM)
@@ -936,7 +887,7 @@ int ResetZone(int devAddr, int zone)
 	BPCM_PWR_ZONE_N_STATUS sts;
 	int status;
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 	/* Do not use DQM command cmdResetZone for non 6858 because this command is only available if a
 	   PMC application has been uploaded to expand the PMC boot rom functionality */
 	if (pmc_mode == PMC_MODE_DQM)
@@ -964,7 +915,7 @@ int CloseAVS(int island, unsigned short margin_mv_slow,
 		TCommand rsp;
 		int status;
 
-#if defined(PMC_IMPL_3_X) || IS_BCMCHIP(63158)
+#if defined(PMC_IMPL_3_X) || defined(CONFIG_BCM963158)
 		TCommandCloseAVS ca;
 
 		if (minimum_mv && maximum_mv && (minimum_mv > maximum_mv))
@@ -1100,7 +1051,7 @@ void pmc_initmode(void)
 
 void pmc_reset(void)
 {
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 	volatile Pmc *pmc = (volatile Pmc *)g_pmc->pmc_base;
 	// First, make sure PMC core is held in reset
 	pmc->ctrl.softResets = 0x1;
@@ -1114,9 +1065,9 @@ void pmc_reset(void)
 
 int pmc_convert_pvtmon(int sel, int value)
 {
-#if IS_BCMCHIP(63146) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813) || \
-    IS_BCMCHIP(6888)  || IS_BCMCHIP(6765) || IS_BCMCHIP(6766) || \
-    IS_BCMCHIP(6764)
+#if defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || \
+    defined(CONFIG_BCM96888)  || defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766) || \
+    defined(CONFIG_BCM96764)
 	switch (sel) {
 	case kTEMPERATURE:	// convert value to milli-degree Celsius
 		return (45000000 - 54956 * value) / 100;
@@ -1132,12 +1083,10 @@ int pmc_convert_pvtmon(int sel, int value)
 	case kTEST:
 		return 9442 * value / 1024;
 	}
-#else // #if IS_BCMCHIP(63146) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813) ...
+#else // #if defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) ...
 	switch (sel) {
 	case kTEMPERATURE:	// convert value to milli-degree Celsius
-#if IS_BCMCHIP(63148)		// pvt2
-		return (38887551 - 466415 * value / 10) / 100;
-#elif defined(PMC_IMPL_3_X) || IS_BCMCHIP(6878) || IS_BCMCHIP(6855)
+#if defined(PMC_IMPL_3_X) || defined(CONFIG_BCM96855)		// pvt2
 		return (41335000 - 49055 * value) / 100;
 #else
 		return (41004000 - 48705 * value) / 100;
@@ -1155,7 +1104,7 @@ int pmc_convert_pvtmon(int sel, int value)
 	case kTEST:
 		return 880 * value / 1024;
 	}
-#endif // #if IS_BCMCHIP(63146) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813) ...
+#endif // #if defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) ...
 
 	return -1;
 }

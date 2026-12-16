@@ -44,7 +44,6 @@ const ru_field_rec RNR_INST_MEM_ENTRY_INSTRUCTION_FIELD =
     "instructions memory\n",
 #endif
     { RNR_INST_MEM_ENTRY_INSTRUCTION_FIELD_MASK },
-    0,
     { RNR_INST_MEM_ENTRY_INSTRUCTION_FIELD_WIDTH },
     { RNR_INST_MEM_ENTRY_INSTRUCTION_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec RNR_INST_MEM_ENTRY_REG =
     "INSTRUCTION_MEMORY_ENTRY Register",
     "Instruction memory entry\n",
 #endif
+    32,
     { RNR_INST_MEM_ENTRY_REG_OFFSET },
-    RNR_INST_MEM_ENTRY_REG_RAM_CNT,
-    4,
+    { RNR_INST_MEM_ENTRY_REG_RAM_CNT, 4 },
+    { 0, 0 },
     838,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -108,8 +108,11 @@ static const ru_reg_rec *RNR_INST_REGS[] =
 const ru_block_rec RNR_INST_BLOCK =
 {
     "RNR_INST",
-    RNR_INST_ADDRS,
-    14,
+#if RU_INCLUDE_SIZE
+    { 0x00008000 },
+#endif
+    { RNR_INST_ADDRS },
+    { 14 },
     1,
     RNR_INST_REGS,
 };

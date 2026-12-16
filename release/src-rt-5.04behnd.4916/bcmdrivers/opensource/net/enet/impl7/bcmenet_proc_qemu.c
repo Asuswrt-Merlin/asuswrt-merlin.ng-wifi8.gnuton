@@ -276,7 +276,7 @@ static int unimac_stats_get(enetx_port_t *self ,uint8_t all)
 }
 #endif
 
-int run_test(uint8_t port_id, uint32_t packet_size, int inter)
+static int run_test(uint8_t port_id, uint32_t packet_size, int inter)
 {
 
     uint32_t i = 0;
@@ -331,6 +331,7 @@ int run_test(uint8_t port_id, uint32_t packet_size, int inter)
 }
 
 extern uint32_t g_qemu_test_rx_pkt;
+int run_qemu_test(int argc, char *argv[]);
 int run_qemu_test(int argc, char *argv[])
 {
     char *usage = "Usage: set_iter_num [ mode: 0 ] data_size[ 32 < size < 1500 ]";
@@ -369,7 +370,7 @@ int run_qemu_test(int argc, char *argv[])
     unimac_stats_clear(self);
 #endif  
 
-#if !(defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813))   //TODO146: 
+#if !(defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM94918))   //TODO146: 
     if (mac_dev_loopback_set(self->p.mac, MAC_LOOPBACK_LOCAL) == -1)
     {
         printk("test error %s:%d\n",__FUNCTION__,__LINE__);

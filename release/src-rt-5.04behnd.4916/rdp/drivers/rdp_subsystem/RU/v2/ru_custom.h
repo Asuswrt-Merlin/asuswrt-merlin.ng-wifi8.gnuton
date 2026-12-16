@@ -38,6 +38,7 @@ written consent.
 #if defined(_CFE_) || defined(__UBOOT__) 
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <linux/kernel.h>
 #include <string.h>
 #include <errno.h>
@@ -49,11 +50,19 @@ written consent.
 #endif
 
 #define RU_V2 1
-#define RU_READ32_IN_PLACE 1
+#define RU_READ32_IN_PLACE 0
 #ifndef READ32
-#define READ32 READ_32
+#define READ32 READ_32_EXTERNAL
 #endif
-#define WRITE32 WRITE_32
+#define WRITE32 WRITE_32_V2
+
+#if (!defined(PRIx64))
+#if defined KERNEL_64
+#define PRIx64 "lx"
+#else
+#define PRIx64 "llx"
+#endif
+#endif
 
 #ifndef RU_FUNCTION_REG_ACCESS
 #define RU_FUNCTION_REG_ACCESS 0
@@ -69,6 +78,14 @@ written consent.
 
 #ifndef RU_INCLUDE_ACCESS
 #define RU_INCLUDE_ACCESS RU_FUNCTION_REG_ACCESS
+#endif
+
+#ifndef RU_FUNCTION_BLOCK_SIZE
+#define RU_FUNCTION_BLOCK_SIZE 1
+#endif
+
+#ifndef RU_INCLUDE_SIZE
+#define RU_INCLUDE_SIZE RU_FUNCTION_BLOCK_SIZE
 #endif
 
 #if !defined(_CFE_) && !defined(__UBOOT__) 
@@ -91,7 +108,7 @@ extern bdmf_session_handle ru_session;
 #endif
 
 #define RU_FASTLOCK_LOCK() ru_lock()
-static unsigned long inline ru_lock(void)
+inline static unsigned long ru_lock(void)
 {
 #if !defined(_CFE_) && !defined(__UBOOT__) 
    bdmf_fastlock_lock(&ru_fastlock);
@@ -107,9 +124,13 @@ static unsigned long inline ru_lock(void)
 #if !defined(_CFE_) && !defined(__UBOOT__) 
 #define malloc(x) NULL
 #define UINT32_MAX  (0xFFFFFFFF)
+#if  (LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0))
+typedef uintptr_t intptr_t;
+#endif
+#else
+typedef uintptr_t intptr_t;
 #endif
 typedef int in_addr_t;
-typedef uintptr_t intptr_t;
 #endif
 #ifdef USE_BDMF_SHELL
 void ru_cli_init(bdmfmon_handle_t driver_dir);

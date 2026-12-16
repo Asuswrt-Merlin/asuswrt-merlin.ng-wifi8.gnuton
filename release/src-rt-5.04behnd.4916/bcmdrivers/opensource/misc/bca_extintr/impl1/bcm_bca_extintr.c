@@ -27,8 +27,10 @@
 * :>
 */
 
+#include <linux/version.h>
 #include <linux/io.h>
 #include <linux/of_device.h>
+#include <linux/platform_device.h>
 #include <linux/of_address.h>
 #include <linux/of_irq.h>
 #include <linux/module.h>
@@ -60,6 +62,9 @@ struct bcm_bca_extintr {
     bool clear_workarround;
     struct map_t *map;
 };
+
+extern int gpiod_configure_flags(struct gpio_desc *desc, const char *con_id,
+    unsigned long lflags, enum gpiod_flags dflags);
 
 #define EI_CLEAR_SHFT                   0
 #define EI_SENSE_SHFT                   8
@@ -414,7 +419,12 @@ int bcm_bca_extintr_request_ex(void *_dev, struct device_node *np, const char *c
     int extirq;
     char *intr_name;
     unsigned long irqflags = 0x00;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,12,0)
     unsigned long gflags = GPIOF_DIR_IN;
+#else
+    unsigned long gflags = GPIOF_IN;
+    struct gpio_desc *desc;
+#endif
     struct device_node *node = np;
 
     if (!bca_ext)
@@ -433,14 +443,16 @@ int bcm_bca_extintr_request_ex(void *_dev, struct device_node *np, const char *c
     interrupt_type = params.args[2];
 
     /* Check if the GPIO is already registered */
-        irq = bcm_bca_extintr_get_virq_by_gpio(gpio);
+    irq = bcm_bca_extintr_get_virq_by_gpio(gpio);
     if ((irq > 0) && (interrupt_type & BCA_EXTINTR_SHARE_GPIO_MASK))
     {
         goto exit;
     }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,12,0)
     if (params.args[1] & GPIO_ACTIVE_LOW)
         gflags |= GPIOF_ACTIVE_LOW;
+#endif
 
     ret = gpio_request_one(gpio, gflags, consumer_name);
     if (ret)
@@ -448,8 +460,25 @@ int bcm_bca_extintr_request_ex(void *_dev, struct device_node *np, const char *c
         dev_err(dev, "Failed to request GPIO %d(ret = %d)\n", gpio, ret);
         goto exit;
     }
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,12,0)
+    if (params.args[1] & GPIO_ACTIVE_LOW)
+        gflags |= GPIO_ACTIVE_LOW;
+    else
+        gflags |= GPIO_ACTIVE_HIGH;
 
-        extirq = find_and_bind_gpio_to_extintr(gpio, interrupt_type, reserved_ext_id);
+    desc = gpio_to_desc(gpio);
+    if (IS_ERR(desc)) {
+        dev_err(dev, "failed to get GPIO %d descriptor\n", gpio);
+        return -EINVAL;
+    }
+    ret = gpiod_configure_flags(desc, NULL, gflags, GPIOD_ASIS);
+    if (ret) {
+        dev_err(dev, "failed to set GPIO %d flags ret %d\n", gpio, ret);
+        return ret;
+    }
+#endif
+
+    extirq = find_and_bind_gpio_to_extintr(gpio, interrupt_type, reserved_ext_id);
     if (extirq < 0)
     {
         dev_err(dev, "No free external interrupts left\n");
@@ -509,7 +538,7 @@ void bcm_bca_extintr_clear(unsigned int irq)
             data = readl(reg + EXT_IRQ_CTRL_REG);
             writel(data | (0xff << EI_CLEAR_SHFT), reg + EXT_IRQ_CTRL_REG);
             writel(1 << ext, reg + EXT_IRQ_CLEAR_REG);
-        } while ((readl(reg + EXT_IRQ_STATUS_REG) & (1 << ext)) && EI_STATUS_MASK);
+        } while (((readl(reg + EXT_IRQ_STATUS_REG) & (1 << ext)) & EI_STATUS_MASK));
     }
     else
     {

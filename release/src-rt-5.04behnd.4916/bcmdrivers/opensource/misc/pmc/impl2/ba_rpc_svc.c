@@ -120,7 +120,7 @@ int bcm_rpc_ba_setup_wake_trigger(wake_type_t wake_type, int param)
 }
 EXPORT_SYMBOL(bcm_rpc_ba_setup_wake_trigger);
 
-int bcm_rpc_ba_setup_pwr_pin(uint32_t pin_number, uint32_t polarity)
+int bcm_rpc_ba_setup_pwr_pin(uint32_t pin_number, uint32_t polarity, uint8_t is_wakeup_pin)
 {
     int ret = 0;
     struct ba_msg ba_msg;
@@ -131,6 +131,12 @@ int bcm_rpc_ba_setup_pwr_pin(uint32_t pin_number, uint32_t polarity)
 #endif
 
     rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_SETUP_PWR_PIN, RPC_SERVICE_VER_BA_SETUP_PWR_PIN, pin_number, polarity, 0);
+
+    if (is_wakeup_pin == 1)
+        msg->data[2] = 0xBADC0FEE;
+    else if (is_wakeup_pin == 2)
+        msg->data[2] = 0x0D15EA5E;
+
 
     ret = pmc_svc_request(msg, ba_svc_msg_get_retcode);
     if (ret)
@@ -171,95 +177,139 @@ int bcm_rpc_ba_get_smcbl_ver(smcbl_ver_t  *smcbl_ver)
     int ret = 0;
     struct ba_msg ba_msg;
     rpc_msg *msg = (rpc_msg *)&ba_msg;
+    int is_old_smc_frmt = 0;
 
 #ifdef DEBUG
     printk("%s:%d:DEBUG:\n",__FUNCTION__, __LINE__);
 #endif
 
-    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCBL_VER, RPC_SERVICE_VER_BA_GET_SMCBL_VER, 0, 0, 0);
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCBL_VER,
+                 RPC_SERVICE_VER_BA_GET_SMCBL_VER, 0, 0, 0);
+
     ret = pmc_svc_request(msg, NULL);
-    if (ret)
-    {
-        printk("%s:%d : ERROR: pmc_svc_request\n",__FUNCTION__, __LINE__);
+    if (ret) {
+        printk("%s:%d : ERROR: pmc_svc_request\n", __func__, __LINE__);
         return -1;
     }
 
-    smcbl_ver->smcbl_major_ver  = ((msg->data[0] >> 16) & 0xffff);
-    smcbl_ver->smcbl_minor_ver  = ((msg->data[0]) & 0xffff);
-    smcbl_ver->smcbl_rev        = (msg->data[1]);
-    smcbl_ver->ponbl_major_ver  = ((msg->data[2] >> 16) & 0xffff);
-    smcbl_ver->ponbl_minor_ver  = ((msg->data[2]) & 0xffff);
+    smcbl_ver->old_ver_format   = ((msg->data[0] >> 16) & 0xffff);
+    smcbl_ver->ponbl_major_ver  = ((msg->data[0]) & 0xffff);
 
-    memset(msg , 0 , sizeof(struct ba_msg));
-    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCBL_VER_HASH, RPC_SERVICE_VER_BA_GET_SMCBL_VER_HASH, 0, 0, 0);
+    if (smcbl_ver->old_ver_format != 0x0)
+        is_old_smc_frmt = 1;
+
+    smcbl_ver->ponbl_minor_ver = ((msg->data[1] >> 16) & 0xffff);
+    smcbl_ver->ponbl_patch_ver = ((msg->data[1]) & 0xffff);
+    smcbl_ver->pon_cast_ver  = ((msg->data[2] >> 16) & 0xffff);
+
+    if (!is_old_smc_frmt)
+        smcbl_ver->pon_cast_patch_ver  = ((msg->data[2]) & 0xffff);
+
+    memset(msg, 0, sizeof(struct ba_msg));
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCBL_VER_HASH,
+                 RPC_SERVICE_VER_BA_GET_SMCBL_VER_HASH, 0, 0, 0);
+
     ret = pmc_svc_request(msg, NULL);
-    if (ret)
-    {
-        printk("%s:%d : ERROR: pmc_svc_request\n",__FUNCTION__, __LINE__);
+    if (ret) {
+        printk("%s:%d: ERROR: pmc_svc_request\n", __func__, __LINE__);
         return -1;
     }
 
-    strncpy(&smcbl_ver->smcbl_ver_hash[0], (char*)&(msg->data[0]), HASH_SHORT_SIZE);
+    strscpy(&smcbl_ver->smcbl_ver_hash[0], (char *)&msg->data[0], HASH_SHORT_SIZE);
 
 #ifdef DEBUG
-    printk("SMC_BL v.%d.%d.%d.%d.%d hash(%s)\n", smcbl_ver->smcbl_major_ver, 
-                                                 smcbl_ver->smcbl_minor_ver,
-                                                 smcbl_ver->smcbl_rev,
-                                                 smcbl_ver->ponbl_major_ver,
-                                                 smcbl_ver->ponbl_minor_ver,
-                                                 smcbl_ver->smcbl_ver_hash);
+    if (is_old_smc_frmt)
+        printk("SMC_BL v.%d.%d.%d.%d.%d hash(%s)\n", 
+                smcbl_ver->old_ver_format,
+                smcbl_ver->ponbl_major_ver,
+                smcbl_ver->ponbl_minor_ver,
+                smcbl_ver->ponbl_patch_ver,
+                smcbl_ver->pon_cast_ver,
+                smcbl_ver->smcbl_ver_hash);
+    else
+        printk("SMC_BL v.%d.%d.%d.%d.%d hash(%s)\n",
+                smcbl_ver->ponbl_major_ver,
+                smcbl_ver->ponbl_minor_ver,
+                smcbl_ver->ponbl_patch_ver,
+                smcbl_ver->pon_cast_ver,
+                smcbl_ver->pon_cast_patch_ver,
+                smcbl_ver->smcbl_ver_hash);
 #endif
 
     return ret;
 }
 
-int bcm_rpc_ba_get_smcos_ver(smcos_ver_t  *smcos_ver)
+static int __bcm_rpc_ba_get_smcos_ver(smcos_ver_t  *smcos_ver, int inactive)
 {
-    int ret = 0;
+   int ret = 0;
     struct ba_msg ba_msg;
     rpc_msg *msg = (rpc_msg *)&ba_msg;
+    int is_old_smc_frmt = 0;
 
-#ifdef DEBUG
-    printk("%s:%d:DEBUG:\n",__FUNCTION__, __LINE__);
-#endif
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCOS_VER,
+                 RPC_SERVICE_VER_BA_GET_SMCOS_VER, inactive, 0, 0);
 
-    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCOS_VER, RPC_SERVICE_VER_BA_GET_SMCOS_VER, 0, 0, 0);
     ret = pmc_svc_request(msg, NULL);
-    if (ret)
-    {
-        printk("%s:%d : ERROR: pmc_svc_request\n",__FUNCTION__, __LINE__);
+    if (ret) {
+        printk("%s:%d : ERROR: pmc_svc_request\n", __FUNCTION__, __LINE__);
         return -1;
     }
 
-    smcos_ver->smcos_major_ver  = ((msg->data[0] >> 16 ) & 0xffff);
-    smcos_ver->smcos_minor_ver  = ((msg->data[0]) & 0xffff);
-    smcos_ver->smcos_rev        = ((msg->data[1] >> 16) & 0xffff);
-    smcos_ver->pon_major_ver    = ((msg->data[1] ) & 0xffff);
-    smcos_ver->pon_minor_ver    = ((msg->data[2] >> 16 ) & 0xffff);
-    smcos_ver->pon_patch_ver    = ((msg->data[2]) & 0xffff);
+    smcos_ver->old_ver_format    = ((msg->data[0] >> 16) & 0xffff);
+    smcos_ver->pon_smc_os_maj_ver  = ((msg->data[0]) & 0xffff);
 
-    memset(msg , 0 , sizeof(struct ba_msg));
-    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCOS_VER_HASH, RPC_SERVICE_VER_BA_GET_SMCOS_VER_HASH, 0, 0, 0);
+    /* pon_sdk_const_ver always 0 in the new version format */
+    if (smcos_ver->old_ver_format != 0x0)
+        is_old_smc_frmt = 1;
+
+    smcos_ver->pon_smc_os_min_ver = ((msg->data[1] >> 16) & 0xffff);
+    smcos_ver->pon_smc_os_patch_ver = ((msg->data[1]) & 0xffff);
+    smcos_ver->pon_cast_ver  = ((msg->data[2] >> 16) & 0xffff);
+    smcos_ver->pon_patch_ver = ((msg->data[2]) & 0xffff);
+
+    memset(msg, 0, sizeof(struct ba_msg));
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SMCOS_VER_HASH,
+                 RPC_SERVICE_VER_BA_GET_SMCOS_VER_HASH, inactive, 0, 0);
+
     ret = pmc_svc_request(msg, NULL);
-    if (ret)
-    {
-        printk("%s:%d : ERROR: pmc_svc_request\n",__FUNCTION__, __LINE__);
+    if (ret) {
+        printk("%s:%d : ERROR: pmc_svc_request\n", __FUNCTION__, __LINE__);
         return -1;
     }
 
-    strncpy(&smcos_ver->smcos_ver_hash[0], (char*)&(msg->data[0]), HASH_SHORT_SIZE);
+    strncpy(&smcos_ver->smcos_ver_hash[0], (char *)&(msg->data[0]), HASH_SHORT_SIZE);
 
 #ifdef DEBUG
-    printk("SMC_OS v%d.%d.%d.%d.%d.%d hash(%s)\n",  smcos_ver->smcos_major_ver, 
-                                                    smcos_ver->smcos_minor_ver,
-                                                    smcos_ver->smcos_rev,
-                                                    smcos_ver->pon_major_ver,
-                                                    smcos_ver->pon_minor_ver,
-                                                    smcos_ver->pon_patch_ver,
-                                                    smcos_ver->smcos_ver_hash);
+    if (is_old_smc_frmt)
+        printk("SMC_OS v.%d.%d.%d.%d.%d.%d hash(%s)\n",
+                smcos_ver->old_ver_format,
+                smcos_ver->pon_smc_os_maj_ver,
+                smcos_ver->pon_smc_os_min_ver,
+                smcos_ver->pon_smc_os_patch_ver,
+                smcos_ver->pon_cast_ver,
+                smcos_ver->pon_patch_ver,
+                smcos_ver->smcos_ver_hash);
+    else
+        printk("SMC_OS v.%d.%d.%d.%d.%d hash(%s)\n",
+                smcos_ver->pon_smc_os_maj_ver,
+                smcos_ver->pon_smc_os_min_ver,
+                smcos_ver->pon_smc_os_patch_ver,
+                smcos_ver->pon_cast_ver,
+                smcos_ver->pon_patch_ver,
+                smcos_ver->smcos_ver_hash);
 #endif
 
     return ret;
+}
+
+int bcm_rpc_ba_get_smcos_ver(smcos_ver_t *smcos_ver)
+{
+	return __bcm_rpc_ba_get_smcos_ver(smcos_ver,  0);
+}
+
+int bcm_rpc_ba_get_smcos_inactive_ver(smcos_ver_t *smcos_ver)
+{
+	return __bcm_rpc_ba_get_smcos_ver(smcos_ver,  1);
 }
 
 int bcm_rpc_ba_report_boot_success(uint32_t flags)
@@ -271,6 +321,7 @@ int bcm_rpc_ba_report_boot_success(uint32_t flags)
 #ifdef DEBUG
     printk("[%s:%d]\n",__FUNCTION__, __LINE__);
 #endif
+    flags |= BA_SVC_LINUX;
     rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_RPRT_BOOT_SUCCESS, RPC_SERVICE_VER_BA_RPRT_BOOT_SUCCESS, flags, 0, 0);
 
     ret = pmc_svc_request(msg, NULL);
@@ -299,3 +350,143 @@ int bcm_rpc_ba_get_boot_fail_cnt(void)
 
     return msg->data[0];
 }
+
+int bcm_rpc_ba_get_sec_state(void)
+{
+    int ret = 0;
+    struct ba_msg ba_msg;
+    rpc_msg *msg = (rpc_msg *)&ba_msg;
+
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_GET_SEC_STATE, RPC_SERVICE_VER_BA_SVC_GET_SEC_STATE, 0, 0, 0);
+    ret = pmc_svc_request(msg, NULL);
+    if (ret)
+    {
+        printk("%s:%d : ERROR: ba_svc_request\n",__FUNCTION__, __LINE__);
+        return -1;
+    }
+
+    return msg->data[0];
+}EXPORT_SYMBOL(bcm_rpc_ba_get_sec_state);
+
+int bcm_rpc_ba_svn_commit(void)
+{
+    int ret = 0;
+    struct ba_msg ba_msg;
+    rpc_msg *msg = (rpc_msg *)&ba_msg;
+
+    rpc_msg_init(msg, RPC_SERVICE_BA, BA_SVC_SEC_SVN_COMMIT, RPC_SERVICE_VER_BA_SVC_SEC_SVN_COMMIT, 1, 0, 0);
+    ret = pmc_svc_request(msg, NULL);
+    if (ret)
+    {
+        printk("%s:%d : ERROR: ba_svc_request\n",__FUNCTION__, __LINE__);
+        return -1;
+    }
+
+    return msg->data[0];
+}EXPORT_SYMBOL(bcm_rpc_ba_svn_commit);
+
+struct sec_aes_crypt_descriptor {
+    uint32_t key_name_hint;
+    uint32_t crypto_options;
+    uint64_t data_src_addr;
+    uint64_t data_dst_addr;
+    uint32_t data_size;
+} __attribute__ ((packed));
+
+enum sec_aes_crypto_options {
+    SEC_AES_CRYPT_DECRYPT = (1 << 0),
+    SEC_AES_CRYPT_ENCRYPT = (1 << 1),
+};
+
+#define KS_KEY_NAME_HINT_BYTES 4
+static int bcm_sec_smc_key_id_str_2_num(const char *str, uint32_t *num)
+{
+    if (KS_KEY_NAME_HINT_BYTES != strlen(str))
+        return -1;
+
+    ((uint8_t *)num)[0] = str[3];
+    ((uint8_t *)num)[1] = str[2];
+    ((uint8_t *)num)[2] = str[1];
+    ((uint8_t *)num)[3] = str[0];
+
+    return 0;
+}
+
+static int bcm_rpc_ba_crypt(const uint8_t *src, uint8_t *dst, uint32_t length, const uint8_t *key, enum sec_aes_crypto_options ops)
+{
+    int ret = 0;
+    rpc_msg msg;
+    struct sec_aes_crypt_descriptor *desc = NULL;
+    size_t desc_len = sizeof(struct sec_aes_crypt_descriptor);
+    uint8_t *data = NULL;
+    dma_addr_t desc_phys, data_phys;
+
+    data = rpc_dma_alloc(length, &data_phys, GFP_DMA32);
+    if (!data)
+    {
+        printk("%s:%d : ERROR rpc_dma_alloc\n", __FUNCTION__, __LINE__);
+        ret = -ENOMEM;
+        goto err;
+    }
+
+    memcpy(data, src, length);
+
+    desc = rpc_dma_alloc(desc_len, &desc_phys, GFP_DMA32);
+    if (!desc_phys)
+    {
+        printk("%s:%d : ERROR rpc_dma_alloc\n", __FUNCTION__, __LINE__);
+        ret = -ENOMEM;
+        goto err;
+    }
+
+    if (bcm_sec_smc_key_id_str_2_num((const char *)key, &desc->key_name_hint))
+    {
+        printk("%s:%d : ERROR bcm_sec_smc_key_id_str_2_num\n", __FUNCTION__, __LINE__);
+        ret = -1;
+        goto err;
+    }
+
+    desc->crypto_options = ops;
+    desc->data_src_addr = (uint64_t)data_phys;
+    desc->data_dst_addr = (uint64_t)data_phys;
+    desc->data_size = length;
+
+    rpc_msg_init(&msg, RPC_SERVICE_BA, BA_SVC_SEC_AES_CRYPT, RPC_SERVICE_VER_BA_SVC_SEC_GET_SKS_STATS, 0, desc_phys,
+        desc_len);
+
+    ret = pmc_svc_request(&msg, NULL);
+    if (ret)
+    {
+        printk("%s:%d : ERROR: pmc_svc_request\n", __FUNCTION__, __LINE__);
+        goto err;
+    }
+
+    memcpy(dst, data, length);
+
+err:
+    if (desc)
+        rpc_dma_free(desc_len, desc, desc_phys);
+
+    if (data)
+        rpc_dma_free(length, data, data_phys);
+
+    if (!ret)
+        ret = msg.data[0];
+
+#ifdef DEBUG
+    printk("%s:%d : DEBUG Done, status %d\n", __FUNCTION__, __LINE__, ret);
+#endif
+    return ret;
+}
+
+int bcm_rpc_ba_encrypt(const uint8_t *src, uint8_t *dst, uint32_t length, const uint8_t *key)
+{
+    return bcm_rpc_ba_crypt(src, dst, length, key, SEC_AES_CRYPT_ENCRYPT);
+}
+EXPORT_SYMBOL(bcm_rpc_ba_encrypt);
+
+int bcm_rpc_ba_decrypt(const uint8_t *src, uint8_t *dst, uint32_t length, const uint8_t *key)
+{
+    return bcm_rpc_ba_crypt(src, dst, length, key, SEC_AES_CRYPT_DECRYPT);
+}
+EXPORT_SYMBOL(bcm_rpc_ba_decrypt);

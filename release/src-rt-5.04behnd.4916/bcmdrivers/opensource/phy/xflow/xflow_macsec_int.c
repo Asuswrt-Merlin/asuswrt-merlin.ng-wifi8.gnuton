@@ -144,6 +144,7 @@ unsigned int cmbb_soc_property_port_get(int unit, int port, int param_type)
     return param_val;
 }
 
+#if defined(CONFIG_BCM968880)
 int soc_feature(int unit, int feature)
 {
     int ret = 0;
@@ -160,6 +161,7 @@ int soc_feature(int unit, int feature)
         case soc_feature_xflow_macsec_restricted_move:
             ret = TRUE;
             break;
+        case soc_feature_xy_tcam_8nm:
         case soc_feature_xflow_macsec_sa_expiry_war:
         case soc_feature_xflow_macsec_sa_next_pn_update_error_war:
             ret = FALSE;
@@ -172,3 +174,36 @@ int soc_feature(int unit, int feature)
 
     return ret;
 }
+#elif defined(CONFIG_BCM968375)
+int soc_feature(int unit, int feature)
+{
+    int ret = 0;
+
+    switch (feature)
+    {
+        case soc_feature_xflow_macsec:
+        case soc_feature_xflow_macsec_stat:
+        case soc_feature_xflow_macsec_inline:
+        case soc_feature_xflow_macsec_crypto_aes_256:
+        case soc_feature_xy_tcam_direct:
+        case soc_feature_xy_tcam_lpt:
+        case soc_feature_xy_tcam_8nm:
+        case soc_feature_xflow_macsec_restricted_move:
+            ret = TRUE;
+            break;
+        case soc_feature_xy_tcam_28nm:
+        case soc_feature_xflow_macsec_sa_expiry_war:
+        case soc_feature_xflow_macsec_sa_next_pn_update_error_war:
+            ret = FALSE;
+            break;
+        default:
+            printk("ERROR: Unrecognized feature! %d\n", feature);
+            ret = FALSE;
+            break;
+    }
+
+    return ret;
+}
+#else
+#error unsupported chip
+#endif

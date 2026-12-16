@@ -64,14 +64,14 @@ static uint32_t reflect(uint32_t crc, int32_t bitnum)
     return crcout;
 }
 
-static uint32_t crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit_len, uint32_t crc_residue, uint32_t crc_type, uint32_t crc16_poly_type)
+static uint32_t crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit_len, uint32_t crc_residue, uint32_t crc_type, uint32_t crc16_poly_type, uint8_t bits_at_start)
 {
     /* bit by bit algorithm with augmented zero bytes.
        does not use lookup table, suited for polynom orders between 1...32. */
     uint32_t i, j, c, bit;
     uint32_t crc = crc_residue;
 
-    if (bit_len != 0)
+    if (bit_len != 0 && bits_at_start != 0)
     {
         c = *p++;
 
@@ -123,6 +123,31 @@ static uint32_t crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit
         }
     }
 
+    if (bit_len != 0 && bits_at_start == 0)
+    {
+        c = *p++;
+
+        if (refin[crc_type])
+            c = reflect(c, 8);
+
+        for (j = 0x80; j > (0x80 >> bit_len); j >>= 1)
+        {
+            bit = crc & crchighbit[crc_type];
+            crc <<= 1;
+
+            if (c & j)
+                bit ^= crchighbit[crc_type];
+
+            if (bit)
+            {
+                if (crc_type == RDD_CRC_TYPE_16)
+                    crc ^= hash_polynom[crc16_poly_type];
+                else
+                    crc ^= polynom[crc_type];
+            }
+        }
+    }
+
     if (refout[crc_type])
         crc = reflect(crc, order[crc_type]);
 
@@ -132,7 +157,7 @@ static uint32_t crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit
 
 uint32_t rdd_crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit_len, uint32_t crc_residue, uint32_t crc_type)
 {
-    uint32_t crc = crc_bit_by_bit(p, byte_len, bit_len, crc_residue, crc_type, 0);
+    uint32_t crc = crc_bit_by_bit(p, byte_len, bit_len, crc_residue, crc_type, 0, 1);
 
     crc ^= crcxor[crc_type];
     crc &= crcmask[crc_type];
@@ -140,29 +165,25 @@ uint32_t rdd_crc_bit_by_bit(const uint8_t *p, uint32_t byte_len, uint32_t bit_le
     return crc;
 }
 
-#if defined(XRDP) || defined(WL4908)
 uint32_t rdd_crc_bit_by_bit_natc(const uint8_t *p, uint32_t byte_len, uint32_t bit_len)
 {
     uint32_t crc;
-    crc = crc_bit_by_bit(p, byte_len, bit_len, 0, RDD_CRC_TYPE_32, crc16_polynom_none);
+    crc = crc_bit_by_bit(p, byte_len, bit_len, 0, RDD_CRC_TYPE_32, crc16_polynom_none, 1);
     crc &= crcmask[RDD_CRC_TYPE_32];
 
     return crc;
 }
-#endif
 
-#if defined(XRDP)
-uint32_t rdd_crc_bit_by_bit_hash(uint8_t *p, uint8_t key_bit_len, uint8_t key_byte_len, crc16_polynom_t eng_id)
+uint32_t rdd_crc_bit_by_bit_hash(uint8_t *p, uint8_t key_bit_len, uint8_t key_byte_len, crc16_polynom_t eng_id, uint8_t bits_at_start)
 {
     uint32_t crc;
-    uint32_t bit_len = 8 - (key_bit_len % 8);
-    crc = crc_bit_by_bit(p, key_byte_len - 1, bit_len, 0xFFFF, RDD_CRC_TYPE_16, eng_id);
+    uint32_t bit_len = (key_bit_len % 8);
+    crc = crc_bit_by_bit(p, key_byte_len - 1, bit_len, 0xFFFF, RDD_CRC_TYPE_16, eng_id, bits_at_start);
     crc ^= crcxor[RDD_CRC_TYPE_16];
     crc &= crcmask[RDD_CRC_TYPE_16];
 
     return crc;
 }
-#endif
 
 static void generate_crc_table(void)
 {

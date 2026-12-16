@@ -80,6 +80,7 @@ typedef struct wlep_dev {
 	void __iomem *bar0_virt;    /* Mapped BAR0 address */
 	u32    id;                  /* device vendor ID */
 	u8     pm_pos;              /* PM capability position in EP config */
+	u8     exp_pos;             /* PCIe capability position in EP config */
 	u8     mlw;                 /* Maximum Link Width */
 } wlep_dev_t;
 
@@ -105,7 +106,7 @@ typedef struct wlep_dev {
  *  Local inline functions
  * +-----------------------------------------------------
  */
-/* read 32bit pcie register space */
+/* read 32bit PCIe register space */
 static inline u32 debug_wlep_readl(struct wlep_dev *dev, unsigned offset)
 {
 	u8 *base = (u8*)(dev->bar0_virt);
@@ -117,7 +118,7 @@ static inline u32 debug_wlep_readl(struct wlep_dev *dev, unsigned offset)
 	return data;
 }
 
-/* write 32bit pcie register space */
+/* write 32bit PCIe register space */
 static inline void debug_wlep_writel(u32 data, struct wlep_dev *dev,
 	unsigned offset)
 {
@@ -194,10 +195,11 @@ u16 wlep_mdio_read(struct wlep_dev *dev, u16 phyad, u16 regad)
 	}
 
 	if (timeout == 0) {
-	    HCD_ERROR("%s: <0x%04x> <0x%04x> timeout\n", __FUNCTION__, regad, retval);
+	    HCD_ERROR("%s: <0x%04x> <0x%04x> timeout\n", __FUNCTION__, regad,
+	        retval);
 	} else {
 	    /* Bits 30:0 is read data */
-	    retval = (data&0xffff);
+	    retval = (data & 0xffff);
 	    HCD_LOG_MDIO("%s: <0x%04x> <0x%04x>\n", __FUNCTION__, regad, retval);
 	}
 
@@ -323,13 +325,43 @@ int wlep_set_power_state(struct wlep_dev *dev, pci_power_t state)
 	/* Confirm link in required state */
 	{
 	    u32 reg_val;
-	    pci_bus_read_config_dword(bus->parent, devfn, MISC_PCIE_STATUS_OFFSET, &reg_val);
+	    pci_bus_read_config_dword(bus->parent, devfn, MISC_PCIE_STATUS_REG,
+	        &reg_val);
 	    if (!(reg_val & status_mask)) {
 	        HCD_ERROR("Failed to put PCIe Link in %d state\n", state);
 	        HCD_FN_ENT();
 	        return -EPERM;
 	    }
 	}
+
+	return 0;
+}
+
+/*
+ * Function wlep_set_cmpl_timeout (dev, timeout)
+ *
+ *   Parameters:
+ *    dev     ... Pointer to WLAN EP deice data structure
+ *    timeout ... Timeout Value with disable flag
+ *
+ *   Description:
+ *    Set pcie compltetion timeout value
+ *
+ *   Return:
+ *    On failure - -ve error code
+ *    On success - 0
+ */
+int wlep_set_cmpl_timeout(struct wlep_dev *dev, u8 timeout)
+{
+	struct pci_bus *bus = &dev->bus;
+	int devfn = 0;
+	u16 control;
+	u8 ctl_pos = dev->exp_pos + PCI_EXP_DEVCTL2;
+
+	pci_bus_read_config_word(bus, devfn, ctl_pos, &control);
+	control &= ~PCIE_DEVCTL2_COMP_TMOUT_MASK;
+	control |= (timeout & PCIE_DEVCTL2_COMP_TMOUT_MASK);
+	pci_bus_write_config_word(bus, devfn, ctl_pos, control);
 
 	return 0;
 }
@@ -428,7 +460,6 @@ struct wlep_dev* wlep_probe_dev(struct pci_bus *root_bus, u32 owin0, int *prc)
 	struct pci_bus *bus;
 	int rc = 0;
 	int devfn = 0;
-	u8 exp_pos = 0;
 
 	/* Allocate downstream bus for the connected device */
 	dev = kzalloc(sizeof(*dev), GFP_KERNEL);
@@ -518,7 +549,7 @@ struct wlep_dev* wlep_probe_dev(struct pci_bus *root_bus, u32 owin0, int *prc)
 	            dev->pm_pos = pos;
 	        }
 	        if (id == PCI_CAP_ID_EXP) {
-	            exp_pos = pos;
+	            dev->exp_pos = pos;
 	        }
 
 	        pos = (ent >> 8);
@@ -526,12 +557,12 @@ struct wlep_dev* wlep_probe_dev(struct pci_bus *root_bus, u32 owin0, int *prc)
 	}
 
 	/* Check if Device Supports PCIe */
-	if (exp_pos <= PCI_CAPABILITY_LIST) {
+	if (dev->exp_pos <= PCI_CAPABILITY_LIST) {
 	    HCD_ERROR("can not find PCIE Capability\n");
 	    rc = -EAGAIN;
 	    goto done;
 	}
-	HCD_INFO("WLEP device exp pos [%d]\n", exp_pos);
+	HCD_INFO("WLEP device exp pos [%d]\n", dev->exp_pos);
 
 	/* Check if Device Supports PM Capability */
 	if (dev->pm_pos <= PCI_CAPABILITY_LIST) {
@@ -543,7 +574,7 @@ struct wlep_dev* wlep_probe_dev(struct pci_bus *root_bus, u32 owin0, int *prc)
 
 	dev->mlw = 0;
 	{
-	    u8 pos = exp_pos + PCI_EXP_LNKCAP;
+	    u8 pos = dev->exp_pos + PCI_EXP_LNKCAP;
 	    u32 lnkcap;
 
 	    pci_bus_read_config_dword(bus, devfn, pos, &lnkcap);
@@ -591,9 +622,9 @@ void wlep_free_dev(struct wlep_dev *dev)
 	    }
 
 	    /* Free the device memory */
+	    HCD_INFO("Freeing wlep device 0x%px\n", dev);
 	    kfree(dev);
 
-	    HCD_INFO("Freed wlep device 0x%px\n", dev);
 	}
 
 	HCD_FN_EXT();

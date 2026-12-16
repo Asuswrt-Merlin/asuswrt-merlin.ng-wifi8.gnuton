@@ -27,12 +27,15 @@
  * :>
  */
 
+#include <linux/version.h>
 #include <linux/string.h>
 #include <bcm_strap_drv.h>
 #include <linux/module.h>
 #include <linux/of_fdt.h>
 #include <linux/fs.h>
 #include <linux/uaccess.h>
+#include <linux/platform_device.h>
+#include <linux/of.h>
 #include <linux/cdev.h>
 #include "bcm_otp.h"
 #include "shared_utils.h"
@@ -50,6 +53,21 @@ struct cdev otp_cdev;
 int otp_major = 0;
 
 otp_map_cmn_err_t bcm_otp_commit(void);
+int bcm_otp_fuse_row(int row, unsigned int val);
+int bcm_otp_fuse_row_ecc(int row, unsigned int val, unsigned int ecc);
+int bcm_otp_get_row(int row, unsigned int* val);
+int bcm_otp_get_row_ecc(int row, unsigned int* val, unsigned int* val_hi);
+int bcm_is_btrm_boot(void);
+int bcm_otp_is_boot_secure(void);
+int bcm_otp_is_boot_mfg_secure(void);
+int bcm_otp_is_usb3_disabled(unsigned int* val);
+int bcm_otp_is_sata_disabled(unsigned int* val);
+int bcm_otp_is_pcie_port_disabled(unsigned int pcie_port_num, unsigned int* val);
+int bcm_otp_is_rescal_enabled(unsigned int* val);
+int bcm_otp_get_dgasp_trim(unsigned int* val);
+int bcm_otp_auth_prog_mode(void);
+int bcm_otp_ioctl_init(struct platform_device *pdev);
+
 
 /************************************************************
  *  int bcm_otp_fuse_row 
@@ -247,6 +265,7 @@ static int otp_ioctl(struct inode *inode, struct file *flip,
                 ret = bcm_otp_read(OTP_MAP_CUST_MFG_MRKTID, &val32, &val_size);
                 if(!ret)
                 {
+                    *val32 &= 0xffff;
                     ctrlParms.value = *val32;
                 }
                 break;
@@ -264,6 +283,36 @@ static int otp_ioctl(struct inode *inode, struct file *flip,
                     ctrlParms.value = *val64;
                 }
                 break;
+            case OTP_CU_LOCK:
+                ret = bcm_otp_read(OTP_MAP_DBG_MODE, (u32**)&val32, &val_size);
+                if(!ret)
+                {
+                    ctrlParms.value = *val32;
+                }
+                break;
+            case OTP_FLASH_ENCRYPTED:
+            {
+                ret = bcm_otp_read(OTP_MAP_FLASH_ENCRYPTED, (u32**)&val64, &val_size);
+                if(!ret) {
+                    if (*val64) {
+                        *val64 = (*val64 >> OTP_FLASH_ENCRYPTED_SHIFT) & OTP_FLASH_ENCRYPTED_MASK; 
+                    }
+                    ctrlParms.value = *val64;
+                }
+                break;
+            }
+            case OTP_AUTO_FLASH_ENC:
+            {
+                ret = bcm_otp_read(OTP_MAP_AUTO_FLASH_ENC, (u32**)&val64, &val_size);
+                if(!ret) {
+            	    if (*val64) {
+            		    *val64 = (*val64 >> OTP_AUTO_FLASH_ENC_SHIFT) & OTP_AUTO_FLASH_ENC_MASK; 
+                    }
+                    ctrlParms.value = *val64;
+                }
+                break;
+            }
+
             default:
                 ret = -1;
             }
@@ -307,11 +356,25 @@ static int otp_ioctl(struct inode *inode, struct file *flip,
                 ret = bcm_otp_write(OTP_MAP_JU_MODE, (const u32*)&val32, sizeof(u32));
                 break;
             }
+            case OTP_FLASH_ENCRYPTED:
+            {
+                val64 = 1UL << OTP_FLASH_ENCRYPTED_SHIFT;
+
+                 /* coverity[incompatible_cast:SUPPRESS] */
+                ret = bcm_otp_write(OTP_MAP_FLASH_ENCRYPTED, (u32*)&val64, sizeof(val64));
+                break;
+            }
+            case OTP_AUTO_FLASH_ENC:
+            {
+                val64 = 1UL << OTP_AUTO_FLASH_ENC_SHIFT;
+                ret = bcm_otp_write(OTP_MAP_AUTO_FLASH_ENC, (u32*)&val64, sizeof(val64));
+                break;
+            }
             case OTP_COMMIT:
                 ret = bcm_otp_commit();
                 break;
             default:
-                    ret = -1;
+                ret = -1;
             }
         }
         break;
@@ -381,7 +444,11 @@ int bcm_otp_ioctl_init(struct platform_device *pdev)
     otp_major = MAJOR(dev);
 
     /* create device and class */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+    otp_class = class_create(OTP_DEV_NAME);
+#else
     otp_class = class_create(THIS_MODULE, OTP_DEV_NAME);
+#endif
     if (IS_ERR(otp_class)) {
         ret = PTR_ERR(otp_class);
         pr_err("%s:Fail to create class %s, ret = %d\n", __func__,

@@ -18,8 +18,8 @@ else
 $(warning module $(MODULE_NAME) Source Build)
 endif
 
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx -I$(BRCMDRIVERS_DIR)/opensource/include/bcm963xx
-EXTRA_CFLAGS += $(EXTRA_INCLUDES) -Werror -Wall
+ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx -I$(BRCMDRIVERS_DIR)/opensource/include/bcm963xx
+ccflags-y += $(EXTRA_INCLUDES) -Werror -Wall
 
 -include $(TOPDIR)/Rules.make
 
@@ -30,6 +30,7 @@ clean:
 # the "%.o : %.c" rule (defined earlier by kbuild), to take precidence
 
 %.o : %.o_tmp
+	$(Q)touch $(@D)/.$(@F).cmd
 	$(Q)mv $< $@
 
 %.o_tmp : %.$(BCMARCH).o_saved

@@ -33,9 +33,9 @@ bcmvfrwd-objs += vfrwd.o
 
 obj-$(CONFIG_BCM_VFRWD) += bcmvfrwd.o
 
-EXTRA_CFLAGS += -I$(obj)
+ccflags-y += -I$(obj)
 
-EXTRA_CFLAGS += -Werror -Wall
+ccflags-y += -Werror -Wall
 
 -include $(TOPDIR)/Rules.make
 

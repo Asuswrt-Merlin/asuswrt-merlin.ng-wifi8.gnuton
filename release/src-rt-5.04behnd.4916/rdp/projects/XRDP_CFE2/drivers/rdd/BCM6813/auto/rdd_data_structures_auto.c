@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -178,9 +178,23 @@ uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE_ADDRESS_ARR[NUM_OF_RUNNER_CORES] 
 /* <<<RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE_ADDRESS_ARR */
 
 
+/* >>>RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_ADDRESS_ARR */
+uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_ADDRESS_ARR[NUM_OF_RUNNER_CORES] = {
+	0xec0,
+};
+/* <<<RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE1_ADDRESS_ARR */
+
+
+/* >>>RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_ADDRESS_ARR */
+uint32_t RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_ADDRESS_ARR[NUM_OF_RUNNER_CORES] = {
+	0xf00,
+};
+/* <<<RDD_DS_TM_BBH_TX_EGRESS_COUNTER_TABLE2_ADDRESS_ARR */
+
+
 /* >>>RDD_REGISTERS_BUFFER_ADDRESS_ARR */
 uint32_t RDD_REGISTERS_BUFFER_ADDRESS_ARR[NUM_OF_RUNNER_CORES] = {
-	0xec0,
+	0xf40,
 };
 /* <<<RDD_REGISTERS_BUFFER_ADDRESS_ARR */
 

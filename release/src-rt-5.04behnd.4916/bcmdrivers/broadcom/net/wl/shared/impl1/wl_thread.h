@@ -34,7 +34,7 @@
 #include <linuxver.h>
 #include <osl.h>
 
-#if (defined(BCM_WFD) || defined(CONFIG_BCM_HND_EAP)) && defined(WL_ALL_PASSIVE) && \
+#if defined(WL_ALL_PASSIVE) && \
 	(LINUX_VERSION_CODE >= KERNEL_VERSION(3, 4, 0))
 #define WL_USE_L34_THREAD
 struct wl_info;

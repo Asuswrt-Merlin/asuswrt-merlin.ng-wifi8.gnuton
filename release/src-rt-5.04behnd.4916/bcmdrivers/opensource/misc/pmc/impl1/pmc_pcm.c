@@ -86,6 +86,15 @@ void pmc_pcm_power_down(void)
    PowerOffZone(PMB_ADDR_PCM, PCM_Zone_PCM  );
 }
 
+/* TODO: Implement PCM power control for platforms other than PINE.
+ * Currently returns POWER_ON unconditionally as a placeholder.
+ */
+int pmc_pcm_apply_poweron_delay(int delay_ms)
+{
+    return POWER_ON;
+}
+
 EXPORT_SYMBOL(pmc_pcm_power_up);
 EXPORT_SYMBOL(pmc_pcm_power_down);
+EXPORT_SYMBOL(pmc_pcm_apply_poweron_delay);
 

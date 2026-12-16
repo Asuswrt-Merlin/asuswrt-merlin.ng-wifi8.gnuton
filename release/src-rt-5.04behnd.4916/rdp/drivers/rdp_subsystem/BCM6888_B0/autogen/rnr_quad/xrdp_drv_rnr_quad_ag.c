@@ -48,7 +48,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid0_set(uint8_t quad_idx, uint16_t vid_0, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
 
     reg_parser_core_configuration_vid_0_1 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_0, reg_parser_core_configuration_vid_0_1, vid_0);
     reg_parser_core_configuration_vid_0_1 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_0_EN, reg_parser_core_configuration_vid_0_1, vid_0_en);
@@ -75,7 +75,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid0_get(uint8_t quad_idx, uint16_t *vid_0, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
 
     *vid_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_0, reg_parser_core_configuration_vid_0_1);
     *vid_0_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_0_EN, reg_parser_core_configuration_vid_0_1);
@@ -97,7 +97,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid1_set(uint8_t quad_idx, uint16_t vid_1, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
 
     reg_parser_core_configuration_vid_0_1 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_1, reg_parser_core_configuration_vid_0_1, vid_1);
     reg_parser_core_configuration_vid_0_1 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_1_EN, reg_parser_core_configuration_vid_0_1, vid_1_en);
@@ -124,7 +124,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid1_get(uint8_t quad_idx, uint16_t *vid_1, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, reg_parser_core_configuration_vid_0_1);
 
     *vid_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_1, reg_parser_core_configuration_vid_0_1);
     *vid_1_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_0_1, VID_1_EN, reg_parser_core_configuration_vid_0_1);
@@ -146,7 +146,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid2_set(uint8_t quad_idx, uint16_t vid_2, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
 
     reg_parser_core_configuration_vid_2_3 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_2, reg_parser_core_configuration_vid_2_3, vid_2);
     reg_parser_core_configuration_vid_2_3 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_2_EN, reg_parser_core_configuration_vid_2_3, vid_2_en);
@@ -173,7 +173,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid2_get(uint8_t quad_idx, uint16_t *vid_2, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
 
     *vid_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_2, reg_parser_core_configuration_vid_2_3);
     *vid_2_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_2_EN, reg_parser_core_configuration_vid_2_3);
@@ -195,7 +195,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid3_set(uint8_t quad_idx, uint16_t vid_3, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
 
     reg_parser_core_configuration_vid_2_3 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_3, reg_parser_core_configuration_vid_2_3, vid_3);
     reg_parser_core_configuration_vid_2_3 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_3_EN, reg_parser_core_configuration_vid_2_3, vid_3_en);
@@ -222,7 +222,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid3_get(uint8_t quad_idx, uint16_t *vid_3, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, reg_parser_core_configuration_vid_2_3);
 
     *vid_3 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_3, reg_parser_core_configuration_vid_2_3);
     *vid_3_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_2_3, VID_3_EN, reg_parser_core_configuration_vid_2_3);
@@ -244,7 +244,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid4_set(uint8_t quad_idx, uint16_t vid_4, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
 
     reg_parser_core_configuration_vid_4_5 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_4, reg_parser_core_configuration_vid_4_5, vid_4);
     reg_parser_core_configuration_vid_4_5 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_4_EN, reg_parser_core_configuration_vid_4_5, vid_4_en);
@@ -271,7 +271,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid4_get(uint8_t quad_idx, uint16_t *vid_4, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
 
     *vid_4 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_4, reg_parser_core_configuration_vid_4_5);
     *vid_4_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_4_EN, reg_parser_core_configuration_vid_4_5);
@@ -293,7 +293,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid5_set(uint8_t quad_idx, uint16_t vid_5, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
 
     reg_parser_core_configuration_vid_4_5 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_5, reg_parser_core_configuration_vid_4_5, vid_5);
     reg_parser_core_configuration_vid_4_5 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_5_EN, reg_parser_core_configuration_vid_4_5, vid_5_en);
@@ -320,7 +320,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid5_get(uint8_t quad_idx, uint16_t *vid_5, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, reg_parser_core_configuration_vid_4_5);
 
     *vid_5 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_5, reg_parser_core_configuration_vid_4_5);
     *vid_5_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_4_5, VID_5_EN, reg_parser_core_configuration_vid_4_5);
@@ -342,7 +342,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid6_set(uint8_t quad_idx, uint16_t vid_6, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
 
     reg_parser_core_configuration_vid_6_7 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_6, reg_parser_core_configuration_vid_6_7, vid_6);
     reg_parser_core_configuration_vid_6_7 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_6_EN, reg_parser_core_configuration_vid_6_7, vid_6_en);
@@ -369,7 +369,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid6_get(uint8_t quad_idx, uint16_t *vid_6, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
 
     *vid_6 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_6, reg_parser_core_configuration_vid_6_7);
     *vid_6_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_6_EN, reg_parser_core_configuration_vid_6_7);
@@ -391,7 +391,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid7_set(uint8_t quad_idx, uint16_t vid_7, b
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
 
     reg_parser_core_configuration_vid_6_7 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_7, reg_parser_core_configuration_vid_6_7, vid_7);
     reg_parser_core_configuration_vid_6_7 = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_7_EN, reg_parser_core_configuration_vid_6_7, vid_7_en);
@@ -418,7 +418,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_vid7_get(uint8_t quad_idx, uint16_t *vid_7, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, reg_parser_core_configuration_vid_6_7);
 
     *vid_7 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_7, reg_parser_core_configuration_vid_6_7);
     *vid_7_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_VID_6_7, VID_7_EN, reg_parser_core_configuration_vid_6_7);
@@ -447,7 +447,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip0_set(uint8_t quad_idx, const rnr_quad_par
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
 
     reg_parser_core_configuration_ip_filter0_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, IP_ADDRESS, reg_parser_core_configuration_ip_filter0_cfg, parser_ip0->ip_address);
     reg_parser_core_configuration_ip_filter0_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, IP_ADDRESS_MASK, reg_parser_core_configuration_ip_filter0_mask_cfg, parser_ip0->ip_address_mask);
@@ -480,9 +480,9 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip0_get(uint8_t quad_idx, rnr_quad_parser_ip
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, reg_parser_core_configuration_ip_filter0_cfg);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, reg_parser_core_configuration_ip_filter0_mask_cfg);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, reg_parser_core_configuration_ip_filter0_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, reg_parser_core_configuration_ip_filter0_mask_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
 
     parser_ip0->ip_address = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, IP_ADDRESS, reg_parser_core_configuration_ip_filter0_cfg);
     parser_ip0->ip_address_mask = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, IP_ADDRESS_MASK, reg_parser_core_configuration_ip_filter0_mask_cfg);
@@ -514,7 +514,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip1_set(uint8_t quad_idx, const rnr_quad_par
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
 
     reg_parser_core_configuration_ip_filter0_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, IP_ADDRESS, reg_parser_core_configuration_ip_filter0_cfg, parser_ip0->ip_address);
     reg_parser_core_configuration_ip_filter0_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, IP_ADDRESS_MASK, reg_parser_core_configuration_ip_filter0_mask_cfg, parser_ip0->ip_address_mask);
@@ -548,9 +548,9 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip1_get(uint8_t quad_idx, rnr_quad_parser_ip
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER1_CFG, reg_parser_core_configuration_ip_filter0_cfg);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER1_MASK_CFG, reg_parser_core_configuration_ip_filter0_mask_cfg);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER1_CFG, reg_parser_core_configuration_ip_filter0_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER1_MASK_CFG, reg_parser_core_configuration_ip_filter0_mask_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTERS_CFG, reg_parser_core_configuration_ip_filters_cfg);
 
     parser_ip0->ip_address = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_CFG, IP_ADDRESS, reg_parser_core_configuration_ip_filter0_cfg);
     parser_ip0->ip_address_mask = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IP_FILTER0_MASK_CFG, IP_ADDRESS_MASK, reg_parser_core_configuration_ip_filter0_mask_cfg);
@@ -602,7 +602,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_hardcoded_ethtype_prof0_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_0, reg_parser_core_configuration_qtag_hard_nest_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_0, reg_parser_core_configuration_qtag_hard_nest_0);
 
     parser_hardcoded_ethtype_prof0->hard_nest_profile = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_0, HARD_NEST_PROFILE, reg_parser_core_configuration_qtag_hard_nest_0);
 
@@ -653,7 +653,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_hardcoded_ethtype_prof1_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_1, reg_parser_core_configuration_qtag_hard_nest_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_1, reg_parser_core_configuration_qtag_hard_nest_0);
 
     parser_hardcoded_ethtype_prof0->hard_nest_profile = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_0, HARD_NEST_PROFILE, reg_parser_core_configuration_qtag_hard_nest_0);
 
@@ -704,7 +704,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_hardcoded_ethtype_prof2_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_2, reg_parser_core_configuration_qtag_hard_nest_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_2, reg_parser_core_configuration_qtag_hard_nest_0);
 
     parser_hardcoded_ethtype_prof0->hard_nest_profile = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_HARD_NEST_0, HARD_NEST_PROFILE, reg_parser_core_configuration_qtag_hard_nest_0);
 
@@ -725,7 +725,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof0_set(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_0, reg_parser_core_configuration_qtag_nest, qtag_nest_0_profile_0);
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_0, reg_parser_core_configuration_qtag_nest, qtag_nest_1_profile_0);
@@ -752,7 +752,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof0_get(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     *qtag_nest_0_profile_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_0, reg_parser_core_configuration_qtag_nest);
     *qtag_nest_1_profile_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_0, reg_parser_core_configuration_qtag_nest);
@@ -774,7 +774,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof1_set(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_1, reg_parser_core_configuration_qtag_nest, qtag_nest_0_profile_1);
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_1, reg_parser_core_configuration_qtag_nest, qtag_nest_1_profile_1);
@@ -801,7 +801,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof1_get(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     *qtag_nest_0_profile_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_1, reg_parser_core_configuration_qtag_nest);
     *qtag_nest_1_profile_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_1, reg_parser_core_configuration_qtag_nest);
@@ -823,7 +823,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof2_set(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_2, reg_parser_core_configuration_qtag_nest, qtag_nest_0_profile_2);
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_2, reg_parser_core_configuration_qtag_nest, qtag_nest_1_profile_2);
@@ -850,7 +850,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_prof2_get(uint8_t quad_idx, uint8_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     *qtag_nest_0_profile_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_2, reg_parser_core_configuration_qtag_nest);
     *qtag_nest_1_profile_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_1_PROFILE_2, reg_parser_core_configuration_qtag_nest);
@@ -872,7 +872,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_max_vlans_set(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_2, reg_parser_core_configuration_qtag_nest, qtag_nest_0_profile_2);
     reg_parser_core_configuration_qtag_nest = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, MAX_NUM_OF_VLANS, reg_parser_core_configuration_qtag_nest, max_num_of_vlans);
@@ -899,7 +899,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_qtag_nest_max_vlans_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, reg_parser_core_configuration_qtag_nest);
 
     *qtag_nest_0_profile_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, QTAG_NEST_0_PROFILE_2, reg_parser_core_configuration_qtag_nest);
     *max_num_of_vlans = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_NEST, MAX_NUM_OF_VLANS, reg_parser_core_configuration_qtag_nest);
@@ -919,7 +919,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol0_set(uint8_t quad_idx, uint8_t u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     reg_parser_core_configuration_user_ip_prot = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_0, reg_parser_core_configuration_user_ip_prot, user_ip_prot_0);
 
@@ -945,7 +945,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol0_get(uint8_t quad_idx, uint8_t *
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     *user_ip_prot_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_0, reg_parser_core_configuration_user_ip_prot);
 
@@ -964,7 +964,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol1_set(uint8_t quad_idx, uint8_t u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     reg_parser_core_configuration_user_ip_prot = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_1, reg_parser_core_configuration_user_ip_prot, user_ip_prot_1);
 
@@ -990,7 +990,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol1_get(uint8_t quad_idx, uint8_t *
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     *user_ip_prot_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_1, reg_parser_core_configuration_user_ip_prot);
 
@@ -1009,7 +1009,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol2_set(uint8_t quad_idx, uint8_t u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     reg_parser_core_configuration_user_ip_prot = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_2, reg_parser_core_configuration_user_ip_prot, user_ip_prot_2);
 
@@ -1035,7 +1035,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol2_get(uint8_t quad_idx, uint8_t *
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     *user_ip_prot_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_2, reg_parser_core_configuration_user_ip_prot);
 
@@ -1054,7 +1054,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol3_set(uint8_t quad_idx, uint8_t u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     reg_parser_core_configuration_user_ip_prot = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_3, reg_parser_core_configuration_user_ip_prot, user_ip_prot_3);
 
@@ -1080,7 +1080,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_ip_protocol3_get(uint8_t quad_idx, uint8_t *
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, reg_parser_core_configuration_user_ip_prot);
 
     *user_ip_prot_3 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_IP_PROT, USER_IP_PROT_3, reg_parser_core_configuration_user_ip_prot);
 
@@ -1140,10 +1140,10 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter_get(uint8_t quad_idx, rnr_quad_par
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_H, reg_parser_core_configuration_da_filt0_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_L, reg_parser_core_configuration_da_filt0_val_l);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_MASK_H, reg_parser_core_configuration_da_filt0_mask_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_MASK_L, reg_parser_core_configuration_da_filt0_mask_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_H, reg_parser_core_configuration_da_filt0_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_L, reg_parser_core_configuration_da_filt0_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_MASK_H, reg_parser_core_configuration_da_filt0_mask_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_MASK_L, reg_parser_core_configuration_da_filt0_mask_l);
 
     parser_da_filter->da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt0_val_h);
     parser_da_filter->da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt0_val_l);
@@ -1208,10 +1208,10 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter1_get(uint8_t quad_idx, rnr_quad_pa
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_VAL_H, reg_parser_core_configuration_da_filt0_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_VAL_L, reg_parser_core_configuration_da_filt0_val_l);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_MASK_H, reg_parser_core_configuration_da_filt0_mask_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_MASK_L, reg_parser_core_configuration_da_filt0_mask_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_VAL_H, reg_parser_core_configuration_da_filt0_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_VAL_L, reg_parser_core_configuration_da_filt0_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_MASK_H, reg_parser_core_configuration_da_filt0_mask_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT1_MASK_L, reg_parser_core_configuration_da_filt0_mask_l);
 
     parser_da_filter->da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt0_val_h);
     parser_da_filter->da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT0_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt0_val_l);
@@ -1261,8 +1261,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter2_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_H, reg_parser_core_configuration_da_filt2_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_L, reg_parser_core_configuration_da_filt2_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_H, reg_parser_core_configuration_da_filt2_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_L, reg_parser_core_configuration_da_filt2_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt2_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT2_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt2_val_l);
@@ -1310,8 +1310,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter3_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_H, reg_parser_core_configuration_da_filt3_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_L, reg_parser_core_configuration_da_filt3_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_H, reg_parser_core_configuration_da_filt3_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_L, reg_parser_core_configuration_da_filt3_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt3_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT3_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt3_val_l);
@@ -1359,8 +1359,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter4_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_H, reg_parser_core_configuration_da_filt4_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_L, reg_parser_core_configuration_da_filt4_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_H, reg_parser_core_configuration_da_filt4_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_L, reg_parser_core_configuration_da_filt4_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt4_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT4_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt4_val_l);
@@ -1408,8 +1408,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter5_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_H, reg_parser_core_configuration_da_filt5_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_L, reg_parser_core_configuration_da_filt5_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_H, reg_parser_core_configuration_da_filt5_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_L, reg_parser_core_configuration_da_filt5_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt5_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT5_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt5_val_l);
@@ -1457,8 +1457,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter6_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_H, reg_parser_core_configuration_da_filt6_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_L, reg_parser_core_configuration_da_filt6_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_H, reg_parser_core_configuration_da_filt6_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_L, reg_parser_core_configuration_da_filt6_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt6_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT6_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt6_val_l);
@@ -1506,8 +1506,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter7_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_H, reg_parser_core_configuration_da_filt7_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_L, reg_parser_core_configuration_da_filt7_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_H, reg_parser_core_configuration_da_filt7_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_L, reg_parser_core_configuration_da_filt7_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt7_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT7_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt7_val_l);
@@ -1555,8 +1555,8 @@ bdmf_error_t ag_drv_rnr_quad_parser_da_filter8_get(uint8_t quad_idx, uint16_t *d
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_H, reg_parser_core_configuration_da_filt8_val_h);
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_L, reg_parser_core_configuration_da_filt8_val_l);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_H, reg_parser_core_configuration_da_filt8_val_h);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_L, reg_parser_core_configuration_da_filt8_val_l);
 
     *da_filt_msb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_H, DA_FILT_MSB, reg_parser_core_configuration_da_filt8_val_h);
     *da_filt_lsb = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT8_VAL_L, DA_FILT_LSB, reg_parser_core_configuration_da_filt8_val_l);
@@ -1622,7 +1622,7 @@ bdmf_error_t ag_drv_rnr_quad_da_filter_valid_get(uint8_t quad_idx, rnr_quad_da_f
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, reg_parser_core_configuration_da_filt_valid_cfg_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, reg_parser_core_configuration_da_filt_valid_cfg_0);
 
     da_filter_valid->da_filt0_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT0_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
     da_filter_valid->da_filt1_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT1_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
@@ -1650,7 +1650,7 @@ bdmf_error_t ag_drv_rnr_quad_exception_bits_set(uint8_t quad_idx, uint32_t excep
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     reg_parser_core_configuration_parser_misc_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, EXCEPTION_EN, reg_parser_core_configuration_parser_misc_cfg, exception_en);
 
@@ -1676,7 +1676,7 @@ bdmf_error_t ag_drv_rnr_quad_exception_bits_get(uint8_t quad_idx, uint32_t *exce
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     *exception_en = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, EXCEPTION_EN, reg_parser_core_configuration_parser_misc_cfg);
 
@@ -1695,7 +1695,7 @@ bdmf_error_t ag_drv_rnr_quad_tcp_flags_set(uint8_t quad_idx, uint8_t tcp_flags_f
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     reg_parser_core_configuration_parser_misc_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, TCP_FLAGS_FILT, reg_parser_core_configuration_parser_misc_cfg, tcp_flags_filt);
 
@@ -1721,7 +1721,7 @@ bdmf_error_t ag_drv_rnr_quad_tcp_flags_get(uint8_t quad_idx, uint8_t *tcp_flags_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     *tcp_flags_filt = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, TCP_FLAGS_FILT, reg_parser_core_configuration_parser_misc_cfg);
 
@@ -1741,7 +1741,7 @@ bdmf_error_t ag_drv_rnr_quad_profile_us_set(uint8_t quad_idx, uint8_t profile_us
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     reg_parser_core_configuration_parser_misc_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, PROFILE_US, reg_parser_core_configuration_parser_misc_cfg, profile_us);
 
@@ -1767,7 +1767,7 @@ bdmf_error_t ag_drv_rnr_quad_profile_us_get(uint8_t quad_idx, uint8_t *profile_u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     *profile_us = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, PROFILE_US, reg_parser_core_configuration_parser_misc_cfg);
 
@@ -1787,7 +1787,7 @@ bdmf_error_t ag_drv_rnr_quad_disable_l2tp_source_port_set(uint8_t quad_idx, bdmf
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     reg_parser_core_configuration_parser_misc_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, DISABLE_L2TP_SOURCE_PORT_CHECK, reg_parser_core_configuration_parser_misc_cfg, disable_l2tp_source_port_check);
 
@@ -1813,7 +1813,7 @@ bdmf_error_t ag_drv_rnr_quad_disable_l2tp_source_port_get(uint8_t quad_idx, bdmf
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, reg_parser_core_configuration_parser_misc_cfg);
 
     *disable_l2tp_source_port_check = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PARSER_MISC_CFG, DISABLE_L2TP_SOURCE_PORT_CHECK, reg_parser_core_configuration_parser_misc_cfg);
 
@@ -1866,7 +1866,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_snap_conf_get(uint8_t quad_idx, rnr_quad_par
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_SNAP_ORG_CODE, reg_parser_core_configuration_snap_org_code);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_SNAP_ORG_CODE, reg_parser_core_configuration_snap_org_code);
 
     parser_snap_conf->code = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_SNAP_ORG_CODE, CODE, reg_parser_core_configuration_snap_org_code);
     parser_snap_conf->en_rfc1042 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_SNAP_ORG_CODE, EN_RFC1042, reg_parser_core_configuration_snap_org_code);
@@ -1888,18 +1888,18 @@ bdmf_error_t ag_drv_rnr_quad_parser_ipv6_filter_set(uint8_t quad_idx, const rnr_
     if ((quad_idx >= BLOCK_ADDR_COUNT) ||
        (parser_ipv6_filter->hop_by_hop_match >= _1BITS_MAX_VAL_) ||
        (parser_ipv6_filter->routing_eh >= _1BITS_MAX_VAL_) ||
-       (parser_ipv6_filter->dest_opt_eh >= _1BITS_MAX_VAL_))
+       (parser_ipv6_filter->dest_opt_eh >= _1BITS_MAX_VAL_) ||
+       (parser_ipv6_filter->ah_match >= _1BITS_MAX_VAL_))
     {
         bdmf_trace("ERROR driver %s:%u| err=%s (%d)\n", __FILE__, __LINE__, bdmf_strerror(BDMF_ERR_RANGE), BDMF_ERR_RANGE);
         return BDMF_ERR_RANGE;
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
-
     reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, HOP_BY_HOP_MATCH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg, parser_ipv6_filter->hop_by_hop_match);
     reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, ROUTING_EH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg, parser_ipv6_filter->routing_eh);
     reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, DEST_OPT_EH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg, parser_ipv6_filter->dest_opt_eh);
+    reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg = RU_FIELD_SET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, AH_MATCH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg, parser_ipv6_filter->ah_match);
 
     RU_REG_WRITE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
 
@@ -1923,11 +1923,12 @@ bdmf_error_t ag_drv_rnr_quad_parser_ipv6_filter_get(uint8_t quad_idx, rnr_quad_p
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
 
     parser_ipv6_filter->hop_by_hop_match = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, HOP_BY_HOP_MATCH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
     parser_ipv6_filter->routing_eh = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, ROUTING_EH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
     parser_ipv6_filter->dest_opt_eh = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, DEST_OPT_EH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
+    parser_ipv6_filter->ah_match = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_IPV6_HDR_EXT_FLTR_MASK_CFG, AH_MATCH, reg_parser_core_configuration_ipv6_hdr_ext_fltr_mask_cfg);
 
     return BDMF_ERR_OK;
 }
@@ -1968,7 +1969,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_eng_get(uint8_t quad_idx,
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ENG, reg_parser_core_configuration_eng);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ENG, reg_parser_core_configuration_eng);
 
     *cfg = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ENG, CFG, reg_parser_core_configuration_eng);
 
@@ -2012,7 +2013,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_ppp_ip_prot_code_get(uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PPP_IP_PROT_CODE, reg_parser_core_configuration_ppp_ip_prot_code);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PPP_IP_PROT_CODE, reg_parser_core_configuration_ppp_ip_prot_code);
 
     *ppp_code_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PPP_IP_PROT_CODE, PPP_CODE_0, reg_parser_core_configuration_ppp_ip_prot_code);
     *ppp_code_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PPP_IP_PROT_CODE, PPP_CODE_1, reg_parser_core_configuration_ppp_ip_prot_code);
@@ -2057,7 +2058,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_qtag_ethtype_get(uint8_t 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_ETHTYPE, reg_parser_core_configuration_qtag_ethtype);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_ETHTYPE, reg_parser_core_configuration_qtag_ethtype);
 
     *ethtype_qtag_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_ETHTYPE, ETHTYPE_QTAG_0, reg_parser_core_configuration_qtag_ethtype);
     *ethtype_qtag_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_QTAG_ETHTYPE, ETHTYPE_QTAG_1, reg_parser_core_configuration_qtag_ethtype);
@@ -2102,7 +2103,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_user_ethtype_0_1_get(uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_0_1, reg_parser_core_configuration_user_ethtype_0_1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_0_1, reg_parser_core_configuration_user_ethtype_0_1);
 
     *ethype_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_0_1, ETHYPE_0, reg_parser_core_configuration_user_ethtype_0_1);
     *ethype_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_0_1, ETHYPE_1, reg_parser_core_configuration_user_ethtype_0_1);
@@ -2147,7 +2148,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_user_ethtype_2_3_get(uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_2_3, reg_parser_core_configuration_user_ethtype_2_3);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_2_3, reg_parser_core_configuration_user_ethtype_2_3);
 
     *ethype_2 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_2_3, ETHYPE_2, reg_parser_core_configuration_user_ethtype_2_3);
     *ethype_3 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_2_3, ETHYPE_3, reg_parser_core_configuration_user_ethtype_2_3);
@@ -2213,7 +2214,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_user_ethtype_config_get(u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_CONFIG, reg_parser_core_configuration_user_ethtype_config);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_CONFIG, reg_parser_core_configuration_user_ethtype_config);
 
     parser_core_configuration_user_ethtype_config->ethtype_user_prot_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_CONFIG, ETHTYPE_USER_PROT_0, reg_parser_core_configuration_user_ethtype_config);
     parser_core_configuration_user_ethtype_config->ethtype_user_prot_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_USER_ETHTYPE_CONFIG, ETHTYPE_USER_PROT_1, reg_parser_core_configuration_user_ethtype_config);
@@ -2288,7 +2289,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_da_filt_valid_cfg_1_get(u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_1, reg_parser_core_configuration_da_filt_valid_cfg_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_1, reg_parser_core_configuration_da_filt_valid_cfg_0);
 
     da_filter_valid->da_filt0_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT0_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
     da_filter_valid->da_filt1_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT1_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
@@ -2363,7 +2364,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_da_filt_valid_cfg_2_get(u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_2, reg_parser_core_configuration_da_filt_valid_cfg_0);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_2, reg_parser_core_configuration_da_filt_valid_cfg_0);
 
     da_filter_valid->da_filt0_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT0_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
     da_filter_valid->da_filt1_valid = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DA_FILT_VALID_CFG_0, DA_FILT1_VALID, reg_parser_core_configuration_da_filt_valid_cfg_0);
@@ -2414,7 +2415,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_gre_protocol_cfg_get(uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_GRE_PROTOCOL_CFG, reg_parser_core_configuration_gre_protocol_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_GRE_PROTOCOL_CFG, reg_parser_core_configuration_gre_protocol_cfg);
 
     *gre_protocol = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_GRE_PROTOCOL_CFG, GRE_PROTOCOL, reg_parser_core_configuration_gre_protocol_cfg);
 
@@ -2473,7 +2474,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_prop_tag_cfg_get(uint8_t 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PROP_TAG_CFG, reg_parser_core_configuration_prop_tag_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PROP_TAG_CFG, reg_parser_core_configuration_prop_tag_cfg);
 
     parser_core_configuration_prop_tag_cfg->size_profile_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PROP_TAG_CFG, SIZE_PROFILE_0, reg_parser_core_configuration_prop_tag_cfg);
     parser_core_configuration_prop_tag_cfg->size_profile_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_PROP_TAG_CFG, SIZE_PROFILE_1, reg_parser_core_configuration_prop_tag_cfg);
@@ -2521,7 +2522,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_dos_attack_get(uint8_t qu
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DOS_ATTACK, reg_parser_core_configuration_dos_attack);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DOS_ATTACK, reg_parser_core_configuration_dos_attack);
 
     *mask = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_DOS_ATTACK, MASK, reg_parser_core_configuration_dos_attack);
 
@@ -2567,7 +2568,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_icmp_max_size_get(uint8_t
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ICMP_MAX_SIZE, reg_parser_core_configuration_icmp_max_size);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ICMP_MAX_SIZE, reg_parser_core_configuration_icmp_max_size);
 
     *v4_size = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ICMP_MAX_SIZE, V4_SIZE, reg_parser_core_configuration_icmp_max_size);
     *v6_size = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_ICMP_MAX_SIZE, V6_SIZE, reg_parser_core_configuration_icmp_max_size);
@@ -2631,7 +2632,7 @@ bdmf_error_t ag_drv_rnr_quad_parser_core_configuration_key_cfg_get(uint8_t quad_
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_KEY_CFG, reg_parser_core_configuration_key_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_KEY_CFG, reg_parser_core_configuration_key_cfg);
 
     parser_core_configuration_key_cfg->l2_tos_mask = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_KEY_CFG, L2_TOS_MASK, reg_parser_core_configuration_key_cfg);
     parser_core_configuration_key_cfg->l3_tos_mask = RU_FIELD_GET(quad_idx, RNR_QUAD, PARSER_CORE_CONFIGURATION_KEY_CFG, L3_TOS_MASK, reg_parser_core_configuration_key_cfg);
@@ -2702,7 +2703,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_dma_arb_cfg_get(uint8_t quad_idx, rn
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DMA_ARB_CFG, reg_general_config_dma_arb_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DMA_ARB_CFG, reg_general_config_dma_arb_cfg);
 
     general_config_dma_arb_cfg->use_fifo_for_ddr_only = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DMA_ARB_CFG, USE_FIFO_FOR_DDR_ONLY, reg_general_config_dma_arb_cfg);
     general_config_dma_arb_cfg->token_arbiter_is_rr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DMA_ARB_CFG, TOKEN_ARBITER_IS_RR, reg_general_config_dma_arb_cfg);
@@ -2753,7 +2754,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram0_base_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_BASE, reg_general_config_psram0_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_BASE, reg_general_config_psram0_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_BASE, VAL, reg_general_config_psram0_base);
 
@@ -2796,7 +2797,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram1_base_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_BASE, reg_general_config_psram1_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_BASE, reg_general_config_psram1_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_BASE, VAL, reg_general_config_psram1_base);
 
@@ -2839,7 +2840,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram2_base_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_BASE, reg_general_config_psram2_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_BASE, reg_general_config_psram2_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_BASE, VAL, reg_general_config_psram2_base);
 
@@ -2882,7 +2883,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram3_base_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_BASE, reg_general_config_psram3_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_BASE, reg_general_config_psram3_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_BASE, VAL, reg_general_config_psram3_base);
 
@@ -2925,7 +2926,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ddr0_base_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_BASE, reg_general_config_ddr0_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_BASE, reg_general_config_ddr0_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_BASE, VAL, reg_general_config_ddr0_base);
 
@@ -2968,7 +2969,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ddr1_base_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_BASE, reg_general_config_ddr1_base);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_BASE, reg_general_config_ddr1_base);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_BASE, VAL, reg_general_config_ddr1_base);
 
@@ -3011,7 +3012,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram0_mask_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_MASK, reg_general_config_psram0_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_MASK, reg_general_config_psram0_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM0_MASK, VAL, reg_general_config_psram0_mask);
 
@@ -3054,7 +3055,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram1_mask_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_MASK, reg_general_config_psram1_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_MASK, reg_general_config_psram1_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM1_MASK, VAL, reg_general_config_psram1_mask);
 
@@ -3097,7 +3098,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram2_mask_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_MASK, reg_general_config_psram2_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_MASK, reg_general_config_psram2_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM2_MASK, VAL, reg_general_config_psram2_mask);
 
@@ -3140,7 +3141,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_psram3_mask_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_MASK, reg_general_config_psram3_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_MASK, reg_general_config_psram3_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PSRAM3_MASK, VAL, reg_general_config_psram3_mask);
 
@@ -3183,7 +3184,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ddr0_mask_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_MASK, reg_general_config_ddr0_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_MASK, reg_general_config_ddr0_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR0_MASK, VAL, reg_general_config_ddr0_mask);
 
@@ -3226,7 +3227,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ddr1_mask_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_MASK, reg_general_config_ddr1_mask);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_MASK, reg_general_config_ddr1_mask);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DDR1_MASK, VAL, reg_general_config_ddr1_mask);
 
@@ -3303,7 +3304,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_profiling_config_get(uint8_t quad_id
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_PROFILING_CONFIG, reg_general_config_profiling_config);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_PROFILING_CONFIG, reg_general_config_profiling_config);
 
     general_config_profiling_config->counter_lsb_sel = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PROFILING_CONFIG, COUNTER_LSB_SEL, reg_general_config_profiling_config);
     general_config_profiling_config->enable_trace_core_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_PROFILING_CONFIG, ENABLE_TRACE_CORE_0, reg_general_config_profiling_config);
@@ -3363,7 +3364,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_0_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_0_CFG, reg_general_config_bkpt_0_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_0_CFG, reg_general_config_bkpt_0_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_0_CFG, ADDR, reg_general_config_bkpt_0_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_0_CFG, THREAD, reg_general_config_bkpt_0_cfg);
@@ -3410,7 +3411,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_1_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_1_CFG, reg_general_config_bkpt_1_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_1_CFG, reg_general_config_bkpt_1_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_1_CFG, ADDR, reg_general_config_bkpt_1_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_1_CFG, THREAD, reg_general_config_bkpt_1_cfg);
@@ -3457,7 +3458,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_2_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_2_CFG, reg_general_config_bkpt_2_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_2_CFG, reg_general_config_bkpt_2_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_2_CFG, ADDR, reg_general_config_bkpt_2_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_2_CFG, THREAD, reg_general_config_bkpt_2_cfg);
@@ -3504,7 +3505,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_3_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_3_CFG, reg_general_config_bkpt_3_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_3_CFG, reg_general_config_bkpt_3_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_3_CFG, ADDR, reg_general_config_bkpt_3_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_3_CFG, THREAD, reg_general_config_bkpt_3_cfg);
@@ -3551,7 +3552,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_4_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_4_CFG, reg_general_config_bkpt_4_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_4_CFG, reg_general_config_bkpt_4_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_4_CFG, ADDR, reg_general_config_bkpt_4_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_4_CFG, THREAD, reg_general_config_bkpt_4_cfg);
@@ -3598,7 +3599,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_5_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_5_CFG, reg_general_config_bkpt_5_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_5_CFG, reg_general_config_bkpt_5_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_5_CFG, ADDR, reg_general_config_bkpt_5_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_5_CFG, THREAD, reg_general_config_bkpt_5_cfg);
@@ -3645,7 +3646,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_6_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_6_CFG, reg_general_config_bkpt_6_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_6_CFG, reg_general_config_bkpt_6_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_6_CFG, ADDR, reg_general_config_bkpt_6_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_6_CFG, THREAD, reg_general_config_bkpt_6_cfg);
@@ -3692,7 +3693,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_7_cfg_get(uint8_t quad_idx, uin
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_7_CFG, reg_general_config_bkpt_7_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_7_CFG, reg_general_config_bkpt_7_cfg);
 
     *addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_7_CFG, ADDR, reg_general_config_bkpt_7_cfg);
     *thread = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_7_CFG, THREAD, reg_general_config_bkpt_7_cfg);
@@ -3739,7 +3740,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_bkpt_gen_cfg_get(uint8_t quad_idx, u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_GEN_CFG, reg_general_config_bkpt_gen_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_GEN_CFG, reg_general_config_bkpt_gen_cfg);
 
     *handler_addr = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_GEN_CFG, HANDLER_ADDR, reg_general_config_bkpt_gen_cfg);
     *update_pc_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_BKPT_GEN_CFG, UPDATE_PC_VALUE, reg_general_config_bkpt_gen_cfg);
@@ -3822,7 +3823,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_powersave_config_get(uint8_t quad_id
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_CONFIG, reg_general_config_powersave_config);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_CONFIG, reg_general_config_powersave_config);
 
     general_config_powersave_config->time_counter = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_CONFIG, TIME_COUNTER, reg_general_config_powersave_config);
     general_config_powersave_config->enable_powersave_core_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_CONFIG, ENABLE_POWERSAVE_CORE_0, reg_general_config_powersave_config);
@@ -3863,7 +3864,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_powersave_status_get(uint8_t quad_id
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_STATUS, reg_general_config_powersave_status);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_STATUS, reg_general_config_powersave_status);
 
     general_config_powersave_status->acc_status_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_STATUS, ACC_STATUS_0, reg_general_config_powersave_status);
     general_config_powersave_status->acc_status_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_POWERSAVE_STATUS, ACC_STATUS_1, reg_general_config_powersave_status);
@@ -3934,7 +3935,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_data_bkpt_0_cfg_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_0_CFG, reg_general_config_data_bkpt_0_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_0_CFG, reg_general_config_data_bkpt_0_cfg);
 
     *data_addr_start = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_0_CFG, DATA_ADDR_START, reg_general_config_data_bkpt_0_cfg);
     *data_addr_stop = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_0_CFG, DATA_ADDR_STOP, reg_general_config_data_bkpt_0_cfg);
@@ -3979,7 +3980,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_data_bkpt_1_cfg_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_1_CFG, reg_general_config_data_bkpt_1_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_1_CFG, reg_general_config_data_bkpt_1_cfg);
 
     *data_addr_start = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_1_CFG, DATA_ADDR_START, reg_general_config_data_bkpt_1_cfg);
     *data_addr_stop = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_1_CFG, DATA_ADDR_STOP, reg_general_config_data_bkpt_1_cfg);
@@ -4024,7 +4025,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_data_bkpt_2_cfg_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_2_CFG, reg_general_config_data_bkpt_2_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_2_CFG, reg_general_config_data_bkpt_2_cfg);
 
     *data_addr_start = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_2_CFG, DATA_ADDR_START, reg_general_config_data_bkpt_2_cfg);
     *data_addr_stop = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_2_CFG, DATA_ADDR_STOP, reg_general_config_data_bkpt_2_cfg);
@@ -4069,7 +4070,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_data_bkpt_3_cfg_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_3_CFG, reg_general_config_data_bkpt_3_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_3_CFG, reg_general_config_data_bkpt_3_cfg);
 
     *data_addr_start = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_3_CFG, DATA_ADDR_START, reg_general_config_data_bkpt_3_cfg);
     *data_addr_stop = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_3_CFG, DATA_ADDR_STOP, reg_general_config_data_bkpt_3_cfg);
@@ -4120,7 +4121,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_data_bkpt_common_cfg_get(uint8_t qua
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_COMMON_CFG, reg_general_config_data_bkpt_common_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_COMMON_CFG, reg_general_config_data_bkpt_common_cfg);
 
     *thread_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_COMMON_CFG, THREAD_0, reg_general_config_data_bkpt_common_cfg);
     *thread_1 = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_DATA_BKPT_COMMON_CFG, THREAD_1, reg_general_config_data_bkpt_common_cfg);
@@ -4172,7 +4173,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ubus_counter_control_get(uint8_t qua
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_COUNTER_CONTROL, reg_general_config_ubus_counter_control);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_COUNTER_CONTROL, reg_general_config_ubus_counter_control);
 
     *enable_statistics = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_COUNTER_CONTROL, ENABLE_STATISTICS, reg_general_config_ubus_counter_control);
     *sw_reset = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_COUNTER_CONTROL, SW_RESET, reg_general_config_ubus_counter_control);
@@ -4219,7 +4220,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_ubus_down_counter_get(uint8_t quad_i
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_DOWN_COUNTER, reg_general_config_ubus_down_counter);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_DOWN_COUNTER, reg_general_config_ubus_down_counter);
 
     *downcnt_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_UBUS_DOWN_COUNTER, DOWNCNT_VALUE, reg_general_config_ubus_down_counter);
 
@@ -4243,7 +4244,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_all_xfers_cnt_get(uint8_t quad_idx, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_ALL_XFERS_CNT, reg_general_config_all_xfers_cnt);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_ALL_XFERS_CNT, reg_general_config_all_xfers_cnt);
 
     *counter_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_ALL_XFERS_CNT, COUNTER_VALUE, reg_general_config_all_xfers_cnt);
 
@@ -4267,7 +4268,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_read_xfers_cnt_get(uint8_t quad_idx,
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_XFERS_CNT, reg_general_config_read_xfers_cnt);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_XFERS_CNT, reg_general_config_read_xfers_cnt);
 
     *counter_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_XFERS_CNT, COUNTER_VALUE, reg_general_config_read_xfers_cnt);
 
@@ -4291,7 +4292,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_read_data_cnt_get(uint8_t quad_idx, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_DATA_CNT, reg_general_config_read_data_cnt);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_DATA_CNT, reg_general_config_read_data_cnt);
 
     *counter_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_READ_DATA_CNT, COUNTER_VALUE, reg_general_config_read_data_cnt);
 
@@ -4315,7 +4316,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_write_data_cnt_get(uint8_t quad_idx,
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_WRITE_DATA_CNT, reg_general_config_write_data_cnt);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_WRITE_DATA_CNT, reg_general_config_write_data_cnt);
 
     *counter_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_WRITE_DATA_CNT, COUNTER_VALUE, reg_general_config_write_data_cnt);
 
@@ -4358,7 +4359,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_misc_cfg_get(uint8_t quad_idx, uint8
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_MISC_CFG, reg_general_config_misc_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_MISC_CFG, reg_general_config_misc_cfg);
 
     *ddr_pid = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_MISC_CFG, DDR_PID, reg_general_config_misc_cfg);
 
@@ -4404,7 +4405,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_aqm_control_get(uint8_t quad_idx, bd
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_CONTROL, reg_general_config_aqm_control);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_CONTROL, reg_general_config_aqm_control);
 
     *enable_counter = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_CONTROL, ENABLE_COUNTER, reg_general_config_aqm_control);
     *enable_random = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_CONTROL, ENABLE_RANDOM, reg_general_config_aqm_control);
@@ -4429,7 +4430,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_aqm_randm_value_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDM_VALUE, reg_general_config_aqm_randm_value);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDM_VALUE, reg_general_config_aqm_randm_value);
 
     *random_value = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDM_VALUE, RANDOM_VALUE, reg_general_config_aqm_randm_value);
 
@@ -4472,7 +4473,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_aqm_random_seed_get(uint8_t quad_idx
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDOM_SEED, reg_general_config_aqm_random_seed);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDOM_SEED, reg_general_config_aqm_random_seed);
 
     *random_seed = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_AQM_RANDOM_SEED, RANDOM_SEED, reg_general_config_aqm_random_seed);
 
@@ -4538,7 +4539,7 @@ bdmf_error_t ag_drv_rnr_quad_general_config_multi_psel_cfg_get(uint8_t quad_idx,
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, GENERAL_CONFIG_MULTI_PSEL_CFG, reg_general_config_multi_psel_cfg);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, GENERAL_CONFIG_MULTI_PSEL_CFG, reg_general_config_multi_psel_cfg);
 
     *multi_psel_master_sel = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_MULTI_PSEL_CFG, MULTI_PSEL_MASTER_SEL, reg_general_config_multi_psel_cfg);
     *multi_psel_mask = RU_FIELD_GET(quad_idx, RNR_QUAD, GENERAL_CONFIG_MULTI_PSEL_CFG, MULTI_PSEL_MASK, reg_general_config_multi_psel_cfg);
@@ -4606,7 +4607,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_fifo_config_get(uint8_t quad_idx, rnr_quad_de
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_FIFO_CONFIG, reg_debug_fifo_config);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_FIFO_CONFIG, reg_debug_fifo_config);
 
     debug_fifo_config->psram_hdr_sw_rst_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_FIFO_CONFIG, PSRAM_HDR_SW_RST_0, reg_debug_fifo_config);
     debug_fifo_config->psram_data_sw_rst_0 = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_FIFO_CONFIG, PSRAM_DATA_SW_RST_0, reg_debug_fifo_config);
@@ -4639,7 +4640,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_hdr_fifo_status_get(uint8_t quad_idx, r
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_STATUS, reg_debug_psram_hdr_fifo_status);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_STATUS, reg_debug_psram_hdr_fifo_status);
 
     debug_psram_hdr_fifo_status->full = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_STATUS, FULL, reg_debug_psram_hdr_fifo_status);
     debug_psram_hdr_fifo_status->empty = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_STATUS, EMPTY, reg_debug_psram_hdr_fifo_status);
@@ -4667,7 +4668,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_data_fifo_status_get(uint8_t quad_idx, 
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_STATUS, reg_debug_psram_data_fifo_status);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_STATUS, reg_debug_psram_data_fifo_status);
 
     debug_psram_data_fifo_status->full = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_STATUS, FULL, reg_debug_psram_data_fifo_status);
     debug_psram_data_fifo_status->empty = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_STATUS, EMPTY, reg_debug_psram_data_fifo_status);
@@ -4696,7 +4697,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_ddr_hdr_fifo_status_get(uint8_t quad_idx, rnr
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_STATUS, reg_debug_ddr_hdr_fifo_status);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_STATUS, reg_debug_ddr_hdr_fifo_status);
 
     debug_ddr_hdr_fifo_status->full = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_STATUS, FULL, reg_debug_ddr_hdr_fifo_status);
     debug_ddr_hdr_fifo_status->empty = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_STATUS, EMPTY, reg_debug_ddr_hdr_fifo_status);
@@ -4724,7 +4725,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_ddr_data_fifo_status_get(uint8_t quad_idx, rn
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS, reg_debug_ddr_data_fifo_status);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS, reg_debug_ddr_data_fifo_status);
 
     debug_ddr_data_fifo_status->full = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS, FULL, reg_debug_ddr_data_fifo_status);
     debug_ddr_data_fifo_status->empty = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS, EMPTY, reg_debug_ddr_data_fifo_status);
@@ -4752,7 +4753,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_ddr_data_fifo_status2_get(uint8_t quad_idx, u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS2, reg_debug_ddr_data_fifo_status2);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS2, reg_debug_ddr_data_fifo_status2);
 
     *read_addr = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS2, READ_ADDR, reg_debug_ddr_data_fifo_status2);
     *used_words = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_DATA_FIFO_STATUS2, USED_WORDS, reg_debug_ddr_data_fifo_status2);
@@ -4777,7 +4778,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_hdr_fifo_data1_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA1, reg_debug_psram_hdr_fifo_data1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA1, reg_debug_psram_hdr_fifo_data1);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA1, DATA, reg_debug_psram_hdr_fifo_data1);
 
@@ -4801,7 +4802,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_hdr_fifo_data2_get(uint8_t quad_idx, ui
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA2, reg_debug_psram_hdr_fifo_data2);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA2, reg_debug_psram_hdr_fifo_data2);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_HDR_FIFO_DATA2, DATA, reg_debug_psram_hdr_fifo_data2);
 
@@ -4825,7 +4826,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_data_fifo_data1_get(uint8_t quad_idx, u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA1, reg_debug_psram_data_fifo_data1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA1, reg_debug_psram_data_fifo_data1);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA1, DATA, reg_debug_psram_data_fifo_data1);
 
@@ -4849,7 +4850,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_psram_data_fifo_data2_get(uint8_t quad_idx, u
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA2, reg_debug_psram_data_fifo_data2);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA2, reg_debug_psram_data_fifo_data2);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_PSRAM_DATA_FIFO_DATA2, DATA, reg_debug_psram_data_fifo_data2);
 
@@ -4873,7 +4874,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_ddr_hdr_fifo_data1_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA1, reg_debug_ddr_hdr_fifo_data1);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA1, reg_debug_ddr_hdr_fifo_data1);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA1, DATA, reg_debug_ddr_hdr_fifo_data1);
 
@@ -4897,7 +4898,7 @@ bdmf_error_t ag_drv_rnr_quad_debug_ddr_hdr_fifo_data2_get(uint8_t quad_idx, uint
     }
 #endif
 
-    RU_REG_READ(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA2, reg_debug_ddr_hdr_fifo_data2);
+    RU_REG_READ_IN_PLACE(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA2, reg_debug_ddr_hdr_fifo_data2);
 
     *data = RU_FIELD_GET(quad_idx, RNR_QUAD, DEBUG_DDR_HDR_FIFO_DATA2, DATA, reg_debug_ddr_hdr_fifo_data2);
 
@@ -4942,7 +4943,7 @@ bdmf_error_t ag_drv_rnr_quad_ext_flowctrl_config_token_val_get(uint8_t quad_idx,
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, EXT_FLOWCTRL_CONFIG_TOKEN_VAL, reg_ext_flowctrl_config_token_val);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, EXT_FLOWCTRL_CONFIG_TOKEN_VAL, reg_ext_flowctrl_config_token_val);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, EXT_FLOWCTRL_CONFIG_TOKEN_VAL, VAL, reg_ext_flowctrl_config_token_val);
 
@@ -4987,7 +4988,7 @@ bdmf_error_t ag_drv_rnr_quad_ext_flowctrl_config2_token_val_2_get(uint8_t quad_i
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, EXT_FLOWCTRL_CONFIG2_TOKEN_VAL_2, reg_ext_flowctrl_config2_token_val_2);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, EXT_FLOWCTRL_CONFIG2_TOKEN_VAL_2, reg_ext_flowctrl_config2_token_val_2);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, EXT_FLOWCTRL_CONFIG2_TOKEN_VAL_2, VAL, reg_ext_flowctrl_config2_token_val_2);
 
@@ -5032,7 +5033,7 @@ bdmf_error_t ag_drv_rnr_quad_ubus_decode_cfg_psram_ubus_decode_get(uint8_t quad_
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG_PSRAM_UBUS_DECODE, reg_ubus_decode_cfg_psram_ubus_decode);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG_PSRAM_UBUS_DECODE, reg_ubus_decode_cfg_psram_ubus_decode);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, UBUS_DECODE_CFG_PSRAM_UBUS_DECODE, VAL, reg_ubus_decode_cfg_psram_ubus_decode);
 
@@ -5077,7 +5078,7 @@ bdmf_error_t ag_drv_rnr_quad_ubus_decode_cfg_ddr_ubus_decode_get(uint8_t quad_id
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG_DDR_UBUS_DECODE, reg_ubus_decode_cfg_ddr_ubus_decode);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG_DDR_UBUS_DECODE, reg_ubus_decode_cfg_ddr_ubus_decode);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, UBUS_DECODE_CFG_DDR_UBUS_DECODE, VAL, reg_ubus_decode_cfg_ddr_ubus_decode);
 
@@ -5122,7 +5123,7 @@ bdmf_error_t ag_drv_rnr_quad_ubus_decode_cfg2_psram_ubus_decode2_get(uint8_t qua
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG2_PSRAM_UBUS_DECODE2, reg_ubus_decode_cfg2_psram_ubus_decode2);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG2_PSRAM_UBUS_DECODE2, reg_ubus_decode_cfg2_psram_ubus_decode2);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, UBUS_DECODE_CFG2_PSRAM_UBUS_DECODE2, VAL, reg_ubus_decode_cfg2_psram_ubus_decode2);
 
@@ -5167,7 +5168,7 @@ bdmf_error_t ag_drv_rnr_quad_ubus_decode_cfg2_ddr_ubus_decode2_get(uint8_t quad_
     }
 #endif
 
-    RU_REG_RAM_READ(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG2_DDR_UBUS_DECODE2, reg_ubus_decode_cfg2_ddr_ubus_decode2);
+    RU_REG_RAM_READ_IN_PLACE(quad_idx, index, RNR_QUAD, UBUS_DECODE_CFG2_DDR_UBUS_DECODE2, reg_ubus_decode_cfg2_ddr_ubus_decode2);
 
     *val = RU_FIELD_GET(quad_idx, RNR_QUAD, UBUS_DECODE_CFG2_DDR_UBUS_DECODE2, VAL, reg_ubus_decode_cfg2_ddr_ubus_decode2);
 
@@ -5437,7 +5438,7 @@ static int ag_drv_rnr_quad_cli_set(bdmf_session_handle session, const bdmfmon_cm
     }
     case cli_rnr_quad_parser_ipv6_filter:
     {
-        rnr_quad_parser_ipv6_filter parser_ipv6_filter = { .hop_by_hop_match = parm[2].value.unumber, .routing_eh = parm[3].value.unumber, .dest_opt_eh = parm[4].value.unumber};
+        rnr_quad_parser_ipv6_filter parser_ipv6_filter = { .hop_by_hop_match = parm[2].value.unumber, .routing_eh = parm[3].value.unumber, .dest_opt_eh = parm[4].value.unumber, .ah_match = parm[5].value.unumber};
         ag_err = ag_drv_rnr_quad_parser_ipv6_filter_set(parm[1].value.unumber, &parser_ipv6_filter);
         break;
     }
@@ -5968,6 +5969,7 @@ int bcm_rnr_quad_cli_get(bdmf_session_handle session, const bdmfmon_cmd_parm_t p
         bdmf_session_print(session, "hop_by_hop_match = %u = 0x%x\n", parser_ipv6_filter.hop_by_hop_match, parser_ipv6_filter.hop_by_hop_match);
         bdmf_session_print(session, "routing_eh = %u = 0x%x\n", parser_ipv6_filter.routing_eh, parser_ipv6_filter.routing_eh);
         bdmf_session_print(session, "dest_opt_eh = %u = 0x%x\n", parser_ipv6_filter.dest_opt_eh, parser_ipv6_filter.dest_opt_eh);
+        bdmf_session_print(session, "ah_match = %u = 0x%x\n", parser_ipv6_filter.ah_match, parser_ipv6_filter.ah_match);
         break;
     }
     case cli_rnr_quad_parser_core_configuration_eng:
@@ -7705,24 +7707,24 @@ static int ag_drv_rnr_quad_cli_test(bdmf_session_handle session, const bdmfmon_c
     }
 
     {
-        rnr_quad_parser_ipv6_filter parser_ipv6_filter = {.hop_by_hop_match = gtmv(m, 1), .routing_eh = gtmv(m, 1), .dest_opt_eh = gtmv(m, 1)};
-        bdmf_session_print(session, "ag_drv_rnr_quad_parser_ipv6_filter_set(%u %u %u %u)\n", quad_idx,
-            parser_ipv6_filter.hop_by_hop_match, parser_ipv6_filter.routing_eh, parser_ipv6_filter.dest_opt_eh);
+        rnr_quad_parser_ipv6_filter parser_ipv6_filter = {.hop_by_hop_match = gtmv(m, 1), .routing_eh = gtmv(m, 1), .dest_opt_eh = gtmv(m, 1), .ah_match = gtmv(m, 1)};
+        bdmf_session_print(session, "ag_drv_rnr_quad_parser_ipv6_filter_set(%u %u %u %u %u)\n", quad_idx,
+            parser_ipv6_filter.hop_by_hop_match, parser_ipv6_filter.routing_eh, parser_ipv6_filter.dest_opt_eh, parser_ipv6_filter.ah_match);
         ag_err = ag_drv_rnr_quad_parser_ipv6_filter_set(quad_idx, &parser_ipv6_filter);
         if (!ag_err)
             ag_err = ag_drv_rnr_quad_parser_ipv6_filter_get(quad_idx, &parser_ipv6_filter);
 
         if (!ag_err)
         {
-            bdmf_session_print(session, "ag_drv_rnr_quad_parser_ipv6_filter_get(%u %u %u %u)\n", quad_idx,
-                parser_ipv6_filter.hop_by_hop_match, parser_ipv6_filter.routing_eh, parser_ipv6_filter.dest_opt_eh);
+            bdmf_session_print(session, "ag_drv_rnr_quad_parser_ipv6_filter_get(%u %u %u %u %u)\n", quad_idx,
+                parser_ipv6_filter.hop_by_hop_match, parser_ipv6_filter.routing_eh, parser_ipv6_filter.dest_opt_eh, parser_ipv6_filter.ah_match);
         }
         else
         {
             return BDMF_ERR_IO;
         }
 
-        if (parser_ipv6_filter.hop_by_hop_match != gtmv(m, 1) || parser_ipv6_filter.routing_eh != gtmv(m, 1) || parser_ipv6_filter.dest_opt_eh != gtmv(m, 1))
+        if (parser_ipv6_filter.hop_by_hop_match != gtmv(m, 1) || parser_ipv6_filter.routing_eh != gtmv(m, 1) || parser_ipv6_filter.dest_opt_eh != gtmv(m, 1) || parser_ipv6_filter.ah_match != gtmv(m, 1))
         {
             test_failure_cnt++;
             bdmf_session_print(session, "  register failed match; failures=%u\n", test_failure_cnt);        }
@@ -10197,7 +10199,7 @@ static int ag_drv_rnr_quad_cli_address(bdmf_session_handle session, const bdmfmo
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -10205,9 +10207,9 @@ static int ag_drv_rnr_quad_cli_address(bdmf_session_handle session, const bdmfmo
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -10220,11 +10222,11 @@ static int ag_drv_rnr_quad_cli_address(bdmf_session_handle session, const bdmfmo
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */
@@ -10437,6 +10439,7 @@ bdmfmon_handle_t ag_drv_rnr_quad_cli_init(bdmfmon_handle_t root_dir)
             BDMFMON_MAKE_PARM("hop_by_hop_match", "hop_by_hop_match", BDMFMON_PARM_UNUMBER, 0),
             BDMFMON_MAKE_PARM("routing_eh", "routing_eh", BDMFMON_PARM_UNUMBER, 0),
             BDMFMON_MAKE_PARM("dest_opt_eh", "dest_opt_eh", BDMFMON_PARM_UNUMBER, 0),
+            BDMFMON_MAKE_PARM("ah_match", "ah_match", BDMFMON_PARM_UNUMBER, 0),
             BDMFMON_PARM_LIST_TERMINATOR
         };
         static bdmfmon_cmd_parm_t set_parser_core_configuration_eng[] = {

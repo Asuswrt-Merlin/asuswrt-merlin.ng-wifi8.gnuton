@@ -197,10 +197,10 @@
         active_low;
         status = "okay";
     };
-    led21: sw_led_30-pin_54 {
-	compatible = "brcm,gpio-led";
-	pin = <54>;
-	software_led;
+    led21: led_gpio_54 {
+        compatible = "brcm,gpio-led";
+        pin = <54>;
+        software_led;
         active_low;
         status = "okay";
     };

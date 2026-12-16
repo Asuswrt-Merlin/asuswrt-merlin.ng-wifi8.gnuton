@@ -78,6 +78,8 @@
 #define CMD_FILTER_LOG_DEBUG(fmt, arg...) BCM_LOG_DEBUG(fmt, arg...)
 #endif
 
+int rdpa_iq_filter_add(void *iq_param);
+int rdpa_iq_filter_rem(void *iq_param);
 
 /*******************************************************************************/
 /* global routines                                                             */

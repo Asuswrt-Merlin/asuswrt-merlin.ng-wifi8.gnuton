@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_ingress_class_drv);
  * order to create an ingress_class object.
  * \return ingress_class type handle
  */
+bdmf_type_handle rdpa_ingress_class_drv(void);
 bdmf_type_handle rdpa_ingress_class_drv(void)
 {
    if (!f_rdpa_ingress_class_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_ingress_class_get);
  * \param[out] ingress_class_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_ingress_class_get(const rdpa_ingress_class_key_t * key_, bdmf_object_handle *ingress_class_obj);
 int rdpa_ingress_class_get(const rdpa_ingress_class_key_t * key_, bdmf_object_handle *ingress_class_obj)
 {
    if (!f_rdpa_ingress_class_get)

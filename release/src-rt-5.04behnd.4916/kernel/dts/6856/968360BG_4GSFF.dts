@@ -249,7 +249,7 @@
 &hsspi {
 	status = "okay";
 
-    voice1 {
+    voice@1 {
         pinctrl-0 = <&spim_ss1_b_pin_81>;
         pinctrl-names = "default";
         compatible = "bcm-spi-voice";

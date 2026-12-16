@@ -44,7 +44,6 @@ const ru_field_rec UBUS_RESP_PROFILING_CFG_COUNTER_ENABLE_FIELD =
     "Enable free-running counter\n",
 #endif
     { UBUS_RESP_PROFILING_CFG_COUNTER_ENABLE_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_CFG_COUNTER_ENABLE_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_CFG_COUNTER_ENABLE_FIELD_SHIFT },
     0,
@@ -64,7 +63,6 @@ const ru_field_rec UBUS_RESP_PROFILING_CFG_PROFILING_START_FIELD =
     "Start profiling window.\n",
 #endif
     { UBUS_RESP_PROFILING_CFG_PROFILING_START_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_CFG_PROFILING_START_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_CFG_PROFILING_START_FIELD_SHIFT },
     0,
@@ -84,7 +82,6 @@ const ru_field_rec UBUS_RESP_PROFILING_CFG_MANUAL_STOP_MODE_FIELD =
     "Enable manual stop mode\n",
 #endif
     { UBUS_RESP_PROFILING_CFG_MANUAL_STOP_MODE_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_CFG_MANUAL_STOP_MODE_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_CFG_MANUAL_STOP_MODE_FIELD_SHIFT },
     0,
@@ -104,7 +101,6 @@ const ru_field_rec UBUS_RESP_PROFILING_CFG_DO_MANUAL_STOP_FIELD =
     "Stop window now\n",
 #endif
     { UBUS_RESP_PROFILING_CFG_DO_MANUAL_STOP_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_CFG_DO_MANUAL_STOP_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_CFG_DO_MANUAL_STOP_FIELD_SHIFT },
     0,
@@ -132,9 +128,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_CFG_REG =
     "PROFILING_CFG Register",
     "Profiling configuration settings\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1073,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -159,7 +156,6 @@ const ru_field_rec UBUS_RESP_PROFILING_STATUS_PROFILING_ON_FIELD =
     "Profiling is currently on\n",
 #endif
     { UBUS_RESP_PROFILING_STATUS_PROFILING_ON_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_STATUS_PROFILING_ON_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_STATUS_PROFILING_ON_FIELD_SHIFT },
     0,
@@ -179,7 +175,6 @@ const ru_field_rec UBUS_RESP_PROFILING_STATUS_CYCLES_COUNTER_FIELD =
     "Current value of profiling window cycles counter (bits [30:0]\n",
 #endif
     { UBUS_RESP_PROFILING_STATUS_CYCLES_COUNTER_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_STATUS_CYCLES_COUNTER_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_STATUS_CYCLES_COUNTER_FIELD_SHIFT },
     0,
@@ -205,9 +200,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_STATUS_REG =
     "PROFILING_STATUS Register",
     "Profiling status\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1074,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -232,7 +228,6 @@ const ru_field_rec UBUS_RESP_PROFILING_COUNTER_VAL_FIELD =
     "Value\n",
 #endif
     { UBUS_RESP_PROFILING_COUNTER_VAL_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_COUNTER_VAL_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_COUNTER_VAL_FIELD_SHIFT },
     0,
@@ -257,9 +252,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_COUNTER_REG =
     "PROFILING_COUNTER Register",
     "Read PROFILING_COUNTER current value\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_COUNTER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1075,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -284,7 +280,6 @@ const ru_field_rec UBUS_RESP_PROFILING_START_VALUE_VAL_FIELD =
     "Value\n",
 #endif
     { UBUS_RESP_PROFILING_START_VALUE_VAL_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_START_VALUE_VAL_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_START_VALUE_VAL_FIELD_SHIFT },
     0,
@@ -309,9 +304,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_START_VALUE_REG =
     "PROFILING_START_VALUE Register",
     "Read PROFILING_START_VALUE value\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_START_VALUE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1076,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -336,7 +332,6 @@ const ru_field_rec UBUS_RESP_PROFILING_STOP_VALUE_VAL_FIELD =
     "Value\n",
 #endif
     { UBUS_RESP_PROFILING_STOP_VALUE_VAL_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_STOP_VALUE_VAL_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_STOP_VALUE_VAL_FIELD_SHIFT },
     0,
@@ -361,9 +356,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_STOP_VALUE_REG =
     "PROFILING_STOP_VALUE Register",
     "Read PROFILING_STOP_VALUE value\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_STOP_VALUE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1077,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -388,7 +384,6 @@ const ru_field_rec UBUS_RESP_PROFILING_CYCLE_NUM_PROFILING_CYCLES_NUM_FIELD =
     "Length of profiling window in 500MHz clock cycles\n",
 #endif
     { UBUS_RESP_PROFILING_CYCLE_NUM_PROFILING_CYCLES_NUM_FIELD_MASK },
-    0,
     { UBUS_RESP_PROFILING_CYCLE_NUM_PROFILING_CYCLES_NUM_FIELD_WIDTH },
     { UBUS_RESP_PROFILING_CYCLE_NUM_PROFILING_CYCLES_NUM_FIELD_SHIFT },
     0,
@@ -413,9 +408,10 @@ const ru_reg_rec UBUS_RESP_PROFILING_CYCLE_NUM_REG =
     "PROFILING_CYCLE_NUM Register",
     "Set length of profiling window\n",
 #endif
+    32,
     { UBUS_RESP_PROFILING_CYCLE_NUM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1078,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -440,7 +436,6 @@ const ru_field_rec UBUS_RESP_RNR_INTR_CTRL_ISR_IST_FIELD =
     "ISR - 32bit RNR INT\n",
 #endif
     { UBUS_RESP_RNR_INTR_CTRL_ISR_IST_FIELD_MASK },
-    0,
     { UBUS_RESP_RNR_INTR_CTRL_ISR_IST_FIELD_WIDTH },
     { UBUS_RESP_RNR_INTR_CTRL_ISR_IST_FIELD_SHIFT },
     0,
@@ -465,9 +460,10 @@ const ru_reg_rec UBUS_RESP_RNR_INTR_CTRL_ISR_REG =
     "INTERRUPT_STATUS_REGISTER Register",
     "This register contains the current active QM interrupts. Each asserted bit represents an active interrupt source. The interrupt remains active until the software clears it by writing 1 to the corresponding bit.\n",
 #endif
+    32,
     { UBUS_RESP_RNR_INTR_CTRL_ISR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1079,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -492,7 +488,6 @@ const ru_field_rec UBUS_RESP_RNR_INTR_CTRL_ISM_ISM_FIELD =
     "Status Masked of corresponding interrupt source in the ISR\n",
 #endif
     { UBUS_RESP_RNR_INTR_CTRL_ISM_ISM_FIELD_MASK },
-    0,
     { UBUS_RESP_RNR_INTR_CTRL_ISM_ISM_FIELD_WIDTH },
     { UBUS_RESP_RNR_INTR_CTRL_ISM_ISM_FIELD_SHIFT },
     0,
@@ -517,9 +512,10 @@ const ru_reg_rec UBUS_RESP_RNR_INTR_CTRL_ISM_REG =
     "INTERRUPT_STATUS_MASKED_REGISTER Register",
     "This register provides only the  enabled interrupts for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { UBUS_RESP_RNR_INTR_CTRL_ISM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1080,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -544,7 +540,6 @@ const ru_field_rec UBUS_RESP_RNR_INTR_CTRL_IER_IEM_FIELD =
     "Each bit in the mask controls the corresponding interrupt source in the IER\n",
 #endif
     { UBUS_RESP_RNR_INTR_CTRL_IER_IEM_FIELD_MASK },
-    0,
     { UBUS_RESP_RNR_INTR_CTRL_IER_IEM_FIELD_WIDTH },
     { UBUS_RESP_RNR_INTR_CTRL_IER_IEM_FIELD_SHIFT },
     0,
@@ -569,9 +564,10 @@ const ru_reg_rec UBUS_RESP_RNR_INTR_CTRL_IER_REG =
     "INTERRUPT_ENABLE_REGISTER Register",
     "This register provides an enable mask for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { UBUS_RESP_RNR_INTR_CTRL_IER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1081,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -596,7 +592,6 @@ const ru_field_rec UBUS_RESP_RNR_INTR_CTRL_ITR_IST_FIELD =
     "Each bit in the mask tests the corresponding interrupt source in the ISR\n",
 #endif
     { UBUS_RESP_RNR_INTR_CTRL_ITR_IST_FIELD_MASK },
-    0,
     { UBUS_RESP_RNR_INTR_CTRL_ITR_IST_FIELD_WIDTH },
     { UBUS_RESP_RNR_INTR_CTRL_ITR_IST_FIELD_SHIFT },
     0,
@@ -621,9 +616,10 @@ const ru_reg_rec UBUS_RESP_RNR_INTR_CTRL_ITR_REG =
     "INTERRUPT_TEST_REGISTER Register",
     "This register enables testing by simulating interrupt sources. When the software sets a bit in the ITR, the corresponding bit in the ISR shows an active interrupt. The interrupt remains active until software clears the bit in the ITR\n",
 #endif
+    32,
     { UBUS_RESP_RNR_INTR_CTRL_ITR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1082,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -648,7 +644,6 @@ const ru_field_rec UBUS_RESP_RCHK_LOCK_RCHK_LOCK_FIELD =
     "Range checker cfg lock bit\n",
 #endif
     { UBUS_RESP_RCHK_LOCK_RCHK_LOCK_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_LOCK_RCHK_LOCK_FIELD_WIDTH },
     { UBUS_RESP_RCHK_LOCK_RCHK_LOCK_FIELD_SHIFT },
     0,
@@ -673,9 +668,10 @@ const ru_reg_rec UBUS_RESP_RCHK_LOCK_REG =
     "RCHK_LOCK Register",
     "Range checker configuration lock bit\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_LOCK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1083,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -700,7 +696,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_CTRL_WR_ABORT_FIELD =
     "Abort write command if engine params match\n",
 #endif
     { UBUS_RESP_RCHK_ENG_CTRL_WR_ABORT_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_CTRL_WR_ABORT_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_CTRL_WR_ABORT_FIELD_SHIFT },
     0,
@@ -720,7 +715,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_CTRL_RD_ABORT_FIELD =
     "Abort read command if engine params match\n",
 #endif
     { UBUS_RESP_RCHK_ENG_CTRL_RD_ABORT_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_CTRL_RD_ABORT_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_CTRL_RD_ABORT_FIELD_SHIFT },
     0,
@@ -740,7 +734,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_CTRL_PROT_FIELD =
     "PROT matching field\n",
 #endif
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_FIELD_SHIFT },
     0,
@@ -760,7 +753,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_CTRL_PROT_MSK_FIELD =
     "PROT Mask field to be compared with PROT field\n",
 #endif
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_MSK_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_MSK_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_CTRL_PROT_MSK_FIELD_SHIFT },
     0,
@@ -788,9 +780,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ENG_CTRL_REG =
     "RCHK_ENG_CTRL 0..7 Register",
     "Range Checker engine ctrl\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ENG_CTRL_REG_OFFSET },
-    UBUS_RESP_RCHK_ENG_CTRL_REG_RAM_CNT,
-    4,
+    { UBUS_RESP_RCHK_ENG_CTRL_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1084,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -815,7 +808,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_START_ADD_START_ADD_FIELD =
     "Range checker engine start address\n",
 #endif
     { UBUS_RESP_RCHK_ENG_START_ADD_START_ADD_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_START_ADD_START_ADD_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_START_ADD_START_ADD_FIELD_SHIFT },
     0,
@@ -840,9 +832,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ENG_START_ADD_REG =
     "RCHK_ENG_START_ADD 0..7 Register",
     "Range Checker eng Start Address\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ENG_START_ADD_REG_OFFSET },
-    UBUS_RESP_RCHK_ENG_START_ADD_REG_RAM_CNT,
-    4,
+    { UBUS_RESP_RCHK_ENG_START_ADD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1085,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -867,7 +860,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_END_ADD_END_ADD_FIELD =
     "Range checker engine end address\n",
 #endif
     { UBUS_RESP_RCHK_ENG_END_ADD_END_ADD_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_END_ADD_END_ADD_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_END_ADD_END_ADD_FIELD_SHIFT },
     0,
@@ -892,9 +884,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ENG_END_ADD_REG =
     "RCHK_ENG_END_ADD 0..7 Register",
     "Range Checker engine End Address\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ENG_END_ADD_REG_OFFSET },
-    UBUS_RESP_RCHK_ENG_END_ADD_REG_RAM_CNT,
-    4,
+    { UBUS_RESP_RCHK_ENG_END_ADD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1086,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -919,7 +912,6 @@ const ru_field_rec UBUS_RESP_RCHK_ENG_SECLEV_EN_SECLEV_EN_FIELD =
     "Ranbge checker engine seclev enable\n",
 #endif
     { UBUS_RESP_RCHK_ENG_SECLEV_EN_SECLEV_EN_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ENG_SECLEV_EN_SECLEV_EN_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ENG_SECLEV_EN_SECLEV_EN_FIELD_SHIFT },
     0,
@@ -944,9 +936,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ENG_SECLEV_EN_REG =
     "RCHK_ENG_SECLEV 0..7 Register",
     "Range Checker eng Seclev enable\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ENG_SECLEV_EN_REG_OFFSET },
-    UBUS_RESP_RCHK_ENG_SECLEV_EN_REG_RAM_CNT,
-    4,
+    { UBUS_RESP_RCHK_ENG_SECLEV_EN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1087,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -971,7 +964,6 @@ const ru_field_rec UBUS_RESP_RCHK_RNR_EN_RCHK_RNR_EN_FIELD =
     "Range Checker Runner enable mapping\n",
 #endif
     { UBUS_RESP_RCHK_RNR_EN_RCHK_RNR_EN_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_RNR_EN_RCHK_RNR_EN_FIELD_WIDTH },
     { UBUS_RESP_RCHK_RNR_EN_RCHK_RNR_EN_FIELD_SHIFT },
     0,
@@ -996,9 +988,10 @@ const ru_reg_rec UBUS_RESP_RCHK_RNR_EN_REG =
     "RCHK_RNR 0..7 Register",
     "Range Checker Runner enable mapping\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_RNR_EN_REG_OFFSET },
-    UBUS_RESP_RCHK_RNR_EN_REG_RAM_CNT,
-    4,
+    { UBUS_RESP_RCHK_RNR_EN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1088,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1023,7 +1016,6 @@ const ru_field_rec UBUS_RESP_RCHK_ABORT_CAPT0_RCHK_ABORT_CAPT0_FIELD =
     "Controls capture during abort:\n[31:31] - Abort indication\n[21:21] - Trans rwb\n[20:16] - runner accessed\n[15:13] - Trans prot\n[12:8]  - Trans seclev\n[7:0]   - Trans srcid\n",
 #endif
     { UBUS_RESP_RCHK_ABORT_CAPT0_RCHK_ABORT_CAPT0_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ABORT_CAPT0_RCHK_ABORT_CAPT0_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ABORT_CAPT0_RCHK_ABORT_CAPT0_FIELD_SHIFT },
     0,
@@ -1048,9 +1040,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ABORT_CAPT0_REG =
     "RCHK_ABORT_CAPT0 Register",
     "Range Checker Abort capture status\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ABORT_CAPT0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1089,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1075,7 +1068,6 @@ const ru_field_rec UBUS_RESP_RCHK_ABORT_CAPT1_RCHK_ABORT_CAPT1_FIELD =
     "Address high bits [31:0] capture during abort\n",
 #endif
     { UBUS_RESP_RCHK_ABORT_CAPT1_RCHK_ABORT_CAPT1_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ABORT_CAPT1_RCHK_ABORT_CAPT1_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ABORT_CAPT1_RCHK_ABORT_CAPT1_FIELD_SHIFT },
     0,
@@ -1100,9 +1092,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ABORT_CAPT1_REG =
     "RCHK_ABORT_CAPT1 Register",
     "Range Checker Abort capture status\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ABORT_CAPT1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1090,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1127,7 +1120,6 @@ const ru_field_rec UBUS_RESP_RCHK_ABORT_CAPT2_RCHK_ABORT_CAPT2_FIELD =
     "Address low bits [39:32] capture during abort\n",
 #endif
     { UBUS_RESP_RCHK_ABORT_CAPT2_RCHK_ABORT_CAPT2_FIELD_MASK },
-    0,
     { UBUS_RESP_RCHK_ABORT_CAPT2_RCHK_ABORT_CAPT2_FIELD_WIDTH },
     { UBUS_RESP_RCHK_ABORT_CAPT2_RCHK_ABORT_CAPT2_FIELD_SHIFT },
     0,
@@ -1152,9 +1144,10 @@ const ru_reg_rec UBUS_RESP_RCHK_ABORT_CAPT2_REG =
     "RCHK_ABORT_CAPT2 Register",
     "Range Checker Abort capture status\n",
 #endif
+    32,
     { UBUS_RESP_RCHK_ABORT_CAPT2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1091,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1196,8 +1189,11 @@ static const ru_reg_rec *UBUS_RESP_REGS[] =
 const ru_block_rec UBUS_RESP_BLOCK =
 {
     "UBUS_RESP",
-    UBUS_RESP_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x000002CC },
+#endif
+    { UBUS_RESP_ADDRS },
+    { 1 },
     19,
     UBUS_RESP_REGS,
 };

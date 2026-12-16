@@ -102,6 +102,11 @@ typedef struct
 #define RU_FLD_MASK(b,r,f) b##_##r##_##f##_FIELD_MASK
 #define RU_FLD_SHIFT(b,r,f) b##_##r##_##f##_FIELD_SHIFT
 
+#define RU_BLK_ADDR(_blk, _inst)        (RU_BLK(_blk).addr[_inst])
+#define RU_BLK_P_ADDR(_blk_p, _inst)    (_blk_p->addr[_inst])
+#define RU_BLK_CNT(_blk)                (RU_BLK(_blk).addr_count)
+#define RU_BLK_P_CNT(_blk)              (_blk->addr_count)
+
 typedef uint8_t ru_block_inst;          /*< Multiple block instance index */
 typedef uint32_t ru_ram_addr;           /*< Index for RAM mapped registers */
 

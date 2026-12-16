@@ -27,6 +27,7 @@ written consent.
 :>
 */
 
+#include <linux/version.h>
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/types.h>
@@ -34,6 +35,7 @@ written consent.
 #include <linux/cdev.h>
 #include "opticaldet.h"
 #include "trxbus.h"
+#include "wan_drv.h"
 
 void *opticaldet_trx_register(int bus);
 
@@ -64,9 +66,12 @@ static long _file_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
         case OPTDETECT_IOCTL_GET_TRX_INFO:
             {
                 TRX_INFOMATION trx_info;
+                int bus;
 
                 memset(&trx_info, 0, sizeof(trx_info));
-                if (trx_get_full_info(wan_i2c_bus_get(), &trx_info))
+                bus = wan_i2c_bus_get();
+                // coverity[tainted_data] - false alarm, bus validated in bus2sfp comment already added
+                if ((bus < 0) || trx_get_full_info(bus, &trx_info))
                 {
                     return -1;
                 }
@@ -129,7 +134,11 @@ static int __init detect_init(void)
     detect_info.major = MAJOR(dev);
 
     /* create device and class */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+    detect_info.class = class_create(OPTICAL_DET_DEV_CLASS);
+#else
     detect_info.class = class_create(THIS_MODULE, OPTICAL_DET_DEV_CLASS);
+#endif
     if (IS_ERR(detect_info.class)) {
         ret = PTR_ERR(detect_info.class);
         pr_err("%s:Fail to create class %s, ret = %d\n", __func__,

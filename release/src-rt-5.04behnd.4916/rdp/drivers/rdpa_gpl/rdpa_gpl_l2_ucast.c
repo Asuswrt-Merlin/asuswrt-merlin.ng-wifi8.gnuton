@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_l2_ucast_drv);
  * order to create a l2_ucast object.
  * \return l2_ucast type handle
  */
+bdmf_type_handle rdpa_l2_ucast_drv(void);
 bdmf_type_handle rdpa_l2_ucast_drv(void)
 {
    if (!f_rdpa_l2_ucast_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_l2_ucast_get);
  * \param[out] l2_ucast_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_l2_ucast_get(bdmf_object_handle *l2_ucast_obj);
 int rdpa_l2_ucast_get(bdmf_object_handle *l2_ucast_obj)
 {
    if (!f_rdpa_l2_ucast_get)

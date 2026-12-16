@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -38,8 +38,8 @@
 typedef enum
 {
 	image_0_runner_image = 0,
+	data_trace_runner_image = image_0_runner_image,
 	processing0_runner_image = image_0_runner_image,
-	cpu_rx_runner_image = image_0_runner_image,
 	service_queues_runner_image = image_0_runner_image,
 	image_1_runner_image = 1,
 	processing1_runner_image = image_1_runner_image,
@@ -49,12 +49,15 @@ typedef enum
 	dhd_tx_post_runner_image = image_2_runner_image,
 	spdsvc_wlan_txpost_runner_image = image_2_runner_image,
 	image_4_runner_image = 4,
+	cpu_rx_runner_image = image_4_runner_image,
 	flow_control_runner_image = image_4_runner_image,
 	ds_tm_runner_image = image_4_runner_image,
 	spdsvc_wlan_gen_runner_image = image_4_runner_image,
 	spdsvc_analyzer_runner_image = image_4_runner_image,
 	pktgen_tx_runner_image = image_4_runner_image,
 	tcpspdtest_engine_runner_image = image_4_runner_image,
+	tcpspdtest_upload_engine_runner_image = image_4_runner_image,
+	tcpspdtest_download_engine_runner_image = image_4_runner_image,
 	spdsvc_gen_runner_image = image_4_runner_image,
 	common_reprocessing_runner_image = image_4_runner_image,
 	image_3_runner_image = 3,

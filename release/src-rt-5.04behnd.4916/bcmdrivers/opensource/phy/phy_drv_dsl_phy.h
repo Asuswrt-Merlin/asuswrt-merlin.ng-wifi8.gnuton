@@ -85,7 +85,9 @@
     uint32_t common_speed_caps; \
     uint32_t inter_phy_types; \
     int link_changed;   /* Flag to create a link down for Kernel to notify speed change */ \
+    u32 priv_flag; \
 }
+#define PHY_DSL_AN_RESTARTING   (1<<0)   /* Flag to for AN restarting */
 
 #define IS_USER_CONFIG()    (!strstr(current->comm, "kworker") && !strstr(current->comm, "insmod"))
 typedef struct phy_dsl_priv_s {
@@ -130,10 +132,10 @@ static inline int phy_xfi_speed_cap_adjust(phy_dev_t *phy_dev, int speed_caps)
     phy_dev_inter_phy_types_get(phy_dev, INTER_PHY_TYPE_UP, &inter_types);
     /* Remove multi speed XFI flags which do not give speed capability indication */
     inter_types &= ~(INTER_PHY_TYPE_USXGMII_M | INTER_PHY_TYPE_USXGMII_MP_M | 
-        INTER_PHY_TYPE_MLTI_SPEED_BASE_X_AN_M );
+        INTER_PHY_TYPE_MULTI_SPEED_AN_M );
     get_inter_phy_supported_speed_caps(inter_types, &supported_speed_caps);
     supported_speed_caps |= PHY_CAP_AUTONEG;
-    speed_caps = speed_caps & (supported_speed_caps | (~(PHY_CAP_PURE_SPEED_CAPS)));
+    speed_caps = speed_caps & (supported_speed_caps | (~(PHY_CAP_PURE_SPEED_AN_CAPS)));
 
     return speed_caps;
 }

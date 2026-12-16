@@ -35,8 +35,8 @@ written consent.
 /**
  * \brief Register Utility configuration and common includes
  */
-#ifndef _RU_CONIFIG_H_
-#define _RU_CONIFIG_H_
+#ifndef _RU_CONFIG_H_
+#define _RU_CONFIG_H_
 
 /******************************************************************************
  * Environment-specific includes
@@ -47,9 +47,9 @@ written consent.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <string.h>
 #include <unistd.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <arpa/inet.h>
@@ -97,14 +97,6 @@ static inline uint32_t ru_timestamp_us_posix(void)
 #define RU_CHIP_REV_NAME_GET(idx) ""
 #endif
 
-/* If set, READ32 is assumed to take an additional argument with the name of a
-   variable to load the result into, rather than just returning the result.
-   If this is set, RU_REG_READ and RU_REG_RAM_READ will also take an additional
-   variable. */
-#ifndef RU_READ32_IN_PLACE
-#define RU_READ32_IN_PLACE 0
-#endif
-
 /******************************************************************************
  * Optimizations
  ******************************************************************************/
@@ -135,6 +127,11 @@ static inline uint32_t ru_timestamp_us_posix(void)
 /* Include read/write access field in database */
 #ifndef RU_INCLUDE_ACCESS
 #define RU_INCLUDE_ACCESS 1
+#endif
+
+/* Include read/write access field in database */
+#ifndef RU_INCLUDE_SIZE
+#define RU_INCLUDE_SIZE 1 /* Set to 1 to add the size field in ru_block_rec */
 #endif
 
 /* Number of chip revisions */

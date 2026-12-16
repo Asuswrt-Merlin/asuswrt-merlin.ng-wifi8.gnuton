@@ -1,17 +1,25 @@
 CUR_DIR := $(BRCMDRIVERS_DIR)/opensource/phy
-DRV_DIR := ../../../shared/opensource/drv
 
+ccflags-y += -Wno-error=attribute-warning # For _LML build
+
+# MACSEC
+ifeq ("$(CONFIG_BCM_MACSEC)", "y")
 # XFLOW
 ifeq ("$(CONFIG_BCM_MACSEC_FIRELIGHT)", "y")
-    EXTRA_CFLAGS += -include linux/kernel.h -include linux/types.h -include linux/string.h
-    EXTRA_CFLAGS += -I$(CUR_DIR) \
+    ccflags-y += -include linux/kernel.h -include linux/types.h -include linux/string.h
+    ccflags-y += -I$(CUR_DIR) \
                     -I$(CUR_DIR)/xflow \
                     -I$(CUR_DIR)/xflow/include \
                     -I$(CUR_DIR)/xflow/include/xflow_include
 ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68880_),)
-    EXTRA_CFLAGS += -I$(CUR_DIR)/xflow/include/soc/68880
+    ccflags-y += -I$(CUR_DIR)/xflow/include/soc/68880
     DRV_OBJS += xflow/bcm68880.o
     DRV_OBJS += xflow/bchp_regs_int_68880.o
+endif
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68375_),)
+    ccflags-y += -I$(CUR_DIR)/xflow/include/soc/68375
+    DRV_OBJS += xflow/bcm68375.o
+    DRV_OBJS += xflow/bchp_regs_int_68375.o
 endif
     DRV_OBJS += xflow/xflow_macsec.o
     DRV_OBJS += xflow/xflow_macsec_common.o
@@ -28,9 +36,16 @@ endif
     DRV_OBJS += xflow/xflow_macsec_util.o
 endif # XFLOW
 
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6856_6855_63158_47622_4912_6813_4918_6837_68375_6756_6765_6766_6764_6775_),)
+    DRV_OBJS += phy_mac_sec.o
+    DRV_OBJS += phy_mac_sec_list.o
+    ccflags-y += -DMACSEC_SUPPORT
+endif
+endif # MACSEC
+
 # LPORT
 ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_),)
-    EXTRA_CFLAGS += -I$(CUR_DIR)/lport -I$(CUR_DIR)/lport/ag
+    ccflags-y += -I$(CUR_DIR)/lport -I$(CUR_DIR)/lport/ag
     DRV_OBJS += lport/lport_drv.o
     DRV_OBJS += lport/lport_stats.o
     DRV_OBJS += lport/lport_intr.o
@@ -62,7 +77,7 @@ ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_),)
 endif
 
 # XPORT
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_63158_4912_6813_6888_68880_6837_),)
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_63158_4912_6813_4918_6776_6775_68880_6837_68375_),)
 ifeq ($(strip $(BRCM_CHIP)),63158) 
     XPORT_CHIP=63158B0
 endif
@@ -72,8 +87,11 @@ endif
 ifeq ($(strip $(BRCM_CHIP)),6813) 
     XPORT_CHIP=6813A0
 endif
-ifeq ($(strip $(BRCM_CHIP)),6888) 
-    XPORT_CHIP=6888A0
+ifeq ($(strip $(BRCM_CHIP)),4918) 
+    XPORT_CHIP=4918A0
+endif
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6776_6775_),)
+    XPORT_CHIP=6776A0
 endif
 ifeq ($(strip $(BRCM_CHIP)),68880) 
     XPORT_CHIP=6888A0
@@ -83,48 +101,58 @@ ifeq ($(strip $(BRCM_CHIP)),6837)
     XPORT_CHIP=6837A0
     DRV_OBJS += xport/xport_intr.o
 endif
+ifeq ($(strip $(BRCM_CHIP)),68375) 
+    XPORT_CHIP=68375A0
+    DRV_OBJS += xport/xport_intr.o
+endif
     DRV_OBJS += xport/xport_drv.o
     DRV_OBJS += xport/xport_stats.o
     DRV_OBJS += xport/xport_proc.o
     DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find xport/ag/$(XPORT_CHIP) -type f -name '*.c')) 
-    EXTRA_CFLAGS += -I$(CUR_DIR)/xport -I$(CUR_DIR)/xport/ag/$(XPORT_CHIP)
+    ccflags-y += -I$(CUR_DIR)/xport -I$(CUR_DIR)/xport/ag/$(XPORT_CHIP)
 endif
 
-# Merlin mptwo
+# Merlin28 mptwo
 ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6756_),)
-    EXTRA_CFLAGS += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
-    EXTRA_CFLAGS += -include linux/kernel.h -include linux/types.h -include linux/string.h
-    EXTRA_CFLAGS += -I$(CUR_DIR)/merlin_mptwo/include
-    EXTRA_CFLAGS += -I$(CUR_DIR)/merlin_mptwo/src
+    ccflags-y += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
+    ccflags-y += -include linux/kernel.h -include linux/types.h -include linux/string.h
+    ccflags-y += -I$(CUR_DIR)/merlin_mptwo/include
+    ccflags-y += -I$(CUR_DIR)/merlin_mptwo/src
     DRV_OBJS += merlin_mptwo/serdes_wrapper.o
 endif
 
-# Merlin shortfin
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6888_68880_6837_63146_4912_6813_6765_6766_6764_),)
-    EXTRA_CFLAGS += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
-    EXTRA_CFLAGS += -include linux/kernel.h -include linux/types.h -include linux/string.h
-    EXTRA_CFLAGS += -I$(CUR_DIR)/merlin_shortfin/include
-    DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find merlin_shortfin/src -type f -name '*.c')) 
-    DRV_OBJS += merlin_shortfin/serdes_wrapper.o
+# Merlin16 shortfin
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68880_6837_63146_4912_6813_6765_6766_6764_4918_),)
+    ccflags-y += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
+    ccflags-y += -include linux/kernel.h -include linux/types.h -include linux/string.h
+    ccflags-y += -I$(CUR_DIR)/merlin_shortfin/include
+    DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find merlin_shortfin -type f -name '*.c')) 
 endif
 
-# Merlin shasta
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6888_68880_6837_),)
-ifeq ($(strip $(CONFIG_BRCM_QEMU)),) 
-    EXTRA_CFLAGS += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
-    EXTRA_CFLAGS += -include linux/kernel.h -include linux/types.h -include linux/string.h
-    EXTRA_CFLAGS += -I$(CUR_DIR)/merlin_shasta/include
-    DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find merlin_shasta/src -type f -name '*.c')) 
-    DRV_OBJS += merlin_shasta/serdes_wrapper.o
-endif	
+# Merlin16 shasta
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68880_6837_),)
+    ccflags-y += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
+    ccflags-y += -include linux/kernel.h -include linux/types.h -include linux/string.h
+    ccflags-y += -I$(CUR_DIR)/merlin_shasta/include
+    DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find merlin_shasta -type f -name '*.c')) 
 endif
 
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6846_6856_63158_6878_6855_6888_68880_6837_6813_),)
+# Merlin8 phy1
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68375_4918_),)
+    ccflags-y += -DEXCLUDE_STD_HEADERS -DUINT16_MAX=0xFFFF -DUINT32_MAX=0xFFFFFFFF
+    ccflags-y += -include linux/kernel.h -include linux/types.h -include linux/string.h -include linux/slab.h
+    ccflags-y += -I$(CUR_DIR)/merlin8_phy1/include
+    DRV_OBJS += $(patsubst %.c, %.o, $(shell cd $(src) && find merlin8_phy1 -type f -name '*.c')) 
+endif
+
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6856_63158_6855_68880_6837_6813_68375_68850_),)
+ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
 DRV_OBJS += phy_drv_pon.o
-EXTRA_CFLAGS += -DPHY_PON
+ccflags-y += -DPHY_PON
+endif
 endif
 
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6846_6856_6878_6855_6888_68880_6837_),)
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6856_6855_68880_6837_68375_),)
     DRV_OBJS += mac_drv.o
     DRV_OBJS += bus_drv.o
     DRV_OBJS += phy_drv.o
@@ -133,7 +161,7 @@ ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6858_6846_6856_6878_6855_6888_68880
     DRV_OBJS += dt_access.o
     DRV_OBJS += dt_parsing.o
     DRV_OBJS += phy_drv_crossbar.o
-    EXTRA_CFLAGS += -DPHY_CROSSBAR
+    ccflags-y += -DPHY_CROSSBAR
 
 ifeq ($(strip ${BRCM_CHIP}),6858)
     DRV_OBJS += mdio_drv_common.o
@@ -146,16 +174,12 @@ ifeq ($(strip ${BRCM_CHIP}),6858)
     DRV_OBJS += phy_drv_ext3.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += phy_drv_mptwo.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DMAC_LPORT
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_EXT1 -DPHY_EXT2 -DPHY_EXT3 -DPHY_MPTWO
-    EXTRA_CFLAGS += -DLPORT_INTERRUPTS -DMACSEC_SUPPORT
-ifeq ($(strip $(CONFIG_BCM_FTTDP_G9991)),)
-    EXTRA_CFLAGS += -DSERDES_LINK_POWER_DOWN -DSERDES_SPEED_DETECT -DSERDES_MODULE_DETECT
-endif
+    ccflags-y += -DBUS_MDIO_V1
+    ccflags-y += -DMAC_LPORT
+    ccflags-y += -DPHY_EGPHY -DPHY_EXT1 -DPHY_EXT2 -DPHY_EXT3 -DPHY_MPTWO
+    ccflags-y += -DLPORT_INTERRUPTS
+    ccflags-y += -DSERDES_MODULE_DETECT
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6856)
@@ -168,14 +192,12 @@ ifeq ($(strip ${BRCM_CHIP}),6856)
     DRV_OBJS += phy_drv_sgmii_plus2.o
     DRV_OBJS += phy_drv_ext1.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += brcm_rgmii.o
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DBRCM_RGMII
-    EXTRA_CFLAGS += -DMAC_UNIMAC
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_SGMII -DPHY_EXT1 -DPHY_EXT3 
+    ccflags-y += -DBUS_MDIO_V1
+    ccflags-y += -DBRCM_RGMII
+    ccflags-y += -DMAC_UNIMAC
+    ccflags-y += -DPHY_EGPHY -DPHY_SGMII -DPHY_EXT1 -DPHY_EXT3 
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6855)
@@ -189,60 +211,25 @@ ifeq ($(strip ${BRCM_CHIP}),6855)
     DRV_OBJS += phy_drv_sgmii_plus2.o
     DRV_OBJS += phy_drv_ext1.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o   
     DRV_OBJS += brcm_rgmii.o
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DBRCM_RGMII
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DUMAC_32B_WRAP
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_SGMII -DPHY_EXT1 -DPHY_EXT3 -DMACSEC_SUPPORT
-    EXTRA_CFLAGS += -DXRDP_LED
+    ccflags-y += -DBUS_MDIO_V1
+    ccflags-y += -DBRCM_RGMII
+    ccflags-y += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DUMAC_32B_WRAP
+    ccflags-y += -DPHY_EGPHY -DPHY_SGMII -DPHY_EXT1 -DPHY_EXT3
+    ccflags-y += -DXRDP_LED
 endif
 
-
-ifeq ($(strip ${BRCM_CHIP}),6846)
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68880_6837_),)
     DRV_OBJS += unimac_drv_impl1.o
     DRV_OBJS += mdio_drv_common.o
     DRV_OBJS += mdio_drv_v1.o
     DRV_OBJS += bus_drv_mdio_v1.o
     DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += phy_drv_egphy.o
-    DRV_OBJS += phy_drv_ext1.o
-    DRV_OBJS += brcm_rgmii.o
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DBRCM_RGMII
-    EXTRA_CFLAGS += -DMAC_UNIMAC
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_EXT1
-endif
-
-ifeq ($(strip ${BRCM_CHIP}),6878)
-    DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_v1.o
-    DRV_OBJS += bus_drv_mdio_v1.o
-    DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += phy_drv_egphy.o
-    DRV_OBJS += xrdp_led_init.o
-    DRV_OBJS += phy_drv_ext1.o
-    DRV_OBJS += brcm_rgmii.o
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DBRCM_RGMII
-    EXTRA_CFLAGS += -DMAC_UNIMAC
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_EXT1
-    EXTRA_CFLAGS += -DXRDP_LED
-endif
-
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6888_68880_6837_),)
-    DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_v1.o
-    DRV_OBJS += bus_drv_mdio_v1.o
-    DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += ephy_led_init.o
-ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
-    DRV_OBJS += eth_phy_top.o
     DRV_OBJS += mac_drv_xport.o
+    DRV_OBJS += ephy_led_init.o
+    DRV_OBJS += eth_phy_top.o
+ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
     DRV_OBJS += phy_drv_egphy.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += phy_drv_shortfin.o
@@ -251,28 +238,59 @@ ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
     DRV_OBJS += phy_drv_wan_ae.o
     DRV_OBJS += mpcs.o
 endif
-    EXTRA_CFLAGS += -DBUS_MDIO_V1
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6888_68880_),)
-    EXTRA_CFLAGS += -DUMAC_32B_WRAP
+    ccflags-y += -DBUS_MDIO_V1
+    ccflags-y += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68880_),)
+    ccflags-y += -DUMAC_32B_WRAP
 endif
-    EXTRA_CFLAGS += -DEPHY_LED
+    ccflags-y += -DEPHY_LED
+    ccflags-y += -DMAC_XPORT
 ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
-    EXTRA_CFLAGS += -DMAC_XPORT
-    EXTRA_CFLAGS += -DPHY_EGPHY -DPHY_SHORTFIN -DPHY_SHASTA -DPHY_EXT3 -DPHY_WAN_AE
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6888_68880_),)
-    EXTRA_CFLAGS += -DPHY_XPHY
+    ccflags-y += -DPHY_EGPHY -DPHY_SHORTFIN -DPHY_SHASTA -DPHY_EXT3 -DPHY_WAN_AE
+    ccflags-y += -DXPORT_INTERRUPTS
+    ccflags-y += -DSERDES_MODULE_DETECT
 endif
-    EXTRA_CFLAGS += -DXPORT_INTERRUPTS
 endif
-ifeq ($(strip $(CONFIG_BCM_FTTDP_G9991)),)
-    EXTRA_CFLAGS += -DSERDES_LINK_POWER_DOWN -DSERDES_MODULE_DETECT
-endif
+
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68375_),)
+    DRV_OBJS += mdio_drv_common.o
+    DRV_OBJS += mdio_drv_v1.o
+    DRV_OBJS += bus_drv_mdio_v1.o
+    DRV_OBJS += mac_drv_xport.o
+    DRV_OBJS += ephy_led_init.o
+    DRV_OBJS += eth_phy_top.o
+    DRV_OBJS += serdes_access.o
+    DRV_OBJS += phy_drv_merlin8_phy1.o
+    DRV_OBJS += phy_drv_ext3.o
+    ccflags-y += -DBUS_MDIO_V1
+    ccflags-y += -DMAC_XPORT
+    ccflags-y += -DPHY_EXT3 -DPHY_MERLIN8_PHY1
+    ccflags-y += -DSERDES_MODULE_DETECT -DSERDES_LINK_POWER_DOWN
+    ccflags-y += -DEPHY_LED
 endif
 
 endif
 
-ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_63138_63148_4908_63158_63178_47622_63146_4912_6813_6756_6765_6766_6764_),)
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_68850_),)
+    DRV_OBJS += bus_drv.o
+    DRV_OBJS += mac_drv.o
+    DRV_OBJS += phy_drv.o
+    DRV_OBJS += dt_access.o
+    DRV_OBJS += dt_parsing.o
+    DRV_OBJS += phy_drv_crossbar.o
+    ccflags-y += -DPHY_CROSSBAR
+ifeq ($(strip $(CONFIG_BRCM_QEMU)),)
+    DRV_OBJS += port_macro/
+    DRV_OBJS += mac_drv_pm10.o
+    DRV_OBJS += mac_drv_pm50.o
+    DRV_OBJS += phy_drv_pm10.o
+    DRV_OBJS += phy_drv_pm50.o
+    ccflags-y += -DMAC_PM10 -DMAC_PM50
+    ccflags-y += -DPHY_PM10 -DPHY_PM50
+endif
+endif
+
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_63158_63178_47622_63146_4912_6813_4918_6756_6765_6766_6764_6776_6775_),)
     DRV_OBJS += mac_drv.o
     DRV_OBJS += bus_drv.o
     DRV_OBJS += phy_drv.o
@@ -282,68 +300,14 @@ ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_63138_63148_4908_63158_63178_47622_
     DRV_OBJS += dt_parsing.o
     DRV_OBJS += phy_drv_crossbar.o
     DRV_OBJS += brcm_rgmii.o
-    EXTRA_CFLAGS += -DBRCM_RGMII
-    EXTRA_CFLAGS += -DPHY_CROSSBAR
-
-ifeq ($(strip ${BRCM_CHIP}),63138)
-    DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
-    DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
-    DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += mac_drv_sf2.o
-    DRV_OBJS += phy_drv_dsl_phy.o
-    DRV_OBJS += phy_drv_dsl_serdes.o
-    DRV_OBJS += phy_drv_138class_serdes.o
-    DRV_OBJS += phy_drv_dsl_i2c.o
-    DRV_OBJS += ephy_led_init_impl2.o
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DPHY_138CLASS_SERDES -DPHY_138CLASS_SERDES_NO_2P5G
-    EXTRA_CFLAGS += -DCRB_5X3_QGPHY3_WORKAROUND
-endif
-
-ifeq ($(strip ${BRCM_CHIP}),63148)
-    DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
-    DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
-    DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += mac_drv_sf2.o
-    DRV_OBJS += phy_drv_dsl_phy.o
-    DRV_OBJS += phy_drv_dsl_serdes.o
-    DRV_OBJS += phy_drv_138class_serdes.o
-    DRV_OBJS += phy_drv_dsl_i2c.o
-    DRV_OBJS += ephy_led_init_impl2.o
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DPHY_138CLASS_SERDES -DPHY_138CLASS_SERDES_NO_2P5G
-endif
-
-ifeq ($(strip ${BRCM_CHIP}),4908)
-    DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
-    DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
-    DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += mac_drv_sf2.o
-    DRV_OBJS += phy_drv_dsl_serdes.o
-    DRV_OBJS += phy_drv_138class_serdes.o
-    DRV_OBJS += phy_drv_dsl_i2c.o
-    DRV_OBJS += phy_drv_dsl_848xx.o
-    DRV_OBJS += phy_drv_dsl_phy.o
-    DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
-    DRV_OBJS += sha256.o
-    DRV_OBJS += ephy_led_init.o
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_138CLASS_SERDES -DPHY_M2M -DDSL_DEVICES -DSERDES_OPT_CHECK
-    EXTRA_CFLAGS += -DPHY_EXT3 -DMACSEC_SUPPORT
-endif
+    ccflags-y += -DBRCM_RGMII
+    ccflags-y += -DPHY_CROSSBAR
 
 ifeq ($(strip ${BRCM_CHIP}),63158)
     DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_unimac.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += mac_drv_xport.o
@@ -354,34 +318,32 @@ ifeq ($(strip ${BRCM_CHIP}),63158)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_dsl_i2c.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DMAC_XPORT
-    EXTRA_CFLAGS += -DPHY_158CLASS_SERDES -DPHY_138CLASS_SERDES -DPHY_EXT3 -DMACSEC_SUPPORT
+    ccflags-y += -DMAC_UNIMAC -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
+    ccflags-y += -DMAC_XPORT
+    ccflags-y += -DPHY_158CLASS_SERDES -DPHY_138CLASS_SERDES -DPHY_EXT3
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),63178)
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += phy_drv_dsl_phy.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -DMAC_SF2 -DPHY_DSL_GPHY -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),47622)
     DRV_OBJS += unimac_drv_impl1.o
 
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += mac_drv_unimac.o
     DRV_OBJS += phy_drv_dsl_phy.o
@@ -395,23 +357,21 @@ ifneq ($(findstring $(strip ${MODEL}),RTAX95Q RTAXE95Q),)
     DRV_OBJS += phys/nic_rtl8226.o
     DRV_OBJS += phys/rtl8226.o
 endif
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DMAC_SF2_EXTERNAL -DPHY_DSL_GPHY -DPHY_138CLASS_SERDES -DSERDES_OPT_CHECK
-    EXTRA_CFLAGS += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES -DMACSEC_SUPPORT
+    ccflags-y += -DMAC_UNIMAC -DMAC_SF2_EXTERNAL -DPHY_DSL_GPHY -DPHY_138CLASS_SERDES -DSERDES_OPT_CHECK
+    ccflags-y += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
 
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),63146)
     DRV_OBJS += unimac_drv_impl1.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_unimac.o
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
     DRV_OBJS += phy_drv_dsl_phy.o
@@ -422,16 +382,16 @@ ifeq ($(strip ${BRCM_CHIP}),63146)
     DRV_OBJS += phy_drv_ext3.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES
-    EXTRA_CFLAGS += -DPHY_EXT3
+    ccflags-y += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DPHY_EXT3
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),4912)
     DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_unimac.o
     DRV_OBJS += mac_drv_xport.o
     DRV_OBJS += serdes_access.o
@@ -442,21 +402,19 @@ ifeq ($(strip ${BRCM_CHIP}),4912)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_146class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES
-    EXTRA_CFLAGS += -DMAC_XPORT -DPHY_EXT3 -DMACSEC_SUPPORT
+    ccflags-y += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DMAC_XPORT -DPHY_EXT3
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6813)
     DRV_OBJS += unimac_drv_impl1.o
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += eth_phy_top.o
     DRV_OBJS += mac_drv_unimac.o
     DRV_OBJS += mac_drv_xport.o
@@ -468,22 +426,46 @@ ifeq ($(strip ${BRCM_CHIP}),6813)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_146class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
     DRV_OBJS += phy_drv_wan_ae.o
     DRV_OBJS += mpcs.o
 
-    EXTRA_CFLAGS += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES -DPHY_XPHY
-    EXTRA_CFLAGS += -DMAC_XPORT -DPHY_EXT3 -DPHY_WAN_AE -DMACSEC_SUPPORT
+    ccflags-y += -DMAC_UNIMAC -DBRCM_64B_UMAC_MIB -DPHY_DSL_GPHY -DPHY_M2M -DDSL_DEVICES
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DMAC_XPORT -DPHY_EXT3 -DPHY_WAN_AE
+endif
+
+
+ifeq ($(strip ${BRCM_CHIP}),4918)
+    DRV_OBJS += bus_drv_mdio_v2.o
+    DRV_OBJS += mdio_drv_common.o
+    DRV_OBJS += mdio_drv_v2.o
+    DRV_OBJS += eth_phy_top.o
+    DRV_OBJS += mac_drv_xport.o
+    DRV_OBJS += serdes_access.o
+    DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
+    DRV_OBJS += phy_drv_dsl_i2c.o
+    DRV_OBJS += phy_drv_dsl_phy.o
+    DRV_OBJS += phy_drv_dsl_serdes.o
+    DRV_OBJS += phy_drv_dsl_848xx.o
+    DRV_OBJS += phy_drv_146class_serdes.o
+    DRV_OBJS += phy_drv_ext3.o
+
+    DRV_OBJS += sha256.o
+    DRV_OBJS += ephy_led_init.o
+    DRV_OBJS += mpcs.o
+
+    ccflags-y += -DDSL_DEVICES
+    ccflags-y += -DMAC_XPORT -DPHY_EXT3
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y := -I$(CUR_DIR)/merlin8_phy1/include $(ccflags-y) # Set merlin8 include on the top over merlin16 shared for PCS
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6756)
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += Serdes6756Class/merlin28_shortfin_config.o
@@ -493,21 +475,19 @@ ifeq ($(strip ${BRCM_CHIP}),6756)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_6756class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_SF2_DUAL -DPHY_DSL_GPHY
-    EXTRA_CFLAGS += -DPHY_6756CLASS_SERDES -I$(CUR_DIR)/Serdes6756Class -DEXCLUDE_STD_HEADERS
-    EXTRA_CFLAGS += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES -DMACSEC_SUPPORT
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -DMAC_SF2_DUAL -DPHY_DSL_GPHY
+    ccflags-y += -DPHY_6756CLASS_SERDES -I$(CUR_DIR)/Serdes6756Class -DEXCLUDE_STD_HEADERS
+    ccflags-y += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6765)
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
@@ -518,21 +498,19 @@ ifeq ($(strip ${BRCM_CHIP}),6765)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_146class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES -DPHY_XPHY -DRESCAL_BY_XPHY
-    EXTRA_CFLAGS += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES -DMACSEC_SUPPORT
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
+    ccflags-y += -DPHY_146CLASS_SERDES -DRESCAL_BY_XPHY
+    ccflags-y += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6766)
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
@@ -543,15 +521,13 @@ ifeq ($(strip ${BRCM_CHIP}),6766)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_146class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES
-    EXTRA_CFLAGS += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES -DMACSEC_SUPPORT
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 
     ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), GT7))
     EXTRA_CFLAGS += -DCONFIG_GT7
@@ -563,9 +539,9 @@ ifeq ($(strip ${BRCM_CHIP}),6766)
 endif
 
 ifeq ($(strip ${BRCM_CHIP}),6764)
-    DRV_OBJS += bus_drv_sf2.o
+    DRV_OBJS += bus_drv_mdio_v2.o
     DRV_OBJS += mdio_drv_common.o
-    DRV_OBJS += mdio_drv_sf2.o
+    DRV_OBJS += mdio_drv_v2.o
     DRV_OBJS += mac_drv_sf2.o
     DRV_OBJS += serdes_access.o
     DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
@@ -576,29 +552,61 @@ ifeq ($(strip ${BRCM_CHIP}),6764)
     DRV_OBJS += phy_drv_dsl_848xx.o
     DRV_OBJS += phy_drv_146class_serdes.o
     DRV_OBJS += phy_drv_ext3.o
-    DRV_OBJS += phy_mac_sec.o
-    DRV_OBJS += phy_mac_sec_list.o
     DRV_OBJS += sha256.o
     DRV_OBJS += ephy_led_init.o
 
-    EXTRA_CFLAGS += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
-    EXTRA_CFLAGS += -DPHY_146CLASS_SERDES
-    EXTRA_CFLAGS += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES -DMACSEC_SUPPORT
-    EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+    ccflags-y += -DMAC_SF2_DUAL -DPHY_DSL_GPHY -DPHY_SHARED_REF_CLK 
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+endif
+
+ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_6776_6775_),)
+    DRV_OBJS += bus_drv_mdio_v2.o
+    DRV_OBJS += mdio_drv_common.o
+    DRV_OBJS += mdio_drv_v2.o
+    DRV_OBJS += serdes_access.o
+    DRV_OBJS += Serdes146Class/merlin16_shortfin_config.o
+    DRV_OBJS += phy_drv_dsl_serdes.o
+    DRV_OBJS += phy_drv_dsl_i2c.o
+    DRV_OBJS += phy_drv_dsl_848xx.o
+    DRV_OBJS += phy_drv_146class_serdes.o
+    DRV_OBJS += phy_drv_ext3.o
+    DRV_OBJS += sha256.o
+    DRV_OBJS += ephy_led_init.o
+
+    ccflags-y += -DPHY_SHARED_REF_CLK 
+    ccflags-y += -DPHY_146CLASS_SERDES
+    ccflags-y += -DMAC_XPORT -DPHY_EXT3 -DPHY_M2M -DARCHER_DEVICE -DDSL_DEVICES
+    ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 endif
 
 endif
 
+#SUPPORT_SERDESDRV_GDB=y
+ifeq "$(BRCM_PHY_DIAG_SERDES_ETH)" "y"
+    DRV_OBJS += BcmDiagSerdesEth.o
+    ccflags-y += -DSERDES_LINK_POWER_DOWN
+    ccflags-y += -DSRDS_API_ALL_FUNCTIONS_HAVE_ACCESS_STRUCT
+ifeq "$(SUPPORT_SERDESDRV_GDB)" "y"
+    ccflags-y += -DSUPPORT_SERDESDRV_GDB
+endif
+endif
 
-EXTRA_CFLAGS += -Werror
-EXTRA_CFLAGS += -I$(CUR_DIR)
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)/pmc
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/net/enet/shared
-EXTRA_CFLAGS += $(INC_RDP_FLAGS)
-EXTRA_CFLAGS += -DPHY_PROC_FS -DPHY_LINK_CHANGE_NOTIFY
+ccflags-y += -Werror
+ccflags-y += -I$(CUR_DIR)
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)/pmc
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/net/enet/shared
+ccflags-y += $(INC_RDP_FLAGS)
+ccflags-y += -DPHY_PROC_FS -DPHY_LINK_CHANGE_NOTIFY
 
 ifeq (${BRCM_ENDIAN_FLAGS},-l)
-EXTRA_CFLAGS += -D_BYTE_ORDER_LITTLE_ENDIAN_
+ccflags-y += -D_BYTE_ORDER_LITTLE_ENDIAN_
+endif
+
+ifneq ($(strip $(CONFIG_BCM_QEMU_SIM)),)
+    DRV_OBJS += mac_drv_qemusimmac.o
+    ccflags-y += -DMAC_QEMUSIMMAC 
 endif
 
 obj-y += $(DRV_OBJS)
@@ -613,66 +621,74 @@ ifneq ("$(CONFIG_BCM_SELECTIVE_PHYS)", "y")
     CONFIG_BCM_PHY_SHORTFIN_B0=y
     CONFIG_BCM_PHY_LONGFIN_A0=y
     CONFIG_BCM_PHY_LONGFIN_B0=y
-    CONFIG_BCM_PHY_XPHY=y
     CONFIG_BCM_PHY_KAUAI_A0=y
     CONFIG_BCM_PHY_LANAI_A0=y
     CONFIG_BCM_PHY_NIIHAU_A0=y
+    CONFIG_BCM_PHY_XPHY_16=y
+    CONFIG_BCM_PHY_XPHY_8=y
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_MAKO_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_MAKO_A0
+    ccflags-y += -DCONFIG_BCM_PHY_MAKO_A0
     PHY_FIRMWARE += firmware/mako_a0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_ORCA_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_ORCA_A0
+    ccflags-y += -DCONFIG_BCM_PHY_ORCA_A0
     PHY_FIRMWARE += firmware/orca_a0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_ORCA_B0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_ORCA_B0
+    ccflags-y += -DCONFIG_BCM_PHY_ORCA_B0
     PHY_FIRMWARE += firmware/orca_b0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_BLACKFIN_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_BLACKFIN_A0
+    ccflags-y += -DCONFIG_BCM_PHY_BLACKFIN_A0
     PHY_FIRMWARE += firmware/blackfin_a0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_BLACKFIN_B0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_BLACKFIN_B0
+    ccflags-y += -DCONFIG_BCM_PHY_BLACKFIN_B0
     PHY_FIRMWARE += firmware/blackfin_b0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_SHORTFIN_B0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_SHORTFIN_B0
+    ccflags-y += -DCONFIG_BCM_PHY_SHORTFIN_B0
     PHY_FIRMWARE += firmware/shortfin_b0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_KAUAI_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_KAUAI_A0
+    ccflags-y += -DCONFIG_BCM_PHY_KAUAI_A0
     PHY_FIRMWARE += firmware/kauai_a0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_LANAI_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_LANAI_A0
+    ccflags-y += -DCONFIG_BCM_PHY_LANAI_A0
     PHY_FIRMWARE += firmware/lanai_a0_firmware.bin
 endif
 
 ifeq ("$(CONFIG_BCM_PHY_NIIHAU_A0)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_NIIHAU_A0
+    ccflags-y += -DCONFIG_BCM_PHY_NIIHAU_A0
     PHY_FIRMWARE += firmware/niihau_a0_firmware.bin
 endif
 
 ifneq ($(findstring _y_,_$(CONFIG_BCM_PHY_LONGFIN_A0)_$(CONFIG_BCM_PHY_LONGFIN_B0)_),)
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_LONGFIN_A0 -DCONFIG_BCM_PHY_LONGFIN_B0
+    ccflags-y += -DCONFIG_BCM_PHY_LONGFIN_A0 -DCONFIG_BCM_PHY_LONGFIN_B0
     PHY_FIRMWARE += firmware/longfin_a0_firmware.bin
 endif
 
-ifeq ("$(CONFIG_BCM_PHY_XPHY)", "y")
-    EXTRA_CFLAGS += -DCONFIG_BCM_PHY_XPHY
-        PHY_FIRMWARE += firmware/xphy_firmware.bin
-    endif
+ifeq ("$(CONFIG_BCM_PHY_XPHY_16)", "y")
+    ccflags-y += -DCONFIG_BCM_PHY_XPHY_16
+    PHY_FIRMWARE += firmware/xgphy16_firmware.bin
+endif
+
+ifeq ("$(CONFIG_BCM_PHY_XPHY_8)", "y")
+    ccflags-y += -DCONFIG_BCM_PHY_XPHY_8
+    PHY_FIRMWARE += firmware/mgphy8_a0_firmware.bin firmware/xgphy8_a0_firmware.bin
+    PHY_FIRMWARE += firmware/mgphy8_b0_firmware.bin firmware/xgphy8_b0_firmware.bin
+    PHY_FIRMWARE += firmware/mgphy4918_firmware.bin firmware/xphy4918_firmware.bin
+endif
 
 
 -include $(TOPDIR)/Rules.make

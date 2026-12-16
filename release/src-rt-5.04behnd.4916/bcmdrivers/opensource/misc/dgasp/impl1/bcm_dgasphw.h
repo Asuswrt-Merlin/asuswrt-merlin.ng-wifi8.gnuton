@@ -41,11 +41,12 @@ extern "C" {
 #endif
 
 #include <linux/of_gpio.h>
+#include <linux/platform_device.h>
 
 /* Dg common resources */
 typedef struct 
 {
-    volatile uint16_t * uart_data_reg;
+    void __iomem *uart_data_reg;
     struct gpio_desc *dg_out_gpio;
     int dg_irq;
 } BCM_DGASPHW_CMN;

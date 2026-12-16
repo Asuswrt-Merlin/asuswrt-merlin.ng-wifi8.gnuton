@@ -49,7 +49,7 @@ written consent.
 #define MODULE_VER    "1.0"
 
 #define VFBIO_MINORS            16
-#define VFBIO_MAX_PENDING_ASYNC_OPS    16
+#define VFBIO_MAX_PENDING_ASYNC_OPS    8
 #define VFBIO_MAX_DISCARD_BLOCKS    1024
 #define VFBIO_MAX_SEGMENT_SIZE        (16*1024*1024)
 #define VFBIO_IO_TIMEOUT_DEFAULT    120 /* sec */
@@ -102,11 +102,11 @@ static struct vfbio_hw_sgl *vfbio_crash_hw_sgl;
 static atomic_t pending_ops = ATOMIC_INIT(0);
 
 static unsigned io_timeout;
-ssize_t io_timeout_show(struct device_driver *driver, char *buf)
+static ssize_t io_timeout_show(struct device_driver *driver, char *buf)
 {
     return scnprintf(buf, PAGE_SIZE, "%u\n", io_timeout);
 }
-ssize_t io_timeout_store(struct device_driver *driver, const char *buf,
+static ssize_t io_timeout_store(struct device_driver *driver, const char *buf,
                size_t count)
 {
     int i;
@@ -126,11 +126,11 @@ ssize_t io_timeout_store(struct device_driver *driver, const char *buf,
 DRIVER_ATTR_RW(io_timeout);
 
 static unsigned retry_delay;
-ssize_t retry_delay_show(struct device_driver *driver, char *buf)
+static ssize_t retry_delay_show(struct device_driver *driver, char *buf)
 {
     return scnprintf(buf, PAGE_SIZE, "%u\n", retry_delay);
 }
-ssize_t retry_delay_store(struct device_driver *driver, const char *buf,
+static ssize_t retry_delay_store(struct device_driver *driver, const char *buf,
                size_t count)
 {
     int i;
@@ -162,8 +162,13 @@ static char *req_op_str(struct request *req)
         return "flush";
     case REQ_OP_SECURE_ERASE:
         return "secure erase";
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,18,0)
     case REQ_OP_WRITE_SAME:
         return "write same";
+#else
+    case REQ_OP_WRITE_ZEROES:
+        return "write zeroes";
+#endif
     default:
         return "unknown";
     }
@@ -182,8 +187,13 @@ static char *req_op_str_short(struct request *req, bool upper)
         return upper ? "F" : "f";
     case REQ_OP_SECURE_ERASE:
         return upper ? "SE" : "se";
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,18,0)
     case REQ_OP_WRITE_SAME:
         return upper ? "WS" : "ws";
+#else
+    case REQ_OP_WRITE_ZEROES:
+        return upper ? "WZ" : "wz";
+#endif
     default:
         return upper ? "U" : "u";
     }
@@ -314,7 +324,11 @@ static int vfbio_async_complete(int tunnel, rpc_msg *msg)
     sector_t blk;
     u32 n_blks, req_n_blks;
     struct vfbio_sgls_entry *sgls_entry;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
     enum req_opf op;
+#else
+    enum req_op op;
+#endif
     int dma_dir;
 #ifdef CONFIG_BCM_VFBIO_MQ
     u16 hwq;
@@ -451,7 +465,11 @@ static int vfbio_sg_rw(struct vfbio_device *vfbio, struct request *req)
     u32 len;
     int i;
     rpc_msg msg;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
     enum req_opf op = req_op(req);
+#else
+    enum req_op op = req_op(req);
+#endif
     int dma_dir = op == REQ_OP_READ ? DMA_FROM_DEVICE : DMA_TO_DEVICE;
     dma_addr_t dma_addr;
 #ifdef CONFIG_BCM_VFBIO_MQ
@@ -490,7 +508,11 @@ static int vfbio_sg_rw(struct vfbio_device *vfbio, struct request *req)
     hw_sgl = &sgls_entry->hw_sgl;
     sw_sgl = sgls_entry->sw_sgl;
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
     n_sw_sgl_segs = blk_rq_map_sg(req->q, req, sw_sgl);
+#else
+    n_sw_sgl_segs = blk_rq_map_sg(req, sw_sgl);
+#endif
     sgls_entry->n_sw_sgl_segs = n_sw_sgl_segs;
     n_hw_sgl_segs = dma_map_sg(&vfbio->pdev->dev, sw_sgl, n_sw_sgl_segs, dma_dir);
     sgls_entry->n_hw_sgl_segs = n_hw_sgl_segs;
@@ -566,7 +588,7 @@ done:
     return status;
 }
 
-#ifdef CONFIG_BCM_VFBIO_MQ
+#if defined CONFIG_BCM_VFBIO_MQ && LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
 static enum blk_eh_timer_return vfbio_req_timed_out(struct request *req,
                             bool reserved)
 #else
@@ -577,7 +599,11 @@ static enum blk_eh_timer_return vfbio_req_timed_out(struct request *req)
     struct device *dev = &vfbio->pdev->dev;
     sector_t blk;
     u32 n_blks;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
     enum req_opf op;
+#else
+    enum req_op op;
+#endif
     int dma_dir;
     struct vfbio_sgls_entry *sgls_entry;
 #ifdef CONFIG_BCM_VFBIO_MQ
@@ -671,7 +697,11 @@ static blk_status_t vfbio_request(struct blk_mq_hw_ctx *hctx,
     sect = blk_rq_pos(req);
     sects = blk_rq_sectors(req);
     if (op != REQ_OP_FLUSH) {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
         cap = get_capacity(req->rq_disk);
+#else
+        cap = get_capacity(req->q->disk);
+#endif
         if (sect + sects > cap) {
             dev_err(dev, RED("ignoring request of %d 512B "
                 "sectors @ sector %lld as it is beyond "
@@ -711,7 +741,7 @@ static blk_status_t vfbio_request(struct blk_mq_hw_ctx *hctx,
             status = -EBUSY;
             break;
         }
-        /* Pass trough */
+        __attribute__((__fallthrough__));
     case REQ_OP_READ:
         dev_dbg(dev, "%s %d sectors @ %lld\n",
             op == REQ_OP_READ ? "Read" : "Write",
@@ -1121,9 +1151,16 @@ done:
 }
 EXPORT_SYMBOL(vfbio_crash_write);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
 static int vfbio_getgeo(struct block_device *bd, struct hd_geometry *geo)
+#else
+static int vfbio_getgeo(struct gendisk *disk, struct hd_geometry *geo)
+#endif
 {
-    struct vfbio_device *vfbio = bd->bd_disk->private_data;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,0,0)
+    struct gendisk *disk = bd->bd_disk;
+#endif
+    struct vfbio_device *vfbio = disk->private_data;
     sector_t n_512_sects, n_sects;
     u32 sects, hds, cyls;
     u32 rem;
@@ -1133,7 +1170,7 @@ static int vfbio_getgeo(struct block_device *bd, struct hd_geometry *geo)
      * Pick a geometry to equal total capacity. However, we have to pick it
      * so that we still fit within the CHS limits imposed by fdisk.
      */
-    n_512_sects = get_capacity(bd->bd_disk);
+    n_512_sects = get_capacity(disk);
     n_sects = n_512_sects >> __ffs(vfbio->blk_sz >> SECTOR_SHIFT);
     pr_debug("n_512_sects: %lld, n_sects: %lld\n", (u64)n_512_sects, (u64)n_sects);
     if (vfbio->geo.sectors == 0) {
@@ -1157,7 +1194,7 @@ static int vfbio_getgeo(struct block_device *bd, struct hd_geometry *geo)
             pr_err(RED("Unable to calculate CHS for LUN %s "
                    "that will make use of all %lld bytes "
                    "available.\n"),
-                   bd->bd_disk->disk_name, (u64)n_sects << SECTOR_SHIFT);
+                  disk->disk_name, (u64)n_sects << SECTOR_SHIFT);
             sects = MAX_SECTORS;
             hds = MAX_HEADS;
             tmp = n_sects;
@@ -1181,7 +1218,7 @@ static int vfbio_getgeo(struct block_device *bd, struct hd_geometry *geo)
     }
 
     *geo = vfbio->geo;
-    pr_debug("LUN %s geometry (CHS): %d : %d : %d, %lu\n", bd->bd_disk->disk_name,
+    pr_debug("LUN %s geometry (CHS): %d : %d : %d, %lu\n", disk->disk_name,
         geo->cylinders, geo->heads, geo->sectors, geo->start);
     return 0;
 }
@@ -1230,10 +1267,10 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
 /*     tset->nr_maps = 1; */
     tset->queue_depth = VFBIO_MAX_PENDING_ASYNC_OPS;
     tset->numa_node = NUMA_NO_NODE;
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
-    tset->flags = BLK_MQ_F_SHOULD_MERGE;
-#else
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
     tset->flags = BLK_MQ_F_SHOULD_MERGE | BLK_MQ_F_SG_MERGE;
+#elif (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
+    tset->flags = BLK_MQ_F_SHOULD_MERGE;
 #endif
 #else
     spin_lock_init(&vfbio->q_lock);
@@ -1253,7 +1290,9 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
      * could get confused.
      */
 #ifdef CONFIG_BCM_VFBIO_MQ
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
     tset->flags |= BLK_ALLOC_POLICY_TO_MQ_FLAG(BLK_TAG_ALLOC_RR);
+#endif
     tset->timeout = io_timeout * HZ;
     tset->cmd_size = sizeof(struct vfbio_req_pdu);
     status = blk_mq_alloc_tag_set(tset);
@@ -1261,6 +1300,8 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
         dev_err(dev, RED("Unable to init tag set.\n"));
         goto done;
     }
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
     vfbio->q = blk_mq_init_queue(tset);
     if (IS_ERR_OR_NULL(vfbio->q)) {
         dev_err(dev, RED("Unable to init block request queue.\n"));
@@ -1268,17 +1309,16 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
         status = -ENOMEM;
         goto done;
     }
-
 #else
-    status = blk_queue_init_tags(vfbio->q, VFBIO_MAX_PENDING_ASYNC_OPS,
-                     NULL, BLK_TAG_ALLOC_RR);
-    if (status) {
-        dev_err(dev, RED("Unable to allocate block q tags.\n"));
+    disk = blk_mq_alloc_disk(tset, vfbio);
+     if (!disk) {
+        dev_err(dev, RED("Unable to allocate gendisk.\n"));
+        status = -ENOMEM;
         goto err_cleanup_q;
     }
+    vfbio->q = disk->queue;
 #endif
     blk_queue_write_cache(vfbio->q, true, false);
-    vfbio->q->queuedata = vfbio;
     blk_queue_physical_block_size(vfbio->q, (unsigned int)vfbio->blk_sz);
     blk_queue_logical_block_size(vfbio->q, (unsigned short)vfbio->blk_sz);
     blk_queue_io_min(vfbio->q, (unsigned int)vfbio->blk_sz);
@@ -1290,47 +1330,79 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
     blk_queue_max_segment_size(vfbio->q,
         VFBIO_SG_SEGMENT_MAX_BLKS * vfbio->blk_sz);
     blk_queue_dma_alignment(vfbio->q, vfbio->blk_sz - 1);
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
-    blk_queue_bounce_limit(vfbio->q, BLK_BOUNCE_NONE);
-    dma_set_mask(dev, BLK_BOUNCE_NONE);
-    blk_queue_flag_set(QUEUE_FLAG_DISCARD, vfbio->q);
-#else
-    blk_queue_bounce_limit(vfbio->q, BLK_BOUNCE_ANY);
-    dma_set_mask(dev, BLK_BOUNCE_ANY);
-    queue_flag_set_unlocked(QUEUE_FLAG_DISCARD, vfbio->q);
-#endif
     vfbio->q->limits.discard_alignment = vfbio->blk_sz;
     vfbio->q->limits.discard_granularity = vfbio->blk_sz;
     blk_queue_max_discard_sectors(vfbio->q,
         VFBIO_MAX_DISCARD_BLOCKS * vfbio->blk_sz / SECTOR_SIZE);
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
+    blk_queue_bounce_limit(vfbio->q, BLK_BOUNCE_NONE);
+    blk_queue_flag_set(QUEUE_FLAG_DISCARD, vfbio->q);
     blk_queue_flag_set(QUEUE_FLAG_NONROT, vfbio->q);
 #else
+    blk_queue_bounce_limit(vfbio->q, BLK_BOUNCE_ANY);
+    queue_flag_set_unlocked(QUEUE_FLAG_DISCARD, vfbio->q);
     queue_flag_set_unlocked(QUEUE_FLAG_NONROT, vfbio->q);
+#endif
+    vfbio->q->queuedata = vfbio;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
+    disk = alloc_disk(VFBIO_MINORS);
+     if (!disk) {
+        dev_err(dev, RED("Unable to allocate gendisk.\n"));
+        status = -ENOMEM;
+        goto err_cleanup_q;
+    }
+    disk->queue        = vfbio->q;
+#endif
+#else
+    struct queue_limits lim;
+    memset(&lim, 0, sizeof(struct queue_limits));
+    lim.physical_block_size = (unsigned int)vfbio->blk_sz;
+    lim.logical_block_size = (unsigned int)vfbio->blk_sz;
+    lim.io_min = (unsigned int)vfbio->blk_sz;
+    lim.max_dev_sectors = 
+        (int)((u64)vfbio->blk_sz * VFBIO_SG_SEGMENT_MAX_BLKS *
+         VFBIO_SG_LIST_SEGMENTS) >> SECTOR_SHIFT;
+    lim.max_hw_sectors = lim.max_dev_sectors;
+    lim.max_segments = VFBIO_SG_LIST_SEGMENTS;
+    lim.max_segment_size =  VFBIO_SG_SEGMENT_MAX_BLKS * vfbio->blk_sz;
+    lim.dma_alignment = vfbio->blk_sz - 1;
+    lim.discard_alignment = vfbio->blk_sz;
+    lim.discard_granularity = vfbio->blk_sz;
+    lim.max_discard_sectors = VFBIO_MAX_DISCARD_BLOCKS * vfbio->blk_sz / SECTOR_SIZE;
+	disk = blk_mq_alloc_disk(tset, &lim, vfbio);
+	if (IS_ERR(disk)) {
+		status = PTR_ERR(disk);
+        dev_err(dev, RED("Unable to allocate gendisk.%d\n"), status);
+		goto err_cleanup_q;
+	}
+    vfbio->q = disk->queue;
+    blk_queue_write_cache(vfbio->q);
+#endif
+
+#else
+    status = blk_queue_init_tags(vfbio->q, VFBIO_MAX_PENDING_ASYNC_OPS,
+                     NULL, BLK_TAG_ALLOC_RR);
+    if (status) {
+        dev_err(dev, RED("Unable to allocate block q tags.\n"));
+        goto err_cleanup_q;
+    }
 #endif
 #ifndef CONFIG_BCM_VFBIO_MQ
     blk_queue_rq_timed_out(vfbio->q, vfbio_req_timed_out);
     blk_queue_rq_timeout(vfbio->q, io_timeout * HZ);
 #endif
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
-    disk = blk_alloc_disk(NUMA_NO_NODE);
-    disk->minors = 32;
-#else
-    disk = alloc_disk(VFBIO_MINORS);
-#endif
-    if (!disk) {
-        dev_err(dev, RED("Unable to allocate gendisk.\n"));
-        status = -ENOMEM;
-        goto err_cleanup_q;
-    }
     vfbio->disk = disk;
     disk->major        = vfbio_major;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
+    disk->first_minor    = vfbio->lun;
+    disk->minors = 1;
+#else
     disk->first_minor    = VFBIO_MINORS * vfbio->lun;
+    disk->flags        = GENHD_FL_EXT_DEVT;
+#endif
     disk->fops        = &vfbio_fops;
     disk->private_data    = vfbio;
-    disk->queue        = vfbio->q;
-    disk->flags        = GENHD_FL_EXT_DEVT;
     snprintf(disk->disk_name, DISK_NAME_LEN, "flash-%s", vfbio->name);
     disk->disk_name[DISK_NAME_LEN - 1] = '\0';
     n_sects = ((sector_t)vfbio->n_blks * vfbio->blk_sz) >> SECTOR_SHIFT;
@@ -1352,12 +1424,14 @@ int vfbio_device_create(struct device *dev, struct vfbio_device *vfbio)
     spin_lock_irq(&vfdevs_list_lock);
     list_add_tail(&vfbio->list, &vfdevs_list);
     spin_unlock_irq(&vfdevs_list_lock);
-    device_add_disk(dev, disk, NULL);
-    goto done;
+    if (!device_add_disk(dev, disk, NULL))
+        goto done;
 
 err_cleanup_q:
-    if (vfbio->q)
-        blk_cleanup_queue(vfbio->q);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
+    blk_cleanup_queue(vfbio->q); /* vfbio->q cannot be NULL */
+#endif
+
     if (disk)
         put_disk(disk);
 
@@ -1370,8 +1444,11 @@ done:
 void vfbio_device_delete(struct vfbio_device *vfbio)
 {
     del_gendisk(vfbio->disk);
-    put_disk(vfbio->disk);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
     blk_cleanup_queue(vfbio->q);
+#endif
+    blk_mq_free_tag_set(&vfbio->tset);
+    put_disk(vfbio->disk);
     while (atomic_read(&vfbio->pending_ops));
     vfdevs[vfbio->lun] = NULL;
     spin_lock_irq(&vfdevs_list_lock);
@@ -1523,6 +1600,18 @@ static int vfbio_probe(struct platform_device *pdev)
     }
     pr_debug("    access          %s\n", vfbio->read_only ? "read-only" : "read-write");
 
+    status = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
+    if (status) {
+        dev_warn(&pdev->dev, "Failed to enable 64-bit DMA. Trying 32 bit.\n");
+        status = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(32));
+        if (!status) {
+            dev_info(&pdev->dev, "Enabled 32-bit DMA support.\n");
+        }
+        else {
+            dev_warn(&pdev->dev, "Failed to enable 64-bit or 32-bit DMA. Trying to continue, but this might not work.\n");
+        }
+    }
+
     /* Create device */
     status = vfbio_device_create(dev, vfbio);
     if (status)
@@ -1534,17 +1623,24 @@ static int vfbio_probe(struct platform_device *pdev)
 err_kfree_vfbio:
     pr_debug("<-- error\n");
     if (vfbio)
-        kfree(vfbio);
+        devm_kfree(dev, vfbio);
     platform_set_drvdata(pdev, NULL);
     return status;
 }
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 0, 0))
+static void vfbio_remove(struct platform_device *pdev)
+#else
 static int vfbio_remove(struct platform_device *pdev)
+#endif
 {
     struct vfbio_device *vfbio = platform_get_drvdata(pdev);
     vfbio_device_delete(vfbio);
+    devm_kfree(&pdev->dev, vfbio);
     platform_set_drvdata(pdev, NULL);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 0, 0))
     return 0;
+#endif
 }
 
 static const struct of_device_id vfbio_of_match[] = {
@@ -1665,14 +1761,15 @@ err_free_sgls:
     spin_lock_irq(&vfbio_sgls_lock);
     list_for_each(pos, &vfbio_sgls) {
         entry = list_entry(pos, struct vfbio_sgls_entry, list);
-        free_pages((unsigned long)entry, get_order(sizeof(struct vfbio_sgls_entry)));
+        /* coverity[overrun-call:SUPPRESS] */
+		free_pages((unsigned long)entry, get_order(sizeof(struct vfbio_sgls_entry)));
         list_del(pos);
     }
     spin_unlock_irq(&vfbio_sgls_lock);
 done:
     return status;
 }
-late_initcall_sync(vfbio_init);
+device_initcall_sync(vfbio_init);
 
 static void vfbio_exit(void)
 {
@@ -1691,6 +1788,7 @@ static void vfbio_exit(void)
     spin_lock_irq(&vfbio_sgls_lock);
     list_for_each(pos, &vfbio_sgls) {
         entry = list_entry(pos, struct vfbio_sgls_entry, list);
+		/* coverity[overrun-call:SUPPRESS] */
         free_pages((unsigned long)entry, get_order(sizeof(struct vfbio_sgls_entry)));
         list_del(pos);
     }

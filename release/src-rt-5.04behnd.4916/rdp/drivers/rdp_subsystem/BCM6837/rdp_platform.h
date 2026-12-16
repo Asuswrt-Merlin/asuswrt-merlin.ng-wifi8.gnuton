@@ -37,8 +37,15 @@ extern "C"
 #include "rdd_map_auto.h"
 extern int drv_qm_get_tm_core_per_image(int image_index);
 
-#define RNR_FREQ_IN_MHZ 1250
-#define UBUS_SLV_FREQ_IN_MHZ 750
+
+extern int rnr_freq_get(void);
+extern int ubus_freq_get(void);
+
+#define RNR_FREQ_IN_MHZ_DEFAULT      1250
+#define UBUS_SLV_FREQ_IN_MHZ_DEFAULT 750
+
+#define RNR_FREQ_IN_MHZ rnr_freq_get()
+#define UBUS_SLV_FREQ_IN_MHZ ubus_freq_get()
 
 /* XLIF */
 #define XLIF0_ACTIVE_CHANNELS 1
@@ -51,7 +58,23 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS << n) >= _ns
 _ns is CNPL_PERIODIC_UPDATE_US   * 1000
 CNPL_PERIODIC_UPDATE_QUANTA_NS is 21845 */
 
-#define CNPL_PERIODIC_UPDATE_US    2796  /*n = 7*/
+
+#define CNPL_PERIOD_CYCLES                      16384
+
+/* 
+CNPL_PERIODIC_UPDATE_US should comply the following rule:
+CNPL_PERIODIC_UPDATE_QUANTA_NS << n) >= CNPL_PERIODIC_UPDATE_US * 1000
+*/
+
+/* General configuration below is done for: UBUS=750MHZ ; n=7 */
+#define UBUS_RATE_750MHZ  750
+#define HW_CNPL_N_VAL      7
+#define CNPL_PERIODIC_UPDATE_QUANTA_NS_FOR_UBUS_750MHZ    ((CNPL_PERIOD_CYCLES * 1000) / UBUS_RATE_750MHZ) /* 21845 */
+#define CNPL_PERIODIC_UPDATE_US_FOR_UBUS_750MHZ           ((CNPL_PERIODIC_UPDATE_QUANTA_NS_FOR_UBUS_750MHZ << HW_CNPL_N_VAL) / 1000)  /* result -> 2796 ! */
+
+/* CNPL_PERIODIC_UPDATE_US will be calculated as a precent of 750MHZ accoridng to the current used UBUS rate */
+#define CNPL_PERIODIC_UPDATE_US    (UBUS_RATE_750MHZ * CNPL_PERIODIC_UPDATE_US_FOR_UBUS_750MHZ / UBUS_SLV_FREQ_IN_MHZ) 
+
 
 
 /* TODO: implement */
@@ -72,6 +95,7 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 21845 */
 
 /* NATC */
 #define NATC_CACHE_ENTRIES_NUM   512
+#define NUM_OF_NATC_ENGINES 1
 
 /* DISP CONGESTION */
 #define DIS_REOR_LINKED_LIST_BUFFER_NUM   1024
@@ -93,21 +117,20 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 21845 */
 
 /* SBPM */
 #define SBPM_BASE_ADDRESS                   0
-#define SBPM_MAX_BUFFER_NUMBER              0x7FF
-#define SBPM_INIT_OFFSET                    SBPM_MAX_BUFFER_NUMBER
+#define SBPM_INIT_OFFSET                    PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER
 #define SBPM_UG0_BN_THRESHOLD               0x3FF
 #define SBPM_UG0_EXCL_LOW_THRESHOLD         0x320
 #define SBPM_UG0_EXCL_LOW_HIST              0x14
 #define SBPM_UG1_BN_THRESHOLD               0x400
-#define SBPM_UG1_EXCL_LOW_THRESHOLD         0x180
+#define SBPM_UG1_EXCL_LOW_THRESHOLD         0x360
 #define SBPM_UG1_EXCL_HIGH_THRESHOLD        0x380
 
 #define SBPM_UG1_EXCL_LOW_HIST              0x14
-#define SBPM_MAX_NUM_OF_BNS                 (SBPM_MAX_BUFFER_NUMBER + 1)
+#define SBPM_MAX_NUM_OF_BNS                 (PROJ_DEFS_SBPM_MAX_BUFFER_NUMBER + 1)
 
 /* BBH_RX */
 #define DRV_BBH_RX_MAXIMAL_PACKET_HEADER_OFFSET 63
-#define BBH_FREQUENCY (466770000) /* 466.77 MHz */
+#define BBH_FREQUENCY (UBUS_SLV_FREQ_IN_MHZ*1000000)
 
 /* BBH_TX */
 #define BBH_TX_DS_PD_FIFO_SIZE_0 7
@@ -234,6 +257,10 @@ CNPL_PERIODIC_UPDATE_QUANTA_NS is 21845 */
 #define SDMA_RR_WEIGHT_TX_BBH_DSL_VALUE         ( 0x00 )
 #define DMA_RR_WEIGHT_TX_BBH_DSL_VALUE          ( 0x00 )
 
+#define UBUS_PORT_ID_MEMC        1
+#define UBUS_PORT_ID_BIU         2
+#define UBUS_PORT_ID_PSRAM       16
+
 typedef enum dma_id_e
 {
     DMA_COPY_ID = 0,
@@ -292,6 +319,8 @@ typedef enum bbh_id_e
     BBH_TX_ID_NULL = BBH_ID_NULL
 } bbh_id_e;
 
+#define BBH_ID_AE_DEFINED
+#define PORT_DMA_RST_BIT 5
 #define BB_ID_RX_BBH_AE BB_ID_RX_BBH_4
 
 typedef enum rnr_quad_id_e
@@ -311,8 +340,9 @@ typedef enum tm_identifier_e
     TM_ETH_SQ = 2,
     TM_MAX = 2,
     TM_MAX_GROUP = TM_ETH_END - TM_ETH_START + 1,
-    TM_NUM_OF_IDENTITY = 3,
-    TM_ERROR = 3
+    TM_ERROR = 3,
+    TM_STILL_NOT_DEFINED = 4,
+    TM_NUM_OF_IDENTITY = 3
 } tm_identifier_e;
 
 static inline int tm_get_core_for_tm(tm_identifier_e tm_identity)
@@ -385,6 +415,7 @@ typedef enum bac_if_id_e
 
 #define CSO_BBH_TX_OFFLOAD_CHANNEL (7)
 #define SERVICE_QUEUES_THREAD_NUMBER IMAGE_3_IMAGE_3_SERVICE_QUEUES_THREAD_NUMBER
+#define CPU_RX_CSO_THREAD_NUMBER IMAGE_4_DS_TM_CPU_RX_CSO_THREAD_NUMBER
 
 #define RC_MAX_PMC_CORES 4
 #endif

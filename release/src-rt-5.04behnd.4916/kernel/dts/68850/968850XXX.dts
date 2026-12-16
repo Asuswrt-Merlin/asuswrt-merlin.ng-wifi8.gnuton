@@ -1,0 +1,6 @@
+#include "inc/68850.dtsi"
+
+
+/ {
+    model = "968850XXX";
+};

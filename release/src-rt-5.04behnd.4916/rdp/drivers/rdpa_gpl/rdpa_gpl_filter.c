@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_filter_drv);
  * order to create a filter object.
  * \return filter type handle
  */
+bdmf_type_handle rdpa_filter_drv(void);
 bdmf_type_handle rdpa_filter_drv(void)
 {
    if (!f_rdpa_filter_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_filter_get);
  * \param[out] filter_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_filter_get(bdmf_object_handle *filter_obj);
 int rdpa_filter_get(bdmf_object_handle *filter_obj)
 {
    if (!f_rdpa_filter_get)

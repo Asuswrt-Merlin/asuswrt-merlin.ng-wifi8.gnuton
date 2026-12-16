@@ -194,7 +194,7 @@
  };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_112>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

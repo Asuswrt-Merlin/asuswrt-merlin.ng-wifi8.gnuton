@@ -1,0 +1,12 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+
+JIRA:BCAWLAN-290502 acsdv2: Increase ACS_BSS_BEACON_PROBE_LEN to fix missing 2.4GHz escan results

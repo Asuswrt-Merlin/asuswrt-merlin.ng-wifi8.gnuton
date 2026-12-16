@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_queue_drv);
  * order to create a pbit_to_queue object.
  * \return pbit_to_queue type handle
  */
+bdmf_type_handle rdpa_pbit_to_queue_drv(void);
 bdmf_type_handle rdpa_pbit_to_queue_drv(void)
 {
    if (!f_rdpa_pbit_to_queue_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_pbit_to_queue_get);
  * \param[out] pbit_to_queue_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_pbit_to_queue_get(bdmf_number table_, bdmf_object_handle *pbit_to_queue_obj);
 int rdpa_pbit_to_queue_get(bdmf_number table_, bdmf_object_handle *pbit_to_queue_obj)
 {
    if (!f_rdpa_pbit_to_queue_get)

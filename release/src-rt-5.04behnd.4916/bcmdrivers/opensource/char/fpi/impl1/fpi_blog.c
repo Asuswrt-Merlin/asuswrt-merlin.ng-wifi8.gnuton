@@ -34,7 +34,10 @@ written consent.
  *******************************************************************************
  */
 
+#include <linux/version.h>
 #include <linux/module.h>
+#include <linux/vmalloc.h>
+#include <linux/netdevice.h>
 #include <linux/jiffies.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
@@ -43,17 +46,27 @@ written consent.
 #include <linux/blog.h>
 #include <linux/bcm_skb_defines.h>
 #include <linux/bcm_netdev_path.h>
+#include <linux/bcm_log_mod.h>
+#include <linux/bcm_log.h>
 
 #include "fpi.h"
 #include "idx_pool_util.h"
 #include "bcm_OS_Deps.h"
 
-#define FPI_BLOG_FLOW_MAX	256
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5,17,0)
+#define pde_data PDE_DATA
+#endif
+
+
+/* debug use! create debug proc file for testing eviction event */
+/* #define CC_FPI_BLOG_DEBUG_EVICT	1 */
+
+#define FPI_BLOG_FLOW_MAX	FPI_MAX_FLOWS
 #define FPI_BLOG_DEL_INACTIVE	10
 #define FPI_BLOG_TIMER_INTERVAL	msecs_to_jiffies(10 * 1000)
 
 typedef struct {
-	uint32_t handle;
+	fpi_flow_handle_t handle;
 	fpi_stat_t stat;
 	int inactive_cnt;	/* to track if the entry is used */
 } fpi_blog_entry_t;
@@ -78,8 +91,43 @@ DEFINE_SPINLOCK(FPI_BLOG_LOCK_BH);
 #define FPI_BLOG_UNLOCK_BH()	do {} while (0)
 #endif
 
+#define FPI_BLOG_DEBUG(args...)	BCM_LOG_DEBUG(BCM_LOG_ID_FPI, ##args)
+#define FPI_BLOG_INFO(args...)	BCM_LOG_INFO(BCM_LOG_ID_FPI, ##args)
+#define FPI_BLOG_WARN(args...)	BCM_LOG_NOTICE(BCM_LOG_ID_FPI, ##args)
+#define FPI_BLOG_ERR(args...)	BCM_LOG_ERROR(BCM_LOG_ID_FPI, ##args)
+
+static char *_fpi_blog_err_msg(int rc)
+{
+	switch (rc) {
+	case 0:
+		return "OK";
+	case fpi_err_outresrc:
+		return "out of resource";
+	case fpi_err_dupl:
+		return "duplicate entry";
+	case fpi_err_reject:
+		return "hash collision occurs";
+	case fpi_err_invalid:
+		return "invalid parameter";
+	case fpi_err_notfound:
+		return "entry not found";
+	case fpi_err_wlnotfound:
+		return "wireless client info not found";
+	case fpi_err_perm:
+		return "HW accelerator is not ready";
+	case fpi_err_fault:
+		return "IO fault";
+	case fpi_err_nomem:
+		return "no memory";
+	case fpi_err_nodev:
+		return "no such device";
+	default:
+		return "unknown errno";
+	}
+}
+
 /* return index (>= 0) when succeeds, -1 when fails */
-static int fpi_blog_entry_add(uint32_t handle)
+static int fpi_blog_entry_add(fpi_flow_handle_t handle)
 {
 	int index;
 	fpi_blog_entry_t *fpi_blog_entry_p;
@@ -115,8 +163,8 @@ static int fpi_blog_entry_refresh(int index)
 	} else if (++fpi_blog_entry_p->inactive_cnt >= FPI_BLOG_DEL_INACTIVE) {
 		/* entry has been inactive for a while, delete it */
 		fpi_delete_flow_by_handle(fpi_blog_entry_p->handle);
-		pr_info("%s:%d:flow with handle#%08x is deleted\n",
-		        __func__, __LINE__, fpi_blog_entry_p->handle);
+		FPI_BLOG_INFO("%d:flow with handle#%x is deleted\n",
+			__LINE__, fpi_blog_entry_p->handle);
 		memset(fpi_blog_entry_p, 0x0, sizeof(fpi_blog_entry_t));
 		idx_pool_return_index(&fpi_blog_db.idx_pool, index);
 		atomic_dec(&fpi_blog_db.num_flow);
@@ -126,7 +174,7 @@ static int fpi_blog_entry_refresh(int index)
 
 /* a simple timer task should be able to handle it. will see if it needs
  * to use worker thread */
-void fpi_blog_timer_callback(struct timer_list *timer_p)
+static void fpi_blog_timer_callback(struct timer_list *timer_p)
 {
 	uint32_t index;
 	int rc;
@@ -153,7 +201,7 @@ reschedule_timer:
 	return;
 }
 
-void fpi_blog_table_flush(void)
+static void fpi_blog_table_flush(void)
 {
 	uint32_t index;
 	fpi_blog_entry_t *fpi_blog_entry_p;
@@ -168,8 +216,8 @@ void fpi_blog_table_flush(void)
 	do {
 		fpi_blog_entry_p = &fpi_blog_db.table_p[index];
 		fpi_delete_flow_by_handle(fpi_blog_entry_p->handle);
-		pr_info("%s:flow with handle#%08x is deleted\n", __func__,
-		        fpi_blog_entry_p->handle);
+		FPI_BLOG_INFO("%d:flow with handle#%x is deleted\n", __LINE__,
+			fpi_blog_entry_p->handle);
 		memset(fpi_blog_entry_p, 0, sizeof(fpi_blog_entry_t));
 		idx_pool_return_index(&fpi_blog_db.idx_pool, index);
 		atomic_dec(&fpi_blog_db.num_flow);
@@ -181,10 +229,10 @@ done_flush:
 	FPI_BLOG_UNLOCK_BH();
 
 	if (atomic_read(&fpi_blog_db.num_flow) != 0)
-		pr_warn("%s:flush isn't complete with %d entry left\n",
-			__func__, atomic_read(&fpi_blog_db.num_flow));
+		FPI_BLOG_WARN("%d:flush isn't complete with %d entry left\n",
+			__LINE__, atomic_read(&fpi_blog_db.num_flow));
 	else
-		pr_info("%s:successfully flush the table\n", __func__);
+		FPI_BLOG_INFO("%d:successfully flush the table\n", __LINE__);
 
 	return;
 }
@@ -210,7 +258,10 @@ static int _fpi_blog_common_parsing(char *hdr_p, BlogHeader_t *bHdr_p,
 	case TYPE_ETH:
 		break;
 	case TYPE_IP:
-		h_proto = htons(BLOG_ETH_P_IPV4);
+		if ((*hdr_p & 0xF0) == 0x40)
+			h_proto = htons(BLOG_ETH_P_IPV4);
+		else
+			h_proto = htons(BLOG_ETH_P_IPV6);
 		goto parse_l3;
 	default:
 		return -1;
@@ -386,14 +437,19 @@ static BlogAction_t fpi_blog_transmit(struct sk_buff *skb_p, void *dev_p,
 	Blog_t *blog_p;
 	char *hdr_p;
 	BlogHeader_t *tx_bHdr_p, *rx_bHdr_p;
-	uint16_t rx_protocol;
+	uint16_t rx_protocol, src_port, dst_port;
 	uint32_t rx_vtag;
 	BlogTupleV6_t rxTupleV6;
 	fpi_flow_t new_flow;
-	fpi_context_t *ctx_p;
-	uint32_t new_handle;
+	fpi_mode_t flow_mode;
+	uint32_t esp_flow_type = ESP_IGNORE, esp_spi_key = 0;
+	uint8_t is_ipv6 = 0, esp_spi_ctxt = 0;
+	fpi_flow_handle_t new_handle;
 	uint8_t packet_priority = 0, rx_phyHdrType, tx_phyHdrType;
+	uint8_t egress_priority, wl_user_priority = 0, napt_enable = 0;
+	uint32_t prepend_hdr;
 	int rc, i, vtag_num;
+	uint32_t src_ip[4], dst_ip[4];
 
 	if (fpi_blog_db.enable == false)
 		return PKT_NORM;
@@ -457,21 +513,19 @@ static BlogAction_t fpi_blog_transmit(struct sk_buff *skb_p, void *dev_p,
 		goto skip_learning;
 	blog_p->vtag_tx_num = vtag_num;
 
-	memset(&new_flow, 0x0, sizeof(fpi_flow_t));
-
 	/* decision making */
-	rc = fpi_get_mode(&new_flow.key.mode);
+	rc = fpi_get_mode(&flow_mode);
 	if (rc)
 		goto skip_learning;
 
 	/* adjust the mode. if h_proto is TYPE_IP, force it to L3L4 mode */
-	if ((new_flow.key.mode != fpi_mode_l3l4) && h_proto == TYPE_IP)
-		new_flow.key.mode = fpi_mode_l3l4;
+	if ((flow_mode != fpi_mode_l3l4) && h_proto == TYPE_IP)
+		flow_mode = fpi_mode_l3l4;
 
 	/* if rxHdr->DST_MAC passes AP_MAC check, force the mode to L3L4. */
-	if ((new_flow.key.mode != fpi_mode_l3l4) &&
+	if ((flow_mode != fpi_mode_l3l4) &&
 	    fpi_check_ap_mac(rx_bHdr_p->l2hdr))
-		new_flow.key.mode = fpi_mode_l3l4;
+		flow_mode = fpi_mode_l3l4;
 
 	/* first, let's get the RX packet priority */
 	if (rx_bHdr_p->info.bmap.PLD_IPv4 == 1)
@@ -482,17 +536,16 @@ static BlogAction_t fpi_blog_transmit(struct sk_buff *skb_p, void *dev_p,
 	else if (rx_bHdr_p->info.bmap.VLAN_8021Q == 1)
 		packet_priority = (ntohl(rx_vtag) >> 29) & 0x7;
 
-	if (new_flow.key.mode == fpi_mode_l2) {
-		new_flow.key.l2_key.ingress_device_ptr =
-				(uint64_t)(uintptr_t)blog_p->rx_dev_p;
-		memcpy(new_flow.key.l2_key.dst_mac,
-		       &rx_bHdr_p->l2hdr[0], BLOG_ETH_ADDR_LEN);
-		memcpy(new_flow.key.l2_key.src_mac,
-		       &rx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN],
-		       BLOG_ETH_ADDR_LEN);
-		new_flow.key.l2_key.eth_type = ntohs(blog_p->eth_type);
-		new_flow.key.l2_key.vtag_num = blog_p->vtag_num;
-		new_flow.key.l2_key.packet_priority = packet_priority;
+	if (flow_mode == fpi_mode_l2) {
+		/* creating a L2 flow */
+		rc = fpi_init_l2_flow(&new_flow,
+				(uint64_t)(uintptr_t)blog_p->rx_dev_p,
+				&rx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN], /* src */
+				&rx_bHdr_p->l2hdr[0], /* dst */
+				ntohs(blog_p->eth_type), blog_p->vtag_num,
+				packet_priority, 0, 0);
+		if (rc)
+			goto skip_learning;
 
 		goto prepare_context;
 	}
@@ -501,17 +554,13 @@ static BlogAction_t fpi_blog_transmit(struct sk_buff *skb_p, void *dev_p,
 	/* note: small assumption here, supposedly we need to check if
 	 * DST MAC == AP MAC, but it is skipped. */
 
-	/* we only support case where RX and TX IP Version are the same.
-	 * no 6in4 nor 4in6 support yet */
-	if ((rx_bHdr_p->info.bmap.PLD_IPv4 != tx_bHdr_p->info.bmap.PLD_IPv4) ||
-	    (rx_bHdr_p->info.bmap.PLD_IPv6 != tx_bHdr_p->info.bmap.PLD_IPv6))
-		goto skip_learning;
-
 	/* it has to be either IPv4 or IPv6 */
 	if ((rx_bHdr_p->info.bmap.PLD_IPv4 == 0) &&
 	    (rx_bHdr_p->info.bmap.PLD_IPv6 == 0))
 		goto skip_learning;
 
+	/* We only support TCP/UDP and ESP (not ESPoUDP) in this sample
+	 * application */
 	if (((rx_protocol != blog_p->key.protocol) &&
 			(tx_phyHdrType != BLOG_SPU_US)) ||
 	    ((rx_protocol != BLOG_IPPROTO_UDP) &&
@@ -519,159 +568,276 @@ static BlogAction_t fpi_blog_transmit(struct sk_buff *skb_p, void *dev_p,
 			(rx_protocol != BLOG_IPPROTO_ESP)))
 		goto skip_learning;
 
-	/* we can now create L3L4 Flow.  Fill in Key info. */
-	new_flow.key.l3l4_key.ingress_device_ptr =
-			(uint64_t)(uintptr_t)blog_p->rx_dev_p;
-	new_flow.key.l3l4_key.vtag_num = blog_p->vtag_num;
-	new_flow.key.l3l4_key.l4_proto = rx_protocol;
-	new_flow.key.l3l4_key.packet_priority = packet_priority;
-
+	/* Skip learning for the following control packets.  They are usually
+	 * handled by the host protocol stack and not accelerated.  Please note
+	 * that customer might have different requirements, and they shall
+	 * implement their own exception tables.  FPI_BLOG, the sample
+	 * application, has to have the following exceptions implemented to
+	 * satisfy and pass some certification testing.
+	 */
 	if (rx_bHdr_p->info.bmap.PLD_IPv4) {
-		new_flow.key.l3l4_key.src_ip[0] = ntohl(rx_bHdr_p->tuple.saddr);
-		new_flow.key.l3l4_key.dst_ip[0] = ntohl(rx_bHdr_p->tuple.daddr);
-		new_flow.key.l3l4_key.src_port =
-				ntohs(rx_bHdr_p->tuple.port.source);
-		new_flow.key.l3l4_key.dst_port =
-				ntohs(rx_bHdr_p->tuple.port.dest);
+		src_ip[0] = ntohl(rx_bHdr_p->tuple.saddr);
+		dst_ip[0] = ntohl(rx_bHdr_p->tuple.daddr);
+		src_port = ntohs(rx_bHdr_p->tuple.port.source);
+		dst_port = ntohs(rx_bHdr_p->tuple.port.dest);
 	} else { /* if (rx_bHdr_p->info.bmap.PLD_IPv6) */
-		new_flow.key.l3l4_key.is_ipv6 = 1;
+		is_ipv6 = 1;
 		for (i = 0; i < 4; i++) {
-			new_flow.key.l3l4_key.src_ip[i] =
-					ntohl(rxTupleV6.saddr.p32[i]);
-			new_flow.key.l3l4_key.dst_ip[i] =
-					ntohl(rxTupleV6.daddr.p32[i]);
+			src_ip[i] = ntohl(rxTupleV6.saddr.p32[i]);
+			dst_ip[i] = ntohl(rxTupleV6.daddr.p32[i]);
 		}
-		new_flow.key.l3l4_key.src_port = ntohs(rxTupleV6.port.source);
-		new_flow.key.l3l4_key.dst_port = ntohs(rxTupleV6.port.dest);
+		src_port = ntohs(rxTupleV6.port.source);
+		dst_port = ntohs(rxTupleV6.port.dest);
 	}
 
-	if (args->esp_over_udp) {
-		new_flow.key.l3l4_key.esp_spi_mode = FPI_ESP_IN_UDP;
-		new_flow.key.l3l4_key.esp_spi = ntohl(args->esp_spi);
-	} else if (tx_phyHdrType == BLOG_SPU_DS || tx_phyHdrType == BLOG_SPU_US) {
-		new_flow.key.l3l4_key.esp_spi_mode = FPI_ESP_IN_IP;
-		new_flow.key.l3l4_key.esp_spi = ntohl(tx_bHdr_p->tuple.esp_spi);
+	/* skip DHCP */
+	if ((rx_protocol == BLOG_IPPROTO_UDP) &&
+	    ((dst_port == 67) || (dst_port == 68) ||
+	     (dst_port == 546) || (dst_port == 547)))
+		goto skip_learning;
+
+	/* skip DNS */
+	if (((rx_protocol == BLOG_IPPROTO_UDP) ||
+	     (rx_protocol == BLOG_IPPROTO_TCP)) &&
+	    ((src_port == 53) || (dst_port == 53)))
+		goto skip_learning;
+
+	/* we can now create L3L4 Flow.  Fill in Key info. */
+
+	if (tx_phyHdrType == BLOG_SPU_US) {
+		if (args->esp_over_udp)
+			esp_flow_type = ESP_US_UDP;
+		else
+			esp_flow_type = ESP_US;
+		esp_spi_ctxt = htonl(args->esp_spi);
 	}
 
+	if (rx_phyHdrType == BLOG_SPU_US) {
+		if (rx_protocol == BLOG_IPPROTO_ESP) {
+			esp_flow_type = ESP_US_FWD;
+			esp_spi_key = ntohl(rx_bHdr_p->tuple.esp_spi);
+			src_port = 0;
+			dst_port = 0;
+		} else if (rx_protocol == BLOG_IPPROTO_UDP) {
+			esp_flow_type = ESP_US_FWD_UDP;
+			esp_spi_ctxt = htonl(args->esp_spi);
+		}
+	}
+
+	if (tx_phyHdrType == BLOG_SPU_DS) {
+		if (rx_protocol == BLOG_IPPROTO_ESP) {
+			esp_flow_type = ESP_DS;
+			esp_spi_key = ntohl(rx_bHdr_p->tuple.esp_spi);
+			src_port = 0;
+			dst_port = 0;
+		} else {
+			/* add the outer tunnel flow for ESP-UDP */
+			esp_flow_type = ESP_DS_UDP;
+
+			rc = fpi_init_l3l4_flow(&new_flow,
+					(uint64_t)(uintptr_t)blog_p->rx_dev_p,
+					is_ipv6, src_ip, dst_ip, rx_protocol,
+					src_port, dst_port, esp_flow_type,
+				 	esp_spi_key, blog_p->vtag_num,
+					packet_priority, 0, 0);
+			if (rc)
+				goto skip_learning;
+
+			rc = fpi_set_flow_egress_info(&new_flow,
+					(uint64_t)(uintptr_t)blog_p->tx_dev_p,
+					0, 0, 0);
+			if (rc)
+				goto skip_learning;
+
+			rc = fpi_set_l3l4_flow_ipsec_esp_info(&new_flow,
+					ntohl(args->esp_spi), NULL, NULL, 0, 0);
+			if (rc)
+				goto skip_learning;
+
+			rc = fpi_add_flow(&new_flow, &new_handle);
+			if (rc)
+				goto skip_learning;
+			rc = fpi_blog_entry_add(new_handle);
+			if (rc < 0)
+				FPI_BLOG_ERR("%d:failed to add IPsec tunnel "
+					"flow: %s (rc=%d)!\n", __LINE__,
+					_fpi_blog_err_msg(rc), rc);
+			else
+				FPI_BLOG_INFO("%d:successfully added new "
+					"tunnel flow with handle#%x\n",
+					__LINE__, new_handle);
+
+			/* setting up for the 2nd outer flow */
+			esp_flow_type = ESP_DS;
+			esp_spi_key = ntohl(args->esp_spi);
+			src_port = 0;
+			dst_port = 0;
+		}
+	}
+
+	rc = fpi_init_l3l4_flow(&new_flow,
+				(uint64_t)(uintptr_t)blog_p->rx_dev_p,
+				is_ipv6, src_ip, dst_ip, rx_protocol, src_port,
+				dst_port, esp_flow_type, esp_spi_key,
+				blog_p->vtag_num, packet_priority, 0, 0);
+	if (rc)
+		goto skip_learning;
 
 prepare_context:
 
-	ctx_p = &new_flow.context;
-	ctx_p->egress_device_ptr = (uint64_t)(uintptr_t)blog_p->tx_dev_p;
-
 	if (tx_phyHdrType == BLOG_WLANPHY) {
 		if (blog_p->wfd.nic_ucast.is_wfd == 1) {
-			ctx_p->egress_priority = blog_p->wfd.nic_ucast.wfd_prio;
+			egress_priority = blog_p->wfd.nic_ucast.wfd_prio;
 			if (blog_p->wfd.nic_ucast.is_chain == 1)
-				ctx_p->wl_user_priority =
+				wl_user_priority =
 					blog_p->wfd.nic_ucast.priority >> 1;
 			else
-				ctx_p->wl_user_priority =
+				wl_user_priority =
 					blog_p->wfd.dhd_ucast.priority;
 		} else {
-			ctx_p->wl_user_priority = blog_p->rnr.flow_prio << 1;
-			ctx_p->egress_priority = 0;
+			wl_user_priority = blog_p->rnr.priority;
+			egress_priority = 0;
 		}
 	} else
-		ctx_p->egress_priority = SKBMARK_GET_Q_PRIO(blog_p->mark);
+		egress_priority = blog_bcmmark_get_q_prio(blog_p);
+
+	rc = fpi_set_flow_egress_info(&new_flow,
+			(uint64_t)(uintptr_t)blog_p->tx_dev_p,
+			egress_priority, wl_user_priority,
+			blog_getTxMtu(blog_p) + blog_p->rx.length);
+	if (rc)
+		goto skip_learning;
+
 
 	if (blog_p->vtag_num) {
-		ctx_p->vtag_check = 1;
-		ctx_p->vtag_value = (uint16_t)(ntohl(rx_vtag) >> 16) & 0x0fff;
+		rc = fpi_set_flow_vtag_check(&new_flow, 1,
+				(uint16_t)(ntohl(rx_vtag) >> 16) & 0x0fff);
+		if (rc)
+			goto skip_learning;
 	}
 
 	/* the only case that we support inserting vlan tag */
 	if ((blog_p->vtag_num == 0) && (blog_p->vtag_tx_num == 1)) {
-		ctx_p->vlan_8021q_prepend = 1;
-		ctx_p->vlan_8021q_hdr = ntohl(blog_read32_align16(
+		prepend_hdr = ntohl(blog_read32_align16(
 			(uint16_t *)&tx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN * 2]));
+		rc = fpi_set_flow_vlan_8021q_action(&new_flow, 1,
+				prepend_hdr, 0);
+		if (rc)
+			goto skip_learning;
 	}
 
 	if ((blog_p->vtag_num == 1) && (blog_p->vtag_tx_num == 0)) {
-		ctx_p->vlan_8021q_remove = 1;
+		rc = fpi_set_flow_vlan_8021q_action(&new_flow, 0, 0, 1);
+		if (rc)
+			goto skip_learning;
 	}
 
-	if ((blog_p->vtag_num == 1) && (blog_p->vtag_num == 1) &&
+	if ((blog_p->vtag_num == 1) && (blog_p->vtag_tx_num == 1) &&
 	    (rx_vtag != blog_p->vtag[0])) {
-		ctx_p->vlan_8021q_remove = 1;
-		ctx_p->vlan_8021q_prepend = 1;
-		ctx_p->vlan_8021q_hdr = ntohl(blog_read32_align16(
+		prepend_hdr = ntohl(blog_read32_align16(
 			(uint16_t *)&tx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN * 2]));
+		rc = fpi_set_flow_vlan_8021q_action(&new_flow, 1,
+				prepend_hdr, 1);
+		if (rc)
+			goto skip_learning;
 	}
 
 	if (BLOG_IPTOS2DSCP(rx_bHdr_p->tuple.tos) !=
-            BLOG_IPTOS2DSCP(tx_bHdr_p->tuple.tos)) {
-		ctx_p->dscp_rewrite = 1;
-		ctx_p->dscp = BLOG_IPTOS2DSCP(tx_bHdr_p->tuple.tos);
+	    BLOG_IPTOS2DSCP(tx_bHdr_p->tuple.tos)) {
+		rc = fpi_set_flow_dscp_rewrite(&new_flow, 1,
+				BLOG_IPTOS2DSCP(tx_bHdr_p->tuple.tos));
+		if (rc)
+			goto skip_learning;
 	}
 
-	ctx_p->max_ingress_packet_size = blog_getTxMtu(blog_p) +
-					 blog_p->rx.length;
-
-	if (new_flow.key.mode != fpi_mode_l3l4)
+	if (flow_mode != fpi_mode_l3l4)
 		goto add_flow;
 
-	if (new_flow.key.l3l4_key.esp_spi_mode == FPI_ESP_IGNORED) {
-		memcpy(ctx_p->dst_mac, &tx_bHdr_p->l2hdr[0], BLOG_ETH_ADDR_LEN);
-		memcpy(ctx_p->src_mac, &tx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN],
-		       BLOG_ETH_ADDR_LEN);
+	if (BLOG_GET_PHYTYPE(rx_phyHdrType) == BLOG_ENETPHY) {
+		rc = fpi_set_flow_eth_mac_valid(&new_flow, 1,
+				&rx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN],
+				&rx_bHdr_p->l2hdr[0]);
+		if (rc)
+			goto skip_learning;
+	}
+
+	if (esp_flow_type <= ESP_US_FWD) {
+		rc = fpi_set_l3l4_flow_mac(&new_flow,
+				&tx_bHdr_p->l2hdr[BLOG_ETH_ADDR_LEN],
+				&tx_bHdr_p->l2hdr[0]);
+		if (rc)
+			goto skip_learning;
 
 		/* check if SRC/DST IP/PORT got changed, if so, napt_enable */
-		if (new_flow.key.l3l4_key.is_ipv6 == 1) {
+		if (is_ipv6 == 1) {
 			if ((memcmp(rxTupleV6.saddr.p8, blog_p->tupleV6.saddr.p8, 16)) ||
 			    (memcmp(rxTupleV6.daddr.p8, blog_p->tupleV6.daddr.p8, 16)) ||
 			    (rxTupleV6.ports != blog_p->tupleV6.ports)) {
-				ctx_p->napt_enable = 1;
+				napt_enable = 1;
 				for (i = 0; i < 4; i++) {
-					ctx_p->src_ip[i] = ntohl(
+					src_ip[i] = ntohl(
 						blog_p->tupleV6.saddr.p32[i]);
-					ctx_p->dst_ip[i] = ntohl(
+					dst_ip[i] = ntohl(
 						blog_p->tupleV6.daddr.p32[i]);
 				}
-				ctx_p->src_port =
-					ntohs(blog_p->tupleV6.port.source);
-				ctx_p->dst_port =
-					ntohs(blog_p->tupleV6.port.dest);
-			} else
-				ctx_p->napt_enable = 0;
+				src_port = ntohs(blog_p->tupleV6.port.source);
+				dst_port = ntohs(blog_p->tupleV6.port.dest);
+			}
 		} else { /* IPv4 */
 			if ((rx_bHdr_p->tuple.saddr != tx_bHdr_p->tuple.saddr) ||
 			    (rx_bHdr_p->tuple.daddr != tx_bHdr_p->tuple.daddr) ||
 			    (rx_bHdr_p->tuple.ports != tx_bHdr_p->tuple.ports)) {
-				ctx_p->napt_enable = 1;
-				ctx_p->src_ip[0] =
-					ntohl(tx_bHdr_p->tuple.saddr);
-				ctx_p->dst_ip[0] =
-					ntohl(tx_bHdr_p->tuple.daddr);
-				ctx_p->src_port =
-					ntohs(tx_bHdr_p->tuple.port.source);
-				ctx_p->dst_port =
-					ntohs(tx_bHdr_p->tuple.port.dest);
-			} else
-				ctx_p->napt_enable = 0;
-		}
-	} else {
-		if (tx_phyHdrType == BLOG_SPU_US) {
-			if (new_flow.key.l3l4_key.is_ipv6 == 1) {
-				for (i = 0; i < 4; i++) {
-					ctx_p->src_ip[i] = ntohl(
-						blog_p->tupleV6.saddr.p32[i]);
-					ctx_p->dst_ip[i] = ntohl(
-						blog_p->tupleV6.daddr.p32[i]);
-				}
-			} else {
-				ctx_p->src_ip[0] =
-					ntohl(tx_bHdr_p->tuple.saddr);
-				ctx_p->dst_ip[0] =
-					ntohl(tx_bHdr_p->tuple.daddr);
-			}
-			if (args->esp_over_udp) {
-				ctx_p->src_port =
-					ntohs(tx_bHdr_p->tuple.port.source);
-				ctx_p->dst_port =
-					ntohs(tx_bHdr_p->tuple.port.dest);
+				napt_enable = 1;
+				src_ip[0] = ntohl(tx_bHdr_p->tuple.saddr);
+				dst_ip[0] = ntohl(tx_bHdr_p->tuple.daddr);
+				src_port = ntohs(tx_bHdr_p->tuple.port.source);
+				dst_port = ntohs(tx_bHdr_p->tuple.port.dest);
 			}
 		}
+		if (napt_enable) {
+			rc = fpi_set_l3l4_flow_napt(&new_flow, napt_enable,
+					src_ip, dst_ip, src_port, dst_port);
+			if (rc)
+				goto skip_learning;
+		}
+	} else if ((esp_flow_type == ESP_US_UDP) || (esp_flow_type == ESP_US)) {
+		if (is_ipv6 == 1) {
+			for (i = 0; i < 4; i++) {
+				src_ip[i] = ntohl(
+					blog_p->tupleV6.saddr.p32[i]);
+				dst_ip[i] = ntohl(
+					blog_p->tupleV6.daddr.p32[i]);
+			}
+		} else {
+			src_ip[0] =
+				ntohl(tx_bHdr_p->tuple.saddr);
+			dst_ip[0] =
+				ntohl(tx_bHdr_p->tuple.daddr);
+		}
+		if (esp_flow_type == ESP_US_UDP) {
+			src_port = ntohs(tx_bHdr_p->tuple.port.source);
+			dst_port = ntohs(tx_bHdr_p->tuple.port.dest);
+		} else {
+			src_port = 0;
+			dst_port = 0;
+		}
+		rc = fpi_set_l3l4_flow_ipsec_esp_info(&new_flow, esp_spi_ctxt,
+				src_ip, dst_ip, src_port, dst_port);
+		if (rc)
+			goto skip_learning;
+	} else if (esp_flow_type == ESP_US_FWD_UDP) {
+		rc = fpi_set_l3l4_flow_ipsec_esp_info(&new_flow, esp_spi_ctxt,
+				NULL, NULL, 0, 0);
+		if (rc)
+			goto skip_learning;
+	}
+
+	if ((esp_flow_type == ESP_IGNORE) || (esp_flow_type == ESP_US_UDP) ||
+	    (esp_flow_type == ESP_US)) {
+		rc = fpi_set_l3l4_flow_ip_frag(&new_flow, 1,
+				blog_getTxMtu(blog_p), 0);
+		if (rc)
+			goto skip_learning;
 	}
 
 add_flow:
@@ -684,10 +850,12 @@ add_flow:
 	if (rc < 0) {
 		/* fails to add it to the local table. delete the entry */
 		fpi_delete_flow_by_handle(new_handle);
+		FPI_BLOG_ERR("%d:failed to add flow: %s (rc=%d)\n", __LINE__,
+			_fpi_blog_err_msg(rc), rc);
 		/* goto skip_learning; comment out as this jump is redudant */
 	} else
-		pr_info("%s:%d:successfully added new flow with handle#%08x\n",
-		        __func__, __LINE__, new_handle);
+		FPI_BLOG_INFO("%d:successfully added new flow with handle#%x\n",
+			__LINE__, new_handle);
 
 skip_learning:
 
@@ -724,43 +892,262 @@ static void fpi_blog_bind_blog(int enable_f)
 	}
 }
 
+static int _fpi_blog_flush_dev(fpi_event_param_t *param_p)
+{
+	struct net_device *dev;
+	uint64_t dev_in_u64;
+	uint32_t index;
+	int rc = 0, found;
+	fpi_blog_entry_t *fpi_blog_entry_p;
+	fpi_flow_t flow;
+
+	if (atomic_read(&fpi_blog_db.num_flow) == 0)
+		return 0;
+
+	/* can easily assume when entering this function,
+	 * param_p->type.flush_dev is set, and dev_id is provided */
+	dev = dev_get_by_index(&init_net, param_p->dev_id);
+	if (dev == NULL)
+		return -ENOENT;
+	dev_in_u64 = (uint64_t)(uintptr_t)dev;
+
+	FPI_BLOG_DEBUG("Flush device %s\n", dev->name);
+
+	FPI_BLOG_LOCK_BH();
+	rc = idx_pool_first_in_use(&fpi_blog_db.idx_pool, &index);
+	if (rc != 0)
+		goto flush_dev_exit;
+
+	do {
+		found = 0;
+		fpi_blog_entry_p = &fpi_blog_db.table_p[index];
+		rc = fpi_get_flow(fpi_blog_entry_p->handle, &flow);
+		if (rc != 0)
+			goto flush_dev_exit;
+
+		if (flow.context.egress_device_ptr == dev_in_u64)
+			found = 1;
+		else if ((flow.key.mode == fpi_mode_l2) &&
+		    (flow.key.l2_key.ingress_device_ptr == dev_in_u64))
+			found = 1;
+		else if ((flow.key.mode == fpi_mode_l3l4) &&
+		    (flow.key.l3l4_key.ingress_device_ptr == dev_in_u64))
+			found = 1;
+
+		if (found == 0)
+			continue;
+
+		/* if reach here, a matching flow has been found. delete it */
+		fpi_delete_flow_by_handle(fpi_blog_entry_p->handle);
+		memset(fpi_blog_entry_p, 0x0, sizeof(fpi_blog_entry_t));
+		idx_pool_return_index(&fpi_blog_db.idx_pool, index);
+		atomic_dec(&fpi_blog_db.num_flow);
+	} while (idx_pool_next_in_use(&fpi_blog_db.idx_pool, index,
+				      &index) == 0);
+
+flush_dev_exit:
+
+	FPI_BLOG_UNLOCK_BH();
+	dev_put(dev);
+	return rc;
+}
+
+static int _fpi_blog_flush_mac(fpi_event_param_t *param_p, int dst_mac_only)
+{
+	uint32_t index;
+	int rc = 0, found;
+	fpi_blog_entry_t *fpi_blog_entry_p;
+	fpi_flow_t flow;
+
+	if (atomic_read(&fpi_blog_db.num_flow) == 0)
+		return 0;
+
+	FPI_BLOG_DEBUG("Flush MAC: dst_mac_only %d\n", dst_mac_only);
+	FPI_BLOG_DEBUG("MAC address: %02x:%02x:%02x:%02x:%02x:%02x\n",
+		param_p->mac[0], param_p->mac[1], param_p->mac[2],
+		param_p->mac[3], param_p->mac[4], param_p->mac[5]);
+
+	FPI_BLOG_LOCK_BH();
+	rc = idx_pool_first_in_use(&fpi_blog_db.idx_pool, &index);
+	if (rc != 0)
+		goto flush_mac_exit;
+
+	do {
+		found = 0;
+		fpi_blog_entry_p = &fpi_blog_db.table_p[index];
+		rc = fpi_get_flow(fpi_blog_entry_p->handle, &flow);
+		if (rc != 0)
+			goto flush_mac_exit;
+
+		FPI_BLOG_DEBUG("index %d, fpi_handle 0x%08x\n", index,
+				fpi_blog_entry_p->handle);
+		FPI_BLOG_DEBUG("mac = %02x:%02x:%02x:%02x:%02x%02x\n",
+				flow.key.l2_key.src_mac[0],
+				flow.key.l2_key.src_mac[1],
+				flow.key.l2_key.src_mac[2],
+				flow.key.l2_key.src_mac[3],
+				flow.key.l2_key.src_mac[4],
+				flow.key.l2_key.src_mac[5]);
+		if (flow.key.mode == fpi_mode_l2) {
+			if ((dst_mac_only == 0) &&
+			    (memcmp(param_p->mac, flow.key.l2_key.src_mac,
+				    ETH_ALEN) == 0))
+				found = 1;
+			if ((memcmp(param_p->mac, flow.key.l2_key.dst_mac,
+				    ETH_ALEN) == 0))
+				found = 1;
+		} else { /* if (flow.key.mode == fpi_mode_l3l4) */
+			if ((dst_mac_only == 0) &&
+			    (memcmp(param_p->mac, flow.context.src_mac,
+				    ETH_ALEN) == 0))
+				found = 1;
+			if ((memcmp(param_p->mac, flow.context.dst_mac,
+				    ETH_ALEN) == 0))
+				found = 1;
+		}
+
+		if (flow.context.eth_mac_valid_en == 1) {
+			if ((dst_mac_only == 0) &&
+			    (memcmp(param_p->mac, flow.context.src_mac_valid,
+				    ETH_ALEN) == 0))
+				found = 1;
+			if ((memcmp(param_p->mac, flow.context.dst_mac_valid,
+				    ETH_ALEN) == 0))
+				found = 1;
+		}
+
+		if (found == 0)
+			continue;
+
+		/* if reach here, a matching flow has been found. delete it */
+		fpi_delete_flow_by_handle(fpi_blog_entry_p->handle);
+		memset(fpi_blog_entry_p, 0x0, sizeof(fpi_blog_entry_t));
+		idx_pool_return_index(&fpi_blog_db.idx_pool, index);
+		atomic_dec(&fpi_blog_db.num_flow);
+	} while (idx_pool_next_in_use(&fpi_blog_db.idx_pool, index,
+				      &index) == 0);
+
+flush_mac_exit:
+
+	FPI_BLOG_UNLOCK_BH();
+
+	return rc;
+}
+
+static int _fpi_blog_flush_meta(fpi_event_param_t *param_p)
+{
+	struct net_device *dev;
+	uint32_t index;
+	int rc = 0;
+	fpi_blog_entry_t *fpi_blog_entry_p;
+
+	if (atomic_read(&fpi_blog_db.num_flow) == 0)
+		return 0;
+
+	/* can easily assume when entering this function,
+	 * param_p->type.flush_dev is set, and dev_id is provided */
+	dev = dev_get_by_index(&init_net, param_p->dev_id);
+	if (dev == NULL)
+		return -ENOENT;
+
+	FPI_BLOG_DEBUG("Flush device %s\n", dev->name);
+
+	FPI_BLOG_LOCK_BH();
+	rc = idx_pool_first_in_use(&fpi_blog_db.idx_pool, &index);
+	if (rc != 0)
+		goto flush_meta_exit;
+
+	do {
+		fpi_blog_entry_p = &fpi_blog_db.table_p[index];
+
+		if (fpi_flow_check_meta(fpi_blog_entry_p->handle, (void *)dev,
+					&param_p->meta)) {
+			/* if reach here, a dev+meta matching flow has been
+			 * found. delete it */
+			fpi_delete_flow_by_handle(fpi_blog_entry_p->handle);
+			memset(fpi_blog_entry_p, 0x0, sizeof(fpi_blog_entry_t));
+			idx_pool_return_index(&fpi_blog_db.idx_pool, index);
+			atomic_dec(&fpi_blog_db.num_flow);
+		}
+	} while (idx_pool_next_in_use(&fpi_blog_db.idx_pool, index,
+				      &index) == 0);
+
+flush_meta_exit:
+
+	FPI_BLOG_UNLOCK_BH();
+	dev_put(dev);
+	return rc;
+}
+
+static int fpi_blog_event_handler(fpi_event_param_t *param_p)
+{
+	FPI_BLOG_DEBUG("%d:event %d\n", __LINE__, param_p->type);
+
+	switch (param_p->type) {
+	case fpi_event_evict_by_device:
+		return _fpi_blog_flush_dev(param_p);
+	case fpi_event_evict_by_mac:
+		return _fpi_blog_flush_mac(param_p, 0);
+	case fpi_event_evict_by_dstmac:
+		return _fpi_blog_flush_mac(param_p, 1);
+	case fpi_event_evict_by_meta:
+		return _fpi_blog_flush_meta(param_p);
+	default:
+	}
+
+	return 0;
+}
+
 /*
  * To receive notifications of link state changes and device down, so we
  * can update AP MAC address.
  *------------------------------------------------------------------------------
  */
-int fpi_blog_netdev_notifier(struct notifier_block *this, unsigned long event,
+static int fpi_blog_netdev_notifier(struct notifier_block *this, unsigned long event,
 			     void *dev_ptr)
 
 {
 	struct net_device *dev_p = NETDEV_NOTIFIER_GET_DEV(dev_ptr);
 	char *dev_addr;
+	fpi_event_param_t fpi_event_param;
 
 	if (!blog_is_config_netdev_mac(dev_p, 0))
 		return NOTIFY_DONE;
 
 	dev_addr = (char *)blog_request(NETDEV_ADDR, dev_p, 0, 0);
-	pr_debug("%s:%d:dev<%s> dev_p<%px> event<%lu> <%pM> vs (%pM)\n",
+	FPI_BLOG_DEBUG("%s:%d:dev<%s> dev_p<%px> event<%lu> <%pM> vs (%pM)\n",
 		 __func__, __LINE__, dev_p->name, dev_p, event,
 		 dev_p->dev_addr, dev_addr);
+
+	memset(&fpi_event_param, 0x0, sizeof(fpi_event_param_t));
+	fpi_event_param.type = fpi_event_evict_by_device;
+	fpi_event_param.dev_id = dev_p->ifindex;
 
 	switch (event) {
 	case NETDEV_UP:
 		fpi_add_ap_mac((uint8_t *)dev_addr);
+		_fpi_blog_flush_dev(&fpi_event_param);
 		break;
 
 	case NETDEV_CHANGE:
-		if (blog_request(LINK_NOCARRIER, dev_p, 0, 0))
+		if (blog_request(LINK_NOCARRIER, dev_p, 0, 0)) {
 			fpi_delete_ap_mac((uint8_t *)dev_addr);
-		else
+			_fpi_blog_flush_dev(&fpi_event_param);
+		} else
 			fpi_add_ap_mac((uint8_t *)dev_addr);
 		break;
 
 	case NETDEV_DOWN:
 		fpi_delete_ap_mac((uint8_t *)dev_addr);
+		_fpi_blog_flush_dev(&fpi_event_param);
+		break;
+
+	case NETDEV_GOING_DOWN:
+		_fpi_blog_flush_dev(&fpi_event_param);
 		break;
 
 	case NETDEV_CHANGEADDR:
+		_fpi_blog_flush_dev(&fpi_event_param);
 		/* in this demo, we choose not to implement this event
 		 * notifier due to the extra book keeping required to obtain
 		 * the old MAC address that needs to be deleted */
@@ -771,7 +1158,6 @@ int fpi_blog_netdev_notifier(struct notifier_block *this, unsigned long event,
 		break;
 
 	default:
-	case NETDEV_GOING_DOWN:
 	case NETDEV_CHANGEMTU:
 	case NETDEV_REGISTER:
 	case NETDEV_UNREGISTER:
@@ -781,13 +1167,27 @@ int fpi_blog_netdev_notifier(struct notifier_block *this, unsigned long event,
 	return NOTIFY_DONE;
 }
 
-#define PROC_DIR		"driver/fpi"
+#define PROC_DIR		"driver/fpi_blog"
 #define ENABLE_PROC_FILE	"enable"
 #define FLUSH_PROC_FILE		"flush"
 
 static struct proc_dir_entry *proc_dir;
 static struct proc_dir_entry *enable_proc_file;
 static struct proc_dir_entry *flush_proc_file;
+
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+#define EVICT_DIR		"driver/fpi_blog/evict"
+#define EVICT_DEV_FILE		"device"
+#define EVICT_MAC_FILE		"mac"
+#define EVICT_DSTMAC_FILE	"dstmac"
+#define EVICT_META_FILE		"meta"
+
+static struct proc_dir_entry *evict_proc_dir;
+static struct proc_dir_entry *evict_dev_proc_file;
+static struct proc_dir_entry *evict_mac_proc_file;
+static struct proc_dir_entry *evict_dstmac_proc_file;
+static struct proc_dir_entry *evict_meta_proc_file;
+#endif
 
 static int enable_proc_show(struct seq_file *m, void *v)
 {
@@ -805,7 +1205,7 @@ static int enable_proc_show(struct seq_file *m, void *v)
 
 static int enable_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, enable_proc_show, PDE_DATA(inode));
+	return single_open(file, enable_proc_show, pde_data(inode));
 }
 
 static ssize_t enable_proc_write(struct file *file, const char *buf,
@@ -816,26 +1216,26 @@ static ssize_t enable_proc_write(struct file *file, const char *buf,
 	unsigned long input_val;
 
 	if (len >= sizeof(temp_buf)) {
-		pr_err("invalid input value\n");
+		FPI_BLOG_ERR("invalid input value\n");
 		return len;
 	}
 
 	count = min((unsigned long)len, (unsigned long)(sizeof(temp_buf) - 1));
 
 	if (copy_from_user(temp_buf, buf, count) != 0) {
-		pr_err("invalid input value\n");
+		FPI_BLOG_ERR("invalid input value\n");
 		return len;
 	}
 
 	temp_buf[count] = '\0';
 	if (kstrtoul(temp_buf, 0, &input_val)) {
-		pr_err("invalid input value\n");
+		FPI_BLOG_ERR("invalid input value\n");
 		return len;
 	}
 
 	/* input_val can only be 0 and 1 */
 	if (input_val > 1) {
-		pr_err("invalid input value\n");
+		FPI_BLOG_ERR("invalid input value\n");
 		return len;
 	}
 
@@ -860,7 +1260,7 @@ static int flush_proc_show(struct seq_file *m, void *v)
 
 static int flush_proc_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, flush_proc_show, PDE_DATA(inode));
+	return single_open(file, flush_proc_show, pde_data(inode));
 }
 
 static ssize_t flush_proc_write(struct file *file, const char *buf,
@@ -879,6 +1279,200 @@ static ssize_t flush_proc_write(struct file *file, const char *buf,
 	return len;
 }
 
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+static int evict_dev_proc_show(struct seq_file *m, void *v)
+{
+	seq_printf(m, "provide interface name, i.e, eth0\n");
+	return 0;
+}
+
+static int evict_dev_proc_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, evict_dev_proc_show, pde_data(inode));
+}
+
+static ssize_t evict_dev_proc_write(struct file *file, const char *buf,
+				size_t len, loff_t *offset)
+{
+	char temp_buf[16];
+	char devname[IFNAMSIZ + 1];
+	int count;
+	struct net_device *dev;
+	BlogFlushParams_t params = {};
+
+	count = min((unsigned long)len, (unsigned long)(sizeof(temp_buf) - 1));
+
+	if (copy_from_user(temp_buf, buf, count) != 0)
+		return -EFAULT;
+
+	if (sscanf(temp_buf, "%"__stringify(IFNAMSIZ)"s", devname) != 1)
+		return -EINVAL;
+
+	dev = dev_get_by_name(&init_net, devname);
+	if (dev == NULL) {
+		FPI_BLOG_ERR("Invalid device: %s\n", devname);
+		return -EINVAL;
+	}
+
+	FPI_BLOG_DEBUG("Evicting device %s, ifindex = %d\n", devname,
+			dev->ifindex);
+
+	dev_put(dev);
+	params.flush_dev = 1;
+	params.devid = dev->ifindex;
+	blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
+
+	return len;
+}
+
+static int evict_mac_proc_show(struct seq_file *m, void *v)
+{
+	seq_printf(m, "provide mac address, i.e, 01:23:45:67:89:ab\n");
+	return 0;
+}
+
+static int evict_mac_proc_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, evict_mac_proc_show, pde_data(inode));
+}
+
+static ssize_t evict_mac_proc_write(struct file *file, const char *buf,
+				size_t len, loff_t *offset)
+{
+	char temp_buf[32];
+	int count, rc;
+	BlogFlushParams_t params = {};
+
+	count = min((unsigned long)len, (unsigned long)(sizeof(temp_buf) - 1));
+
+	if (copy_from_user(temp_buf, buf, count) != 0)
+		return -EFAULT;
+
+	rc = sscanf(temp_buf, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx%*c",
+		    &params.mac[0], &params.mac[1], &params.mac[2],
+		    &params.mac[3], &params.mac[4], &params.mac[5]);
+	if (rc != 6) {
+		FPI_BLOG_ERR("Invalid MAC address: %s\n", temp_buf);
+		return -EINVAL;
+	}
+
+	FPI_BLOG_DEBUG("MAC address: %02x:%02x:%02x:%02x:%02x:%02x\n",
+		params.mac[0], params.mac[1], params.mac[2],
+		params.mac[3], params.mac[4], params.mac[5]);
+
+	params.flush_dstmac = 1;
+	params.flush_srcmac = 1;
+	blog_notify_async_wait(FLUSH, NULL, (unsigned long)&params, 0);
+
+	return len;
+}
+static int evict_dstmac_proc_show(struct seq_file *m, void *v)
+{
+	seq_printf(m, "provide mac address, i.e, 01:23:45:67:89:ab\n");
+	return 0;
+}
+
+static int evict_dstmac_proc_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, evict_dstmac_proc_show, pde_data(inode));
+}
+
+static ssize_t evict_dstmac_proc_write(struct file *file, const char *buf,
+				size_t len, loff_t *offset)
+{
+	char temp_buf[32];
+	int count, rc;
+	BlogFlushParams_t params = {};
+
+	count = min((unsigned long)len, (unsigned long)(sizeof(temp_buf) - 1));
+
+	if (copy_from_user(temp_buf, buf, count) != 0)
+		return -EFAULT;
+
+	rc = sscanf(temp_buf, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx%*c",
+		    &params.mac[0], &params.mac[1], &params.mac[2],
+		    &params.mac[3], &params.mac[4], &params.mac[5]);
+	if (rc != 6) {
+		FPI_BLOG_ERR("Invalid MAC address: %s\n", temp_buf);
+		return -EINVAL;
+	}
+
+	FPI_BLOG_DEBUG("Evicting DST MAC address: %02x:%02x:%02x:%02x:%02x:"
+		"%02x\n", params.mac[0], params.mac[1], params.mac[2],
+		params.mac[3], params.mac[4], params.mac[5]);
+
+	params.flush_dstmac = 1;
+	blog_notify_async_wait(FLUSH, NULL, (unsigned long)&params, 0);
+
+	return len;
+}
+static int evict_meta_proc_show(struct seq_file *m, void *v)
+{
+	seq_printf(m, "provide interface name and flowring id, i.e, wl0:100\n");
+	return 0;
+}
+
+static int evict_meta_proc_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, evict_meta_proc_show, pde_data(inode));
+}
+
+static int evict_meta_flowring_match(void *metadata_p,
+				     const Blog_t * const blog_p)
+{
+	if (!metadata_p || !blog_p) {
+		/* invalid pointers, can not match */
+		FPI_BLOG_ERR("Invalid pointers metadata_p [0x%px] or blog_p "
+			     "[0x%px]\r\n", metadata_p, blog_p);
+		return 0;
+	}
+
+	return ((*((uint16_t *)metadata_p)) == blog_p->rnr.flowring_idx);
+}
+
+static ssize_t evict_meta_proc_write(struct file *file, const char *buf,
+				size_t len, loff_t *offset)
+{
+	char temp_buf[16], devname[IFNAMSIZ + 1];
+	int rc, count;
+	uint16_t flowring;
+	struct net_device *dev;
+	BlogFlushParams_t params = {};
+
+	count = min((unsigned long)len, (unsigned long)(sizeof(temp_buf) - 1));
+
+	if (copy_from_user(temp_buf, buf, count) != 0)
+		return -EFAULT;
+	temp_buf[count] = '\0';
+
+	rc = sscanf(temp_buf, "%hu:%"__stringify(IFNAMSIZ)"s", &flowring,
+			devname);
+	if (rc != 2) {
+		FPI_BLOG_ERR("Invalid flowring:dev %s\n", temp_buf);
+		return -EINVAL;
+	}
+
+	dev = dev_get_by_name(&init_net, devname);
+	if (dev == NULL) {
+		FPI_BLOG_ERR("Invalid device: %s\n", devname);
+		return -EINVAL;
+	}
+
+	FPI_BLOG_DEBUG("evicting DHD Flowring of device %s, ifindex = %d, "
+		"flowring = %d\n", temp_buf, dev->ifindex, flowring);
+
+	dev_put(dev);
+	params.flush_dev = 1;
+	params.flush_meta = 1;
+	params.devid = dev->ifindex;
+	params.metadata_p = (void *)&flowring;
+	params.func_p = evict_meta_flowring_match;
+	blog_notify_async_wait(FLUSH, dev, (unsigned long)&params, 0);
+
+	return len;
+}
+#endif
+
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(5,10,0))
 static const struct proc_ops enable_proc_ops = {
 	.proc_open	= enable_proc_open,
@@ -895,6 +1489,39 @@ static const struct proc_ops flush_proc_ops = {
 	.proc_release	= single_release,
 	.proc_write	= flush_proc_write,
 };
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+static const struct proc_ops evict_dev_proc_ops = {
+	.proc_open	= evict_dev_proc_open,
+	.proc_read	= seq_read,
+	.proc_lseek	= seq_lseek,
+	.proc_release	= single_release,
+	.proc_write	= evict_dev_proc_write,
+};
+
+static const struct proc_ops evict_mac_proc_ops = {
+	.proc_open	= evict_mac_proc_open,
+	.proc_read	= seq_read,
+	.proc_lseek	= seq_lseek,
+	.proc_release	= single_release,
+	.proc_write	= evict_mac_proc_write,
+};
+
+static const struct proc_ops evict_dstmac_proc_ops = {
+	.proc_open	= evict_dstmac_proc_open,
+	.proc_read	= seq_read,
+	.proc_lseek	= seq_lseek,
+	.proc_release	= single_release,
+	.proc_write	= evict_dstmac_proc_write,
+};
+
+static const struct proc_ops evict_meta_proc_ops = {
+	.proc_open	= evict_meta_proc_open,
+	.proc_read	= seq_read,
+	.proc_lseek	= seq_lseek,
+	.proc_release	= single_release,
+	.proc_write	= evict_meta_proc_write,
+};
+#endif
 #else
 static const struct file_operations enable_proc_ops = {
 	.owner		= THIS_MODULE,
@@ -913,10 +1540,66 @@ static const struct file_operations flush_proc_ops = {
 	.release 	= single_release,
 	.write		= flush_proc_write,
 };
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+static const struct file_operations evict_dev_proc_ops = {
+	.owner		= THIS_MODULE,
+	.open 		= evict_dev_proc_open,
+	.read 		= seq_read,
+	.llseek 	= seq_lseek,
+	.release 	= single_release,
+	.write		= evict_dev_proc_write,
+};
+static const struct file_operations evict_mac_proc_ops = {
+	.owner		= THIS_MODULE,
+	.open 		= evict_mac_proc_open,
+	.read 		= seq_read,
+	.llseek 	= seq_lseek,
+	.release 	= single_release,
+	.write		= evict_mac_proc_write,
+};
+static const struct file_operations evict_dstmac_proc_ops = {
+	.owner		= THIS_MODULE,
+	.open 		= evict_dstmac_proc_open,
+	.read 		= seq_read,
+	.llseek 	= seq_lseek,
+	.release 	= single_release,
+	.write		= evict_dstmac_proc_write,
+};
+static const struct file_operations evict_meta_proc_ops = {
+	.owner		= THIS_MODULE,
+	.open 		= evict_meta_proc_open,
+	.read 		= seq_read,
+	.llseek 	= seq_lseek,
+	.release 	= single_release,
+	.write		= evict_meta_proc_write,
+};
+#endif
 #endif
 
 static void fpi_proc_exit(void)
 {
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+	if (evict_dev_proc_file) {
+		remove_proc_entry(EVICT_DEV_FILE, evict_proc_dir);
+		evict_dev_proc_file = NULL;
+	}
+	if (evict_mac_proc_file) {
+		remove_proc_entry(EVICT_MAC_FILE, evict_proc_dir);
+		evict_mac_proc_file = NULL;
+	}
+	if (evict_dstmac_proc_file) {
+		remove_proc_entry(EVICT_DSTMAC_FILE, evict_proc_dir);
+		evict_dstmac_proc_file = NULL;
+	}
+	if (evict_meta_proc_file) {
+		remove_proc_entry(EVICT_META_FILE, evict_proc_dir);
+		evict_meta_proc_file = NULL;
+	}
+	if (evict_proc_dir) {
+		remove_proc_entry(EVICT_DIR, NULL);
+		evict_proc_dir = NULL;
+	}
+#endif
 	if (enable_proc_file) {
 		remove_proc_entry(ENABLE_PROC_FILE, proc_dir);
 		enable_proc_file = NULL;
@@ -937,7 +1620,7 @@ static int __init fpi_proc_init(void)
 
 	proc_dir = proc_mkdir(PROC_DIR, NULL);
 	if (!proc_dir) {
-		pr_err("Failed to create PROC directory %s.\n",
+		FPI_BLOG_ERR("Failed to create PROC directory %s.\n",
 		       PROC_DIR);
 		status = -EIO;
 		goto done;
@@ -946,7 +1629,7 @@ static int __init fpi_proc_init(void)
 	enable_proc_file = proc_create(ENABLE_PROC_FILE, S_IRUSR | S_IWUSR,
 				       proc_dir, &enable_proc_ops);
 	if (!enable_proc_file) {
-		pr_err("Failed to create %s\n", ENABLE_PROC_FILE);
+		FPI_BLOG_ERR("Failed to create %s\n", ENABLE_PROC_FILE);
 		status = -EIO;
 		fpi_proc_exit();
 		goto done;
@@ -955,11 +1638,54 @@ static int __init fpi_proc_init(void)
 	flush_proc_file = proc_create(FLUSH_PROC_FILE, S_IRUSR | S_IWUSR,
 				      proc_dir, &flush_proc_ops);
 	if (!flush_proc_file) {
-		pr_err("Failed to create %s\n", FLUSH_PROC_FILE);
+		FPI_BLOG_ERR("Failed to create %s\n", FLUSH_PROC_FILE);
 		status = -EIO;
 		fpi_proc_exit();
 		goto done;
 	}
+
+#ifdef CC_FPI_BLOG_DEBUG_EVICT
+	evict_proc_dir = proc_mkdir(EVICT_DIR, NULL);
+	if (!evict_proc_dir) {
+		FPI_BLOG_ERR("Failed to create directory %s.\n", EVICT_DIR);
+		status = -EIO;
+		goto done;
+	}
+
+	evict_dev_proc_file = proc_create(EVICT_DEV_FILE, S_IRUSR | S_IWUSR,
+					evict_proc_dir, &evict_dev_proc_ops);
+	if (!evict_dev_proc_file) {
+		FPI_BLOG_ERR("Failed to create %s\n", EVICT_DEV_FILE);
+		status = -EIO;
+		fpi_proc_exit();
+		goto done;
+	}
+	evict_mac_proc_file = proc_create(EVICT_MAC_FILE, S_IRUSR | S_IWUSR,
+					evict_proc_dir, &evict_mac_proc_ops);
+	if (!evict_mac_proc_file) {
+		FPI_BLOG_ERR("Failed to create %s\n", EVICT_MAC_FILE);
+		status = -EIO;
+		fpi_proc_exit();
+		goto done;
+	}
+	evict_dstmac_proc_file = proc_create(EVICT_DSTMAC_FILE, S_IRUSR | S_IWUSR,
+					evict_proc_dir, &evict_dstmac_proc_ops);
+	if (!evict_dstmac_proc_file) {
+		FPI_BLOG_ERR("Failed to create %s\n", EVICT_DSTMAC_FILE);
+		status = -EIO;
+		fpi_proc_exit();
+		goto done;
+	}
+	evict_meta_proc_file = proc_create(EVICT_META_FILE, S_IRUSR | S_IWUSR,
+					  evict_proc_dir, &evict_meta_proc_ops);
+	if (!evict_meta_proc_file) {
+		FPI_BLOG_ERR("Failed to create %s\n", EVICT_META_FILE);
+		status = -EIO;
+		fpi_proc_exit();
+		goto done;
+	}
+
+#endif
 
 done:
 	return status;
@@ -977,12 +1703,20 @@ static int __init fpi_blog_init(void)
 		return rc;
 
 	atomic_set(&fpi_blog_db.num_flow, 0);
-	fpi_blog_db.enable = false;
+	/* by default enable it if fpi_blog is initialized/insmod */
+	fpi_blog_db.enable = true;
 
 	fpi_blog_db.table_p = vmalloc(sizeof(fpi_blog_entry_t) * FPI_BLOG_FLOW_MAX);
 	if (fpi_blog_db.table_p == NULL) {
 		idx_pool_exit(&fpi_blog_db.idx_pool);
 		return -ENOMEM;
+	}
+
+	rc = fpi_event_register_callback(fpi_blog_event_handler);
+	if (rc) {
+		vfree(fpi_blog_db.table_p);
+		idx_pool_exit(&fpi_blog_db.idx_pool);
+		return rc;
 	}
 
 	timer_setup(&fpi_blog_db.timer, fpi_blog_timer_callback, 0);
@@ -995,29 +1729,34 @@ static int __init fpi_blog_init(void)
 
 	fpi_proc_init();
 
-	pr_info("Broadcom Sample FPI Control Dataplane Registered!\n");
+	FPI_BLOG_INFO("Broadcom Sample FPI Control Dataplane Registered!\n");
 
 	return 0;
 }
 
 static void __exit fpi_blog_exit(void)
 {
+	fpi_event_unregister_callback();
 	unregister_netdevice_notifier(&fpi_blog_db.netdev_notifier);
 
 	fpi_blog_bind_blog(0);
 
 	fpi_proc_exit();
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,15,0))
+	timer_delete(&fpi_blog_db.timer);
+#else
 	del_timer(&fpi_blog_db.timer);
+#endif
 	fpi_blog_table_flush();
 	vfree(fpi_blog_db.table_p);
 	idx_pool_exit(&fpi_blog_db.idx_pool);
 
-	pr_info("Broadom Sample FPI Control Dataplane Unregistered!\n");
+	FPI_BLOG_INFO("Broadom Sample FPI Control Dataplane Unregistered!\n");
 }
 
 module_init(fpi_blog_init);
 module_exit(fpi_blog_exit);
 MODULE_DESCRIPTION("FPI_BLOG");
-MODULE_VERSION("0.1beta");
+MODULE_VERSION("0.2beta");
 MODULE_LICENSE("GPL");
 

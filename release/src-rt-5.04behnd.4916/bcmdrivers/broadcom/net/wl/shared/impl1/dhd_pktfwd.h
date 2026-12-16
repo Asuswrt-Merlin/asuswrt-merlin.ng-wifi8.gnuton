@@ -137,9 +137,9 @@ extern void   dhd_pktfwd_flush_pktqueues(dhd_pub_t *dhd_pub);
 
 /* Callbacks to populate DHD domain D3LUT pool */
 extern unsigned long
-	(*dhd_pktc_req_hook)(int req_id, unsigned long param0,
+	(*dhd_pktfwd_req_hook)(int req_id, unsigned long param0,
 		unsigned long param1, unsigned long param2);
-extern void   (*dhd_pktc_del_hook)(unsigned long addr, struct net_device *net_device);
+extern void   (*dhd_pktfwd_del_hook)(uint8_t * addr, struct net_device *net_device);
 extern int    (*fdb_check_expired_dhd_hook)(unsigned char *addr, struct net_device *net_device);
 
 /* PKTFWD KEYMAP: SET/RESET pktfwd_key to flowid map */
@@ -149,5 +149,11 @@ extern void   dhd_pktfwd_set_keymap(uint32_t radio_idx, uint16_t pktfwd_key,
     uint16_t flowid, uint16_t prio);
 
 extern void dhd_pktfwd_link_update(dhd_pub_t *dhdp, wl_event_msg_t *event);
+
+extern void dhd_pktfwd_wlif_dbg(d3fwd_wlif_t * d3fwd_wlif, struct bcmstrbuf *b);
+extern d3lut_sta_t *_d3lut_find_sta(dll_t * sta_list, uint8_t * d3addr);
+extern d3lut_elem_t *dhd_pktfwd_lut_lkup(struct net_device * net_device, d3lut_t * d3lut,
+        uint8_t * d3_addr, uint32_t pool);
+
 
 #endif /* __dhd_pktfwd_h_included__ */

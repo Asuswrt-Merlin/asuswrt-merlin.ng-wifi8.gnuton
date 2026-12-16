@@ -57,7 +57,7 @@ const unsigned char *plat_get_power_domain_tree_desc(void)
  ******************************************************************************/
 int plat_core_pos_by_mpidr(u_register_t mpidr)
 {
-#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837)
+#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837) || defined (PLATFORM_FLAVOR_68375) || defined (PLATFORM_FLAVOR_68850)
 	return (mpidr >> MPIDR_AFF1_SHIFT) & 0xFF;
 #else
 	unsigned int cluster_id, cpu_id;

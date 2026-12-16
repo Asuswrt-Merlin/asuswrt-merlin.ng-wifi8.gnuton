@@ -30,24 +30,24 @@
 
 
 # remove optimization for debug 
-#EXTRA_CFLAGS += -O0 -g
-EXTRA_CFLAGS += -Werror
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/misc/pmc/impl$(CONFIG_BCM_PMC_IMPL)/$(BRCM_CHIP)
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)/pmc
-EXTRA_CFLAGS += -I$(INC_BRCMSHARED_PUB_PATH)/$(BRCM_BOARD)
-EXTRA_CFLAGS += -I$(INC_BRCMSHARED_PUB_PATH)/include/bcm963xx
+#ccflags-y += -O0 -g
+ccflags-y += -Werror
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/misc/pmc/impl$(CONFIG_BCM_PMC_IMPL)/$(BRCM_CHIP)
+ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)/pmc
 
 obj-y	 := pmc_drv.o pmc_drv_linux.o
-ifeq ($(strip $(BRCM_IKOS)),)
 obj-y += clk_rst.o pmc_sysfs.o pmc_pcie.o pmc_usb.o pmc_rpc.o avs_rpc_svc.o
 
 obj-$(CONFIG_BCM968880) += pmc_xrdp.o pmc_xport.o pmc_wan.o pmc_pcm.o  pmc_spu.o pmc_cpu.o  pmc_sdhci.o  pmc_spu.o power_rpc_svc.o clk_rpc_svc.o ba_rpc_svc.o pmc_ethtop.o pmc_rccore.o pmc_shutdown.o
 obj-$(CONFIG_BCM96837)  += pmc_xrdp.o pmc_xport.o pmc_wan.o pmc_pcm.o  pmc_spu.o pmc_cpu.o  pmc_sdhci.o  pmc_spu.o power_rpc_svc.o clk_rpc_svc.o ba_rpc_svc.o pmc_ethtop.o pmc_rccore.o pmc_shutdown.o
-ifneq ($(strip $(CONFIG_BCM_PMC_AUX)),)
-obj-$(CONFIG_BCM968880) +=  pmc_aux.o
-endif
+obj-$(CONFIG_BCM968375)  += pmc_xrdp.o pmc_xport.o pmc_wan.o pmc_pcm.o  pmc_spu.o pmc_cpu.o  pmc_sdhci.o  pmc_spu.o power_rpc_svc.o clk_rpc_svc.o ba_rpc_svc.o pmc_ethtop.o pmc_rccore.o pmc_shutdown.o pmc_merlin.o pmc_xphy.o
+obj-$(CONFIG_BCM968850)  += pmc_xrdp.o pmc_xport.o pmc_wan.o pmc_pcm.o  pmc_spu.o pmc_cpu.o  pmc_sdhci.o  pmc_spu.o power_rpc_svc.o clk_rpc_svc.o ba_rpc_svc.o pmc_ethtop.o pmc_rccore.o pmc_shutdown.o pmc_merlin.o pmc_xphy.o
+ifneq ($(strip $(CONFIG_BCM_BSTORM)),)
+obj-$(CONFIG_BCM968880) +=  pmc_bstorm.o
+obj-$(CONFIG_BCM968375) +=  pmc_bstorm.o
+obj-$(CONFIG_BCM968850) +=  pmc_bstorm.o
 endif
 clean:
 	rm -f core *.o *.a *.s

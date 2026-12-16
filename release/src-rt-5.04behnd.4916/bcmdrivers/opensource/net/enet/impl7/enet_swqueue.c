@@ -31,6 +31,9 @@
 #include "enet.h"
 #include "enet_dbg.h"
 #include "enet_swqueue.h"
+#if defined(BCM_WKB)
+#include <linux/gbpm.h>
+#endif /* BCM_WKB */
 
 #if defined(ENET_SWQUEUE)
 extern netdev_tx_t ___enet_xmit(pNBuff_t pNBuff, struct net_device *dev);
@@ -74,6 +77,9 @@ struct enet_swqueue             /* enet SW queue state */
 
     unsigned int        domain;             /* pktqueue_context domain */
     pktqueue_t          skb_pktqueue;       /* ENET SKB SW queue */
+#if defined(BCM_WKB)
+    pktqueue_t          wkb_pktqueue;       /* ENET WKB SW queue */
+#endif /* BCM_WKB */
     pktqueue_t          fkb_pktqueue;       /* ENET FKB SW queue */
     uint32_t            swq_size;           /* ENET SW queue size */
 
@@ -212,6 +218,11 @@ enet_swqueue_init(uint32_t swq_size)
     /* Initialize SKB pktqueue */
     enet_swqueue->skb_pktqueue.NBuffPtrType = SKBUFF_PTR;
     PKTQUEUE_RESET(&enet_swqueue->skb_pktqueue);  /* head,tail, not reset */
+
+#if defined(BCM_WKB)
+    enet_swqueue->wkb_pktqueue.NBuffPtrType = WKBUFF_PTR;
+    PKTQUEUE_RESET(&enet_swqueue->skb_pktqueue);  /* head,tail, not reset */
+#endif /* BCM_WKB */
 
     /* Initialize FKB pktqueue */
     enet_swqueue->fkb_pktqueue.NBuffPtrType = FKBUFF_PTR;
@@ -390,6 +401,14 @@ enet_swqueue_flush_pkts(void * driver, pktqueue_t * pktqueue)
         enet_swqueue_xfer_pkts(enet_swqueue, pktqueue,
             enet_pktqueue, SKBUFF_PTR);
     }
+#if defined(BCM_WKB)
+    else if (pktqueue->NBuffPtrType == WKBUFF_PTR)
+    {
+        enet_pktqueue = &enet_swqueue->wkb_pktqueue;
+        enet_swqueue_xfer_pkts(enet_swqueue, pktqueue,
+            enet_pktqueue, WKBUFF_PTR);
+    }
+#endif /* BCM_WKB */
     else /* pktqueue->NBuffPtrType == FKBUFF_PTR */
     {
         enet_pktqueue = &enet_swqueue->fkb_pktqueue;
@@ -478,6 +497,23 @@ enet_swqueue_xmit(enet_swqueue_t  * enet_swqueue,
             d3lut_elem = d3lut_k2e(d3lut_gp, d3lut_key);
             if (likely(d3lut_elem != D3LUT_ELEM_NULL))
             {
+#if defined(BCM_WKB)
+                /* Ethernet driver doesn't support WKB so translate it to
+                 * FKB and fowarded the packet to ENET.
+                 */
+                if (NBuffPtrType == WKBUFF_PTR) {
+
+                    /* XXX: TODO:
+                     * - SPC is not supported in WLAN to LAN path
+                     * - Runner doesn't support WKB so translate WKB to FKB
+                     */
+                    WKB_ASSERT(!WKB_IS_SPC(PNBUFF_2_WKBUFF(pkt)));
+                    pkt = nbuff_xlate_to_fkb(pkt);
+
+                    WKB_ASSERT(pkt != NULL);
+                }
+#endif /* BCM_WKB */
+
                  ___enet_xmit((pNBuff_t) pkt, d3lut_elem->ext.net_device);
                  ++rx_pktcnt;
             }
@@ -521,7 +557,7 @@ enet_swqueue_xmit(enet_swqueue_t  * enet_swqueue,
 }   /* enet_swqueue_xmit() */
 
 
-void enet_swqueue_kthread_handler(void *context)
+static void enet_swqueue_kthread_handler(void *context)
 {
     enet_info_t       * enet_info = (enet_info_t *)context;
     enet_swqueue_t    * enet_swqueue = enet_info->enet_swqueue;
@@ -536,6 +572,15 @@ void enet_swqueue_kthread_handler(void *context)
                     &enet_swqueue->skb_pktqueue, enet_swq_bound, SKBUFF_PTR);
         }
 
+#if defined(BCM_WKB)
+        /* Transmit packets from WKB based SW queue */
+        if (enet_swqueue->wkb_pktqueue.len != 0U)
+        {
+            enet_swqueue->pkts_count += enet_swqueue_xmit(enet_swqueue,
+                    &enet_swqueue->wkb_pktqueue, enet_swq_bound, WKBUFF_PTR);
+        }
+#endif /* BCM_WKB */
+
         /* Transmit packets from FKB based SW queue */
         if (enet_swqueue->fkb_pktqueue.len != 0U)
         {
@@ -546,6 +591,9 @@ void enet_swqueue_kthread_handler(void *context)
         enet_swqueue->dispatches++;
         enet_swqueue->complete_cnt++;
         if ((enet_swqueue->skb_pktqueue.len == 0U) &&
+#if defined(BCM_WKB)
+                (enet_swqueue->wkb_pktqueue.len == 0U) &&
+#endif /* BCM_WKB */
                 (enet_swqueue->fkb_pktqueue.len == 0U))
         {
             /* SW queue is empty, clear swq_schedule state */

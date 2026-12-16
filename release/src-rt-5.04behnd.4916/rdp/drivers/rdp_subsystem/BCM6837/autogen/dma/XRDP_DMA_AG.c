@@ -44,7 +44,6 @@ const ru_field_rec DMA_CONFIG_NUM_OF_WRITES_NUMOFBUFF_FIELD =
     "the number of 128bytes buffers allocated to the peripheral.\n\n",
 #endif
     { DMA_CONFIG_NUM_OF_WRITES_NUMOFBUFF_FIELD_MASK },
-    0,
     { DMA_CONFIG_NUM_OF_WRITES_NUMOFBUFF_FIELD_WIDTH },
     { DMA_CONFIG_NUM_OF_WRITES_NUMOFBUFF_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec DMA_CONFIG_NUM_OF_WRITES_REG =
     "NUM_OF_WRITE_REQ 0..7 Register",
     "This array of registers defines the memory allocation for the peripherals, for upstream.\nThe allocation is of number of 128byte buffers out of the total 32 buffers for both sdma and dma.\n\nThe allocation is done by defining a only the number of allocated buffers. base address is calculated by HW, when base of peripheral 0 is 0.\nNote that the memory allocation should not contain wrap around.\nThe number of allocated CDs is the same of data buffers.\n\n",
 #endif
+    32,
     { DMA_CONFIG_NUM_OF_WRITES_REG_OFFSET },
-    DMA_CONFIG_NUM_OF_WRITES_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_NUM_OF_WRITES_REG_RAM_CNT, 4 },
+    { 0, 0 },
     252,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec DMA_CONFIG_NUM_OF_READS_RR_NUM_FIELD =
     "number of read requests\n",
 #endif
     { DMA_CONFIG_NUM_OF_READS_RR_NUM_FIELD_MASK },
-    0,
     { DMA_CONFIG_NUM_OF_READS_RR_NUM_FIELD_WIDTH },
     { DMA_CONFIG_NUM_OF_READS_RR_NUM_FIELD_SHIFT },
     0,
@@ -121,9 +120,10 @@ const ru_reg_rec DMA_CONFIG_NUM_OF_READS_REG =
     "NUM_OF_READ_REQ 0..7 Register",
     "This array of registers controls the number of read requests of each peripheral within the read requests RAM.\ntotal of 64 requests are divided between peripherals.\nBase address of peripheral 0 is 0, base of peripheral 1 is 0 + periph0_num_of_read_requests and so on.\n",
 #endif
+    32,
     { DMA_CONFIG_NUM_OF_READS_REG_OFFSET },
-    DMA_CONFIG_NUM_OF_READS_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_NUM_OF_READS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     253,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec DMA_CONFIG_U_THRESH_INTO_U_FIELD =
     "moving into urgent threshold\n",
 #endif
     { DMA_CONFIG_U_THRESH_INTO_U_FIELD_MASK },
-    0,
     { DMA_CONFIG_U_THRESH_INTO_U_FIELD_WIDTH },
     { DMA_CONFIG_U_THRESH_INTO_U_FIELD_SHIFT },
     0,
@@ -168,7 +167,6 @@ const ru_field_rec DMA_CONFIG_U_THRESH_OUT_OF_U_FIELD =
     "moving out ot urgent threshold\n",
 #endif
     { DMA_CONFIG_U_THRESH_OUT_OF_U_FIELD_MASK },
-    0,
     { DMA_CONFIG_U_THRESH_OUT_OF_U_FIELD_WIDTH },
     { DMA_CONFIG_U_THRESH_OUT_OF_U_FIELD_SHIFT },
     0,
@@ -194,9 +192,10 @@ const ru_reg_rec DMA_CONFIG_U_THRESH_REG =
     "URGENT_THRESHOLDS 0..7 Register",
     "the in/out of urgent thresholds mark the number of write requests in the queue in which the peripherals priority is changed. The two thresholds should create hysteresis.\nThe moving into urgent threshold must always be greater than the moving out of urgent threshold.\n",
 #endif
+    32,
     { DMA_CONFIG_U_THRESH_REG_OFFSET },
-    DMA_CONFIG_U_THRESH_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_U_THRESH_REG_RAM_CNT, 4 },
+    { 0, 0 },
     254,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -221,7 +220,6 @@ const ru_field_rec DMA_CONFIG_PRI_RXPRI_FIELD =
     "priority of rx side (upload) of the peripheral\n",
 #endif
     { DMA_CONFIG_PRI_RXPRI_FIELD_MASK },
-    0,
     { DMA_CONFIG_PRI_RXPRI_FIELD_WIDTH },
     { DMA_CONFIG_PRI_RXPRI_FIELD_SHIFT },
     8,
@@ -241,7 +239,6 @@ const ru_field_rec DMA_CONFIG_PRI_TXPRI_FIELD =
     "priority of tx side (download) of the peripheral\n",
 #endif
     { DMA_CONFIG_PRI_TXPRI_FIELD_MASK },
-    0,
     { DMA_CONFIG_PRI_TXPRI_FIELD_WIDTH },
     { DMA_CONFIG_PRI_TXPRI_FIELD_SHIFT },
     8,
@@ -267,9 +264,10 @@ const ru_reg_rec DMA_CONFIG_PRI_REG =
     "STRICT_PRIORITY 0..7 Register",
     "The arbitration between the requests of the different peripherals is done in two stages:\n1. Strict priority - chooses the peripherals with the highest priority among all perpherals who have a request pending.\n2. Weighted Round-Robin between all peripherals with the same priority.\n\nThis array of registers allow configuration of the priority of each peripheral (both rx and tx) in the following manner:\nThere are 4 levels of priorities, when each bit in the register represents a different level of priority. One should assert the relevant bit according to the desired priority -\nFor the lowest  - 0001\nFor the highest - 1000\n",
 #endif
+    32,
     { DMA_CONFIG_PRI_REG_OFFSET },
-    DMA_CONFIG_PRI_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_PRI_REG_RAM_CNT, 4 },
+    { 0, 0 },
     255,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -294,7 +292,6 @@ const ru_field_rec DMA_CONFIG_WEIGHT_RXWEIGHT_FIELD =
     "weight of rx side (upload) of the peripheral\n",
 #endif
     { DMA_CONFIG_WEIGHT_RXWEIGHT_FIELD_MASK },
-    0,
     { DMA_CONFIG_WEIGHT_RXWEIGHT_FIELD_WIDTH },
     { DMA_CONFIG_WEIGHT_RXWEIGHT_FIELD_SHIFT },
     0,
@@ -314,7 +311,6 @@ const ru_field_rec DMA_CONFIG_WEIGHT_TXWEIGHT_FIELD =
     "weight of tx side (download) of the peripheral\n",
 #endif
     { DMA_CONFIG_WEIGHT_TXWEIGHT_FIELD_MASK },
-    0,
     { DMA_CONFIG_WEIGHT_TXWEIGHT_FIELD_WIDTH },
     { DMA_CONFIG_WEIGHT_TXWEIGHT_FIELD_SHIFT },
     0,
@@ -340,9 +336,10 @@ const ru_reg_rec DMA_CONFIG_WEIGHT_REG =
     "WEIGHT_OF_ROUND_ROBIN 0..7 Register",
     "The second phase of the arbitration between requests is weighted round robin between requests of peripherals with the same priority.\nThis array of registers allow configurtion of the weight of each peripheral (rx and tx). The actual weight will be weight + 1, meaning configuration of 0 is actual weight of 1.\n",
 #endif
+    32,
     { DMA_CONFIG_WEIGHT_REG_OFFSET },
-    DMA_CONFIG_WEIGHT_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_WEIGHT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     256,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -367,7 +364,6 @@ const ru_field_rec DMA_CONFIG_PERIPH_SOURCE_RXSOURCE_FIELD =
     "bb source of rx side (upload) of the peripheral\n",
 #endif
     { DMA_CONFIG_PERIPH_SOURCE_RXSOURCE_FIELD_MASK },
-    0,
     { DMA_CONFIG_PERIPH_SOURCE_RXSOURCE_FIELD_WIDTH },
     { DMA_CONFIG_PERIPH_SOURCE_RXSOURCE_FIELD_SHIFT },
     0,
@@ -387,7 +383,6 @@ const ru_field_rec DMA_CONFIG_PERIPH_SOURCE_TXSOURCE_FIELD =
     "bb source of tx side (download) of the peripheral\n",
 #endif
     { DMA_CONFIG_PERIPH_SOURCE_TXSOURCE_FIELD_MASK },
-    0,
     { DMA_CONFIG_PERIPH_SOURCE_TXSOURCE_FIELD_WIDTH },
     { DMA_CONFIG_PERIPH_SOURCE_TXSOURCE_FIELD_SHIFT },
     0,
@@ -413,9 +408,10 @@ const ru_reg_rec DMA_CONFIG_PERIPH_SOURCE_REG =
     "BB_SOURCE_DMA_PERIPH 0..7 Register",
     "Broadbus source address of the DMA peripherals. Register per peripheral (rx and tx). The source is used to determine the route address to the different peripherals.\n",
 #endif
+    32,
     { DMA_CONFIG_PERIPH_SOURCE_REG_OFFSET },
-    DMA_CONFIG_PERIPH_SOURCE_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_PERIPH_SOURCE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     257,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -440,7 +436,6 @@ const ru_field_rec DMA_CONFIG_TARGET_MEM_RXTMEM_FIELD =
     "target memory of rx side (upload) of the peripheral\n",
 #endif
     { DMA_CONFIG_TARGET_MEM_RXTMEM_FIELD_MASK },
-    0,
     { DMA_CONFIG_TARGET_MEM_RXTMEM_FIELD_WIDTH },
     { DMA_CONFIG_TARGET_MEM_RXTMEM_FIELD_SHIFT },
     1,
@@ -460,7 +455,6 @@ const ru_field_rec DMA_CONFIG_TARGET_MEM_TXTMEM_FIELD =
     "target memory of tx side (download) of the peripheral\n",
 #endif
     { DMA_CONFIG_TARGET_MEM_TXTMEM_FIELD_MASK },
-    0,
     { DMA_CONFIG_TARGET_MEM_TXTMEM_FIELD_WIDTH },
     { DMA_CONFIG_TARGET_MEM_TXTMEM_FIELD_SHIFT },
     0,
@@ -486,9 +480,10 @@ const ru_reg_rec DMA_CONFIG_TARGET_MEM_REG =
     "TARGET_MEMORY 0..7 Register",
     "Configuration that determines whether the peripheral accesses the DDR or PSRAM.\n",
 #endif
+    32,
     { DMA_CONFIG_TARGET_MEM_REG_OFFSET },
-    DMA_CONFIG_TARGET_MEM_REG_RAM_CNT,
-    4,
+    { DMA_CONFIG_TARGET_MEM_REG_RAM_CNT, 4 },
+    { 0, 0 },
     258,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -513,7 +508,6 @@ const ru_field_rec DMA_CONFIG_PTRRST_RSTVEC_FIELD =
     "vector in which each bit represents a peripheral.\nLSB represent RX peripherals and MSB represent TX peripherals.\nWhen asserted, the relevant FIFOS of the selected peripheral will be reset to zero\n",
 #endif
     { DMA_CONFIG_PTRRST_RSTVEC_FIELD_MASK },
-    0,
     { DMA_CONFIG_PTRRST_RSTVEC_FIELD_WIDTH },
     { DMA_CONFIG_PTRRST_RSTVEC_FIELD_SHIFT },
     0,
@@ -538,9 +532,10 @@ const ru_reg_rec DMA_CONFIG_PTRRST_REG =
     "POINTERS_RESET Register",
     "Resets the pointers of the peripherals FIFOs within the DMA. Bit per peripheral side (rx and tx).\nFor rx side resets the data and CD FIFOs.\nFor tx side resets the read requests FIFO.\n",
 #endif
+    32,
     { DMA_CONFIG_PTRRST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     259,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -565,7 +560,6 @@ const ru_field_rec DMA_CONFIG_BBROUTEOVRD_DEST_FIELD =
     "destination ID\n",
 #endif
     { DMA_CONFIG_BBROUTEOVRD_DEST_FIELD_MASK },
-    0,
     { DMA_CONFIG_BBROUTEOVRD_DEST_FIELD_WIDTH },
     { DMA_CONFIG_BBROUTEOVRD_DEST_FIELD_SHIFT },
     0,
@@ -585,7 +579,6 @@ const ru_field_rec DMA_CONFIG_BBROUTEOVRD_ROUTE_FIELD =
     "the route to be used (override the default route)\n",
 #endif
     { DMA_CONFIG_BBROUTEOVRD_ROUTE_FIELD_MASK },
-    0,
     { DMA_CONFIG_BBROUTEOVRD_ROUTE_FIELD_WIDTH },
     { DMA_CONFIG_BBROUTEOVRD_ROUTE_FIELD_SHIFT },
     0,
@@ -605,7 +598,6 @@ const ru_field_rec DMA_CONFIG_BBROUTEOVRD_OVRD_FIELD =
     "override enable\n",
 #endif
     { DMA_CONFIG_BBROUTEOVRD_OVRD_FIELD_MASK },
-    0,
     { DMA_CONFIG_BBROUTEOVRD_OVRD_FIELD_WIDTH },
     { DMA_CONFIG_BBROUTEOVRD_OVRD_FIELD_SHIFT },
     0,
@@ -632,9 +624,10 @@ const ru_reg_rec DMA_CONFIG_BBROUTEOVRD_REG =
     "BB_ROUTE_OVERRIDE Register",
     "Broadbus route override\n",
 #endif
+    32,
     { DMA_CONFIG_BBROUTEOVRD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     260,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -659,7 +652,6 @@ const ru_field_rec DMA_CONFIG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD =
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { DMA_CONFIG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { DMA_CONFIG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { DMA_CONFIG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -679,7 +671,6 @@ const ru_field_rec DMA_CONFIG_CLK_GATE_CNTRL_TIMER_VAL_FIELD =
     "For how long should the clock stay active once all conditions for clock disable are met.\n\n\n",
 #endif
     { DMA_CONFIG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { DMA_CONFIG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { DMA_CONFIG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -699,7 +690,6 @@ const ru_field_rec DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD =
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -719,7 +709,6 @@ const ru_field_rec DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD =
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -739,7 +728,6 @@ const ru_field_rec DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD =
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { DMA_CONFIG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -768,9 +756,10 @@ const ru_reg_rec DMA_CONFIG_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { DMA_CONFIG_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     261,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -795,7 +784,6 @@ const ru_field_rec DMA_CONFIG_UBUS_DPIDS_DDR_FIELD =
     "DDR destination port-id\n",
 #endif
     { DMA_CONFIG_UBUS_DPIDS_DDR_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_DPIDS_DDR_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_DPIDS_DDR_FIELD_SHIFT },
     2,
@@ -815,7 +803,6 @@ const ru_field_rec DMA_CONFIG_UBUS_DPIDS_SRAM_FIELD =
     "SRAM destination port id\n",
 #endif
     { DMA_CONFIG_UBUS_DPIDS_SRAM_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_DPIDS_SRAM_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_DPIDS_SRAM_FIELD_SHIFT },
     11,
@@ -841,9 +828,10 @@ const ru_reg_rec DMA_CONFIG_UBUS_DPIDS_REG =
     "UBUS_DEST_PORT_IDS Register",
     "UBUS Destination port-ids of the DDR and PSRAM\n",
 #endif
+    32,
     { DMA_CONFIG_UBUS_DPIDS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     262,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -868,7 +856,6 @@ const ru_field_rec DMA_CONFIG_MAX_OTF_MAX_DDR_FIELD =
     "max on the fly bytes for DDR\n",
 #endif
     { DMA_CONFIG_MAX_OTF_MAX_DDR_FIELD_MASK },
-    0,
     { DMA_CONFIG_MAX_OTF_MAX_DDR_FIELD_WIDTH },
     { DMA_CONFIG_MAX_OTF_MAX_DDR_FIELD_SHIFT },
     65535,
@@ -888,7 +875,6 @@ const ru_field_rec DMA_CONFIG_MAX_OTF_MAX_SRAM_FIELD =
     "max on the fly bytes for SRAM\n",
 #endif
     { DMA_CONFIG_MAX_OTF_MAX_SRAM_FIELD_MASK },
-    0,
     { DMA_CONFIG_MAX_OTF_MAX_SRAM_FIELD_WIDTH },
     { DMA_CONFIG_MAX_OTF_MAX_SRAM_FIELD_SHIFT },
     65535,
@@ -914,9 +900,10 @@ const ru_reg_rec DMA_CONFIG_MAX_OTF_REG =
     "MAX_BYTES_ON_THE_FLY Register",
     "The UBUS port does not issue read transaction unless there is space for the read data in the repin FIFO.\nIn order not to cause Head-of-line blocking when DDR transactions fill the repin FIFO and PSRAM transaction are blocked, this configuration limit the number of read data bytes that can issued on the fly.\n",
 #endif
+    32,
     { DMA_CONFIG_MAX_OTF_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     263,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -941,7 +928,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_DDR_FIELD =
     "DDR_credits\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_DDR_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_DDR_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_DDR_FIELD_SHIFT },
     4,
@@ -961,7 +947,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_SRAM_FIELD =
     "SRAM_credits\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_SRAM_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_SRAM_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_SRAM_FIELD_SHIFT },
     4,
@@ -981,7 +966,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_DDR_SET_FIELD =
     "set the DMA DDR credits counter to the number in DDR_credits field\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_DDR_SET_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_DDR_SET_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_DDR_SET_FIELD_SHIFT },
     0,
@@ -1001,7 +985,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_SRAM_SET_FIELD =
     "set the DMA SRAM credits counter to the number in SRAM_credits field\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_SRAM_SET_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_SRAM_SET_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_SRAM_SET_FIELD_SHIFT },
     0,
@@ -1021,7 +1004,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_DSPACE_FULL_THRSH_FIELD =
     "in ccb mode, when not working with credits, this register determines the minimal number of dspaces to be considered not full full\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_DSPACE_FULL_THRSH_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_DSPACE_FULL_THRSH_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_DSPACE_FULL_THRSH_FIELD_SHIFT },
     16,
@@ -1041,7 +1023,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_HSPACE_FULL_THRSH_FIELD =
     "in ccb mode, when not working with credits, this register determines the minimal number of hspaces to be considered not full full\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_HSPACE_FULL_THRSH_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_HSPACE_FULL_THRSH_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_HSPACE_FULL_THRSH_FIELD_SHIFT },
     1,
@@ -1061,7 +1042,6 @@ const ru_field_rec DMA_CONFIG_UBUS_CREDITS_DDRCH_FIELD =
     "determines the UBUS channel in which the DDR traffic is using in ccb mode\n",
 #endif
     { DMA_CONFIG_UBUS_CREDITS_DDRCH_FIELD_MASK },
-    0,
     { DMA_CONFIG_UBUS_CREDITS_DDRCH_FIELD_WIDTH },
     { DMA_CONFIG_UBUS_CREDITS_DDRCH_FIELD_SHIFT },
     1,
@@ -1092,9 +1072,10 @@ const ru_reg_rec DMA_CONFIG_UBUS_CREDITS_REG =
     "UBUS_CREDITS Register",
     "Number of initial UBUS credits for DDR and SRAM transactions.\n",
 #endif
+    32,
     { DMA_CONFIG_UBUS_CREDITS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     264,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1119,7 +1100,6 @@ const ru_field_rec DMA_CONFIG_PSRAM_BASE_BASE_FIELD =
     "base address\n",
 #endif
     { DMA_CONFIG_PSRAM_BASE_BASE_FIELD_MASK },
-    0,
     { DMA_CONFIG_PSRAM_BASE_BASE_FIELD_WIDTH },
     { DMA_CONFIG_PSRAM_BASE_BASE_FIELD_SHIFT },
     8519680,
@@ -1144,9 +1124,10 @@ const ru_reg_rec DMA_CONFIG_PSRAM_BASE_REG =
     "PSRAM_BASE Register",
     "the base address of the PSRAM n the chip address space in 256byte resolution.\n\n",
 #endif
+    32,
     { DMA_CONFIG_PSRAM_BASE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     265,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1171,7 +1152,6 @@ const ru_field_rec DMA_CONFIG_DDR_BASE_BASE_FIELD =
     "base address\n",
 #endif
     { DMA_CONFIG_DDR_BASE_BASE_FIELD_MASK },
-    0,
     { DMA_CONFIG_DDR_BASE_BASE_FIELD_WIDTH },
     { DMA_CONFIG_DDR_BASE_BASE_FIELD_SHIFT },
     0,
@@ -1196,9 +1176,10 @@ const ru_reg_rec DMA_CONFIG_DDR_BASE_REG =
     "DDR_BASE Register",
     "the base address of the DDR n the chip address space in 256byte resolution.\n\n",
 #endif
+    32,
     { DMA_CONFIG_DDR_BASE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     266,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1223,7 +1204,6 @@ const ru_field_rec DMA_CONFIG_GEN_CFG_PAIR256_FIELD =
     "when asserted the DMA will try to pair 2 read commands of the same client to the DDR. The commands will be issued back to back if they are to the DDR and if the first is not eop.\n",
 #endif
     { DMA_CONFIG_GEN_CFG_PAIR256_FIELD_MASK },
-    0,
     { DMA_CONFIG_GEN_CFG_PAIR256_FIELD_WIDTH },
     { DMA_CONFIG_GEN_CFG_PAIR256_FIELD_SHIFT },
     1,
@@ -1243,7 +1223,6 @@ const ru_field_rec DMA_CONFIG_GEN_CFG_R_FIELD =
     "default\n",
 #endif
     { DMA_CONFIG_GEN_CFG_R_FIELD_MASK },
-    0,
     { DMA_CONFIG_GEN_CFG_R_FIELD_WIDTH },
     { DMA_CONFIG_GEN_CFG_R_FIELD_SHIFT },
     0,
@@ -1269,9 +1248,10 @@ const ru_reg_rec DMA_CONFIG_GEN_CFG_REG =
     "GENERAL_CONFIG Register",
     "general configurations\n",
 #endif
+    32,
     { DMA_CONFIG_GEN_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     267,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1296,7 +1276,6 @@ const ru_field_rec DMA_CONFIG_MAX_OTF_REQ_MAX_DDR_FIELD =
     "max on the fly req for DDR\n",
 #endif
     { DMA_CONFIG_MAX_OTF_REQ_MAX_DDR_FIELD_MASK },
-    0,
     { DMA_CONFIG_MAX_OTF_REQ_MAX_DDR_FIELD_WIDTH },
     { DMA_CONFIG_MAX_OTF_REQ_MAX_DDR_FIELD_SHIFT },
     26,
@@ -1316,7 +1295,6 @@ const ru_field_rec DMA_CONFIG_MAX_OTF_REQ_MAX_SRAM_FIELD =
     "max on the fly req for SRAM\n",
 #endif
     { DMA_CONFIG_MAX_OTF_REQ_MAX_SRAM_FIELD_MASK },
-    0,
     { DMA_CONFIG_MAX_OTF_REQ_MAX_SRAM_FIELD_WIDTH },
     { DMA_CONFIG_MAX_OTF_REQ_MAX_SRAM_FIELD_SHIFT },
     63,
@@ -1342,9 +1320,10 @@ const ru_reg_rec DMA_CONFIG_MAX_OTF_REQ_REG =
     "MAX_REQ_ON_THE_FLY Register",
     "The UBUS port does not issue read or write reply transaction unless there is space for the read data or write reply in the repin header FIFO.\nIn order not to cause Head-of-line blocking when DDR transactions fill the repin header FIFO and PSRAM transaction are blocked, this configuration limit the number of on the fly commands that can be issued.\n",
 #endif
+    32,
     { DMA_CONFIG_MAX_OTF_REQ_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     268,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1369,7 +1348,6 @@ const ru_field_rec DMA_DEBUG_NEMPTY_NEMPTY_FIELD =
     "indication of the queue state\n",
 #endif
     { DMA_DEBUG_NEMPTY_NEMPTY_FIELD_MASK },
-    0,
     { DMA_DEBUG_NEMPTY_NEMPTY_FIELD_WIDTH },
     { DMA_DEBUG_NEMPTY_NEMPTY_FIELD_SHIFT },
     0,
@@ -1394,9 +1372,10 @@ const ru_reg_rec DMA_DEBUG_NEMPTY_REG =
     "NOT_EMPTY_VECTOR Register",
     "Each peripheral is represented in a bit on the not empty vector.\nLSB is for rx peripherals, MSB for tx peripherals.\nIf the bit is asserted, the requests queue of the relevant peripheral is not empty.\nThe not empty vector is used by the DMA scheduler to determine which peripheral is the next to be served.\n",
 #endif
+    32,
     { DMA_DEBUG_NEMPTY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     269,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1421,7 +1400,6 @@ const ru_field_rec DMA_DEBUG_URGNT_URGNT_FIELD =
     "indication whether the queue is in urgent state or not\n",
 #endif
     { DMA_DEBUG_URGNT_URGNT_FIELD_MASK },
-    0,
     { DMA_DEBUG_URGNT_URGNT_FIELD_WIDTH },
     { DMA_DEBUG_URGNT_URGNT_FIELD_SHIFT },
     0,
@@ -1446,9 +1424,10 @@ const ru_reg_rec DMA_DEBUG_URGNT_REG =
     "URGENT_VECTOR Register",
     "Each peripheral, a is represented in a bit on the urgent vector. 8 LSB are rx peripherlas, 8 MSB are tx peripherals.\nIf the bit is asserted, the requests queue of the relevant peripheral is in urgent state.\nThe urgent vector is used by the DMA scheduler to determine which peripheral is the next to be served.\n",
 #endif
+    32,
     { DMA_DEBUG_URGNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     270,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1473,7 +1452,6 @@ const ru_field_rec DMA_DEBUG_SELSRC_SEL_SRC_FIELD =
     "the next peripheral to be served by the dma\n",
 #endif
     { DMA_DEBUG_SELSRC_SEL_SRC_FIELD_MASK },
-    0,
     { DMA_DEBUG_SELSRC_SEL_SRC_FIELD_WIDTH },
     { DMA_DEBUG_SELSRC_SEL_SRC_FIELD_SHIFT },
     63,
@@ -1498,9 +1476,10 @@ const ru_reg_rec DMA_DEBUG_SELSRC_REG =
     "SELECTED_SOURCE_NUM Register",
     "The decision of the dma schedule rand the next peripheral to be served, represented by its source address\n",
 #endif
+    32,
     { DMA_DEBUG_SELSRC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     271,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1525,7 +1504,6 @@ const ru_field_rec DMA_DEBUG_REQ_CNT_RX_REQ_CNT_FIELD =
     "the number of pending write requests\n",
 #endif
     { DMA_DEBUG_REQ_CNT_RX_REQ_CNT_FIELD_MASK },
-    0,
     { DMA_DEBUG_REQ_CNT_RX_REQ_CNT_FIELD_WIDTH },
     { DMA_DEBUG_REQ_CNT_RX_REQ_CNT_FIELD_SHIFT },
     0,
@@ -1550,9 +1528,10 @@ const ru_reg_rec DMA_DEBUG_REQ_CNT_RX_REG =
     "REQUEST_COUNTERS_RX 0..7 Register",
     "the number of write requests currently pending for each rx peripheral.\n",
 #endif
+    32,
     { DMA_DEBUG_REQ_CNT_RX_REG_OFFSET },
-    DMA_DEBUG_REQ_CNT_RX_REG_RAM_CNT,
-    4,
+    { DMA_DEBUG_REQ_CNT_RX_REG_RAM_CNT, 4 },
+    { 0, 0 },
     272,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1577,7 +1556,6 @@ const ru_field_rec DMA_DEBUG_REQ_CNT_TX_REQ_CNT_FIELD =
     "the number of pending read requests\n",
 #endif
     { DMA_DEBUG_REQ_CNT_TX_REQ_CNT_FIELD_MASK },
-    0,
     { DMA_DEBUG_REQ_CNT_TX_REQ_CNT_FIELD_WIDTH },
     { DMA_DEBUG_REQ_CNT_TX_REQ_CNT_FIELD_SHIFT },
     0,
@@ -1602,9 +1580,10 @@ const ru_reg_rec DMA_DEBUG_REQ_CNT_TX_REG =
     "REQUEST_COUNTERS_TX 0..7 Register",
     "the number of read requestscurrently pending for each TX peripheral.\n",
 #endif
+    32,
     { DMA_DEBUG_REQ_CNT_TX_REG_OFFSET },
-    DMA_DEBUG_REQ_CNT_TX_REG_RAM_CNT,
-    4,
+    { DMA_DEBUG_REQ_CNT_TX_REG_RAM_CNT, 4 },
+    { 0, 0 },
     273,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1629,7 +1608,6 @@ const ru_field_rec DMA_DEBUG_REQ_CNT_RX_ACC_REQ_CNT_FIELD =
     "the number of pending write requests\n",
 #endif
     { DMA_DEBUG_REQ_CNT_RX_ACC_REQ_CNT_FIELD_MASK },
-    0,
     { DMA_DEBUG_REQ_CNT_RX_ACC_REQ_CNT_FIELD_WIDTH },
     { DMA_DEBUG_REQ_CNT_RX_ACC_REQ_CNT_FIELD_SHIFT },
     0,
@@ -1654,9 +1632,10 @@ const ru_reg_rec DMA_DEBUG_REQ_CNT_RX_ACC_REG =
     "ACC_REQUEST_COUNTERS_RX 0..7 Register",
     "the accumulated number of write requests served so far for each peripheral. Wrap around on max value, not read clear.\n",
 #endif
+    32,
     { DMA_DEBUG_REQ_CNT_RX_ACC_REG_OFFSET },
-    DMA_DEBUG_REQ_CNT_RX_ACC_REG_RAM_CNT,
-    4,
+    { DMA_DEBUG_REQ_CNT_RX_ACC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     274,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1681,7 +1660,6 @@ const ru_field_rec DMA_DEBUG_REQ_CNT_TX_ACC_REQ_CNT_FIELD =
     "the number of pending write requests\n",
 #endif
     { DMA_DEBUG_REQ_CNT_TX_ACC_REQ_CNT_FIELD_MASK },
-    0,
     { DMA_DEBUG_REQ_CNT_TX_ACC_REQ_CNT_FIELD_WIDTH },
     { DMA_DEBUG_REQ_CNT_TX_ACC_REQ_CNT_FIELD_SHIFT },
     0,
@@ -1706,9 +1684,10 @@ const ru_reg_rec DMA_DEBUG_REQ_CNT_TX_ACC_REG =
     "ACC_REQUEST_COUNTERS_TX 0..7 Register",
     "the accumulated number of read requests served so far for each peripheral. Wrap around on max value, not read clear.\n",
 #endif
+    32,
     { DMA_DEBUG_REQ_CNT_TX_ACC_REG_OFFSET },
-    DMA_DEBUG_REQ_CNT_TX_ACC_REG_RAM_CNT,
-    4,
+    { DMA_DEBUG_REQ_CNT_TX_ACC_REG_RAM_CNT, 4 },
+    { 0, 0 },
     275,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1733,7 +1712,6 @@ const ru_field_rec DMA_DEBUG_UBUSCRDT_DDR_FIELD =
     "credits\n",
 #endif
     { DMA_DEBUG_UBUSCRDT_DDR_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSCRDT_DDR_FIELD_WIDTH },
     { DMA_DEBUG_UBUSCRDT_DDR_FIELD_SHIFT },
     4,
@@ -1753,7 +1731,6 @@ const ru_field_rec DMA_DEBUG_UBUSCRDT_SRAM_FIELD =
     "credits\n",
 #endif
     { DMA_DEBUG_UBUSCRDT_SRAM_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSCRDT_SRAM_FIELD_WIDTH },
     { DMA_DEBUG_UBUSCRDT_SRAM_FIELD_SHIFT },
     4,
@@ -1779,9 +1756,10 @@ const ru_reg_rec DMA_DEBUG_UBUSCRDT_REG =
     "UBUS_CREDIT_COUNTERS Register",
     "number of DDR and SRAM UBUS credits that the DMA currently have.\n",
 #endif
+    32,
     { DMA_DEBUG_UBUSCRDT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     276,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1806,7 +1784,6 @@ const ru_field_rec DMA_DEBUG_UBUSBYTES_DDR_FIELD =
     "on the fly bytes\n",
 #endif
     { DMA_DEBUG_UBUSBYTES_DDR_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSBYTES_DDR_FIELD_WIDTH },
     { DMA_DEBUG_UBUSBYTES_DDR_FIELD_SHIFT },
     0,
@@ -1826,7 +1803,6 @@ const ru_field_rec DMA_DEBUG_UBUSBYTES_SRAM_FIELD =
     "on the fly bytes\n",
 #endif
     { DMA_DEBUG_UBUSBYTES_SRAM_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSBYTES_SRAM_FIELD_WIDTH },
     { DMA_DEBUG_UBUSBYTES_SRAM_FIELD_SHIFT },
     0,
@@ -1852,9 +1828,10 @@ const ru_reg_rec DMA_DEBUG_UBUSBYTES_REG =
     "UBUS_BYTES_COUNTERS Register",
     "number of DDR and SRAM read data bytes that are waiting to be returned from the UBUS.\n",
 #endif
+    32,
     { DMA_DEBUG_UBUSBYTES_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     277,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1879,7 +1856,6 @@ const ru_field_rec DMA_DEBUG_ON_THE_FLY_OTF_FIELD =
     "reads on the fly\n",
 #endif
     { DMA_DEBUG_ON_THE_FLY_OTF_FIELD_MASK },
-    0,
     { DMA_DEBUG_ON_THE_FLY_OTF_FIELD_WIDTH },
     { DMA_DEBUG_ON_THE_FLY_OTF_FIELD_SHIFT },
     0,
@@ -1904,9 +1880,10 @@ const ru_reg_rec DMA_DEBUG_ON_THE_FLY_REG =
     "READS_ON_THE_FLY Register",
     "number of read requests that were issued but not done yet.\n",
 #endif
+    32,
     { DMA_DEBUG_ON_THE_FLY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     278,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1931,7 +1908,6 @@ const ru_field_rec DMA_DEBUG_DBG_SEL_DBGSEL_FIELD =
     "select\n",
 #endif
     { DMA_DEBUG_DBG_SEL_DBGSEL_FIELD_MASK },
-    0,
     { DMA_DEBUG_DBG_SEL_DBGSEL_FIELD_WIDTH },
     { DMA_DEBUG_DBG_SEL_DBGSEL_FIELD_SHIFT },
     0,
@@ -1956,9 +1932,10 @@ const ru_reg_rec DMA_DEBUG_DBG_SEL_REG =
     "DBG_SEL Register",
     "select of the debug bus\n",
 #endif
+    32,
     { DMA_DEBUG_DBG_SEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     279,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1983,7 +1960,6 @@ const ru_field_rec DMA_DEBUG_DEBUGOUT_DBG_FIELD =
     "debug\n",
 #endif
     { DMA_DEBUG_DEBUGOUT_DBG_FIELD_MASK },
-    0,
     { DMA_DEBUG_DEBUGOUT_DBG_FIELD_WIDTH },
     { DMA_DEBUG_DEBUGOUT_DBG_FIELD_SHIFT },
     0,
@@ -2008,9 +1984,10 @@ const ru_reg_rec DMA_DEBUG_DEBUGOUT_REG =
     "DEBUG_OUT Register",
     "output of the debug bus\n",
 #endif
+    32,
     { DMA_DEBUG_DEBUGOUT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     280,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2035,7 +2012,6 @@ const ru_field_rec DMA_DEBUG_UBUSREQ_DDR_FIELD =
     "ddr requests\n",
 #endif
     { DMA_DEBUG_UBUSREQ_DDR_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSREQ_DDR_FIELD_WIDTH },
     { DMA_DEBUG_UBUSREQ_DDR_FIELD_SHIFT },
     0,
@@ -2055,7 +2031,6 @@ const ru_field_rec DMA_DEBUG_UBUSREQ_SRAM_FIELD =
     "SRAM requests\n",
 #endif
     { DMA_DEBUG_UBUSREQ_SRAM_FIELD_MASK },
-    0,
     { DMA_DEBUG_UBUSREQ_SRAM_FIELD_WIDTH },
     { DMA_DEBUG_UBUSREQ_SRAM_FIELD_SHIFT },
     0,
@@ -2081,9 +2056,10 @@ const ru_reg_rec DMA_DEBUG_UBUSREQ_REG =
     "UBUS_REQ_COUNTERS Register",
     "number of DDR and SRAM UBUS requests on the fly.\n",
 #endif
+    32,
     { DMA_DEBUG_UBUSREQ_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     281,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2108,7 +2084,6 @@ const ru_field_rec DMA_DEBUG_RDADD_ADDRESS_FIELD =
     "address within the ram\n",
 #endif
     { DMA_DEBUG_RDADD_ADDRESS_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDADD_ADDRESS_FIELD_WIDTH },
     { DMA_DEBUG_RDADD_ADDRESS_FIELD_SHIFT },
     0,
@@ -2128,7 +2103,6 @@ const ru_field_rec DMA_DEBUG_RDADD_DATACS_FIELD =
     "chip select for write data ram\n",
 #endif
     { DMA_DEBUG_RDADD_DATACS_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDADD_DATACS_FIELD_WIDTH },
     { DMA_DEBUG_RDADD_DATACS_FIELD_SHIFT },
     0,
@@ -2148,7 +2122,6 @@ const ru_field_rec DMA_DEBUG_RDADD_CDCS_FIELD =
     "chip select for chunk descriptors ram\n",
 #endif
     { DMA_DEBUG_RDADD_CDCS_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDADD_CDCS_FIELD_WIDTH },
     { DMA_DEBUG_RDADD_CDCS_FIELD_SHIFT },
     0,
@@ -2168,7 +2141,6 @@ const ru_field_rec DMA_DEBUG_RDADD_RRCS_FIELD =
     "chip select for read requests ram\n",
 #endif
     { DMA_DEBUG_RDADD_RRCS_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDADD_RRCS_FIELD_WIDTH },
     { DMA_DEBUG_RDADD_RRCS_FIELD_SHIFT },
     0,
@@ -2196,9 +2168,10 @@ const ru_reg_rec DMA_DEBUG_RDADD_REG =
     "RAM_ADDRES Register",
     "the address and cs of the ram the user wishes to read using the indirect access read mechanism.\n",
 #endif
+    32,
     { DMA_DEBUG_RDADD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     282,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2223,7 +2196,6 @@ const ru_field_rec DMA_DEBUG_RDVALID_VALID_FIELD =
     "indirect read request is valid\n",
 #endif
     { DMA_DEBUG_RDVALID_VALID_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDVALID_VALID_FIELD_WIDTH },
     { DMA_DEBUG_RDVALID_VALID_FIELD_SHIFT },
     0,
@@ -2248,9 +2220,10 @@ const ru_reg_rec DMA_DEBUG_RDVALID_REG =
     "INDIRECT_READ_REQUEST_VALID Register",
     "After determining the address and cs, the user should assert this bit for indicating that the address and cs are valid.\n",
 #endif
+    32,
     { DMA_DEBUG_RDVALID_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     283,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2275,7 +2248,6 @@ const ru_field_rec DMA_DEBUG_RDDATARDY_READY_FIELD =
     "read data ready\n",
 #endif
     { DMA_DEBUG_RDDATARDY_READY_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDDATARDY_READY_FIELD_WIDTH },
     { DMA_DEBUG_RDDATARDY_READY_FIELD_SHIFT },
     1,
@@ -2300,9 +2272,10 @@ const ru_reg_rec DMA_DEBUG_RDDATARDY_REG =
     "READ_DATA_READY Register",
     "When assertd indicats that the data in the previous array is valid.Willremain asserted until the user deasserts the valid bit in regiser RDVALID.\n",
 #endif
+    32,
     { DMA_DEBUG_RDDATARDY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     284,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2327,7 +2300,6 @@ const ru_field_rec DMA_DEBUG_RDDATA_DATA_FIELD =
     "read data from ram\n",
 #endif
     { DMA_DEBUG_RDDATA_DATA_FIELD_MASK },
-    0,
     { DMA_DEBUG_RDDATA_DATA_FIELD_WIDTH },
     { DMA_DEBUG_RDDATA_DATA_FIELD_SHIFT },
     0,
@@ -2352,9 +2324,10 @@ const ru_reg_rec DMA_DEBUG_RDDATA_REG =
     "INDIRECT_READ_DATA 0..3 Register",
     "The returned read data from the selected RAM. Array of 4 registers (128 bits total).\nThe width of the different memories is as follows:\nwrite data - 128 bits\nchunk descriptors - 36 bits\nread requests - 42 bits\nread data - 64 bits\n\nThe the memories with width smaller than 128, the data will appear in the first registers of the array, for example:\ndata from the cd RAM will appear in - {reg1[5:0], reg0[31:0]}.\n",
 #endif
+    32,
     { DMA_DEBUG_RDDATA_REG_OFFSET },
-    DMA_DEBUG_RDDATA_REG_RAM_CNT,
-    4,
+    { DMA_DEBUG_RDDATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     285,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2414,8 +2387,11 @@ static const ru_reg_rec *DMA_REGS[] =
 const ru_block_rec DMA_BLOCK =
 {
     "DMA",
-    DMA_ADDRS,
-    4,
+#if RU_INCLUDE_SIZE
+    { 0x00000320 },
+#endif
+    { DMA_ADDRS },
+    { 4 },
     34,
     DMA_REGS,
 };

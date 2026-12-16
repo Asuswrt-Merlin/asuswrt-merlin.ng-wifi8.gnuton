@@ -62,9 +62,12 @@ written consent.
     defined(CHIP_6766) || defined(CONFIG_BCM96766)
 #define HW_TXQ_SHAPER
 #define HW_SVQ_SHAPER
+#define CC_CROSSBOW_QMON
 #elif defined(CHIP_6764) || defined(CONFIG_BCM96764)
 #define HW_TXQ_SHAPER
 #endif
+
+#include "archer_dpi.h"
 
 /*
  *------------------------------------------------------------------------------
@@ -112,10 +115,14 @@ typedef enum {
     ARCHER_DECL(ARCHER_IOC_XTMTXQSTATS_GET)
     ARCHER_DECL(ARCHER_IOC_WLFLCTLCFG_SET)
     ARCHER_DECL(ARCHER_IOC_WLFLCTLCFG_GET)
+    ARCHER_DECL(ARCHER_IOC_PKTFWD_SPC_SET)
+    ARCHER_DECL(ARCHER_IOC_PKTFWD_SPC_GET)
     ARCHER_DECL(ARCHER_IOC_SOCKET_BUDGET_GET)
     ARCHER_DECL(ARCHER_IOC_SOCKET_BUDGET_SET)
     ARCHER_DECL(ARCHER_IOC_SOCKET_RXQ_CFG_GET)
     ARCHER_DECL(ARCHER_IOC_SOCKET_RXQ_CFG_SET)
+    ARCHER_DECL(ARCHER_IOC_NOTIFY_SETPORTSHAPER)
+    ARCHER_DECL(ARCHER_IOC_QMON)
     ARCHER_DECL(ARCHER_IOC_MAX)
 } archer_ioctl_cmd_t;
 
@@ -204,6 +211,10 @@ typedef enum {
     SYSPORT_HW_TM_CMD_QUEUE_GET,
     SYSPORT_HW_TM_CMD_PORT_SET,
     SYSPORT_HW_TM_CMD_PORT_GET,
+    SYSPORT_HW_TM_CMD_QSIZE_GET,
+    SYSPORT_HW_TM_CMD_QSIZE_SET,
+    SYSPORT_HW_TM_CMD_QSIZE_RESET,
+    SYSPORT_HW_TM_CMD_QSIZE_SAVE,
 #endif
     SYSPORT_HW_TM_CMD_MAX
 } sysport_hw_tm_cmd_t;
@@ -264,12 +275,10 @@ typedef enum {
     ARCHER_DPI_CMD_MAX
 } archer_dpi_cmd_t;
 
-typedef enum {
-    ARCHER_DPI_MODE_DISABLE = 0,
-    ARCHER_DPI_MODE_ENABLE,
-    ARCHER_DPI_MODE_SERVICE_QUEUE,
-    ARCHER_DPI_MODE_MAX
-} archer_dpi_mode_t;
+typedef struct {
+    char if_name[ARCHER_IFNAMSIZ];
+    int kbps;
+} archer_notify_setportshaper_t;
 
 typedef enum {
     ARCHER_SQ_ARBITER_SP,
@@ -285,6 +294,7 @@ typedef struct {
     unsigned int group_index;
     unsigned int group_queue_index;
     unsigned int queue_index;
+#define QUEUE_IS_2RATE      (1<<6)  // flag in queue_index
     int min_kbps;
     int max_kbps;
     unsigned int tx_pkts, tx_bytes;
@@ -313,8 +323,6 @@ typedef struct {
 typedef struct {
     archer_drop_algorithm_t algorithm;
     archer_drop_profile_t profile[ARCHER_DROP_PROFILE_MAX];
-    uint32_t priorityMask_0;
-    uint32_t priorityMask_1;
 } archer_drop_config_t;
 
 typedef struct {
@@ -356,13 +364,33 @@ typedef struct
     archer_txq_stats_t stats;
 } archer_txq_stats_ioctl_t;
 
-typedef struct {
-
+typedef struct
+{
     uint32_t radio_idx;
     uint32_t skb_exhaustion_lo;
     uint32_t skb_exhaustion_hi;
     uint32_t pkt_prio_favor;
 
 } archer_wlflctl_config_t;
+
+typedef struct
+{
+    uint32_t radio_idx;
+    uint32_t spc_capable;
+} archer_pktfwd_spc_cmd_t;
+
+#if defined(CC_CROSSBOW_QMON)
+typedef enum {
+    ARCHER_QMON_CMD_DISABLE,
+    ARCHER_QMON_CMD_STAT,
+    ARCHER_QMON_CMD_FWQ,
+    ARCHER_QMON_CMD_MAX
+} archer_qmon_cmd_t;
+
+typedef struct {
+    archer_qmon_cmd_t   cmd;
+    int                 qmap;
+} archer_qmon_cfg_t;
+#endif
 
 #endif  /* __ARCHER_H_INCLUDED__ */

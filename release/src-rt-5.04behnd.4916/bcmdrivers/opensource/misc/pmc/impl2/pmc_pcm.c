@@ -37,12 +37,17 @@ written consent.
 #include "pmc_drv.h"
 #include "pmc_pcm.h"
 
+static DEFINE_MUTEX(pmc_pcm_mutex);
 
 void pmc_pcm_power_up(void)
 {
    int ret = 0;
 
+   mutex_lock(&pmc_pcm_mutex);
+
    ret = bcm_rpc_pwr_set_domain_state("pcm", PWR_DOMAIN_NAME_MAX_LEN, PWR_DOM_STATE_ON, PWR_DOM_RESET_DEASSERT);
+
+   mutex_unlock(&pmc_pcm_mutex);
    return;
    
 }
@@ -51,10 +56,37 @@ void pmc_pcm_power_down(void)
 {
    int ret = 0;
 
+   mutex_lock(&pmc_pcm_mutex);
+
    ret = bcm_rpc_pwr_set_domain_state("pcm", PWR_DOMAIN_NAME_MAX_LEN, PWR_DOM_STATE_OFF, PWR_DOM_RESET_ASSERT);
+
+   mutex_unlock(&pmc_pcm_mutex);
    return;
 }
 
+int pmc_pcm_apply_poweron_delay(int delay_ms)
+{
+    pwr_dom_state state;
+    pwr_dom_reset reset;
+
+    int status = POWER_OFF;
+
+    mutex_lock(&pmc_pcm_mutex);
+
+    if (bcm_rpc_pwr_get_domain_state("pcm", PWR_DOMAIN_NAME_MAX_LEN, &state, &reset) == 0) {
+        if (state == PWR_DOM_STATE_ON) {
+            /*once the power is on, keep it on for some time*/
+            msleep(delay_ms); 
+            status = POWER_ON;
+        }
+    }
+
+    mutex_unlock(&pmc_pcm_mutex);
+    return status;
+}
+
+
 EXPORT_SYMBOL(pmc_pcm_power_up);
 EXPORT_SYMBOL(pmc_pcm_power_down);
+EXPORT_SYMBOL(pmc_pcm_apply_poweron_delay);
 

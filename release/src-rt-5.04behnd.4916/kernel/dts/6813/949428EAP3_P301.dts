@@ -7,8 +7,7 @@
 			BP_DDR_TOTAL_SIZE_2048MB      | \
 			BP_DDR_DEVICE_WIDTH_16        | \
 			BP_DDR_TOTAL_WIDTH_32BIT      | \
-			BP_DDR_6813_DEFAULT          | \
-			BP_DDR_CONFIG_DEBUG)>;
+			BP_DDR_6813_DEFAULT)>;
 	};
 
 	buttons: buttons {
@@ -37,7 +36,7 @@
 
 &nand {
 	pinctrl-0 = <&nand_data_pins &nand_ctrl_pins &nand_wp_b_pin_25>;
-	write-protect = <1>;
+	/delete-property/ brcm,wp-not-connected;
 	status = "okay";
 };
 
@@ -52,10 +51,14 @@
 #if defined(CONFIG_BCM_PCIE_HCD) || defined(CONFIG_BCM_PCIE_HCD_MODULE)
 
 #define PCIE0_REG_GPIO    74   /* SLEEP_0 for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE1_REG_GPIO    75   /* SLEEP_1 for vreg_pcie1 node */
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE2_REG_GPIO     1   /* SLEEP_2 for vreg_pcie2 node */
+#define PCIE2_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE3_REG_GPIO    76   /* SLEEP_3 for vreg_pcie3 node */
-#include "../bcm_wlan_regulator.dtsi"
+#define PCIE3_REG_POLARITY GPIO_ACTIVE_HIGH
+#include "../bcm_pcie_regulator.dtsi"
 
 &pcie0 {
 	status = "okay";
@@ -113,7 +116,7 @@
 
 	phy_cascade0 {
 		enet-phy-lane-swap;
-		phy-reset = <&gpioc 3 GPIO_ACTIVE_LOW>;
+		phy-reset-gpio = <&gpioc 3 GPIO_ACTIVE_LOW>;
 		status = "okay";
 	};
 

@@ -1,15 +1,15 @@
 #include "6765.dtsi"
 
+&memory_controller {
+	memcfg = <(BP_DDR_TYPE_DDR4       | \
+		BP_DDR_SPEED_1600_22_22_22    | \
+		BP_DDR_TOTAL_SIZE_2048MB      | \
+		BP_DDR_DEVICE_WIDTH_16        | \
+		BP_DDR_TOTAL_WIDTH_16BIT      | \
+		BP_DDR_6765_DEFAULT)>;
+};
+
 / {
-	memory_controller {
-		memcfg = <(BP_DDR_TYPE_DDR4       | \
-			BP_DDR_SPEED_1600_22_22_22    | \
-			BP_DDR_TOTAL_SIZE_2048MB      | \
-			BP_DDR_DEVICE_WIDTH_16        | \
-			BP_DDR_TOTAL_WIDTH_16BIT      | \
-			BP_DDR_6765_DEFAULT           | \
-			BP_DDR_CONFIG_DEBUG)>;
-	};
 	sfp: sfp {
 		compatible = "brcm,sfp";
 		pinctrl-name = "default";
@@ -163,7 +163,7 @@
 };
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss0_b_pin_43>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

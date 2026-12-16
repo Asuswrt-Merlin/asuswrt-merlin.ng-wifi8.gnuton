@@ -1,0 +1,14 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+JIRA:BCAWLAN-285357 Fix SIGSEGV in tri-radio MLO by validating wpa_sm pointers. Prevents NULL/corrupted dereferences during station cleanup and memory reuse across partner links.
+JIRA:BCAWLAN-290419 Fix for security vulnerabilities ID-1974
+JIRA:BCAWLAN-290063 Fix stale ML PMKSA callback context crash during MLO link disable/re-enable
+JIRA:BCAWLAN-290457 Fix hostapd security vulerabilities: buffer overflow and uninitialized pointer dereference (ID-1995)

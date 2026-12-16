@@ -154,7 +154,9 @@ void start_amas_lldpd(void);
 
 #if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_HND_ROUTER_BE_4916)
 #include <bcm_flashutil.h>
+#if !defined(WIFI7_SDK_20250506) && !defined(WIFI8_SDK_20251126) && !defined(WIFI8_SDK_20260204) && !defined(WIFI8_SDK_20260402) && !defined(WIFI8_SDK_20260601) && !defined(WIFI8_SDK_20260804)
 #include <bcm_hwdefs.h>
+#endif
 #endif
 
 #ifdef RTCONFIG_MULTIWAN_IF
@@ -210,7 +212,7 @@ void start_cron(void);
 void start_wlcscan(void);
 void stop_wlcscan(void);
 
-#if 0
+#ifdef HND_ROUTER
 void start_jitterentropy(void);
 void stop_jitterentropy(void);
 #else
@@ -6249,6 +6251,31 @@ stop_igmp_proxy(void)
 	}
 }
 
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96) || defined(IPVLAN3)
+static const char *
+get_proxy_ifname(void)
+{
+	return is_router_mode() ? nvram_safe_get("iptv_ifname") : "";
+}
+
+static char *
+get_snooping_ifname(void)
+{
+	static char buf[64];
+	int len = 0;
+	int i;
+
+	len += snprintf(buf + len, sizeof(buf) - len, "br0");
+	for (i = 101; i <= 105; i++) {
+		char path[32];
+		snprintf(path, sizeof(path), "/sys/class/net/br%d", i);
+		if (!access(path, F_OK))
+			len += snprintf(buf + len, sizeof(buf) - len, " br%d", i);
+	}
+	return buf;
+}
+#endif /* GTBN98_PRO || GTBN96X || GTBN98 || GTBN96 || IPVLAN3 */
+
 #if defined(BCA_HNDROUTER) && defined(MCPD_PROXY)
 static void
 mcpd_conf(void)
@@ -6339,6 +6366,11 @@ mcpd_conf(void)
 	else
 #endif
 {
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96) || defined(IPVLAN3)
+	fprintf(fp, "igmp-proxy-interfaces %s\n", get_proxy_ifname());
+	fprintf(fp, "igmp-snooping-interfaces %s\n", get_snooping_ifname());
+	fprintf(fp, "igmp-mcast-interfaces %s\n", get_proxy_ifname());
+#else
 	/* Do not set igmp proxy in IPTV bridge case */
 	if (nvram_get_int("switch_stb_x") == 0 || nvram_get_int("switch_stb_x") > 6) {
 		if (nvram_match("switch_wantag", "movistar"))
@@ -6383,6 +6415,7 @@ mcpd_conf(void)
 		fprintf(fp, "igmp-mcast-interfaces %s\n", is_router_mode() ? "eth0.100" : "");
 	else
 		fprintf(fp, "igmp-mcast-interfaces %s\n", is_router_mode() ? proxy_ifname : "");
+#endif /* GTBN98_PRO || GTBN96X || GTBN98 || GTBN96 || IPVLAN3 */
 }
 
 #ifdef RTCONFIG_IPV6
@@ -6403,9 +6436,15 @@ mcpd_conf(void)
 	fprintf(fp, "mld-admission-bridging-filter %d\n", 0);
 	fprintf(fp, "mld-proxy-enable %d\n", 1);
 	fprintf(fp, "mld-snooping-enable %d\n", 1);
+#if defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96) || defined(IPVLAN3)
+	fprintf(fp, "mld-proxy-interfaces %s\n", get_proxy_ifname());
+	fprintf(fp, "mld-snooping-interfaces %s\n", get_snooping_ifname());
+	fprintf(fp, "mld-mcast-interfaces %s\n", get_proxy_ifname());
+#else
 	fprintf(fp, "mld-proxy-interfaces %s\n", is_router_mode() ? proxy_ifname : "");
 	fprintf(fp, "mld-snooping-interfaces %s\n", "br0");
 	fprintf(fp, "mld-mcast-interfaces %s\n", is_router_mode() ? proxy_ifname : "");
+#endif
 	fprintf(fp, "#\n");
 	fprintf(fp, "#End MLD configuration\n");
 	fprintf(fp, "#\n");
@@ -6500,6 +6539,11 @@ int no_need_acsd()
 #ifdef RTAC68U
 	if (is_dpsta_repeater() && !nvram_get_int("x_Setting"))
 		return 1;
+#elif defined(RTCONFIG_AMAS_5G_ONBOARDING)
+	if (!nvram_get_int("x_Setting")) {
+		nvram_set_int("obd_allow_scan", 1);
+		return 1;
+	}
 #endif
 
 #ifdef RTCONFIG_PROXYSTA
@@ -9294,7 +9338,7 @@ static void _get_ble_name(char* name, size_t len)
 	strlcat(name, tmp, len);
 
 	/* Bundle flag */
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(XC5) || defined(EBG15) || defined(EBG19P)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(XC5) || defined(EBG15) || defined(EBG19P)
 	amas_bdl_val = strtol(cfe_nvram_safe_get_raw("amas_bdl"), NULL, 10);
 	if (amas_bdl_val == 0)
 		amas_bdl_val = 1; /* single pack case */
@@ -9340,6 +9384,8 @@ static void _write_bluetoothd_conf()
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -9417,7 +9463,7 @@ void ble_rename_ssid(void)
 	char hci_ssid[32] = {0};
 	char *ble_rename_argv[] = {"hciconfig", hci_inf, "name", hci_ssid, NULL};
 	char *ble_ifdownup_argv[] = {"hciconfig", hci_inf, "down", "up", NULL};
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
 	char *ble_leadv_argv[] = {"hciconfig", hci_inf, "leadv", "0", NULL};
 #endif
 
@@ -9448,7 +9494,7 @@ void ble_rename_ssid(void)
 #if defined(ET12) || defined(XT12) || defined(EBG15) || defined(EBG19P)
 	bt_add_ble_uuid();
 #endif
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
 	_eval(ble_leadv_argv, NULL, 0, NULL);
 #endif
 }
@@ -9507,7 +9553,7 @@ void start_bluetooth_service(void)
 		sleep(2);	// wait a minute for device ready
 #endif
 
-#if !defined(BLUECAVE) && !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(RTAX82_XD6) && !defined(RTAX82_XD6S) && !defined(ET12) && !defined(XT12) && !defined(XD6_V2) && !defined(BC109) && !defined(EBG19P) && !defined(EBG15) && !defined(BC105) && !defined(XC5)
+#if !defined(BLUECAVE) && !defined(RTAX95Q) && !defined(XT8PRO) && !defined(BT12) && !defined(BT10) && !defined(BQ16) && !defined(BQ16_PRO) && !defined(BN12) && !defined(BN12X) && !defined(BM68) && !defined(XT8_V2) && !defined(RTAXE95Q) && !defined(ET8PRO) && !defined(ET8_V2) && !defined(RTAX56_XD4) && !defined(XD4PRO) && !defined(RTAX82_XD6) && !defined(RTAX82_XD6S) && !defined(ET12) && !defined(XT12) && !defined(XD6_V2) && !defined(BC109) && !defined(EBG19P) && !defined(EBG15) && !defined(BC105) && !defined(XC5)
 	while (!check_bluetooth_device(str_inf)) {
 		sleep(1);
 		_dprintf("Failed to get HCI Device! Retry after 1 sec!\n");
@@ -9519,7 +9565,7 @@ void start_bluetooth_service(void)
 #endif
 	if (pids("bluetoothd")) killall_tk("bluetoothd");
 
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(ET12) || defined(XT12) || defined(XD6_V2) || defined(BC109) || defined(EBG19P) || defined(BC105) || defined(EBG15) || defined(XC5)
 	nvram_set("ble_init", "1");
 	system("hciconfig hci0 up");
 	doSystem("btconfig wba %s", get_label_mac());
@@ -13268,18 +13314,14 @@ int
 start_services(void)
 {
 	if(nvram_match("no_service", "1")) {
-//		start_telnetd();
+		start_telnetd();
 		return 0;
 	}
 
-#if 0
 #ifdef HND_ROUTER
 	start_jitterentropy();
 #endif /* HND_ROUTER */
-#else
-	start_haveged();
-#endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 	start_ledg();
 	start_ledbtn();
 #endif
@@ -14061,16 +14103,17 @@ stop_services(void)
 #if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI)
 	stop_rtkmonitor();
 #endif
-#if defined(RTBE82M) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#ifdef RTCONFIG_MXL_826XX
 	stop_mxlmonitor();
 #endif
-#if defined(GT7)
+	stop_cdmonitor();
+#if defined(GT7) || defined(GS7_PRO_MAX)
 	stop_ext84991();
 #endif
 #ifdef GTAX6000
 	stop_antled();
 #endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSiBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSiBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 	stop_ledg();
 	stop_ledbtn();
 #endif
@@ -14086,7 +14129,6 @@ stop_services(void)
 #ifdef RTCONFIG_SCHED_DAEMON
 	stop_sched_daemon();
 #endif
-#if 0
 #ifdef HND_ROUTER
 	stop_jitterentropy();
 #endif /* HND_ROUTER */
@@ -14113,12 +14155,18 @@ stop_services(void)
 #ifdef RTCONFIG_BRCM_HOSTAPD
 	stop_wps_pbcd();
 #endif
-#else
-	stop_haveged();
+#ifdef RTBE92U
+	stop_tempsense();
+#endif
+#ifdef RTCONFIG_CSIMON
+	stop_csi_monitor();
+#endif
+#ifdef RTCONFIG_CISCAN_MONITOR
+	stop_ciscan_monitor();
 #endif
 }
 
-#if 0	// #ifdef_HND_ROUTER
+#ifdef HND_ROUTER
 void start_jitterentropy()
 {
 	pid_t pid;
@@ -14203,7 +14251,7 @@ stop_services_mfg(void)
 #ifdef GTAX6000
 	stop_antled();
 #endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 	stop_ledg();
 	stop_ledbtn();
 #endif
@@ -14782,7 +14830,7 @@ start_sw_devled(void)
 #ifdef RTCONFIG_BCM_MFG
 	return;
 #endif
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(ET12) || defined(XT12) || defined(XC5) || defined(EBA63)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(ET12) || defined(XT12) || defined(XC5) || defined(EBA63)
 	return 1;
 #endif
 
@@ -15252,11 +15300,26 @@ int start_quagga(void)
 	if ((fp2 = fopen("/etc/ripd.conf", "w"))){
 		fprintf(fp2, "hostname %s\n", rip_hostname);
 		fprintf(fp2, "password %s\n", rip_passwd);
-//		fprintf(fp2, "debug rip events\n");
-//		fprintf(fp2, "debug rip packet\n");
+		fprintf(fp2, "debug rip events\n");
+		fprintf(fp2, "debug rip packet\n");
 		fprintf(fp2, "router rip\n");
 		fprintf(fp2, " version 2\n");
-#if !defined(BLUECAVE)
+#if defined(IPVLAN3)
+		/* IPVLAN3: RIP interfaces are eth0.vN, read actual names from nvram
+		 * instead of legacy vconfig-style vlan2/vlan3 names. */
+		{
+			const char *iptv_if = nvram_safe_get("wan10_ifname");
+			const char *voip_if = nvram_safe_get("wan11_ifname");
+			if (*iptv_if) {
+				fprintf(fp2, " network %s\n", iptv_if);
+				fprintf(fp2, " passive-interface %s\n", iptv_if);
+			}
+			if (*voip_if) {
+				fprintf(fp2, " network %s\n", voip_if);
+				fprintf(fp2, " passive-interface %s\n", voip_if);
+			}
+		}
+#elif !defined(BLUECAVE)
 		fprintf(fp2, " network vlan2\n");
 		fprintf(fp2, " network vlan3\n");
 		fprintf(fp2, " passive-interface vlan2\n");
@@ -15375,7 +15438,7 @@ int start_sw_btn(void)
 }	
 
 #endif
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 int
 start_ledg(void)
 {
@@ -15476,9 +15539,32 @@ start_mxlmonitor(void)
 
 	stop_mxlmonitor();
 
+#if defined(GT7) || defined(GS7_PRO_MAX)
+	if (is_router_mode())
+#endif
 	return _eval(mxlmonitor_argv, NULL, 0, &pid);
 }
 #endif
+
+int
+stop_cdmonitor(void)
+{
+	if (pids("cdmonitor"))
+		killall_tk("cdmonitor");
+
+	return 0;
+}
+
+int
+start_cdmonitor(void)
+{
+	char *cdmonitor_argv[] = {"cdmonitor", NULL};
+	pid_t pid;
+
+	stop_cdmonitor();
+
+	return _eval(cdmonitor_argv, NULL, 0, &pid);
+}
 
 #if defined(RTBE92U)
 int
@@ -15502,7 +15588,7 @@ start_tempsense(void)
 }
 #endif
 
-#if defined(GT7)
+#if defined(GT7) || defined(GS7_PRO_MAX)
 int
 stop_ext84991(void)
 {
@@ -21250,52 +21336,12 @@ retry_wps_enr:
 
 #ifdef RTCONFIG_OPENVPN
 	else if (strncmp(script, "vpnclient", 9) == 0) {
-		if (strlen(script) == 10) {
-			if (action & RC_SERVICE_STOP) stop_ovpn_client(safe_atoi(&script[9]));
-			if (action & RC_SERVICE_START) start_ovpn_client(safe_atoi(&script[9]));
-		}
+		if (action & RC_SERVICE_STOP) stop_ovpn_client(safe_atoi(&script[9]));
+		if (action & RC_SERVICE_START) start_ovpn_client(safe_atoi(&script[9]));
 	}
 	else if (strncmp(script, "vpnserver" ,9) == 0) {
-		if (strlen(script) == 10) {
-			if (action & RC_SERVICE_STOP) stop_ovpn_server(safe_atoi(&script[9]));
-			if (action & RC_SERVICE_START) start_ovpn_server(safe_atoi(&script[9]));
-		}
-	}
-	else if (strncmp(script, "vpnrouting" ,10) == 0) {
-		int unit, lock;
-
-		if (action & RC_SERVICE_START) {
-			if (strlen(script) >= 11)
-				unit = atoi(&script[10]);
-			else
-				unit = 0;
-
-			lock = file_lock(VPNROUTING_LOCK);
-			if (unit == 0) {
-				amvpn_set_all_routing_rules();
-#ifdef RTCONFIG_WIREGUARD
-				for (i = WG_CLIENT_MAX; i > 0; i--) {
-					amvpn_clear_exclusive_dns(i, VPNDIR_PROTO_WIREGUARD);
-					wgc_set_exclusive_dns(i);
-				}
-#endif
-				for (i = OVPN_CLIENT_MAX; i > 0; i--) {
-					amvpn_clear_exclusive_dns(i, VPNDIR_PROTO_OPENVPN);
-					ovpn_set_exclusive_dns(i);
-				}
-			} else {
-				// unit-specific only called for OpenVPN for now
-				// NOTE: doing it for a single WGC would mess with other bypass rules
-				amvpn_set_wan_routing_rules();
-				amvpn_set_killswitch_rules(VPNDIR_PROTO_OPENVPN, unit, NULL);
-				amvpn_set_routing_rules(unit, VPNDIR_PROTO_OPENVPN);
-				amvpn_clear_exclusive_dns(unit, VPNDIR_PROTO_OPENVPN);
-				ovpn_set_exclusive_dns(unit);
-				// Refresh prerouting rules to ensure correct order
-				amvpn_update_exclusive_dns_rules();
-			}
-			file_unlock(lock);
-		}
+		if (action & RC_SERVICE_STOP) stop_ovpn_server(safe_atoi(&script[9]));
+		if (action & RC_SERVICE_START) start_ovpn_server(safe_atoi(&script[9]));
 	}
 #endif
 #if defined(RTCONFIG_PPTPD) || defined(RTCONFIG_ACCEL_PPTPD)
@@ -21325,23 +21371,6 @@ retry_wps_enr:
 			start_ovpn_server(openvpn_unit);
  		}
  	}
-	else if (strcmp(script, "clearovpnserver") == 0)
-	{
-		if (cmd[1])
-			reset_ovpn_setting(OVPN_TYPE_SERVER, atoi(cmd[1]), 1);
-	}
-        else if (strcmp(script, "clearovpnclient") == 0)
-	{
-		if (cmd[1])
-			reset_ovpn_setting(OVPN_TYPE_CLIENT, atoi(cmd[1]), 1);
-	}
-#endif
-#ifdef RTCONFIG_WIREGUARD
-	else if (strcmp(script, "clearwgclient") == 0)
-	{
-		if (cmd[1])
-			reset_wgc_setting(atoi(cmd[1]));
-	}
 #endif
 
 #ifdef RTCONFIG_YANDEXDNS
@@ -21538,9 +21567,7 @@ retry_wps_enr:
 #endif
 #if defined(RTCONFIG_OPENVPN)
 			if(nvram_match("vpnc_proto", "openvpn")){
-				if (check_ovpn_client_enabled(openvpnc_unit)) {
-					start_ovpn_client(openvpnc_unit);
-				}
+				start_ovpn_client(openvpnc_unit);
 				stop_vpnc();
 			}
 #if defined(RTCONFIG_HMA)
@@ -22512,7 +22539,7 @@ _dprintf("test 2. turn off the USB power during %d seconds.\n", reset_seconds[re
         if (action & RC_SERVICE_START) start_alt_watchdog();
     }
 // end of add
-#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
+#if defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(RTCONFIG_AURALED)
 	else if (strcmp(script, "ledg") == 0)
 	{
 		if (action & RC_SERVICE_STOP) stop_ledg();
@@ -22774,13 +22801,14 @@ _dprintf("goto again(%d)...\n", getpid());
 		unsetenv("unit");
 	}
 #endif
+
 	nvram_set("rc_service", "");
 	nvram_set("rc_service_pid", "");
 #if defined(RTCONFIG_AUTO_WANPORT) && !defined(RTCONFIG_BCM_MFG)
 	if(!strstr(script, "autowan")) // remove noise of autowan in wanduck
 #endif
 	_dprintf("handle_notifications() end\n");
-#if defined(BQ16) || defined(BQ16_PRO)
+#if defined(BQ16) || defined(BQ16_PRO) || defined(BN12) || defined(BN12X)
 	wl_defer_conf(script);
 #endif
 }
@@ -23839,7 +23867,7 @@ _dprintf("nat_rule: the nat rule file was not ready. wait %d seconds...\n", retr
 #endif
 
 #ifdef RTCONFIG_OPENVPN
-	ovpn_run_fw_nat_scripts();
+	run_ovpn_fw_nat_scripts();
 #endif
 #ifdef RTCONFIG_WIREGUARD
 	run_wgs_fw_nat_scripts();

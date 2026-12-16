@@ -52,9 +52,22 @@ const char *rdd_debug_get_debug_string(int core_id, int ind, uint32_t params_num
 void rdd_debug_prints_init(void);
 void rdd_debug_prints_update_params(int32_t max_prints_per_period, uint32_t period, uint32_t priority);
 void rdd_debug_prints_handle(void);
+
+uint16_t swap_short(uint8_t *p);
+uint32_t swap_int(uint8_t *p);
+uint64_t swap_long(uint8_t *p);
 #if !defined(RDP_SIM) 
 void rdd_debug_prints_start_thread(void);
 void rdd_debug_prints_stop_thread(void);
 #endif
+
+int port_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int cpu_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int dcl_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int dhd_aqm_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int bufmng_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int qm_hw_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int sbpm_hw_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
+int fpm_hw_stats_get(uint32_t set_index, uint32_t stats_amount, uint16_t report_idx, uint8_t *stat_buf);
 
 #endif

@@ -57,6 +57,7 @@ typedef struct
     bdmf_boolean prvsupressdiscen;
     bdmf_boolean cfgvlanmax;
     bdmf_boolean fcserronlydatafr;
+    bdmf_boolean cfgenaqmsup;
     bdmf_boolean prvdropunmapppedllid;
     bdmf_boolean prvsuppressllidmodebit;
     bdmf_boolean moddiscoverydafilteren;

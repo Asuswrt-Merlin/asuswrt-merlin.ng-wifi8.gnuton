@@ -33,16 +33,16 @@ written consent.
 #ifndef _PMC_MDIO_H
 #define _PMC_MDIO_H
 
-#if defined(CONFIG_BRCM_SMC_BOOT)
+#if defined(CONFIG_BCM968880) || defined (CONFIG_BCM96837) || defined (CONFIG_BCM968375)
 #include "pmc_ethtop.h"
 static inline int pmc_mdio_power_up(void)
 {
-    return pmc_ethtop_power_up(ETHTOP_MDIO);
+    return pmc_ethtop_power_up(ETHTOP_COMMON);
 }
 
 static inline int pmc_mdio_power_down(void)
 {
-    return pmc_ethtop_power_down(ETHTOP_MDIO);
+    return pmc_ethtop_power_down(ETHTOP_COMMON);
 }
 #else
 #define pmc_mdio_power_up() (0)

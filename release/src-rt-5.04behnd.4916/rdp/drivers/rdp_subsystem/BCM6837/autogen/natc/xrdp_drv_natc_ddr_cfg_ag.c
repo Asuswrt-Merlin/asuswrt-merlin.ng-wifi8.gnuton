@@ -84,7 +84,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_natc_ddr_size_get(natc_ddr_cfg_natc_ddr_size *n
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, DDR_SIZE, reg_ddr_size);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, DDR_SIZE, reg_ddr_size);
 
     natc_ddr_size->ddr_size_tbl0 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_SIZE, DDR_SIZE_TBL0, reg_ddr_size);
     natc_ddr_size->ddr_size_tbl1 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_SIZE, DDR_SIZE_TBL1, reg_ddr_size);
@@ -127,7 +127,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_ddr_bins_per_bucket_0_get(uint8_t *ddr_bins_per
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_0, reg_ddr_bins_per_bucket_0);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_0, reg_ddr_bins_per_bucket_0);
 
     *ddr_bins_per_bucket_tbl0 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_0, DDR_BINS_PER_BUCKET_TBL0, reg_ddr_bins_per_bucket_0);
     *ddr_bins_per_bucket_tbl1 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_0, DDR_BINS_PER_BUCKET_TBL1, reg_ddr_bins_per_bucket_0);
@@ -166,7 +166,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_ddr_bins_per_bucket_1_get(uint8_t *ddr_bins_per
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_1, reg_ddr_bins_per_bucket_1);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_1, reg_ddr_bins_per_bucket_1);
 
     *ddr_bins_per_bucket_tbl4 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_1, DDR_BINS_PER_BUCKET_TBL4, reg_ddr_bins_per_bucket_1);
     *ddr_bins_per_bucket_tbl5 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_BINS_PER_BUCKET_1, DDR_BINS_PER_BUCKET_TBL5, reg_ddr_bins_per_bucket_1);
@@ -226,7 +226,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_total_len_get(natc_ddr_cfg_total_len *total_len
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, TOTAL_LEN, reg_total_len);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, TOTAL_LEN, reg_total_len);
 
     total_len->total_len_tbl0 = RU_FIELD_GET(0, NATC_DDR_CFG, TOTAL_LEN, TOTAL_LEN_TBL0, reg_total_len);
     total_len->total_len_tbl1 = RU_FIELD_GET(0, NATC_DDR_CFG, TOTAL_LEN, TOTAL_LEN_TBL1, reg_total_len);
@@ -288,7 +288,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_sm_status_get(natc_ddr_cfg_sm_status *sm_status
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, SM_STATUS, reg_sm_status);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, SM_STATUS, reg_sm_status);
 
     sm_status->nat_state = RU_FIELD_GET(0, NATC_DDR_CFG, SM_STATUS, NAT_STATE, reg_sm_status);
     sm_status->wb_state = RU_FIELD_GET(0, NATC_DDR_CFG, SM_STATUS, WB_STATE, reg_sm_status);
@@ -351,7 +351,7 @@ bdmf_error_t ag_drv_natc_ddr_cfg_ddr_hash_mode_get(natc_ddr_cfg_ddr_hash_mode *d
     }
 #endif
 
-    RU_REG_READ(0, NATC_DDR_CFG, DDR_HASH_MODE, reg_ddr_hash_mode);
+    RU_REG_READ_IN_PLACE(0, NATC_DDR_CFG, DDR_HASH_MODE, reg_ddr_hash_mode);
 
     ddr_hash_mode->ddr_hash_mode_tbl0 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_HASH_MODE, DDR_HASH_MODE_TBL0, reg_ddr_hash_mode);
     ddr_hash_mode->ddr_hash_mode_tbl1 = RU_FIELD_GET(0, NATC_DDR_CFG, DDR_HASH_MODE, DDR_HASH_MODE_TBL1, reg_ddr_hash_mode);
@@ -747,7 +747,7 @@ static int ag_drv_natc_ddr_cfg_cli_address(bdmf_session_handle session, const bd
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -755,9 +755,9 @@ static int ag_drv_natc_ddr_cfg_cli_address(bdmf_session_handle session, const bd
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -770,11 +770,11 @@ static int ag_drv_natc_ddr_cfg_cli_address(bdmf_session_handle session, const bd
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

@@ -51,6 +51,31 @@
 #define CMS_CONFIG_FILE_INDENT 2
 
 
+/** Directory where persistent data (e.g. CMS/BDK config file) is stored.
+ *  In theory, this could be changed from /data to some other directory, but
+ *  there are many places in the code and scripts which hard code "/data".
+ *  (But we should still try to remove the hard coding when possible.)
+ */
+#define CMS_PERSIS_DATA_DIR          "/data"
+
+/** max length of full path to config file, including prefix dir and terminating null */
+#define CMS_CONFIG_FILE_PATH_LEN     256
+
+
+/** These config file names are here for reference only.  Apps should use the
+ *  CMS MGM API's to save or read them.  Apps should NOT access these files directly.
+ */
+#define CMS_CONFIG_FILE_NAME         "psi"
+#define CMS_BACKUP_CONFIG_FILE_NAME  "psibackup"
+#define CMS_DEFAULT_CONFIG_FILE_NAME "/etc/default.cfg"
+
+/** Directory to store config file to be used on the next boot.  In case of
+ *  restoredefault, the config file is a zero length file.
+ *  Most common dir name would be /data/psinextboot
+ */
+#define CMS_CONFIG_NEXTBOOT_DIR    "psinextboot"
+
+
 /* The shared memory attach addr and size have been moved to cms_mdm.h */
 
 
@@ -198,14 +223,8 @@
 #define MAX_LAYER2_BRIDGES                16
 
 
-/* MAX_MDM_INSTANCE_DEPTH defined in os_defs.h */
+/* MAX_MDM_INSTANCE_DEPTH and MAX_MDM_PARAM_NAME_LENGTH defined in os_defs.h */
 
-
-/** Maximum length of a parameter name in the Data Model that we can support.
- *  If the data model has a greater actual param name length than what is defined here,
- *  cmsMdm_init() will fail.
- */
-#define MAX_MDM_PARAM_NAME_LENGTH   55
 
 
 /** Maximum MDM instance number.  Instance numbers are signed 32 bit integers.

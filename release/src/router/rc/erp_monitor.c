@@ -672,6 +672,7 @@ static int ERP_CHECK_MODEL_LIST()
 		|| model == MODEL_BT10
 		|| model == MODEL_BQ16
 		|| model == MODEL_BQ16_PRO
+		|| model == MODEL_BN12
 		|| model == MODEL_BM68
 		|| model == MODEL_XT8_V2
 		|| model == MODEL_RTAXE95Q
@@ -726,7 +727,13 @@ static int ERP_CHECK_MODEL_LIST()
 		|| model == MODEL_GTBE19000AI
 		|| model == MODEL_GSBE18000
 		|| model == MODEL_GT7
+		|| model == MODEL_GS7_PRO_MAX
 		|| model == MODEL_GTBE96_AI
+		|| model == MODEL_GTBN98_PRO
+		|| model == MODEL_GTBN96X
+		|| model == MODEL_GTBN98
+		|| model == MODEL_GTBN96
+		|| model == MODEL_BN12X
 #endif
 	) {
 		ret = 1;

@@ -5,6 +5,7 @@ trap 'parl_token_uninit' EXIT
 export LD_LIBRARY_PATH=$HOSTTOOLS_DIR/libelf/lib:$LD_LIBRARY_PATH
 source $KERNEL_DIR/.config
 source $TARGETS_DIR/buildFS_COMM
+source $TARGETS_DIR/buildFS_common_funcs
 source $TARGETS_DIR/image_version.sh
 source $PROFILE_DIR/$PROFILE
 
@@ -62,7 +63,7 @@ grep /dev $ROOTFS/rom/etc/make_static_devnodes.sh | cut -d' ' -f 2 | cut -d'/' -
 # Remove all svn metadata files
 find $ROOTFS -name ".svn" -exec rm -rf '{}' \;
 
-if [ "$BUILD_EMMC_IMG" == "y" ]; then
+if [ "$BRCM_FLASH_BUILD_EMMC" == "y" ]; then
 	bfiles="cms_entity_info.d  init.d  ld.so.cache  ld.so.conf  rc3.d  rdpa_init.sh wlan openssl.cnf fstab mdev.conf make_mmc_links.sh get_rootfs_dev.sh"
 else
 	bfiles="cms_entity_info.d  init.d  ld.so.cache  ld.so.conf  rc3.d  rdpa_init.sh wlan openssl.cnf"
@@ -95,12 +96,11 @@ parl_cmd "rsync -av --exclude=\"/lib\"  $INSTALL_DIR/* $ROOTFS"
 # Setup lib directories
 mkdir $ROOTFS/lib
 if [ "$USER_ARCH" == "aarch64" ]; then
-	# In aarch64 build, all 64-bit libs are in /lib, but the
-	# default search path for Dynamic Linker is /lib64
-	mkdir $ROOTFS/lib64
+	# In aarch64 build, 64-bit libs are in /lib or /usr/lib, but the
+	# default search path for Dynamic Linker is /lib64 and /usr/lib64
+	mkdir -p $ROOTFS/lib64
 	parl_cmd "rsync -av --exclude=\"/public\" --exclude=\"/private\" --exclude=\"/gpl\" --exclude=\"/arm\" --exclude=\"ld*\" $INSTALL_DIR/lib/* $ROOTFS/lib64"
 	parl_cmd "cp -av $INSTALL_DIR/lib/public/* $ROOTFS/lib64"
-	parl_cmd "cp -av $INSTALL_DIR/lib/private/* $ROOTFS/lib64"
 	parl_cmd "cp -av $INSTALL_DIR/lib/gpl/* $ROOTFS/lib64"
 	# If there are 32-bit libs present in 64-bit build
 	if [ -d $INSTALL_DIR/lib/arm ] ; then
@@ -108,6 +108,17 @@ if [ "$USER_ARCH" == "aarch64" ]; then
 	fi
 	# Copy all loaders to /lib, thats where linux looks for them
 	parl_cmd "cp -av $INSTALL_DIR/lib/ld* $ROOTFS/lib"
+	if [ -d $INSTALL_DIR/lib/python3.11 ]; then
+		ln -s ../lib64/python3.11 $ROOTFS/lib/python3.11
+		ln -s libc.so.6 $ROOTFS/lib64/libpthread.so.0
+		ln -s libc.so.6 $ROOTFS/lib64/librt.so.1
+		ln -s libc.so.6 $ROOTFS/lib64/libdl.so.2
+	fi
+
+	if [ -d $INSTALL_DIR/usr/lib ] ; then
+		mkdir $ROOTFS/usr/lib64
+		parl_cmd "cp -av $INSTALL_DIR/usr/lib/* $ROOTFS/usr/lib64"
+	fi
 else
 	parl_cmd "rsync -av --exclude=\"/public\" --exclude=\"/private\" --exclude=\"/gpl\" --exclude=\"/aarch64\" $INSTALL_DIR/lib/* $ROOTFS/lib"
 	parl_cmd "cp -av $INSTALL_DIR/lib/public/* $ROOTFS/lib"
@@ -136,7 +147,14 @@ mkdir $ROOTFS/proc
 mkdir $ROOTFS/var
 mkdir $ROOTFS/rom/etc/adsl
 mkdir $ROOTFS/data
-cp -av $BRCMDRIVERS_DIR/broadcom/char/adsl/bcm9$BRCM_CHIP/*.bin  $ROOTFS/rom/etc/adsl
+
+if [[ $PROFILE == *"_CPC"* ]]; then
+	mkdir $ROOTFS/opt/bcm686xx
+    chmod 666 $ROOTFS/opt/bcm686xx
+    ln -s /opt/bcm686xx $ROOTFS/opt/bcm68620
+fi
+
+for f in $BRCMDRIVERS_DIR/broadcom/char/adsl/bcm9$BRCM_CHIP/*.bin; do [ -f "$f" ] && cp -av "$f" $ROOTFS/rom/etc/adsl; done
 
 # debugfs
 if [ "$BUILD_DEBUG_TOOLS" == "y" ] ; then
@@ -248,11 +266,13 @@ if [ -x $PROFILE/special-buildFS ]; then
 fi
 
 # Copy proprietary binaries if any
-FSBIN=`ls $TARGETS_DIR/fs.bin|wc -l`
-if [ $FSBIN != 0 ]; then
-   echo "Copying proprietary binaries..."
-   cd $TARGETS_DIR
-   cp -avf fs.bin/* $ROOTFS
+if [ -d $TARGETS_DIR/fs.bin ]; then
+   FSBIN=`ls $TARGETS_DIR/fs.bin|wc -l`
+   if [ $FSBIN != 0 ]; then
+      echo "Copying proprietary binaries..."
+      cd $TARGETS_DIR
+      cp -avf fs.bin/* $ROOTFS
+   fi
 fi
 
 # Copy 3rdParty supplied .ko onto dummy .ko
@@ -262,11 +282,17 @@ if [ "$BRCM_DRIVER_ISDN" == "m" ] ; then
 fi
 
 
-   if [ -d $ROOTFS/opt/modules ]; then
-     pushd $ROOTFS/opt/modules && for f in *.ko.save; do mv "$f" "${f%.ko.save}.ko"; done
-     popd
-   fi
+if [ -d $ROOTFS/opt/modules ]; then
+   pushd $ROOTFS/opt/modules && for f in *.ko.save; do [ -f "$f" ] && mv "$f" "${f%.ko.save}.ko"; done
+   popd
+fi
+
 cd $MOD_DIR
+for link_file in `find lib/modules/${LINUX_VER_STR} -type l ` 
+do
+echo removing link ${link_file} 
+rm ${link_file} 
+done
 kd=${LINUX_VER_STR}
 mkdir -p lib/modules/${kd}/extra
 #go through every directory other than the lib/modules/${LINUX_VER_STR}
@@ -278,220 +304,55 @@ do
    done
    rm -rf lib/modules/$dir
 done
-#some modules are built with full build path (e.g. adsl, wl), treat them diferently
+#some modules are built with full build path (e.g. adsldd.ko), treat them diferently
 bd=$(realpath ${BUILD_DIR})
-for file in `find lib/modules/${kd}*/kernel/${bd}/ -type f -name \*.ko`
-do
-   mv $file lib/modules/${kd}/extra/
-done
+fpm_dir=lib/modules/${kd}/kernel/${bd}
+if [ -d ${fpm_dir} ]; then
+   for file in `find ${fpm_dir} -type f -name \*.ko`
+   do
+      mv $file lib/modules/${kd}/extra/
+   done
+fi
 if [ ! "x${bd}" == "x" ]; then
-   rm -rf lib/modules/${kd}/kernel/${bd}/
+   rm -rf ${fpm_dir}
 fi
 
 
 
 cp -a lib $TARGETS_DIR/$ROOTFS/.
 
-if [ "$CONFIG_BCM_UBUSCAP" == "y" ]; then
+if [ "$CONFIG_BCM_UBUSCAP" == "y" -o "$CONFIG_BCM_UBUSCAP" == "m" ]; then
     # copy UBUSCAP control script
     cp -avf $BRCMDRIVERS_DIR/broadcom/char/ubuscap/impl$CONFIG_BCM_UBUSCAP_IMPL/ubcap_$BRCM_CHIP.sh  $TARGETS_DIR/$ROOTFS/opt/scripts/ubcap
+    if [ -f $BRCMDRIVERS_DIR/broadcom/char/ubuscap/impl$CONFIG_BCM_UBUSCAP_IMPL/ubcap_$BRCM_CHIP.inc ]
+    then
+    	cp -avf $BRCMDRIVERS_DIR/broadcom/char/ubuscap/impl$CONFIG_BCM_UBUSCAP_IMPL/ubcap_$BRCM_CHIP.inc  $TARGETS_DIR/$ROOTFS/opt/scripts/ubcap_$BRCM_CHIP.inc
+    fi
 fi
 
 if [ "$CONFIG_GCOV_KERNEL" == "y" ]; then
     cp -avf $BUILD_DIR/userspace/private/apps/scripts/debug/gcov_gather.sh  $TARGETS_DIR/$ROOTFS/bin/
 fi
 
-#DMfiles="bin etc lib sbin share tmp usr include doc"
+DMfiles="bin etc lib sbin share tmp usr include doc"
 
-#for f in $DMfiles
-#do
-#	echo "ln -sf /tmp/opt/$f opt/$f"
-#	(cd $TARGETS_DIR/$ROOTFS && ln -sf /tmp/opt/$f opt/$f)
-#done
+for f in $DMfiles
+do
+	echo "ln -sf /tmp/opt/$f opt/$f"
+	(cd $TARGETS_DIR/$ROOTFS && ln -sf /tmp/opt/$f opt/$f)
+done
 
-if [ "$KSTRIP" != "/bin/touch" ]; then
 # Stripping unneeded module symbols only when strip is "enabled"
-echo "Stripping kernel modules..."
-find $TARGETS_DIR/$ROOTFS/lib/modules -name "*.ko"
-   if [ "$CONFIG_KALLSYMS" == "y" ]; then
-      #if KALLSYMS is enabled only strip debug symbols from all modules, this helps
-      #to retain symbols of static functions
-      find $TARGETS_DIR/$ROOTFS/lib/modules -name '*.ko' | parl_flist_cmd "$KSTRIP --strip-debug" sl
-   else
-      #Modules that need parameters cannot be stripped
-      find $TARGETS_DIR/$ROOTFS/lib/modules -name '*.ko' ! -name 'ip*.ko' | parl_flist_cmd "$KSTRIP --strip-unneeded" sl
-      # However do strip debug symbols, in case debug symbols are included
-      find $TARGETS_DIR/$ROOTFS/lib/modules -name 'ip*.ko' | parl_flist_cmd "$KSTRIP --strip-debug" sl
-   fi
+if [ "$KSTRIP" != "/bin/touch" ]; then
+    strip_kernel_modules $TARGETS_DIR/$ROOTFS $CONFIG_KALLSYMS $KSTRIP
 fi
 
 if [ -f $TARGETS_DIR/$PROFILE/filesystem.tgz ]
 then
-  echo "consumer build -- not dynamically generating bcm-base-drivers.sh"
+  echo "consumer build -- not dynamically generating bcm-base-drivers.sh and bcm-late-drivers.sh"
 else
-  line_num=0
-  TMP_DRIVERS_SH_BASE=bcm-base-drivers.sh.tmp
-  cat $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.head > $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-if [ "$BUILD_NAME" == "GT-BE98" ] || [ "$BUILD_NAME" == "GT-BE98_PRO" ] || [ "$BUILD_NAME" == "RT-BE86U" ]; then
-  echo "echo Trigger RESET_OUT_B" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff800554 0" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff800558 0x403e" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff80055c 0x21" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "echo 255 > /sys/class/leds/led_gpio_62/brightness" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "usleep 80" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "echo 0 > /sys/class/leds/led_gpio_62/brightness" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff800554 0" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff800558 0x003e" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  echo "sw 0xff80055c 0x21" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-fi
-
-  cat $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.list | ( while IFS= read -r driver_line
-  do
-     let line_num=line_num+1
-     parl_token_get
-     (
-     TMP_DRIVERS_SH=${line_num}.${TMP_DRIVERS_SH_BASE}
-     read a b c <<< $driver_line
-     if echo $a | egrep -q '^\s*(#.*)?$'
-     then
-      if echo $a | egrep -q '^\s*(#KP:.*)?$'
-      then
-         echo "${driver_line:4}" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-      else
-         echo "$a $b" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-      fi
-     else
-       if echo $a | egrep -q '^-!'
-       then
-         eval v=\$${a:2}
-       elif echo $a | egrep -q '^-'
-       then
-         eval v=\$${a:1}
-         if [ -z "$v" ]
-         then
-           v=y
-         else
-           v=
-         fi
-       fi
-       if echo $a | egrep -q '^-'
-       then
-         echo "considering $a for $b $c"
-         if [ -z "$v" ]
-         then
-           echo "passed"
-           a=$b
-           b=$c
-           c=
-         else
-           echo "skipped"
-           a=NEVER
-         fi
-       fi
-       # Special insmod needed for rdpa/rdpa_prv ko depend on rdpa_prv existence and pspctl
-       if echo $a | egrep -q 'extra/rdpa.ko'
-       then
-         if test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/extra/rdpa.ko || test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko
-         then
-           echo -e "if test -e  /lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko\nthen" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "  if echo \$(/bin/pspctl dump OperationMode) | grep -q 'FC'\n  then" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "    insmod /lib/modules/$LINUX_VER_STR/extra/rdpa.ko $b $c\n    echo 'FC operation mode loaded!'" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "  else" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "    insmod /lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko $b $c\n    echo 'Provision operation mode loaded!'" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "  fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "else\n  insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         fi
-       elif echo $a | egrep -q 'extra/pktflow.ko'
-       then
-         if test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko
-         then
-           echo -e "if echo \$(/bin/pspctl dump OperationMode) | grep -q 'FC'\nthen" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "  insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         else
-           echo -e "insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         fi
-       elif echo $a | egrep -q 'extra/pktrunner.ko'
-       then
-         if test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko
-         then
-           echo -e "if echo \$(/bin/pspctl dump OperationMode) | grep -q 'FC'\nthen" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "  insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         else
-           echo -e "insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         fi
-       elif echo $a | egrep -q 'extra/bcm_spdsvc.ko|extra/bcm_tcpspdtest.ko'
-       then
-         if test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/$a
-         then
-           echo -e "if test -e  /lib/modules/$LINUX_VER_STR/extra/rdpa_prv.ko\n then" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "  if echo \$(/bin/pspctl dump OperationMode) | grep -q 'FC'\n  then" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "    insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "  fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo -e "else\n  insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-           echo "fi" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         fi
-       elif echo $a | egrep -q -w '^pause$'
-       then
-         echo "echo 'hit Enter to continue' ; read" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-       else
-         if test -e  $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/$a
-         then
-           echo "insmod /lib/modules/$LINUX_VER_STR/$a $b $c" >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/${TMP_DRIVERS_SH}
-         fi
-       fi
-     fi
-     parl_token_free
-     )&
-  done
-  parl_wait
-  )
-
-  # Reorder and combine parallel processing results
-  ( cd $TARGETS_DIR/$ROOTFS/rom/etc/init.d; ls *.${TMP_DRIVERS_SH_BASE} | sort -n -t '.' -k 1 |  xargs cat >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh )
-  rm -f $TARGETS_DIR/$ROOTFS/rom/etc/init.d/*.${TMP_DRIVERS_SH_BASE}
-
-  cat $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.tail >> $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  if [[ -z $BUILD_CUSTOMER ]]; then
-      sed -e 1d $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh > $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh1
-      cat - $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh1 <<ENDEND > $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-#!/bin/sh
-
-interactive_insmod() {
-    if [ ! -r /proc/environment/insmod_pause ] || [[ "\$yesall" == "yes" ]]; then
-        /sbin/insmod \$*
-        return
-    fi
-    echo ready to insmod \$*
-    echo "[y]" to insmod this module, "[s]" to skip this module, "[a]" to insmod all
-    read r
-    case "\$r" in
-        y|Y)
-            /sbin/insmod \$*
-            ;;
-        s|S)
-            echo skipping
-            ;;
-        a|A)
-            yesall="yes"
-            /sbin/insmod \$*
-            ;;
-        *)
-            ;;
-      esac
-}
-
-alias insmod=interactive_insmod
-
-ENDEND
-      rm $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh1
-  fi
-  chmod +x $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.sh
-  rm  -f $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.tail
-  rm -f $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.head
-  rm -f $TARGETS_DIR/$ROOTFS/rom/etc/init.d/bcm-base-drivers.list
+  generate_drivers_list bcm-base-drivers $TARGETS_DIR/$ROOTFS $LINUX_VER_STR $BRCM_CHIP $BUILD_CUSTOMER
+  generate_drivers_list bcm-late-drivers $TARGETS_DIR/$ROOTFS $LINUX_VER_STR $BRCM_CHIP $BUILD_CUSTOMER
 fi
 
 #delete unwanted module
@@ -632,6 +493,10 @@ if [ "$BUILD_NAME" == "GT-BE19000AI" ] || [ "$BUILD_NAME" == "GT-BE96_AI" ]; the
 	rm -rf $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/kernel/drivers/mtd
 fi
 
+if [ "$BUILD_NAME" == "GT-BN98_PRO" ] || [ "$BUILD_NAME" == "GT-BN98" ] || [ "$BUILD_NAME" == "GT-BN96X" ] || [ "$BUILD_NAME" == "GT-BN96" ] || [ "$BUILD_NAME" == "BN12" ] || [ "$BUILD_NAME" == "BN12X" ]; then
+	rm -rf $TARGETS_DIR/$ROOTFS/lib/modules/$LINUX_VER_STR/extra/wl.ko
+fi
+
 if [ "$BCM_CHIP" == "6813" ] || [ "$BCM_CHIP" == "6764" ] || [ "$BCM_CHIP" == "6765" ] || [ "$BCM_CHIP" == "6766" ]; then
 	if [ "$CONFIG_BCM_PHY_MAKO_A0" != "y" ]; then
 		rm -rf $TARGETS_DIR/$ROOTFS/rom/etc/fw/mako_a0_firmware.bin
@@ -684,51 +549,38 @@ if [ "$BCM_CHIP" == "6766" ]; then
 	cp $TARGETS_DIR/pakl/*BT10*.bin $TARGETS_DIR/$ROOTFS/rom/etc/licenses
 fi
 
+# ${TARGET_FS}/usr/lib64/ may not create by parl_cmd, add lib64 symbolic link here
+if [ "$USER_ARCH" == "aarch64" ]; then
+	cd ${TARGET_FS}/usr/; rm -rf lib64; ln -s lib lib64; cd -
+	# 3rd party fs modules would be moved to lib64/modules by parl_cmd and lead to insert module not found, move modules to /lib/modules
+	mv ${TARGET_FS}/lib64/modules/$LINUX_VER_STR/kernel/fs/*.ko ${TARGET_FS}/lib/modules/$LINUX_VER_STR/kernel/fs/
+fi
+
 # strip userspace binaries is sstrip is "enabled"
 # sstrip is set to /bin/touch if BUILD_GDBSERVER=y
 if [ "$SSTRIP" != "/bin/touch" ]; then
     echo "Stripping userspace binaries..."
-    ls $TARGETS_DIR/$ROOTFS/bin/* $TARGETS_DIR/$ROOTFS/sbin/* $TARGETS_DIR/$ROOTFS/usr/bin/* $TARGETS_DIR/$ROOTFS/usr/sbin/* $TARGETS_DIR/$ROOTFS/lib/*.so* $TARGETS_DIR/$ROOTFS/lib/*/*.so* $TARGETS_DIR/$ROOTFS/usr/lib/*.so* | parl_flist_cmd "$SSTRIP" sl
+    ls $TARGETS_DIR/$ROOTFS/bin/* $TARGETS_DIR/$ROOTFS/sbin/* $TARGETS_DIR/$ROOTFS/usr/bin/* $TARGETS_DIR/$ROOTFS/usr/sbin/* $TARGETS_DIR/$ROOTFS/lib/*.so* $TARGETS_DIR/$ROOTFS/libexec/*/* $TARGETS_DIR/$ROOTFS/lib/*/*.so* $TARGETS_DIR/$ROOTFS/usr/lib/*.so* 2>/dev/null | parl_flist_cmd "$SSTRIP" -l -t
+    # Need to use the aarch64 tc's strip to strip those 64B libs.
+    # Luckly the $KSTRIP is what we needed.
+    if [ "$KSTRIP" != "/bin/touch" ]; then
+       ls $TARGETS_DIR/$ROOTFS/lib64/*.so* | parl_flist_cmd "$KSTRIP" -l
+       $KSTRIP $TARGETS_DIR/$ROOTFS/lib/ld-linux-aarch64.so*
+    fi
 fi
 
-
-# Clear the execute bit in the stack segment, and fatal exit if we are not able
-# to modify the file.  Perhaps we can change this logic to "check if execute
-# bit is set on the stack segment, and fatal exit if found", so we warn the
-# user, but do not modify the file.
-EXECSTACK=$HOSTTOOLS_DIR/prelink/src/execstack
-
-if [ "$BUILD_DISABLE_EXEC_STACK" == "y" ]; then
-        echo "Running $EXECSTACK on $TARGETS_DIR/$ROOTFS"
-        RET_FAIL_FILE_PREFIX=${SUBSHELL_RET_DIR}/exestack_error_
-        rm -f ${RET_FAIL_FILE_PREFIX}*
-        find $TARGETS_DIR/$ROOTFS -type f -executable -exec file -i '{}' \; | grep 'x-executable; charset=binary' |(while read filename; \
-        do \
-        parl_token_get; \
-        ( \
-	IS_ELF=$(dd if=$filename count=3 skip=1  bs=1 2> /dev/null); \
-	if [ "x${IS_ELF}" == "xELF" ]; then\
-		E=$($EXECSTACK -c $filename 2>&1); \
-		if [ "x$?" == "x127" ]; then \
-		    echo "Fatal error " . $E;\
-		    touch ${RET_FAIL_FILE_PREFIX}${RANDOM}; \
-		    parl_token_free; \
-		    exit 1;\
-		fi;\
-        fi;\
-        parl_token_free; \
-        )& \
-        done; \
-        parl_wait;\
-        )
-
-        ls -l ${RET_FAIL_FILE_PREFIX}* > /dev/null 2>&1
-        if [ $? == "0" ]; then
-            rm -f ${RET_FAIL_FILE_PREFIX}*
-            exit 1;
-        fi
+#get rid of any quotes from the UBOOT_DIR var
+UBOOT_DIR=$(eval echo ${UBOOT_DIR})
+if [ -f ${BUILD_DIR}/bootloaders/${UBOOT_DIR}/repo_info.txt ]; then
+	echo uboot > $TARGETS_DIR/$ROOTFS/etc/GIT_COMMIT_LIST.txt
+	cat  ${BUILD_DIR}/bootloaders/${UBOOT_DIR}/repo_info.txt >> $TARGETS_DIR/$ROOTFS/etc/GIT_COMMIT_LIST.txt
+else
+	echo > $TARGETS_DIR/$ROOTFS/etc/GIT_COMMIT_LIST.txt
 fi
-
+if [ -f $KERNEL_DIR/repo_info.txt ]; then 
+	echo kernel >> $TARGETS_DIR/$ROOTFS/etc/GIT_COMMIT_LIST.txt
+	cat  $KERNEL_DIR/repo_info.txt >> $TARGETS_DIR/$ROOTFS/etc/GIT_COMMIT_LIST.txt
+fi
 
 # Generate vmlinux_rd_boot
 if [ "$BRCM_IKOS" != "y" ]; then
@@ -793,7 +645,7 @@ fi
         echo -en $BRCM_VERSION >> $PROFILE_DIR/image_ident
         echo -en "." >> $PROFILE_DIR/image_ident
         echo -en $BRCM_RELEASE >> $PROFILE_DIR/image_ident
-        echo -en "L." >> $PROFILE_DIR/image_ident
+        echo -en "." >> $PROFILE_DIR/image_ident
         echo -en $BRCM_EXTRAVERSION >> $PROFILE_DIR/image_ident
         echo -e " $" >> $PROFILE_DIR/image_ident
 
@@ -801,7 +653,7 @@ fi
         echo -en $BRCM_VERSION >> $PROFILE_DIR/image_ident
         echo -en "." >> $PROFILE_DIR/image_ident
         echo -en $BRCM_RELEASE >> $PROFILE_DIR/image_ident
-        echo -en "L." >> $PROFILE_DIR/image_ident
+        echo -en "." >> $PROFILE_DIR/image_ident
         echo -en $BRCM_EXTRAVERSION >> $PROFILE_DIR/image_ident
         echo -e " $" >> $PROFILE_DIR/image_ident
 

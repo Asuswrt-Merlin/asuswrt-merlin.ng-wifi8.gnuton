@@ -43,9 +43,15 @@
 #include "phy_drv_dsl_serdes.h"
 #include "common/srds_api_types.h"
 #include "common/srds_api_err_code.h"
+#if defined(CONFIG_BCM94918) && !defined(USE_BVG_PMD_DRIVER)
+#include "merlin8_phy1_internal.h"
+#include "merlin8_phy1_config.h"
+#include "merlin8_phy1_functions.h"
+#else
 #include "merlin16_shortfin_internal.h"
-#include "merlin16_shortfin_functions.h"
 #include "merlin16_shortfin_config.h"
+#include "merlin16_shortfin_functions.h"
+#endif
 
 #define PMD_DEV 1
 #define UCODE_MAX_SIZE (84*1024)
@@ -91,8 +97,8 @@ static inline phy_serdes_t *phy_drv_serdes146_get_serdes(int core_num, int port_
 
 void merlin_chk_lane_link_status(phy_dev_t *phy_dev);
 int merlin_ext_signal_detected(phy_dev_t *phy_dev);
-int merlin16_read_txfir_reg(phy_dev_t *phy_dev, phy_txfir_t *txfir);
-int merlin16_write_txfir_reg(phy_dev_t *phy_dev, phy_txfir_t *txfir);
+int merlin_dsl_read_txfir_reg(phy_dev_t *phy_dev, phy_txfir_t *txfir);
+int merlin_dsl_write_txfir_reg(phy_dev_t *phy_dev, phy_txfir_t *txfir);
 int merlin16_shortfin_set_shared_clock(phy_dev_t *phy_dev);
 
 #endif // MERLIN16_PORTING_MACRO

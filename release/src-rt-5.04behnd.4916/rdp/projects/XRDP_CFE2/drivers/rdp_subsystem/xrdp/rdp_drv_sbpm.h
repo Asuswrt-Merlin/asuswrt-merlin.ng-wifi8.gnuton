@@ -30,7 +30,7 @@
 #define _RDP_DRV_SBPM_H_
 
 #include "xrdp_drv_sbpm_ag.h"
-#if defined(BCM_PON_XRDP)
+#if defined(BCM_PON_XRDP) || defined(BCM4918)
 #include "xrdp_drv_psram_mem_ag.h"
 #else
 #include "xrdp_drv_psram_ag.h"

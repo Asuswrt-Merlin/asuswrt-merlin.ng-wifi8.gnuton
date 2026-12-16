@@ -1231,6 +1231,7 @@ cryptodev_deregister(void)
 }
 
 /* ====== Module init/exit ====== */
+#if LINUX_VERSION_CODE <= KERNEL_VERSION(6, 4, 0)
 static struct ctl_table verbosity_ctl_dir[] = {
 	{
 		.procname       = "cryptodev_verbosity",
@@ -1241,12 +1242,15 @@ static struct ctl_table verbosity_ctl_dir[] = {
 	},
 	{},
 };
+#endif
 
 static struct ctl_table verbosity_ctl_root[] = {
 	{
 		.procname       = "ioctl",
 		.mode           = 0555,
+#if LINUX_VERSION_CODE <= KERNEL_VERSION(6, 4, 0)
 		.child          = verbosity_ctl_dir,
+#endif
 	},
 	{},
 };
@@ -1267,7 +1271,11 @@ static int __init init_cryptodev(void)
 		return rc;
 	}
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 5, 0))
 	verbosity_sysctl_header = register_sysctl_table(verbosity_ctl_root);
+#else
+	verbosity_sysctl_header = register_sysctl("verbosity_crypto", verbosity_ctl_root);
+#endif
 
 	pr_info(PFX "driver %s loaded.\n", VERSION);
 
@@ -1290,5 +1298,9 @@ module_init(init_cryptodev);
 module_exit(exit_cryptodev);
 
 #ifdef MODULE_IMPORT_NS
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
+MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
+#else
 MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+#endif
 #endif

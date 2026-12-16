@@ -44,7 +44,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_PERM_EN_FIELD =
     "1: enable memory banks permutations\n0: disable\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_PERM_EN_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_PERM_EN_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_PERM_EN_FIELD_SHIFT },
     1,
@@ -64,7 +63,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_COMB_EN_FIELD =
     "1: enable memory banks combinations\n0: disable\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_COMB_EN_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_COMB_EN_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_COMB_EN_FIELD_SHIFT },
     1,
@@ -84,7 +82,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_COMB_FULL_FIELD =
     "1: enable full combinations(also on same 4-banks)\n0: disable full combinations(allow only on opposite 4-banks)\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_COMB_FULL_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_COMB_FULL_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_COMB_FULL_FIELD_SHIFT },
     1,
@@ -104,7 +101,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_BANKS8_FIELD =
     "1: all 8 banks are active\n0: only 4 banks are active\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_BANKS8_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_BANKS8_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_BANKS8_FIELD_SHIFT },
     1,
@@ -124,7 +120,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB0_REQIN_ESWAP_FIELD =
     "ub_i_reqin_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REQIN_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REQIN_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REQIN_ESWAP_FIELD_SHIFT },
     1,
@@ -144,7 +139,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB0_REPOUT_ESWAP_FIELD =
     "ub_i_repout_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REPOUT_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REPOUT_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB0_REPOUT_ESWAP_FIELD_SHIFT },
     1,
@@ -164,7 +158,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB1_REQIN_ESWAP_FIELD =
     "ub_i_reqin_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REQIN_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REQIN_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REQIN_ESWAP_FIELD_SHIFT },
     1,
@@ -184,7 +177,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB1_REPOUT_ESWAP_FIELD =
     "ub_i_repout_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REPOUT_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REPOUT_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB1_REPOUT_ESWAP_FIELD_SHIFT },
     1,
@@ -204,7 +196,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB2_REQIN_ESWAP_FIELD =
     "ub_i_reqin_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REQIN_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REQIN_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REQIN_ESWAP_FIELD_SHIFT },
     1,
@@ -224,7 +215,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB2_REPOUT_ESWAP_FIELD =
     "ub_i_repout_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REPOUT_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REPOUT_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB2_REPOUT_ESWAP_FIELD_SHIFT },
     1,
@@ -244,7 +234,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB3_REQIN_ESWAP_FIELD =
     "ub_i_reqin_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REQIN_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REQIN_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REQIN_ESWAP_FIELD_SHIFT },
     1,
@@ -264,7 +253,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_UB3_REPOUT_ESWAP_FIELD =
     "ub_i_repout_eswap for ubus slave port - Not connected\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REPOUT_ESWAP_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REPOUT_ESWAP_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_UB3_REPOUT_ESWAP_FIELD_SHIFT },
     1,
@@ -284,7 +272,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC0_FIELD =
     "1: stall ec client if wants to read same page as one of the pages in the ubus write buffers\n0: dont stall\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC0_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC0_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC0_FIELD_SHIFT },
     1,
@@ -304,7 +291,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC1_FIELD =
     "1: stall ec client if wants to read same page as one of the pages in the ubus write buffers\n0: dont stall\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC1_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC1_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC1_FIELD_SHIFT },
     1,
@@ -324,7 +310,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC2_FIELD =
     "1: stall ec client if wants to read same page as one of the pages in the ubus write buffers\n0: dont stall\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC2_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC2_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_COH_EN_EC2_FIELD_SHIFT },
     1,
@@ -344,7 +329,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_WT_0_FIELD =
     "arbitration weight for client 0 - currently not used.\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_WT_0_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_WT_0_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_WT_0_FIELD_SHIFT },
     0,
@@ -364,7 +348,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_WT_1_FIELD =
     "arbitration weight for client 1 - currently not used.\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_WT_1_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_WT_1_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_WT_1_FIELD_SHIFT },
     0,
@@ -384,7 +367,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_WT_2_FIELD =
     "arbitration weight for client 2 - currently not used.\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_WT_2_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_WT_2_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_WT_2_FIELD_SHIFT },
     0,
@@ -404,7 +386,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_ARB_RR_FIELD =
     "1: rr between all clients\n0: ubus is high priority (def)\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_ARB_RR_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_ARB_RR_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_ARB_RR_FIELD_SHIFT },
     0,
@@ -424,7 +405,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CTRL_SCRM_EN_FIELD =
     "scrambler enable (def:1)\n",
 #endif
     { PSRAM_CONFIGURATIONS_CTRL_SCRM_EN_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CTRL_SCRM_EN_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CTRL_SCRM_EN_FIELD_SHIFT },
     1,
@@ -468,9 +448,10 @@ const ru_reg_rec PSRAM_CONFIGURATIONS_CTRL_REG =
     "CONTROL Register",
     "control reg\n",
 #endif
+    32,
     { PSRAM_CONFIGURATIONS_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     633,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -495,7 +476,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_SCRM_SEED_VAL_FIELD =
     "programmable seed\n\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_SCRM_SEED_VAL_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_SCRM_SEED_VAL_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_SCRM_SEED_VAL_FIELD_SHIFT },
     439041101,
@@ -520,9 +500,10 @@ const ru_reg_rec PSRAM_CONFIGURATIONS_SCRM_SEED_REG =
     "SCRM_SEED Register",
     "scrambler seed\n",
 #endif
+    32,
     { PSRAM_CONFIGURATIONS_SCRM_SEED_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     634,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -547,7 +528,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_SCRM_ADDR_VAL_FIELD =
     "programmable seed\n\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_SCRM_ADDR_VAL_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_SCRM_ADDR_VAL_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_SCRM_ADDR_VAL_FIELD_SHIFT },
     2557891634,
@@ -572,9 +552,10 @@ const ru_reg_rec PSRAM_CONFIGURATIONS_SCRM_ADDR_REG =
     "SCRM_ADDR Register",
     "scrambler addr\n4 lsb and 23(1Mb)/22(2Mb)/21(4Mb) msb will replace the real addr bits\n",
 #endif
+    32,
     { PSRAM_CONFIGURATIONS_SCRM_ADDR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     635,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -599,7 +580,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD =
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -619,7 +599,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD =
     "For how long should the clock stay active once all conditions for clock disable are met.\n\n\n",
 #endif
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -639,7 +618,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD =
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -659,7 +637,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD =
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -679,7 +656,6 @@ const ru_field_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD =
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -708,9 +684,10 @@ const ru_reg_rec PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { PSRAM_CONFIGURATIONS_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     636,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -735,7 +712,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL0MEN_FIELD =
     "enable monitor for client 0\n\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL0MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL0MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL0MEN_FIELD_SHIFT },
     1,
@@ -755,7 +731,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL1MEN_FIELD =
     "enable monitor for client 1\n\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL1MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL1MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL1MEN_FIELD_SHIFT },
     1,
@@ -775,7 +750,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL2MEN_FIELD =
     "enable monitor for client 2\n\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL2MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL2MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL2MEN_FIELD_SHIFT },
     1,
@@ -795,7 +769,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL3MEN_FIELD =
     "enable monitor for client 3\n\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL3MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL3MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL3MEN_FIELD_SHIFT },
     1,
@@ -815,7 +788,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL4MEN_FIELD =
     "enable monitor for client 4\n\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL4MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL4MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL4MEN_FIELD_SHIFT },
     1,
@@ -835,7 +807,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL5MEN_FIELD =
     "enable monitor for client 5\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL5MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL5MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL5MEN_FIELD_SHIFT },
     1,
@@ -855,7 +826,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MUEN_CL6MEN_FIELD =
     "enable monitor for client 6\n",
 #endif
     { PSRAM_PM_COUNTERS_MUEN_CL6MEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MUEN_CL6MEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MUEN_CL6MEN_FIELD_SHIFT },
     1,
@@ -886,9 +856,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_MUEN_REG =
     "MON_USER_EN Register",
     "this register contains a bit for enable/disable of the counters. The counters will be reset to zero on the positive edge of the enable bit, and will count until the time window which is decrement counter, will reach zero, or until the enable bit will be de-asserted.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_MUEN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     637,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -913,7 +884,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BWCL_TW_FIELD =
     "measure time window in clock cycles\n",
 #endif
     { PSRAM_PM_COUNTERS_BWCL_TW_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BWCL_TW_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BWCL_TW_FIELD_SHIFT },
     0,
@@ -938,9 +908,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BWCL_REG =
     "BW_COUNTS_CLOCKS Register",
     "determines the time window in which we perform the bandwidth monitoring(on cyclic mode - when cyclic_bw_check_en=1)\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BWCL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     638,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -965,7 +936,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BWEN_BWCEN_FIELD =
     "start of new monitoring session. zeroes counters on rise.\n",
 #endif
     { PSRAM_PM_COUNTERS_BWEN_BWCEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BWEN_BWCEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BWEN_BWCEN_FIELD_SHIFT },
     0,
@@ -985,7 +955,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BWEN_CBWCEN_FIELD =
     "if this enabled - when the bw period reaches its limit - the counters are reset.\n",
 #endif
     { PSRAM_PM_COUNTERS_BWEN_CBWCEN_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BWEN_CBWCEN_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BWEN_CBWCEN_FIELD_SHIFT },
     0,
@@ -1011,9 +980,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BWEN_REG =
     "BW_ENABLE Register",
     "pm_bw_check_en - start of new monitoring session. resets counters on rise.\ncyclic_bw_check_en - if this enabled - when the bw period reaches its limit - the counters are reet.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BWEN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     639,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1038,7 +1008,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_MAX_TIME_MAX_FIELD =
     "max wait time\n",
 #endif
     { PSRAM_PM_COUNTERS_MAX_TIME_MAX_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_MAX_TIME_MAX_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_MAX_TIME_MAX_FIELD_SHIFT },
     0,
@@ -1063,9 +1032,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_MAX_TIME_REG =
     "MAX_TIME_SERVED 0..6 Register",
     "This array of counters hold the maximum time in clock cycles the client has waited from the moment it had a request pending to the time the request gained arbitration.\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_MAX_TIME_REG_OFFSET },
-    PSRAM_PM_COUNTERS_MAX_TIME_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_MAX_TIME_REG_RAM_CNT, 4 },
+    { 0, 0 },
     640,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1090,7 +1060,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ACC_TIME_MAX_FIELD =
     "max wait time\n",
 #endif
     { PSRAM_PM_COUNTERS_ACC_TIME_MAX_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ACC_TIME_MAX_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ACC_TIME_MAX_FIELD_SHIFT },
     0,
@@ -1115,9 +1084,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ACC_TIME_REG =
     "ACCUMULATE_TIME_SERVED 0..6 Register",
     "This array of counters hold the accumulated time in clock cycles the client has waited from the moment it had a request pending to the time the request gained arbitration. For each access to arbiter, it will be at least 1 cycle.\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ACC_TIME_REG_OFFSET },
-    PSRAM_PM_COUNTERS_ACC_TIME_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_ACC_TIME_REG_RAM_CNT, 4 },
+    { 0, 0 },
     641,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1142,7 +1112,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ACC_REQ_REQ_FIELD =
     "accumulated number of served requests\n",
 #endif
     { PSRAM_PM_COUNTERS_ACC_REQ_REQ_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ACC_REQ_REQ_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ACC_REQ_REQ_FIELD_SHIFT },
     0,
@@ -1167,9 +1136,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ACC_REQ_REG =
     "ACCUMULATE_REQ_SERVED 0..6 Register",
     "This array of counters hold the accumulated number of requests that was served per user.\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ACC_REQ_REG_OFFSET },
-    PSRAM_PM_COUNTERS_ACC_REQ_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_ACC_REQ_REG_RAM_CNT, 4 },
+    { 0, 0 },
     642,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1194,7 +1164,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_LAST_ACC_TIME_TIME_FIELD =
     "accumulated wait time\n",
 #endif
     { PSRAM_PM_COUNTERS_LAST_ACC_TIME_TIME_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_LAST_ACC_TIME_TIME_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_LAST_ACC_TIME_TIME_FIELD_SHIFT },
     0,
@@ -1219,9 +1188,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_LAST_ACC_TIME_REG =
     "ACCUMULATE_TIME_LAST 0..6 Register",
     "This array of counters hold the Result of th elast measure of accumulated time in clock cycles the client has waited from the moment it had a request pending to the time the request gained arbitration.\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_LAST_ACC_TIME_REG_OFFSET },
-    PSRAM_PM_COUNTERS_LAST_ACC_TIME_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_LAST_ACC_TIME_REG_RAM_CNT, 4 },
+    { 0, 0 },
     643,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1246,7 +1216,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_LAST_ACC_REQ_REQ_FIELD =
     "accumulated number of served requests\n",
 #endif
     { PSRAM_PM_COUNTERS_LAST_ACC_REQ_REQ_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_LAST_ACC_REQ_REQ_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_LAST_ACC_REQ_REQ_FIELD_SHIFT },
     0,
@@ -1271,9 +1240,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_LAST_ACC_REQ_REG =
     "ACCUMULATE_REQ_LAST 0..6 Register",
     "This array of counters hold the last result of accumulated number of requests that was served per user on cyclic measure.\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_LAST_ACC_REQ_REG_OFFSET },
-    PSRAM_PM_COUNTERS_LAST_ACC_REQ_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_LAST_ACC_REQ_REG_RAM_CNT, 4 },
+    { 0, 0 },
     644,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1298,7 +1268,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_CNT_FIELD_SHIFT },
     0,
@@ -1323,9 +1292,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_REG =
     "BW_COUNTS_DATA_WR_ACC Register",
     "This counter holds the sum of the WR_CNT array.\nIt holds the result of the current measure.\nIf the measure is a single measure, the result will be kept until de-assertion and assertion of the SINGLE start bit.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_ACC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     645,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1350,7 +1320,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_CNT_FIELD_SHIFT },
     0,
@@ -1375,9 +1344,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_REG =
     "BW_COUNTS_DATA_RD_ACC Register",
     "This counter holds the sum of the RD_CNT array.\nIt holds the result of the current measure.\nIf the measure is a single measure, the result will be kept until de-assertion and assertion of the SINGLE start bit.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_ACC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     646,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1402,7 +1372,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_WR_CNT_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_WR_CNT_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_WR_CNT_CNT_FIELD_SHIFT },
     0,
@@ -1427,9 +1396,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_WR_CNT_REG =
     "BW_COUNTS_DATA_WR 0..6 Register",
     "This array of counters holds the number of double words written to the psram per client.\nIt holds the result of the current measure.\nIf the measure is a single measure, the result will be kept until de-assertion and assertion of the SINGLE start bit.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_REG_OFFSET },
-    PSRAM_PM_COUNTERS_BW_WR_CNT_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_BW_WR_CNT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     647,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1454,7 +1424,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_RD_CNT_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_RD_CNT_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_RD_CNT_CNT_FIELD_SHIFT },
     0,
@@ -1479,9 +1448,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_RD_CNT_REG =
     "BW_COUNTS_DATA_RD 0..6 Register",
     "This array of counters holds the number of double words read from the psram per client.\nIt holds the result of the current measure.\nIf the measure is a single measure, the result will be kept until de-assertion and assertion of the SINGLE start bit.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_REG_OFFSET },
-    PSRAM_PM_COUNTERS_BW_RD_CNT_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_BW_RD_CNT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     648,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1506,7 +1476,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_CNT_FIELD_SHIFT },
     0,
@@ -1531,9 +1500,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_REG =
     "BW_COUNTS_DATA_WR_LAST_ACC Register",
     "This counter is a sum of the WR_CNT_LAST counters, which holds the number of double words written to the psram per client.\nWhen the measure is cyclic, it holds the result of the last measure, sampled once every end of a time window.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_ACC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     649,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1558,7 +1528,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_CNT_FIELD_SHIFT },
     0,
@@ -1583,9 +1552,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_REG =
     "BW_COUNTS_DATA_RD_LAST_ACC Register",
     "This counter is a sum of the RD_CNT_LAST counters, which holds the number of double words written to the psram per client.\nWhen the measure is cyclic, it holds the result of the last measure, sampled once every end of a time window.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_ACC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     650,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1610,7 +1580,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_CNT_FIELD_SHIFT },
     0,
@@ -1635,9 +1604,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_REG =
     "BW_COUNTS_DATA_WR_LAST 0..6 Register",
     "This array of counters holds the number of double words written to the psram per client.\nWhen the measure is cyclic, it holds the result of the last measure, sampled once every end of a time window.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_REG_OFFSET },
-    PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_BW_WR_CNT_LAST_REG_RAM_CNT, 4 },
+    { 0, 0 },
     651,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1662,7 +1632,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_CNT_FIELD =
     "Number of double words that were written to the DDR per client\n",
 #endif
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_CNT_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_CNT_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_CNT_FIELD_SHIFT },
     0,
@@ -1687,9 +1656,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_REG =
     "BW_COUNTS_DATA_RD_LAST 0..6 Register",
     "This array of counters holds the number of double words read from the psram per client.\nWhen the measure is cyclic, it holds the result of the last measure, sampled once every end of a time window.\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_REG_OFFSET },
-    PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_REG_RAM_CNT,
-    4,
+    { PSRAM_PM_COUNTERS_BW_RD_CNT_LAST_REG_RAM_CNT, 4 },
+    { 0, 0 },
     652,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1714,7 +1684,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ARB_REQ_VAL_FIELD =
     "value\n",
 #endif
     { PSRAM_PM_COUNTERS_ARB_REQ_VAL_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ARB_REQ_VAL_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ARB_REQ_VAL_FIELD_SHIFT },
     0,
@@ -1739,9 +1708,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ARB_REQ_REG =
     "ARB_TOTAL_REQ_CYCLES Register",
     "Number of cycles there were requests  (even one)\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ARB_REQ_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     653,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1766,7 +1736,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ARB_ARB_VAL_FIELD =
     "value\n",
 #endif
     { PSRAM_PM_COUNTERS_ARB_ARB_VAL_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ARB_ARB_VAL_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ARB_ARB_VAL_FIELD_SHIFT },
     0,
@@ -1791,9 +1760,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ARB_ARB_REG =
     "ARB_TOTAL_ARB_CYCLES Register",
     "Number of cycles there were more that 1 request for arbitration\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ARB_ARB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     654,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1818,7 +1788,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ARB_COMB_VAL_FIELD =
     "value\n",
 #endif
     { PSRAM_PM_COUNTERS_ARB_COMB_VAL_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ARB_COMB_VAL_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ARB_COMB_VAL_FIELD_SHIFT },
     0,
@@ -1843,9 +1812,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ARB_COMB_REG =
     "ARB_TOTAL_COMB_CYCLES Register",
     "Number of cycles there were commands combinations\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ARB_COMB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     655,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1870,7 +1840,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ARB_COMB_4_VAL_FIELD =
     "value\n",
 #endif
     { PSRAM_PM_COUNTERS_ARB_COMB_4_VAL_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ARB_COMB_4_VAL_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ARB_COMB_4_VAL_FIELD_SHIFT },
     0,
@@ -1895,9 +1864,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ARB_COMB_4_REG =
     "ARB_TOTAL_COMB_SAME4_CYCLES Register",
     "Number of cycles there were commands combinations in the same 4 banks\n\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ARB_COMB_4_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     656,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1922,7 +1892,6 @@ const ru_field_rec PSRAM_PM_COUNTERS_ARB_COMB_BANKS_VAL_FIELD =
     "value\n",
 #endif
     { PSRAM_PM_COUNTERS_ARB_COMB_BANKS_VAL_FIELD_MASK },
-    0,
     { PSRAM_PM_COUNTERS_ARB_COMB_BANKS_VAL_FIELD_WIDTH },
     { PSRAM_PM_COUNTERS_ARB_COMB_BANKS_VAL_FIELD_SHIFT },
     0,
@@ -1947,9 +1916,10 @@ const ru_reg_rec PSRAM_PM_COUNTERS_ARB_COMB_BANKS_REG =
     "ARB_TOTAL_COMB_BANKS Register",
     "Number of totsl banks that were accessed  during commands combinations cycles\n",
 #endif
+    32,
     { PSRAM_PM_COUNTERS_ARB_COMB_BANKS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     657,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1974,7 +1944,6 @@ const ru_field_rec PSRAM_DEBUG_DBGSEL_VS_FIELD =
     "selects the debug vector\n",
 #endif
     { PSRAM_DEBUG_DBGSEL_VS_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBGSEL_VS_FIELD_WIDTH },
     { PSRAM_DEBUG_DBGSEL_VS_FIELD_SHIFT },
     0,
@@ -1999,9 +1968,10 @@ const ru_reg_rec PSRAM_DEBUG_DBGSEL_REG =
     "DBG_MUX_SEL Register",
     "selects the debug vecore\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     658,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2026,7 +1996,6 @@ const ru_field_rec PSRAM_DEBUG_DBGBUS_VB_FIELD =
     "debug vector\n",
 #endif
     { PSRAM_DEBUG_DBGBUS_VB_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBGBUS_VB_FIELD_WIDTH },
     { PSRAM_DEBUG_DBGBUS_VB_FIELD_SHIFT },
     0,
@@ -2051,9 +2020,10 @@ const ru_reg_rec PSRAM_DEBUG_DBGBUS_REG =
     "DBG_BUS Register",
     "the debug bus\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBGBUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     659,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2078,7 +2048,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_MIPSC_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_MIPSC_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_MIPSC_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_MIPSC_REQ_FIELD_SHIFT },
     0,
@@ -2098,7 +2067,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_RNRA_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_RNRA_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_RNRA_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_RNRA_REQ_FIELD_SHIFT },
     0,
@@ -2118,7 +2086,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_RNRB_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_RNRB_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_RNRB_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_RNRB_REQ_FIELD_SHIFT },
     0,
@@ -2138,7 +2105,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_SDMA_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_SDMA_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_SDMA_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_SDMA_REQ_FIELD_SHIFT },
     0,
@@ -2158,7 +2124,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_MIPSD_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_MIPSD_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_MIPSD_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_MIPSD_REQ_FIELD_SHIFT },
     0,
@@ -2178,7 +2143,6 @@ const ru_field_rec PSRAM_DEBUG_REQ_VEC_MIPSDMA_REQ_FIELD =
     "still more commands in the tx fifo\n",
 #endif
     { PSRAM_DEBUG_REQ_VEC_MIPSDMA_REQ_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_REQ_VEC_MIPSDMA_REQ_FIELD_WIDTH },
     { PSRAM_DEBUG_REQ_VEC_MIPSDMA_REQ_FIELD_SHIFT },
     0,
@@ -2208,9 +2172,10 @@ const ru_reg_rec PSRAM_DEBUG_REQ_VEC_REG =
     "REQUEST_VECTOR Register",
     "vector of all the requests of the clients\n",
 #endif
+    32,
     { PSRAM_DEBUG_REQ_VEC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     660,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2235,7 +2200,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG1_BANK_SEL_FIELD =
     "selects bank to capture\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_SEL_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_SEL_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_SEL_FIELD_SHIFT },
     0,
@@ -2255,7 +2219,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG1_BANK_ADD_SEL_FIELD =
     "selects bank address to capture\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_ADD_SEL_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_ADD_SEL_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG1_BANK_ADD_SEL_FIELD_SHIFT },
     0,
@@ -2275,7 +2238,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG1_CAP_WR_EN_FIELD =
     "capture write enable\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_WR_EN_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_WR_EN_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_WR_EN_FIELD_SHIFT },
     0,
@@ -2295,7 +2257,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG1_CAP_RD_EN_FIELD =
     "capture read enable\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_RD_EN_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_RD_EN_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG1_CAP_RD_EN_FIELD_SHIFT },
     0,
@@ -2323,9 +2284,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_CFG1_REG =
     "DBG_CAP_CFG1 Register",
     "debug capture config\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_CFG1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     661,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2350,7 +2312,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG2_MAX_WR_CAP_FIELD =
     "maximum of captures for write.\n0 means infinite.\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_WR_CAP_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_WR_CAP_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_WR_CAP_FIELD_SHIFT },
     0,
@@ -2370,7 +2331,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG2_MAX_RD_CAP_FIELD =
     "maximum of captures for read.\n0 means infinite.\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_RD_CAP_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_RD_CAP_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG2_MAX_RD_CAP_FIELD_SHIFT },
     0,
@@ -2390,7 +2350,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG2_WR_CAP_CNT_RST_FIELD =
     "reset the counting and start new one.\nshould be asserted, then deasserted, then counting starts again.\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG2_WR_CAP_CNT_RST_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG2_WR_CAP_CNT_RST_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG2_WR_CAP_CNT_RST_FIELD_SHIFT },
     0,
@@ -2410,7 +2369,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_CFG2_RD_CAP_CNT_RST_FIELD =
     "reset the counting and start new one.\nshould be asserted, then deasserted, then counting starts again.\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_CFG2_RD_CAP_CNT_RST_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_CFG2_RD_CAP_CNT_RST_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_CFG2_RD_CAP_CNT_RST_FIELD_SHIFT },
     0,
@@ -2438,9 +2396,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_CFG2_REG =
     "DBG_CAP_CFG2 Register",
     "debug capture config\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_CFG2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     662,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2465,7 +2424,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_ST_WR_CAP_NUM_ST_FIELD =
     "actual current capture num for write.\nmax is FFFF (no wrap).\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_ST_WR_CAP_NUM_ST_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_ST_WR_CAP_NUM_ST_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_ST_WR_CAP_NUM_ST_FIELD_SHIFT },
     0,
@@ -2485,7 +2443,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_ST_RD_CAP_NUM_ST_FIELD =
     "actual current capture num for read.\nmax is FFFF (no wrap).\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_ST_RD_CAP_NUM_ST_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_ST_RD_CAP_NUM_ST_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_ST_RD_CAP_NUM_ST_FIELD_SHIFT },
     0,
@@ -2511,9 +2468,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_ST_REG =
     "DBG_CAP_STAT Register",
     "debug capture status\n",
 #endif
+    16,
     { PSRAM_DEBUG_DBG_CAP_ST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     663,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2538,7 +2496,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_W0_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_W0_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_W0_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_W0_CV_FIELD_SHIFT },
     0,
@@ -2563,9 +2520,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_W0_REG =
     "DBG_CAP_WDATA0 Register",
     "debug capture write data0 register [32*1-1:32*0]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_W0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     664,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2590,7 +2548,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_W1_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_W1_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_W1_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_W1_CV_FIELD_SHIFT },
     0,
@@ -2615,9 +2572,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_W1_REG =
     "DBG_CAP_WDATA1 Register",
     "debug capture write data1 register [32*2-1:32*1]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_W1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     665,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2642,7 +2600,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_W2_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_W2_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_W2_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_W2_CV_FIELD_SHIFT },
     0,
@@ -2667,9 +2624,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_W2_REG =
     "DBG_CAP_WDATA2 Register",
     "debug capture write data2 register [32*3-1:32*2]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_W2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     666,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2694,7 +2652,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_W3_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_W3_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_W3_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_W3_CV_FIELD_SHIFT },
     0,
@@ -2719,9 +2676,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_W3_REG =
     "DBG_CAP_WDATA3 Register",
     "debug capture write data3 register [32*4-1:32*3]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_W3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     667,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2746,7 +2704,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_WMSK_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_WMSK_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_WMSK_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_WMSK_CV_FIELD_SHIFT },
     0,
@@ -2771,9 +2728,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_WMSK_REG =
     "DBG_CAP_WDATA_MASK Register",
     "debug capture write mask register (16b for 16B=128b of data in bank row)\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_WMSK_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     668,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2798,7 +2756,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_R0_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_R0_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_R0_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_R0_CV_FIELD_SHIFT },
     0,
@@ -2823,9 +2780,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_R0_REG =
     "DBG_CAP_RDATA0 Register",
     "debug capture read data0 register [32*1-1:32*0]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_R0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     669,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2850,7 +2808,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_R1_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_R1_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_R1_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_R1_CV_FIELD_SHIFT },
     0,
@@ -2875,9 +2832,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_R1_REG =
     "DBG_CAP_RDATA1 Register",
     "debug capture read data1 register [32*2-1:32*1]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_R1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     670,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2902,7 +2860,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_R2_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_R2_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_R2_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_R2_CV_FIELD_SHIFT },
     0,
@@ -2927,9 +2884,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_R2_REG =
     "DBG_CAP_RDATA2 Register",
     "debug capture read data2 register [32*3-1:32*2]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_R2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     671,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -2954,7 +2912,6 @@ const ru_field_rec PSRAM_DEBUG_DBG_CAP_R3_CV_FIELD =
     "capture vector\n",
 #endif
     { PSRAM_DEBUG_DBG_CAP_R3_CV_FIELD_MASK },
-    0,
     { PSRAM_DEBUG_DBG_CAP_R3_CV_FIELD_WIDTH },
     { PSRAM_DEBUG_DBG_CAP_R3_CV_FIELD_SHIFT },
     0,
@@ -2979,9 +2936,10 @@ const ru_reg_rec PSRAM_DEBUG_DBG_CAP_R3_REG =
     "DBG_CAP_RDATA3 Register",
     "debug capture read data3 register [32*4-1:32*3]\n",
 #endif
+    32,
     { PSRAM_DEBUG_DBG_CAP_R3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     672,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3044,8 +3002,11 @@ static const ru_reg_rec *PSRAM_REGS[] =
 const ru_block_rec PSRAM_BLOCK =
 {
     "PSRAM",
-    PSRAM_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x008A2BC0 },
+#endif
+    { PSRAM_ADDRS },
+    { 1 },
     40,
     PSRAM_REGS,
 };

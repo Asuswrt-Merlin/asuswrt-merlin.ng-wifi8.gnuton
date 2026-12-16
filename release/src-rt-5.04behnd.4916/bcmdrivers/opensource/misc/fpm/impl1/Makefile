@@ -16,8 +16,8 @@ endif
 #endif
 
 
-EXTRA_CFLAGS += -Werror -Wfatal-errors
-EXTRA_CFLAGS += -I. -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMSHARED_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMSHARED_PRIV_PATH)/$(BRCM_BOARD) 
+ccflags-y += -Werror -Wfatal-errors
+ccflags-y += -I. -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)  -I$(INC_BRCMDRIVER_PRIV_PATH)/$(BRCM_BOARD)
 
 clean:
 	rm -f core *.o *.a *.s .*.cmd *.ko

@@ -38,10 +38,27 @@
 #include "phy_drv_dsl_serdes.h"
 #include "Serdes146Class/phy_drv_merlin16.h"
 #include "serdes_access.h"
+#if defined(CONFIG_BCM94918) && !defined(USE_BVG_PMD_DRIVER)
+#include "merlin8_phy1_diag.h"
+#else
+#include "merlin16_shortfin_diag.h"
+#endif
+#include "pmc/pmc_core_api.h"
+#if defined(CONFIG_BCM_PHYDIAG_SERDES_ETH)
+#include "BcmDiagSerdesEth.h"
+#include "Serdes146Class/merlin16_shortfin_ucode_image.h"
+#endif
+#include "memory_access.h"
 
 static void dsl_merlin16_serdes_link_stats(phy_dev_t *phy_dev);
 static int dsl_merlin16_speed_set(phy_dev_t *phy_dev, phy_speed_t speed, phy_duplex_t duplex);
 static int _merlin_core_power_op(phy_dev_t *phy_dev, int power_level);
+static int _phy_txfir_cfg_get(phy_dev_t *phy_dev, int8_t *pre, int8_t *main, int8_t *post1, int8_t *post2, int8_t *hpf);
+static int _phy_txfir_cfg_set(phy_dev_t *phy_dev, int8_t pre, int8_t main, int8_t post1, int8_t post2, int8_t hpf);
+
+static void __iomem *serdes_rescal;
+static void __iomem *serdes_base;
+
 static int dsl_merlin16_light_detected(phy_dev_t *phy_dev)
 {
     phy_serdes_t *phy_serdes = phy_dev->priv;
@@ -51,6 +68,33 @@ static int dsl_merlin16_light_detected(phy_dev_t *phy_dev)
     return merlin_ext_signal_detected(phy_dev);
 }
 
+phy_serdes_t phy_serdes_drv = 
+{
+    .link_stats = dsl_merlin16_serdes_link_stats,
+    .speed_set = dsl_merlin16_speed_set,
+    .power_set = _merlin_core_power_op,
+#if defined(CONFIG_BCM94918) && !defined(USE_BVG_PMD_DRIVER)
+    .display_diag_data = merlin8_phy1_display_diag_data,
+    .apply_txfir_cfg = merlin8_phy1_apply_txfir_cfg,
+    .read_tx_afe = (err_code_t (*)(srds_access_t *, int,  int8_t *))merlin8_phy1_read_tx_afe,
+    .config_tx_hpf = merlin8_phy1_config_tx_hpf,
+    .rd_tx_hpf_config = merlin8_phy1_rd_tx_hpf_config,
+#else
+    .display_diag_data = merlin16_shortfin_display_diag_data,
+    .apply_txfir_cfg = merlin16_shortfin_apply_txfir_cfg,
+    .read_tx_afe = (err_code_t (*)(srds_access_t *, int,  int8_t *))merlin16_shortfin_read_tx_afe,
+    .config_tx_hpf = merlin16_shortfin_config_tx_hpf,
+    .rd_tx_hpf_config = merlin16_shortfin_rd_tx_hpf_config,
+#endif
+    .read_txfir_reg = merlin_dsl_read_txfir_reg,
+    .write_txfir_reg = merlin_dsl_write_txfir_reg,
+    .txfir_cfg_get = _phy_txfir_cfg_get,
+    .txfir_cfg_set = _phy_txfir_cfg_set,
+    .light_detected = dsl_merlin16_light_detected,
+    .silent_start_light_detected = dsl_serdes_sfp_silent_start_light_detected,
+    .laser_op = serdes_access_lane_enable,
+};
+
 #define MAX_146CORES 3
 #define MAX_146USXGMII_PORTS 4
 static phy_serdes_t serdes_146class[MAX_146CORES][MAX_146USXGMII_PORTS] =
@@ -59,76 +103,279 @@ static phy_serdes_t serdes_146class[MAX_146CORES][MAX_146USXGMII_PORTS] =
         .phy_type = PHY_TYPE_146CLASS_SERDES,
 #if defined(CONFIG_BCM963146)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AUS1KR2KXR_M,
-#elif defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766)
+        .inter_phy_types = INTER_PHY_TYPES_AUS1KXR2KXR_M,
+#elif defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM96765) || defined(CONFIG_BCM96766) || defined(CONFIG_BCM94918)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_10000|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AUS1KR2KXR5KXR10R_M,
+        .inter_phy_types = INTER_PHY_TYPES_AUS1KXR2KXR5KXR10R_M,
 #elif defined(CONFIG_BCM96764)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AQUS1KR2KXR5KXR_M,
+        .inter_phy_types = INTER_PHY_TYPES_AQUS1KXR2KXR5KXR_M,
 #endif
-        .link_stats = dsl_merlin16_serdes_link_stats,
         .config_speed = PHY_SPEED_AUTO,
         .power_mode = SERDES_BASIC_POWER_SAVING,
         .power_admin_on = 1,
-        .speed_set = dsl_merlin16_speed_set,
-        .power_set = _merlin_core_power_op,
         .cur_power_level = -1,
-        .light_detected = dsl_merlin16_light_detected,
-        .read_txfir_reg = merlin16_read_txfir_reg,
-        .write_txfir_reg = merlin16_write_txfir_reg,
-        //.lbe_op = dsl_merlin16_lbe_op,
-    }},
+     }},
     {{
         .phy_type = PHY_TYPE_146CLASS_SERDES,
 #if defined(CONFIG_BCM963146)
 #define CONFIG_BCM963146_TESTING
 #if defined(CONFIG_BCM963146_TESTING)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AMUS1KR2KXR5KXR_M,
+        .inter_phy_types = INTER_PHY_TYPES_AMUS1KXR2KXR5KXR_M,
 #else
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AUS1KR2KXR_M,
+        .inter_phy_types = INTER_PHY_TYPES_AUS1KXR2KXR_M,
 #endif
-#elif defined(CONFIG_BCM94912) || defined(CONFIG_BCM96766)
+#elif defined(CONFIG_BCM94912) || defined(CONFIG_BCM96766) || defined(CONFIG_BCM94918)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_10000|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AUS1KR2KXR5KXR10R_M,
+        .inter_phy_types = INTER_PHY_TYPES_AUS1KXR2KXR5KXR10R_M,
 #elif defined(CONFIG_BCM96764)
+        //.speed_caps = PHY_CAP_AUTONEG|PHY_CAP_10000|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
+        //.inter_phy_types = INTER_PHY_TYPES_AUS1KXR2KXR5KXR10R_M,
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AQUS1KR2KXR_M,
+        .inter_phy_types = INTER_PHY_TYPES_AQUS1KXR2KXR_M,
 #elif defined(CONFIG_BCM96813)
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_10000|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AMUS1KR2KXR5KXR10R_M,
+        .inter_phy_types = INTER_PHY_TYPES_AMUS1KXR2KXR5KXR10R_M,
 #endif
-        .link_stats = dsl_merlin16_serdes_link_stats,
         .config_speed = PHY_SPEED_AUTO,
         .power_mode = SERDES_BASIC_POWER_SAVING,
         .power_admin_on = 1,
-        .speed_set = dsl_merlin16_speed_set,
-        .light_detected = dsl_merlin16_light_detected,
         .cur_power_level = -1,
-        .power_set = _merlin_core_power_op,
-        .read_txfir_reg = merlin16_read_txfir_reg,
-        .write_txfir_reg = merlin16_write_txfir_reg,
-        //.lbe_op = dsl_merlin16_lbe_op,
     }},
     {{
         .phy_type = PHY_TYPE_146CLASS_SERDES,
         .speed_caps = PHY_CAP_AUTONEG|PHY_CAP_10000|PHY_CAP_5000|PHY_CAP_2500|PHY_CAP_1000_FULL|PHY_CAP_100_FULL|PHY_CAP_10_FULL,
-        .inter_phy_types = INTER_PHY_TYPES_AMUS1KR2KXR5KXR10R_M,
-        .link_stats = dsl_merlin16_serdes_link_stats,
+        .inter_phy_types = INTER_PHY_TYPES_AMUS1KXR2KXR5KXR10R_M,
         .config_speed = PHY_SPEED_AUTO,
         .power_mode = SERDES_BASIC_POWER_SAVING,
         .power_admin_on = 1,
-        .speed_set = dsl_merlin16_speed_set,
-        .light_detected = dsl_merlin16_light_detected,
         .cur_power_level = -1,
-        .power_set = _merlin_core_power_op,
-        .read_txfir_reg = merlin16_read_txfir_reg,
-        .write_txfir_reg = merlin16_write_txfir_reg,
-        //.lbe_op = dsl_merlin16_lbe_op,
     }}
 };
+
+#if defined(CONFIG_BCM_PHYDIAG_SERDES_ETH)
+
+uint8 *merlin_get_ucode_image (unsigned char diagCoreIdx)
+{
+	uint8 *pImage;
+
+	if(BcmSerdesDiagIsDnloadImageAvailable(diagCoreIdx))
+		pImage = BcmSerdesDiagGetDnloadImage(diagCoreIdx);
+	else
+		pImage = merlin16_shortfin_ucode_image;
+
+	return pImage;
+}
+
+uint16 merlin_get_ucode_image_size (unsigned char diagCoreIdx)
+{
+	uint16 size;
+
+	if(BcmSerdesDiagIsDnloadImageAvailable(diagCoreIdx))
+		size = BcmSerdesDiagGetDnloadImageSize(diagCoreIdx);
+	else
+		size = MERLIN16_SHORTFIN_UCODE_IMAGE_SIZE;
+
+	return size;
+}
+
+uint16 merlin_get_ucode_image_crc (unsigned char diagCoreIdx)
+{
+	uint16 crc;
+
+	if(BcmSerdesDiagIsDnloadImageAvailable(diagCoreIdx))
+		crc = BcmSerdesDiagGetDnloadImageCrc(diagCoreIdx);
+	else
+		crc = MERLIN16_SHORTFIN_UCODE_IMAGE_CRC;
+
+	return crc;
+}
+
+static int BcmDiagSerdesInit(srds_access_t *sa__)
+{
+	srds_info_t *info_ptr = merlin16_shortfin_INTERNAL_get_merlin16_shortfin_info_ptr(sa__);
+	phy_serdes_t *phy_serdes = sa__->priv;
+
+	info_ptr->signature = 0;
+	phy_serdes->print_log = 1;
+	return merlin16_serdes_init(sa__);
+}
+
+static int BcmDiagSerdesPostInit(srds_access_t *sa__)
+{
+	return phy_dsl_serdes_post_init(sa__);
+}
+
+static err_code_t BcmDiagSerdesRegRead(srds_access_t *sa__, void *pBuf, uint addr, int nBytes)
+{
+	int     i, res;
+	uint8_t laneAddr;
+	uint16_t *pData = pBuf;
+	uint16_t devId = (addr & CMDADDR_DEVID_MASK) >> CMDADDR_DEVID_LSB;
+
+	laneAddr = (uint8_t)((addr >> 16) & 0xF);
+	merlin16_shortfin_set_lane(sa__, laneAddr);
+	if (devId == 0)
+		devId = PMD_DEV;
+	for (i = 0; i < (nBytes >> 1); i++) {
+		if(0 != (res = phy_dev_c45_read(sa__, devId, (uint16_t)addr+i, pData+i)))
+			return (err_code_t)res;
+	}
+
+	return ERR_CODE_NONE;
+}
+
+static err_code_t BcmDiagSerdesMacRegRead(srds_access_t *sa__, void *pBuf, uint addr, int nBytes)
+{
+	BcmDiagWriteString(sa__->core_index, DIAG_SERDES_CLIENT,
+		"BcmDiagSerdesMacRegRead: Not implemented!");
+	return ERR_CODE_NONE;
+}
+
+static err_code_t BcmDiagSerdesLpMacRegRead(srds_access_t *sa__, void *pBuf, uint addr, int nBytes)
+{
+	BcmDiagWriteString(sa__->core_index, DIAG_SERDES_CLIENT,
+		"BcmDiagSerdesLpMacRegRead: Not implemented!");
+	return ERR_CODE_NONE;
+}
+
+static err_code_t BcmDiagSerdesMemRead(srds_access_t *sa__, void *pBuf, uint addr, int nBytes)
+{
+	err_code_t  res;
+	merlin16_shortfin_INTERNAL_rdblk_callback_arg_t   arg;
+
+	arg.mem_ptr = pBuf;
+	arg.sa      = sa__;
+	res = merlin16_shortfin_INTERNAL_rdblk_uc_generic_ram(sa__,
+		addr, (uint16_t)nBytes, 0, (uint16_t)nBytes, &arg, merlin16_shortfin_INTERNAL_rdblk_callback);
+
+	return res;
+}
+
+static int BcmDiagSerdesRdEventLog(srds_access_t *sa__,
+	uint8_t micro_num, uint8_t bypass_micro, char *pBuf)
+{
+	merlin16_shortfin_INTERNAL_rdblk_callback_arg_t   arg;
+	err_code_t  res;
+	int nRead = 0;
+
+	arg.mem_ptr = pBuf;
+	arg.sa      = sa__;
+	res = merlin16_shortfin_INTERNAL_read_event_log_with_callback(sa__,
+		micro_num, bypass_micro, &arg, merlin16_shortfin_INTERNAL_rdblk_callback);
+	if (ERR_CODE_NONE == res)
+	nRead = (char *)arg.mem_ptr - pBuf;
+
+	return nRead;
+}
+
+static err_code_t BcmDiagSerdesMacWrReg(srds_access_t *sa__, uint32_t addr, uint32_t value)
+{
+	uint16_t   devId = (addr & CMDADDR_DEVID_MASK) >> CMDADDR_DEVID_LSB;
+	return (err_code_t)phy_dev_c45_write(sa__, devId, (uint16_t)addr, (uint16_t)value);
+}
+static err_code_t BcmDiagSerdesLpMacWrReg(srds_access_t *sa__, uint32_t addr, uint32_t value)
+{
+	BcmDiagWriteString(sa__->core_index, DIAG_SERDES_CLIENT,
+		"BcmDiagSerdesLpMacWrReg: Not implemented!");
+	return ERR_CODE_NONE;
+}
+
+static err_code_t BcmDiagSerdesMacMskWrReg(srds_access_t *sa__,
+	uint16_t dev, uint16_t reg, uint16_t mask, uint16_t shift, uint16_t val)
+{
+	return (err_code_t)phy_dev_c45_write_mask(sa__, dev, reg, mask, shift, val);
+}
+
+static err_code_t BcmDiagSerdesForceInitInfo(srds_access_t *sa__)
+{
+	srds_info_t *info_ptr = merlin16_shortfin_INTERNAL_get_merlin16_shortfin_info_ptr(sa__);
+	
+	info_ptr->signature = 0;
+	return merlin16_shortfin_init_merlin16_shortfin_info(sa__);
+}
+
+static void BcmDiagSerdesClrInfoSignature(srds_access_t *sa__)
+{
+	srds_info_t *info_ptr = merlin16_shortfin_INTERNAL_get_merlin16_shortfin_info_ptr(sa__);
+	
+	info_ptr->signature = 0;
+}
+
+static int BcmDiagGetSrdsInfoWithCheck(srds_access_t *sa__, diag_srds_info_t *pDiagSrdsInfo)
+{
+	srds_info_t *info_ptr;
+	int res = 0;
+
+	info_ptr = merlin16_shortfin_INTERNAL_get_merlin16_shortfin_info_ptr_with_check(sa__);
+	if(NULL != info_ptr) {
+		pDiagSrdsInfo->hw_exception_mem_ram_base    = info_ptr->micro_var_ram_base;		// GDB stub uses micro_var_ram_base for regs read
+		pDiagSrdsInfo->trace_memory_concurrent_read = info_ptr->trace_memory_concurrent_read;
+		pDiagSrdsInfo->trace_mem_ram_size           = info_ptr->trace_mem_ram_size;
+	}
+	else
+		res = 1;
+
+	return res;
+}
+
+static void BcmDiagSerdesSetTxEqPreset(srds_access_t *sa__, uint32_t txEqPreset)
+{
+	BcmDiagWriteString(sa__->core_index, DIAG_SERDES_CLIENT,
+		"BcmDiagSerdesSetTxEqPreset: Not implemented!");
+}
+
+static void BcmDiagSerdesMacTxEqPreset(srds_access_t *sa__, int txeq)
+{
+	BcmDiagWriteString(sa__->core_index, DIAG_SERDES_CLIENT,
+		"BcmDiagSerdesMacTxEqPreset: Not implemented!");
+}
+
+static err_code_t BcmDiagSerdesPmdWrPram(srds_access_t *sa__, int wrCmd, unsigned int val)
+{
+	return merlin16_shortfin_pmd_wr_pram(sa__, (uint8_t)val);
+}
+
+srdsDiagApiDepFunctions serdesDiag146DepApiFuncs =
+{
+	.srdsInit       = BcmDiagSerdesInit,
+	.srdsPostInit   = BcmDiagSerdesPostInit,
+	.srdsDisplayDiagData    = merlin16_shortfin_display_diag_data_core,
+	.srdsUcCmd      = (srdsUcCmdType)merlin16_shortfin_pmd_uc_cmd,
+	.srdsRdReg   = BcmDiagSerdesRegRead,
+	.srdsMacRdReg   = BcmDiagSerdesMacRegRead,
+	.srdsLpMacRdReg = BcmDiagSerdesLpMacRegRead,
+	.srdsRdBlkRam   = BcmDiagSerdesMemRead,
+	.srdsRdBlkProgRam   = (srdsRdBlkProgRamType)BcmDiagSerdesMemRead,
+	.srdsRdEventLog = BcmDiagSerdesRdEventLog,
+	.srdsPmdWrReg   = merlin16_shortfin_acc_wr_reg,
+	.srdsMacWrReg   = BcmDiagSerdesMacWrReg,
+	.srdsLpMacWrReg = BcmDiagSerdesLpMacWrReg,
+	.srdsPmdMskWrReg    = merlin16_shortfin_acc_mwr_reg,
+	.srdsMacMskWrReg    = BcmDiagSerdesMacMskWrReg,
+	.srdsWrLMem     = merlin16_shortfin_wr_long_uc_mem,
+	.srdsWrWMem     = merlin16_shortfin_wrw_uc_mem,
+	.srdsWrBMem     = merlin16_shortfin_wrb_uc_mem,
+	.srdsClrInfoSig = BcmDiagSerdesClrInfoSignature,
+	.diagSrdsGetInfoWithCheck   = BcmDiagGetSrdsInfoWithCheck,
+	.srdsForceInitInfo  = BcmDiagSerdesForceInitInfo,
+	.srdsSetLane    = merlin16_shortfin_set_lane,
+	.srdsSetTxEqPreset  = BcmDiagSerdesSetTxEqPreset,
+	.srdsMacTxEqPreset  = BcmDiagSerdesMacTxEqPreset,
+	.srdsPmdWrPram  = BcmDiagSerdesPmdWrPram,
+	.diagSrdsMutexLock    = BcmDiagSerdesMutexLock,
+	.diagSrdsMutexUnlock  = BcmDiagSerdesMutexUnlock,
+	.diagSrdsMutexTryLock = BcmDiagSerdesMutexTrylock
+};
+
+void merlin16_shortfin_report_raw_eye_scan_stripe(srds_access_t *sa__, uint32_t *buffer, uint16_t size)
+{
+    BcmDiagWriteData(((DIAG_SERDES_CLIENT << DIAG_DRV_TYPE_SHIFT) | (sa__->core_index << DIAG_DRV_LINE_SHIFT) | LOG_CMD_SERDES_EYEDATA), (char *)buffer, sizeof(uint32_t) * size, NULL, 0);
+}
+
+#endif  // CONFIG_BCM_PHYDIAG_SERDES_ETH
 
 static int total_cores;
 int phy_drv_serdes146_get_total_cores(void)
@@ -141,6 +388,52 @@ phy_dev_t *phy_drv_serdes146_get_phy_dev(int core_num, int port_num)
     phy_serdes_t *phy_serdes = &serdes_146class[core_num][port_num];
     phy_dev_t *phy_dev = phy_serdes->phy_dev;
     return phy_dev;
+}
+
+static inline void serdes_access_read_raw(uint32_t reg, uint32_t *val)
+{
+    READ_32(serdes_base + reg, *val);
+}
+
+static inline void serdes_access_write_raw(uint32_t reg, uint32_t val)
+{
+    WRITE_32(serdes_base + reg, val);
+}
+
+#define XIB_CONTROL         0x200
+#define XIB_CONTROL_RX_EN               (1<< 0)
+#define XIB_CONTROL_TX_EN               (1<< 1)
+#define XIB_CONTROL_LINK_DN_RST_EN      (1<< 4)
+
+#define RESCAL_RESISTOR_VALUE_S     (2)
+#define RESCAL_RESISTOR_VALUE_M     (0xf<<2)
+#define RESCAL_OVERRIDE             (3<<0)
+static void sgmiiResCal(phy_dev_t *phy_dev)
+{
+#if !defined(CONFIG_BRCM_QEMU)
+    static int init = 0;
+    volatile uint32_t *reg = (volatile uint32_t *)serdes_rescal;
+    uint32_t val, val2, reg_val;
+
+    bcm_otp_is_rescal_enabled(&val);
+    if (val || init || !serdes_rescal)
+        return;
+    init = 1;
+
+    serdes_access_read_raw(XIB_CONTROL, &val2);
+    val2 |= XIB_CONTROL_RX_EN | XIB_CONTROL_TX_EN | XIB_CONTROL_LINK_DN_RST_EN;
+    serdes_access_write_raw(XIB_CONTROL, val2);
+
+    GetRCalSetting_1UM_VERT(&val);
+    val &= 0xf;
+    printk("Setting SGMII Calibration value to 0x%x\n", val);
+
+    reg_val = *reg;
+    reg_val &= ~RESCAL_RESISTOR_VALUE_M;
+    reg_val |= (val << RESCAL_RESISTOR_VALUE_S)|RESCAL_OVERRIDE;
+
+    *reg = reg_val;
+#endif
 }
 
 static int phy_drv_serdes_146class_init_lock(phy_dev_t *phy_dev)
@@ -158,6 +451,10 @@ static int phy_drv_serdes_146class_init_lock(phy_dev_t *phy_dev)
         BUG();
     }
 
+#if defined(CONFIG_BCM_PHYDIAG_SERDES_ETH)
+    BcmDiagSerdesEthRegister(phy_dev, phy_dev->core_index, &serdesDiag146DepApiFuncs);
+#endif
+
     /* Polulate all non defined arrays */
     if (serdes_146class[0][1].speed_caps == 0)
     {
@@ -166,6 +463,9 @@ static int phy_drv_serdes_146class_init_lock(phy_dev_t *phy_dev)
                 if (serdes_146class[j][i].speed_caps == 0)
                     memcpy(&serdes_146class[j][i], &serdes_146class[j][0], sizeof(phy_serdes_t));
     }
+
+    /* Copy driver functions from driver template */
+    memcpy(&phy_serdes->functions, &phy_serdes_drv.functions, sizeof(phy_serdes->functions));
 
     phy_serdes->print_log = 1;
     phy_serdes->power_admin_on = 1;
@@ -195,6 +495,8 @@ static int phy_drv_serdes_146class_init_lock(phy_dev_t *phy_dev)
     }
 
     phy_dsl_serdes_post_init(phy_dev);
+
+    sgmiiResCal(phy_dev);
 
     if (phy_serdes->inited == 1)
         phy_serdes->inited = 2;
@@ -230,26 +532,6 @@ static int dsl_merlin16_xfi_rx_polarity_set(phy_dev_t *phy_dev, int inverse)
 {
     return dsl_merlin16_xfi_polarity_set(phy_dev, inverse, 0);
 }
-
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-static int phy_drv_serdes_146class_los_lock(phy_dev_t *phy_dev, uint32_t value)
-{
-    phy_dev_t *sa__ = phy_dev; /*  phy_serdes_t srds_access_t phy_dev->priv */
-
-//    printk(KERN_DEBUG "\n ****** %s:%d sa__[%p] phy_dev[%p] value[%d] ****** \n", __FUNCTION__, __LINE__, sa__, phy_dev, value);
-    if(!phy_dev->los_init || (phy_dev->combo_phy_los_state != value))
-    {
-        phy_dev->los_init = 1;
-        phy_dev->combo_phy_los_state = value;
-        if (value)
-            wr_ext_los_en(1);
-        else
-            wr_ext_los_en(0);
-    }
-
-    return 0;
-}
-#endif
 
 static int dsl_merlin16_priv_fun_lock(phy_dev_t *phy_dev, int op_code, va_list ap)
 {
@@ -296,33 +578,37 @@ end:
     return ret;
 }
 
-int merlin16_shortfin_display_diag_data(phy_dev_t *phy_dev, uint16_t  diag_level);
 static int _phy_diag_lock(phy_dev_t *phy_dev, int level)
 {
     int ret;
+    phy_serdes_t *phy_serdes = phy_dev->priv;
+
     mutex_lock(&serdes_mutex);
-    ret = merlin16_shortfin_display_diag_data(phy_dev, level);
+    ret = phy_serdes->display_diag_data(phy_dev, level);
     mutex_unlock(&serdes_mutex);
     return ret;
 }
 
-static int _phy_tx_cfg_set(phy_dev_t *phy_dev, int8_t pre, int8_t main, int8_t post1, int8_t post2, int8_t hpf)
+static int _phy_txfir_cfg_set(phy_dev_t *phy_dev, int8_t pre, int8_t main, int8_t post1, int8_t post2, int8_t hpf)
 {
     int rc;
+    phy_serdes_t *phy_serdes = phy_dev->priv;
 
-    if(!(rc = merlin16_shortfin_apply_txfir_cfg(phy_dev, pre, main, post1, post2)))
-        rc = merlin16_shortfin_config_tx_hpf(phy_dev, hpf);
+    if(!(rc = phy_serdes->apply_txfir_cfg(phy_dev, pre, main, post1, post2)))
+        rc |= phy_serdes->config_tx_hpf(phy_dev, hpf);
     return rc;
 }
 
-static int _phy_tx_cfg_get(phy_dev_t *phy_dev, int8_t *pre, int8_t *main, int8_t *post1, int8_t *post2, int8_t *hpf)
+static int _phy_txfir_cfg_get(phy_dev_t *phy_dev, int8_t *pre, int8_t *main, int8_t *post1, int8_t *post2, int8_t *hpf)
 {
     int rc;
-    rc = merlin16_shortfin_read_tx_afe(phy_dev, TX_AFE_PRE, pre) ||
-        merlin16_shortfin_read_tx_afe(phy_dev, TX_AFE_MAIN, main) ||
-        merlin16_shortfin_read_tx_afe(phy_dev, TX_AFE_POST1, post1) ||
-        merlin16_shortfin_read_tx_afe(phy_dev, TX_AFE_POST2, post2) ||
-        merlin16_shortfin_rd_tx_hpf_config(phy_dev, hpf);
+    phy_serdes_t *phy_serdes = phy_dev->priv;
+
+    rc = phy_serdes->read_tx_afe(phy_dev, _TX_AFE_PRE, pre) ||
+        phy_serdes->read_tx_afe(phy_dev, _TX_AFE_MAIN, main) ||
+        phy_serdes->read_tx_afe(phy_dev, _TX_AFE_POST1, post1) ||
+        phy_serdes->read_tx_afe(phy_dev, _TX_AFE_POST2, post2) ||
+        phy_serdes->rd_tx_hpf_config(phy_dev, hpf);
     return 0;
 }
 
@@ -350,22 +636,14 @@ static int _phy_temp_get(phy_dev_t *phy_dev, int16_t *temp)
 {
 	srds_access_t *sa__ = phy_dev;
 	uint16_t tmon;
+#if defined(CONFIG_BCM94918) && !defined(USE_BVG_PMD_DRIVER)
+        INIT_SRDS_ERR_CODE;
+#endif
 
 	ESTM(tmon=rdc_micro_pvt_tempdata_rmi());
 	*temp = (int16_t)((45000000 - (54956 * tmon))/100000);
 	return 0;
 }
-
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-static int merlin_serdes_init(phy_dev_t *phy_dev)
-{
-    mutex_lock(&serdes_mutex);
-    merlin16_serdes_init(phy_dev);
-    mutex_unlock(&serdes_mutex);
-
-    return 0;
-}
-#endif
 
 phy_drv_t phy_drv_serdes_146class =
 {
@@ -377,9 +655,6 @@ phy_drv_t phy_drv_serdes_146class =
     .speed_set = dsl_serdes_cfg_speed_set_lock,
     .caps_get = dsl_serdes_caps_get,
     .caps_set = dsl_serdes_caps_set_lock,
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    .serdes_init = merlin_serdes_init,
-#endif	
     .config_speed_get = dsl_serdes_speed_get,
     .priv_fun = dsl_merlin16_priv_fun_lock,
     .power_set = phy_dsl_serdes_power_set_lock,
@@ -389,9 +664,6 @@ phy_drv_t phy_drv_serdes_146class =
     .dev_add = phy_dsl_serdes_dev_add_lock,
     .dt_priv = phy_dsl_serdes_dt_priv,
     .leds_init = dsl_phy_leds_init,
-#ifdef CONFIG_BCM_PHY_COMBO /* combo PHY support */
-    .los_set = phy_drv_serdes_146class_los_lock,
-#endif
     .diag = _phy_diag_lock,
     .c45_read = serdes_access_read,
     .c45_write = serdes_access_write,
@@ -400,10 +672,12 @@ phy_drv_t phy_drv_serdes_146class =
     .configured_inter_phy_speed_type_set = dsl_serdes_cfg_speed_mode_set_lock,
     .xfi_tx_polarity_inverse_set = dsl_merlin16_xfi_tx_polarity_set,
     .xfi_rx_polarity_inverse_set = dsl_merlin16_xfi_rx_polarity_set,
-    .tx_cfg_get = _phy_tx_cfg_get,
-    .tx_cfg_set = _phy_tx_cfg_set,
+    .txfir_cfg_get = _phy_txfir_cfg_get,
+    .txfir_cfg_set = dsl_serdes_txfir_set_lock,
     .shared_clock_set = _phy_shared_clock_set,
     .phy_temp_get = _phy_temp_get,
+    .silent_start_get = phy_dev_sltstt_get,
+    .silent_start_set = phy_dev_sltstt_set_lock,
 #if defined(CONFIG_BCM963146)
     .name = "2.5GAE",
 #else
@@ -511,11 +785,53 @@ static int dsl_merlin16_speed_set(phy_dev_t *phy_dev, phy_speed_t speed, phy_dup
     rc = merlin_speed_set(phy_dev, speed, duplex);
 
     phy_serdes->inited = 3;
-#ifdef CONFIG_BCM_PHY_COMBO	/* copper PHY support - debug only change to 1 for debug purpose */
     phy_serdes->print_log = 0;
-#else
-    phy_serdes->print_log = 0;
-#endif
     return rc;
 }
+
+static int serdes_rescal_probe(dt_device_t *pdev)
+{
+    int ret;
+
+    serdes_rescal = dt_dev_remap(pdev, 0);
+    if (IS_ERR_OR_NULL(serdes_rescal))
+    {
+        ret = PTR_ERR(serdes_rescal);
+        serdes_rescal = NULL;
+        dev_err(&pdev->dev, "Missing eserdes_rescal entry\n");
+        goto Exit;
+    }
+
+    serdes_base = dt_dev_remap(pdev, 1);
+    if (IS_ERR_OR_NULL(serdes_base))
+    {
+        ret = PTR_ERR(serdes_base);
+        serdes_base = NULL;
+        dev_err(&pdev->dev, "Missing serdes_base  entry\n");
+        goto Exit;
+    }
+
+    dev_dbg(&pdev->dev, "serdes_rescal =0x%p\n", serdes_rescal);
+    dev_dbg(&pdev->dev, "serdes_base =0x%p\n", serdes_base);
+    dev_info(&pdev->dev, "registered\n");
+
+    return 0;
+
+Exit:
+    return ret;
+}
+
+static const struct of_device_id of_platform_table[] = {
+    { .compatible = "brcm,serdes-rescal" },
+    { /* end of list */ },
+};
+
+static struct platform_driver of_platform_driver = {
+    .driver = {
+        .name = "brcm-serdes-rescal",
+        .of_match_table = of_platform_table,
+    },
+    .probe = serdes_rescal_probe,
+};
+module_platform_driver(of_platform_driver);
 

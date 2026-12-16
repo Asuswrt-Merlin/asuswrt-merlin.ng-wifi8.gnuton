@@ -125,6 +125,8 @@ typedef enum {
 	IQCTL_KEY_FIELD_L2_PROTO,
 	/* The first L3 protocol, i.e., usually IPv4, IPv6 */
 	IQCTL_KEY_FIELD_L3_PROTO,
+	/* PPP_protocol 16bits, like LCP=0xc021, etc */
+	IQCTL_KEY_FIELD_PPP_PROTO,
 	IQCTL_KEY_FIELD_IP_PROTO,
 	IQCTL_KEY_FIELD_SRC_IP,
 	IQCTL_KEY_FIELD_DST_IP,
@@ -158,6 +160,7 @@ typedef struct {
 	int inner_pbit;
 	int l2_proto;
 	int l3_proto;
+	int ppp_proto;
 	int ip_proto;
 	int is_ipv6;
 	int src_ip[4];

@@ -1,0 +1,12 @@
+#include "94918SV.dts"
+
+&memory_controller {
+    memcfg = <(BP1_DDR_TYPE_LPDDR4    | \
+        BP1_DDR_SPEED_2133_36_39_39   | \
+        BP_DDR_TOTAL_SIZE_8192MB      | \
+        BP_DDR_DEVICE_WIDTH_32        | \
+        BP_DDR_TOTAL_WIDTH_32BIT      | \
+        BP_DDR_4918_DEFAULT           | \
+        BP_DDR_CONFIG_DEBUG)>;
+};
+

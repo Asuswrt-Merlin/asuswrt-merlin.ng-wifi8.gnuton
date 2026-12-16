@@ -15,8 +15,8 @@ struct ebt_ftos_t_info
 #define FTOS_WMMFTOS      0x04
 #define FTOS_8021QFTOS    0x08
 
+#include <linux/bcm_skb_defines.h>
+
 #define DSCP_MASK_SHIFT   5
-#define PRIO_LOC_NFMARK   0
-#define PRIO_LOC_NFMASK   7
 
 #endif

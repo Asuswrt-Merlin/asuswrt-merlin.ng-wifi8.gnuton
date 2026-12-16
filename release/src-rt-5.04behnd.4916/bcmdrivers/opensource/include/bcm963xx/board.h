@@ -36,8 +36,6 @@
 #ifndef _BOARD_H
 #define _BOARD_H
 
-#include "bcm_hwdefs.h"
-#include "bcmTag.h"
 #include "bcm_memc.h"
 #include "bcm_dgasp.h" /* To be removed after WLAN src is updated to include proper hdr */
 
@@ -45,11 +43,12 @@
 extern "C" {
 #endif
 
+#define BOOTED_IMAGE_ID_NAME        "boot_image"
 
 /* BOARD_H_API_VER increases when other modules (such as PHY) depend on */
 /* a new function in the board driver or in board_defs.h                */
 
-#define BOARD_H_API_VER 24
+#define BOARD_H_API_VER 26
 
 /*****************************************************************************/
 /*          board ioctl calls for flash, led and some other utilities        */
@@ -66,7 +65,6 @@ extern "C" {
 #define BOARD_IOCTL_SET_MEMORY                  _IOWR(BOARD_IOCTL_MAGIC, 3, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_MIPS_SOFT_RESET             _IOWR(BOARD_IOCTL_MAGIC, 4, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_LED_CTRL                    _IOWR(BOARD_IOCTL_MAGIC, 5, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_GET_PSI_SIZE                _IOWR(BOARD_IOCTL_MAGIC, 6, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_SDRAM_SIZE              _IOWR(BOARD_IOCTL_MAGIC, 7, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_ID                      _IOWR(BOARD_IOCTL_MAGIC, 8, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_CHIP_ID                 _IOWR(BOARD_IOCTL_MAGIC, 9, BOARD_IOCTL_PARMS)
@@ -87,7 +85,6 @@ extern "C" {
 #define BOARD_IOCTL_SET_CS_PAR                  _IOWR(BOARD_IOCTL_MAGIC, 25, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_SET_GPIO                    _IOWR(BOARD_IOCTL_MAGIC, 26, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_FLASH_LIST                  _IOWR(BOARD_IOCTL_MAGIC, 27, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_GET_BACKUP_PSI_SIZE         _IOWR(BOARD_IOCTL_MAGIC, 28, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_SYSLOG_SIZE             _IOWR(BOARD_IOCTL_MAGIC, 29, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_SET_SHUTDOWN_MODE           _IOWR(BOARD_IOCTL_MAGIC, 30, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_SET_STANDBY_TIMER           _IOWR(BOARD_IOCTL_MAGIC, 31, BOARD_IOCTL_PARMS)
@@ -95,20 +92,12 @@ extern "C" {
 #define BOARD_IOCTL_GET_TIMEMS                  _IOWR(BOARD_IOCTL_MAGIC, 33, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_ALLOC_MAC_ADDRESSES         _IOWR(BOARD_IOCTL_MAGIC, 36, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_RELEASE_MAC_ADDRESSES       _IOWR(BOARD_IOCTL_MAGIC, 37, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_INIT              _IOWR(BOARD_IOCTL_MAGIC, 38, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_READ              _IOWR(BOARD_IOCTL_MAGIC, 39, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_WRITE             _IOWR(BOARD_IOCTL_MAGIC, 40, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_NUM_VOIP_PORTS          _IOWR(BOARD_IOCTL_MAGIC, 43, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_SET_BITS          _IOWR(BOARD_IOCTL_MAGIC, 47, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_CLEAR_BITS        _IOWR(BOARD_IOCTL_MAGIC, 48, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SPI_SLAVE_WRITE_BUF         _IOWR(BOARD_IOCTL_MAGIC, 49, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_GET_GPIOVERLAYS             _IOWR(BOARD_IOCTL_MAGIC, 50, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_BATTERY_ENABLE          _IOWR(BOARD_IOCTL_MAGIC, 51, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_MEM_ACCESS                  _IOWR(BOARD_IOCTL_MAGIC, 53, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_SET_DYING_GASP_INTERRUPT    _IOWR(BOARD_IOCTL_MAGIC, 54, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_BTRM_BOOT               _IOWR(BOARD_IOCTL_MAGIC, 55, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_BOOT_SECURE             _IOWR(BOARD_IOCTL_MAGIC, 56, BOARD_IOCTL_PARMS)
-#define BOARD_IOCTL_SATA_TEST                   _IOWR(BOARD_IOCTL_MAGIC, 57, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_BT_GPIO                     _IOWR(BOARD_IOCTL_MAGIC, 58, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_BOOT_MFG_SECURE         _IOWR(BOARD_IOCTL_MAGIC, 59, BOARD_IOCTL_PARMS)
 #define BOARD_IOCTL_GET_FLASH_TYPE              _IOWR(BOARD_IOCTL_MAGIC, 60, BOARD_IOCTL_PARMS)
@@ -123,18 +112,18 @@ extern "C" {
 // for the action in BOARD_IOCTL_PARMS for flash operation
 typedef enum 
 {
-    PERSISTENT,
-    NVRAM,
-    BCM_IMAGE_CFE,
-    BCM_IMAGE_FS,
-    BCM_IMAGE_KERNEL,
-    BCM_IMAGE_WHOLE,
-    SCRATCH_PAD,
-    FLASH_SIZE,
-    SET_CS_PARAM,
-    BACKUP_PSI,
-    SYSLOG,
-    ENVRAM
+    // PERSISTENT=0, not supported, direct access in cms_core
+    NVRAM=1,
+    BCM_IMAGE_CFE=2,
+    BCM_IMAGE_FS=3,
+    BCM_IMAGE_KERNEL=4,
+    BCM_IMAGE_WHOLE=5,
+    SCRATCH_PAD=6,
+    FLASH_SIZE=7,
+    SET_CS_PARAM=8,
+    // BACKUP_PSI=9, not supported, direct access in cms_core
+    SYSLOG=10,
+    ENVRAM=11,
 } BOARD_IOCTL_ACTION;
     
 typedef struct boardIoctParms
@@ -246,6 +235,7 @@ typedef struct cs_config_pars_tag
 #define IF_NAME_EPON   "epon"
 #define IF_NAME_VEIP   "veip"
 
+
 #define MAC_ADDRESS_ANY         (unsigned long) -1
 
 /* A unique mac id is required for a WAN interface to request for a MAC address.
@@ -265,6 +255,8 @@ typedef struct cs_config_pars_tag
 #define MAC_ADDRESS_ATM         0xE0000000
 #define MAC_ADDRESS_PTM         0xF0000000
 
+#define NVRAM_WLAN_PARAMS_LEN      	256
+#define NVRAM_MAC_ADDRESS_LEN		6
 
 /* board event definition */
 /* wps button events */
@@ -278,6 +270,8 @@ typedef struct cs_config_pars_tag
 
 
 #define UNUSED_PARAM(a)        (a = a)
+
+#define		DYING_GASP_API
 
 /*****************************************************************************/
 /*          Function Prototypes                                              */
@@ -293,22 +287,15 @@ extern void kerSysFlashInit( void );
 extern void kerSysFlashAddrInfoGet(PFLASH_ADDR_INFO pflash_addr_info);
 extern int kerSysCfeVersionGet(char *string, int stringLength);
 
-extern int kerSysNvRamSet(const char *string, int strLen, int offset);
-extern void kerSysNvRamGet(char *string, int strLen, int offset);
-extern void kerSysNvRamLoad(void * mtd_ptr);
-extern void kerSysNvRamGetBootline(char *bootline);
-extern void kerSysNvRamGetBootlineLocked(char *bootline);
-extern void kerSysNvRamGetBoardId(char *boardId);
-extern void kerSysNvRamGetBoardIdLocked(char *boardId);
-extern void kerSysNvRamGetBaseMacAddr(unsigned char *baseMacAddr);
-extern unsigned long kerSysNvRamGetVersion(void);
+extern void kerSysNvRamGetBoardId(char *boardId, int len);
 
 extern int kerSysIsRootfsSet(void);
 extern int kerSysIsIkosBootSet(void);
-extern PFILE_TAG kerSysImageTagGet(void);
-extern PFILE_TAG kerSysUpdateTagSequenceNumber(int imageNumber);
 
 extern void kerSysSendtoMonitorTask(int msgType, char *msgData, int msgDataLen);
+
+extern void kerSysRegisterPanicNotifier(void *notifier);
+extern void kerSysUnregisterPanicNotifier(void *notifier);
 
 #ifdef CONFIG_BCM_BMU
 extern int bcm_bmu_is_battery_enabled(void);
@@ -322,21 +309,12 @@ extern int kerSysGetResetStatus(void);
 
 extern int kerSysFsFileSet(const char *filename, char *buf, int len);
 extern int kerSysFsFileGet(const char *filename, char *buf, int len);
-extern int kerSysPersistentGet(char *string, int strLen, int offset);
-extern int kerSysPersistentSet(char *string, int strLen, int offset);
-extern int kerSysBackupPsiGet(char *string, int strLen, int offset);
-extern int kerSysBackupPsiSet(char *string, int strLen, int offset);
 extern int kerSysSyslogGet(char *string, int strLen, int offset);
 extern int kerSysSyslogSet(char *string, int strLen, int offset);
 extern int kerSysScratchPadList(char *tokBuf, int tokLen);
 extern int kerSysScratchPadGet(char *tokName, char *tokBuf, int tokLen);
 extern int kerSysScratchPadSet(char *tokName, char *tokBuf, int tokLen);
 extern int kerSysScratchPadClearAll(void);
-extern int kerSysBcmImageSet( int flash_start_addr, char *string, int size,
-    int should_yield);
-extern int kerSysGetSequenceNumber(int imageNumber);
-extern int kerSysSetBootImageState( int state );
-extern int kerSysGetBootImageState( void );
 extern int kerSysSetOpticalPowerValues(unsigned short rxReading, unsigned short rxOffset, 
     unsigned short txReading);
 extern int kerSysGetOpticalPowerValues(unsigned short *prxReading, unsigned short *prxOffset, 
@@ -368,7 +346,13 @@ extern int kerConfigCs(BOARD_IOCTL_PARMS *parms);
 
 extern void kerSysSetBootParm(char *name, char *value);
 extern void kerSysInitPinmuxInterface(unsigned int interface);
+#if defined(CONFIG_BCM96XXX_WDT) || defined(CONFIG_BCM3390_WDT)
 extern int bcmbca_wd_start(unsigned int timeout);
+extern int bcmbca_wd_stop(void);
+#endif
+#if defined(CONFIG_BCM96XXX_WDT)	    
+extern int bcmbca_wd_timeout_pending(void);
+#endif
 
 #if defined(WIRELESS)
 extern void kerSysSesEventTrigger( int forced );
@@ -393,16 +377,6 @@ void kerSysWifiLed(unsigned int led, unsigned int on);
  */
 //#include <linux/spinlock.h>
 //extern spinlock_t bcm_gpio_spinlock;
-extern void kerSysSetGpioState(unsigned short bpGpio, GPIO_STATE_t state);
-extern void kerSysSetGpioStateLocked(unsigned short bpGpio, GPIO_STATE_t state);
-extern void kerSysSetGpioDir(unsigned short bpGpio);
-extern void kerSysSetGpioDirLocked(unsigned short bpGpio);
-extern int kerSysSetGpioDirInput(unsigned short bpGpio);
-extern int kerSysGetGpioValue(unsigned short bpGpio);
-
-
-// for the voice code, which has too many kernSysSetGpio to change
-#define kerSysSetGpio kerSysSetGpioState
 
 extern int kerSysGetAfeId( unsigned int *afeId );
 #define __kerSysGetAfeId  kerSysGetAfeId
@@ -418,6 +392,7 @@ unsigned int  bcm_get_blparms_size(void);
 #define RDPA_WAN_TYPE_PSP_KEY           "RdpaWanType"
 #define RDPA_EPON_SPEED_PSP_KEY         "EponSpeed"
 #define RDPA_WAN_RATE_PSP_KEY           "WanRate"
+#define RDPA_WAN_PORT_GROUP_PSP_KEY     "WanPortGroup"
 #define BDMF_HISTORY_BUFF_SIZE_PSP_KEY  "BdmfHistSize"
 //BPM Dynamic Buffer Grow/Shrink variables
 #define BPM_MAX_PRCNT_BUFFER_PSP_KEY      "BpmMaxPrcntBuff"
@@ -428,6 +403,15 @@ unsigned int  bcm_get_blparms_size(void);
 #define BPM_BUF_EXPAND_STEP_PSP_KEY     "BufExpandStep"
 #define BPM_BUF_SHRINK_STEP_PSP_KEY     "BufShrinkStep"
 #define BPM_BUF_EXP_POOL_FAST_SHRINK_TH_PSP_KEY "BufFastShrinkTh"
+/* BPM HW Buffer cache dynamic config variables */
+#define BPM_HWBUF_MAX_PRCNT_BUFFER_PSP_KEY      "BpmHwMaxPrcnt"
+#define BPM_HWBUF_INITIAL_PRCNT_BUFFER_PSP_KEY  "BpmHwInitPrcnt"
+#define BPM_HWBUF_MAX_NUM_BUFFER_PSP_KEY      "BpmHwMaxNum"
+#define BPM_HWBUF_INITIAL_NUM_BUFFER_PSP_KEY  "BpmHwInitNum"
+#define BPM_HWBUF_AVAIL_LOWER_THRESHOLD_PSP_KEY "HwAvailLowTh"
+#define BPM_HWBUF_EXPAND_STEP_PSP_KEY     "HwExpandStep"
+#define BPM_HWBUF_SHRINK_STEP_PSP_KEY     "HwShrinkStep"
+
 #define BPM_SOAK_TIMER_DURATION_PSP_KEY "BpmSoakTimer"
 #define PSP_BUFLEN_16                   16
 
@@ -449,11 +433,15 @@ unsigned int  bcm_get_blparms_size(void);
 
 /* value sets for wan_rate */
 #define RDPA_WAN_RATE_10G			"10"
-#define RDPA_WAN_RATE_2_5G			"25"
 #define RDPA_WAN_RATE_2G			"02"
 #define RDPA_WAN_RATE_1G			"01"
 
 extern int rdp_post_init(void);
+
+/* 6765 only: enabling crossbow SPU */
+#define CROSSBOW_CSPU_ENABLE        "CrossbowSpu"
+
+
 
 #endif
 

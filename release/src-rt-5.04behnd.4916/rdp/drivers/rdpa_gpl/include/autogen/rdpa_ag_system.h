@@ -58,18 +58,24 @@ typedef enum {
     rdpa_system_attr_ipv4_host_address_table = 10, /* ipv4_host_address_table : RWADF : ipv4[] : IPv4 Host Address Table Entry */
     rdpa_system_attr_ipv6_host_address_table = 11, /* ipv6_host_address_table : RWADF : ipv6[] : IPv6 Host Address Table Entry */
     rdpa_system_attr_qm_cfg = 12, /* qm_cfg : RI : aggregate system_qm_config(rdpa_qm_cfg_t) : Configuration for dynamic Queue allocation */
-    rdpa_system_attr_packet_buffer_cfg = 14, /* packet_buffer_cfg : RW : aggregate system_packet_buffer_cfg(rdpa_packet_buffer_cfg_t) : FPM packet buffer configuration for Us */
-    rdpa_system_attr_high_prio_tc_threshold = 15, /* high_prio_tc_threshold : RI : enum : TC threshold for high priority traffic (TC7 - highest TC) */
-    rdpa_system_attr_counter_cfg = 16, /* counter_cfg : RI : aggregate system_counter_cfg(rdpa_counter_cfg_t) : Define the counter configuration and get available count */
-    rdpa_system_attr_fpm_isr_delay_timer_period = 17, /* fpm_isr_delay_timer_period : RW : number : FPM ISR delay timer period (msec) */
-    rdpa_system_attr_natc_counter = 18, /* natc_counter : RWF : aggregate[] natc_cntr(rdpa_natc_cntr_t) : NAT Cache counters */
-    rdpa_system_attr_ih_cong_threshold = 19, /* ih_cong_threshold : RW : number : IH Buffer threshold for congestion state (congested when IH buffer is below the configured v */
-    rdpa_system_attr_ingress_congestion_ctrl = 20, /* ingress_congestion_ctrl : RW : bool : Enable/Disable ingress congestion control */
-    rdpa_system_attr_parser_cfg = 21, /* parser_cfg : RW : aggregate parser_config(rdpa_parser_cfg_t) : Parser Configuration */
-    rdpa_system_attr_dos_attack_reason = 22, /* dos_attack_reason : RW : enum_mask : Vector of DOS attack reasons */
-    rdpa_system_attr_system_resources = 23, /* system_resources : R : aggregate system_resources(rdpa_system_resources_t) : Return system resources */
-    rdpa_system_attr_fpm_resources = 24, /* fpm_resources : R : aggregate fpm_resources(rdp_fpm_resources_t) : FPM resources */
-    rdpa_system_attr_host_mac_address_table = 25, /* host_mac_address_table : RWADF : ether_addr[] : Host MAC Address Table Entry */
+    rdpa_system_attr_natc_tbl_cfg = 13, /* natc_tbl_cfg : RF : aggregate[] system_natc_tbl_config(rdpa_natc_tbl_cfg_t) : Configuration for NATC Tables */
+    rdpa_system_attr_packet_buffer_cfg = 15, /* packet_buffer_cfg : RW : aggregate system_packet_buffer_cfg(rdpa_packet_buffer_cfg_t) : FPM packet buffer configuration for Us */
+    rdpa_system_attr_high_prio_tc_threshold = 16, /* high_prio_tc_threshold : RI : enum : TC threshold for high priority traffic (TC7 - highest TC) */
+    rdpa_system_attr_counter_cfg = 17, /* counter_cfg : RI : aggregate system_counter_cfg(rdpa_counter_cfg_t) : Define the counter configuration and get available count */
+    rdpa_system_attr_fpm_isr_delay_timer_period = 18, /* fpm_isr_delay_timer_period : RW : number : FPM ISR delay timer period (msec) */
+    rdpa_system_attr_natc_counter = 19, /* natc_counter : RWF : aggregate[] natc_cntr(rdpa_natc_cntr_t) : NAT Cache counters */
+    rdpa_system_attr_ih_cong_threshold = 20, /* ih_cong_threshold : RW : number : IH Buffer threshold for congestion state (congested when IH buffer is below the configured v */
+    rdpa_system_attr_ingress_congestion_ctrl = 21, /* ingress_congestion_ctrl : RW : bool : Enable/Disable ingress congestion control */
+    rdpa_system_attr_parser_cfg = 22, /* parser_cfg : RW : aggregate parser_config(rdpa_parser_cfg_t) : Parser Configuration */
+    rdpa_system_attr_dos_attack_reason = 23, /* dos_attack_reason : RW : enum_mask : Vector of DOS attack reasons */
+    rdpa_system_attr_system_resources = 24, /* system_resources : R : aggregate system_resources(rdpa_system_resources_t) : Return system resources */
+    rdpa_system_attr_fpm_resources = 25, /* fpm_resources : R : aggregate fpm_resources(rdp_fpm_resources_t) : FPM resources */
+    rdpa_system_attr_host_mac_address_table = 26, /* host_mac_address_table : RWADF : ether_addr[] : Host MAC Address Table Entry */
+    rdpa_system_attr_fll_count = 27, /* fll_count : R : number : Read counter */
+    rdpa_system_attr_flldes_buffavail = 28, /* flldes_buffavail : R : number : Read ingress available buffs */
+    rdpa_system_attr_fll_stat = 29, /* fll_stat : R : aggregate fll_stat(rdpa_fll_stat_t) : Read ingress stats */
+    rdpa_system_attr_power_mode = 30, /* power_mode : W : bool : set HW frequency according to SMC configuration */
+    rdpa_system_attr_ingress_class_all_tbl_fields = 31, /* ingress_class_all_tbl_fields : RF : number[] : Ingress Class all tables fields */
 } rdpa_system_attr_types;
 
 extern int (*f_rdpa_system_get)(bdmf_object_handle *pmo);
@@ -496,6 +502,21 @@ static inline int rdpa_system_qm_cfg_set(bdmf_object_handle mo_, const rdpa_qm_c
 }
 
 
+/** Get system/natc_tbl_cfg attribute entry.
+ *
+ * Get Configuration for NATC Tables.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[in]   ai_ Attribute array index
+ * \param[out]  natc_tbl_cfg_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_system_natc_tbl_cfg_get(bdmf_object_handle mo_, bdmf_index ai_, rdpa_natc_tbl_cfg_t * natc_tbl_cfg_)
+{
+    return bdmf_attrelem_get_as_buf(mo_, rdpa_system_attr_natc_tbl_cfg, (bdmf_index)ai_, natc_tbl_cfg_, sizeof(*natc_tbl_cfg_));
+}
+
+
 /** Get system/packet_buffer_cfg attribute.
  *
  * Get FPM packet buffer configuration for User Groups.
@@ -872,6 +893,89 @@ static inline int rdpa_system_host_mac_address_table_find(bdmf_object_handle mo_
     int rc;
     rc = bdmf_attrelem_find(mo_, rdpa_system_attr_host_mac_address_table, (bdmf_index *)ai_, host_mac_address_table_, sizeof(*host_mac_address_table_));
     return rc;
+}
+
+
+/** Get system/fll_count attribute.
+ *
+ * Get Read counter.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[out]  fll_count_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task and softirq contexts.
+ */
+static inline int rdpa_system_fll_count_get(bdmf_object_handle mo_, bdmf_number *fll_count_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_system_attr_fll_count, &_nn_);
+    *fll_count_ = (bdmf_number)_nn_;
+    return _rc_;
+}
+
+
+/** Get system/flldes_buffavail attribute.
+ *
+ * Get Read ingress available buffs.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[out]  flldes_buffavail_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task and softirq contexts.
+ */
+static inline int rdpa_system_flldes_buffavail_get(bdmf_object_handle mo_, bdmf_number *flldes_buffavail_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_system_attr_flldes_buffavail, &_nn_);
+    *flldes_buffavail_ = (bdmf_number)_nn_;
+    return _rc_;
+}
+
+
+/** Get system/fll_stat attribute.
+ *
+ * Get Read ingress stats.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[out]  fll_stat_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task and softirq contexts.
+ */
+static inline int rdpa_system_fll_stat_get(bdmf_object_handle mo_, rdpa_fll_stat_t * fll_stat_)
+{
+    return bdmf_attr_get_as_buf(mo_, rdpa_system_attr_fll_stat, fll_stat_, sizeof(*fll_stat_));
+}
+
+
+/** Set system/power_mode attribute.
+ *
+ * Set set HW frequency according to SMC configuration.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[in]   power_mode_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task and softirq contexts.
+ */
+static inline int rdpa_system_power_mode_set(bdmf_object_handle mo_, bdmf_boolean power_mode_)
+{
+    return bdmf_attr_set_as_num(mo_, rdpa_system_attr_power_mode, power_mode_);
+}
+
+
+/** Get system/ingress_class_all_tbl_fields attribute entry.
+ *
+ * Get Ingress Class all tables fields.
+ * \param[in]   mo_ system object handle or mattr transaction handle
+ * \param[in]   ai_ Attribute array index
+ * \param[out]  ingress_class_all_tbl_fields_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task and softirq contexts.
+ */
+static inline int rdpa_system_ingress_class_all_tbl_fields_get(bdmf_object_handle mo_, bdmf_index ai_, bdmf_number *ingress_class_all_tbl_fields_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attrelem_get_as_num(mo_, rdpa_system_attr_ingress_class_all_tbl_fields, (bdmf_index)ai_, &_nn_);
+    *ingress_class_all_tbl_fields_ = (bdmf_number)_nn_;
+    return _rc_;
 }
 
 /** @} end of system Doxygen group */

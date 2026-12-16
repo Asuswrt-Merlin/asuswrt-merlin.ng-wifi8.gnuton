@@ -60,6 +60,7 @@ typedef enum {
 	IQOS_FIELD_INNER_PBIT,
 	IQOS_FIELD_L2_PROTO,
 	IQOS_FIELD_L3_PROTO,
+	IQOS_FIELD_PPP_PROTO,
 	IQOS_FIELD_IP_PROTO,
 	IQOS_FIELD_SRC_IP,
 	IQOS_FIELD_DST_IP,
@@ -117,6 +118,7 @@ typedef struct {
 	uint8_t inner_pbit;
 	uint16_t l2_proto;
 	uint16_t l3_proto;
+	uint16_t ppp_proto;
 	uint8_t ip_proto;
 	uint8_t is_ipv6;
 	uint32_t src_ip[4];
@@ -155,12 +157,6 @@ typedef enum {
 	IQOS_PRIO_HIGH,
 	IQOS_PRIO_MAX
 } iqos_prio_t;
-
-typedef enum {
-	IQOS_CONG_STATUS_LO,
-	IQOS_CONG_STATUS_HI,
-	IQOS_CONG_STATUS_MAX
-} iqos_cong_status_t;
 
 typedef enum {
 	IQOS_STATUS_DISABLE,
@@ -235,34 +231,4 @@ void iqos_bind(iqos_common_hook_t iqos_add_keymask,
 #define IQOS_UNLOCK_BH()		NULL_STMT
 #endif
 
-#if IS_ENABLED(CONFIG_BCM_INGQOS)
-#define IQOS_RXCHNL_MAX		4
-#define IQOS_RXCHNL_DISABLED	0
-#define IQOS_RXCHNL_ENABLED	1
-#define IQOS_MAX_RX_RING_SIZE	4096
-
-typedef enum {
-	IQOS_IF_ENET,
-	IQOS_IF_ENET_RXCHNL0 = IQOS_IF_ENET,
-	IQOS_IF_ENET_RXCHNL1,
-	IQOS_IF_ENET_RXCHNL2,
-	IQOS_IF_ENET_RXCHNL3,
-	IQOS_IF_XTM,
-	IQOS_IF_XTM_RXCHNL0 = IQOS_IF_XTM,
-	IQOS_IF_XTM_RXCHNL1,
-	IQOS_IF_XTM_RXCHNL2,
-	IQOS_IF_XTM_RXCHNL3,
-	IQOS_IF_FWD,
-	IQOS_IF_FWD_RXCHNL0 = IQOS_IF_FWD,
-	IQOS_IF_FWD_RXCHNL1,
-	IQOS_IF_WL,
-	IQOS_IF_USB,
-	IQOS_IF_MAX,
-} iqos_if_t;
-
-iqos_cong_status_t iqos_get_sys_cong_status(void);
-iqos_cong_status_t iqos_get_cong_status(iqos_if_t iface, uint32_t chnl);
-uint32_t iqos_set_cong_status(iqos_if_t iface, uint32_t chnl,
-			      iqos_cong_status_t status);
-#endif
 #endif /* defined(__IQOS_H_INCLUDED__) */

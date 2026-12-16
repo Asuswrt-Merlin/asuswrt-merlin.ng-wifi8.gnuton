@@ -29,16 +29,20 @@
 */
 
 
+#include <linux/version.h>
 #include <linux/module.h>
 #include <linux/delay.h>
 #include <linux/of_address.h>
 #include <linux/pinctrl/machine.h>
 #include <linux/pinctrl/pinmux.h>
+#include <linux/pinctrl/pinctrl.h>
 #include <linux/pinctrl/pinconf-generic.h>
 #include <linux/platform_device.h>
 #include <linux/slab.h>
+#include <linux/seq_file.h>
 #include <drivers/pinctrl/core.h>
-
+#include <linux/pinctrl/pinconf.h>
+#include <shared_utils.h>
 
 #define MODULE_NAME "pinctrl-bcmbca"
 #define BCMBCA_PINCTRL_PIN_NAME_MAX_LENGTH      32
@@ -61,6 +65,8 @@ struct pinconf_params {
 /* Array of pinconfs that we support */
 static const struct pinconf_params dt_config_params[] = {
 	{ "drive-strength", PIN_CONFIG_DRIVE_STRENGTH, 2 },
+	{ "bias-pull-down", PIN_CONFIG_BIAS_PULL_DOWN, 1 },
+	{ "bias-pull-up", PIN_CONFIG_BIAS_PULL_UP, 1 },
 };
 
 struct bcmbca_pinctrl_pin_name {
@@ -89,11 +95,18 @@ struct bcmbca_pinctrl {
 	struct bcmbca_pinctrl_function_name *functions_names;
 	struct pinctrl_pin_desc *pins_descriptors;
 	unsigned int gpio_mux;
+	spinlock_t lock;
+	u32 pinmux_sel_out_shift;
 };
 
-
+int bcmbca_pctl_parse_dt_config(struct device_node *np,
+				    u32 num_pins,
+				    struct pinctrl_dev *pctldev,
+				    unsigned long **configs,
+				    unsigned int *nconfigs_per_pin);
 static int bcmbca_create_pinctrl_tables(struct bcmbca_pinctrl *pc);
 
+static u32 bcmbca_pmx_get(struct pinctrl_dev *pctldev, unsigned pin);
 
 static int bcmbca_pctl_get_groups_count(struct pinctrl_dev *pctldev)
 {
@@ -122,7 +135,11 @@ static int bcmbca_pctl_get_group_pins(struct pinctrl_dev *pctldev, unsigned sele
 
 static void bcmbca_pctl_pin_dbg_show(struct pinctrl_dev *pctldev, struct seq_file *s, unsigned offset)
 {
-	seq_printf(s, " " MODULE_NAME);
+#define PINMUX_SELECTION_MASK        0x7
+	u32 value = bcmbca_pmx_get(pctldev, offset);
+	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
+
+	seq_printf(s, ", 0x%08x -> pinmux selection %u", value, (value >> pc->pinmux_sel_out_shift) & PINMUX_SELECTION_MASK);
 }
 
 static void bcmbca_pctl_dt_free_map(struct pinctrl_dev *pctldev, struct pinctrl_map *maps, unsigned num_maps)
@@ -226,15 +243,16 @@ int bcmbca_pctl_parse_dt_config(struct device_node *np,
 			} else {
 				/* Single config is defined for all pins */
 				ret = of_property_read_u32(np, par->property, &config_val);
-
 			}
 			/* property not found */
 			if (ret == -EINVAL)
 				continue;
 
 			/* use default value, when no value is specified */
-			if (ret)
+			if (ret) {
 				config_val = par->default_value;
+				ret = 0;
+			}
 
 			/* Pack and store config */
 			cfg[ncfg] = pinconf_to_config_packed(par->param, config_val);
@@ -243,7 +261,7 @@ int bcmbca_pctl_parse_dt_config(struct device_node *np,
 
 		if(ncfg) {
 			/* 
-			 * We mandata that each pin in the pin group has the same number of 
+			 * We mandate that each pin in the pin group has the same number of 
 			 * pinconfigs i.e we cannot have a situation where pins =<x y> and
 			 * pin x has 2 configs applying to it and pin y has only one config 
 			 */
@@ -305,7 +323,8 @@ static int bcmbca_pctl_dt_node_to_map(struct pinctrl_dev *pctldev, struct device
 	err = bcmbca_pctl_parse_dt_config(np, num_pins, pctldev, all_configs,
 					      &num_configs_per_pin);
 	if (err < 0) {
-		dev_err(pc->dev, "%s: could not parse pinconfigs property\n", of_node_full_name(np));
+		dev_err(pc->dev, "%s: could not parse pinconfigs property ret %d\n",
+				of_node_full_name(np), err);
 		goto out;
 	}
 	/* If we found pinconfigs, we have to allocate maps for them */
@@ -418,23 +437,46 @@ static int bcmbca_pmx_get_function_groups(struct pinctrl_dev *pctldev, unsigned 
 	return 0;
 }
 
+static u32 bcmbca_pmx_get(struct pinctrl_dev *pctldev, unsigned pin)
+{
+#define READ_SEL_REG_CMD	0x23
+
+	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
+	u32 __iomem *test_port_block_data_msb = pc->base;
+	u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
+	u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
+	u32 __iomem *test_port_read_back      = test_port_cmd + 1;
+	unsigned long flags;
+
+	spin_lock_irqsave(&pc->lock, flags);
+	writel(0, test_port_block_data_msb);
+	writel(pin, test_port_block_data_lsb);
+	writel(READ_SEL_REG_CMD, test_port_cmd);
+	spin_unlock_irqrestore(&pc->lock, flags);
+
+	return readl(test_port_read_back);
+}
+
 static int bcmbca_pmx_set(struct pinctrl_dev *pctldev, unsigned func_selector, unsigned group_selector)
 {
 #define LOAD_MUX_REG_CMD        0x21
 #define PINMUX_DATA_SHIFT       12
 
 	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
-	volatile u32 __iomem *test_port_block_data_msb = pc->base;
-	volatile u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
-	volatile u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
+	u32 __iomem *test_port_block_data_msb = pc->base;
+	u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
+	u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
 	u32 tp_blk_data_lsb;
-
+	unsigned long flags;
 
 	tp_blk_data_lsb = group_selector;
-    tp_blk_data_lsb |= (func_selector << PINMUX_DATA_SHIFT);
-    *test_port_block_data_msb = 0;
-    *test_port_block_data_lsb = tp_blk_data_lsb;
-    *test_port_cmd = LOAD_MUX_REG_CMD;
+	tp_blk_data_lsb |= (func_selector << PINMUX_DATA_SHIFT);
+
+	spin_lock_irqsave(&pc->lock, flags);
+	writel(0, test_port_block_data_msb);
+	writel(tp_blk_data_lsb, test_port_block_data_lsb);
+	writel(LOAD_MUX_REG_CMD, test_port_cmd);
+	spin_unlock_irqrestore(&pc->lock, flags);
 
 	return 0;
 }
@@ -443,40 +485,34 @@ static int bcmbca_gpio_request(struct pinctrl_dev *pctldev, struct pinctrl_gpio_
 {
 	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
 
-    return bcmbca_pmx_set(pctldev, pc->gpio_mux, offset);
+	return bcmbca_pmx_set(pctldev, pc->gpio_mux, offset);
 }
-
-static const struct pinmux_ops bcmbca_pmx_ops = {
-	.get_functions_count = bcmbca_pmx_get_functions_count,
-	.get_function_name = bcmbca_pmx_get_function_name,
-	.get_function_groups = bcmbca_pmx_get_function_groups,
-	.set_mux = bcmbca_pmx_set,
-    .gpio_request_enable = bcmbca_gpio_request,
-};
 
 static int bcmbca_pin_sel_config_get(struct pinctrl_dev *pctldev,
 					   unsigned pin,
 					   u32 *sel_config)
 {
 #define READ_SEL_REG_CMD	0x23
-#define SEL_DATA_R_SHIFT	16 
-#define SEL_MASK		0x3F	
+#define SEL_DATA_R_SHIFT	16
+#define SEL_MASK		0x3F
 	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
-	volatile u32 __iomem *test_port_block_data_msb = pc->base;
-	volatile u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
-	volatile u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
-	volatile u32 __iomem *test_port_read_back      = test_port_cmd + 1;
+	u32 __iomem *test_port_block_data_msb = pc->base;
+	u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
+	u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
+	u32 __iomem *test_port_read_back      = test_port_cmd + 1;
 	u32 tp_blk_data_lsb;
+	unsigned long flags;
 
 	/* Get sel settings for pin */
 	tp_blk_data_lsb = pin;
-	*test_port_block_data_msb = 0;
-	*test_port_block_data_lsb = tp_blk_data_lsb;
-	*test_port_cmd = READ_SEL_REG_CMD;
-	msleep(10);
+	spin_lock_irqsave(&pc->lock, flags);
+	writel(0, test_port_block_data_msb);
+	writel(tp_blk_data_lsb, test_port_block_data_lsb);
+	writel(READ_SEL_REG_CMD, test_port_cmd);
+	spin_unlock_irqrestore(&pc->lock, flags);
 
 	/* mask off and return sel values */
-	*sel_config = (*test_port_read_back >> SEL_DATA_R_SHIFT) & SEL_MASK;
+	*sel_config = (readl(test_port_read_back) >> SEL_DATA_R_SHIFT) & SEL_MASK;
 
 	return 0;
 }
@@ -488,20 +524,93 @@ static int bcmbca_pin_sel_config_set(struct pinctrl_dev *pctldev,
 #define LOAD_SEL_REG_CMD	0x22
 #define SEL_DATA_W_SHIFT	12
 	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
-	volatile u32 __iomem *test_port_block_data_msb = pc->base;
-	volatile u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
-	volatile u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
+	u32 __iomem *test_port_block_data_msb = pc->base;
+	u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
+	u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
 	u32 tp_blk_data_lsb;
+	unsigned long flags;
 
 	/* Get sel settings for pin */
 	tp_blk_data_lsb = pin;
-	*test_port_block_data_msb = 0;
-	*test_port_block_data_lsb = (sel_config << SEL_DATA_W_SHIFT) |tp_blk_data_lsb;
-	*test_port_cmd = LOAD_SEL_REG_CMD;
+	spin_lock_irqsave(&pc->lock, flags);
+	writel(0, test_port_block_data_msb);
+	writel((sel_config << SEL_DATA_W_SHIFT) | tp_blk_data_lsb, test_port_block_data_lsb);
+	writel(LOAD_SEL_REG_CMD, test_port_cmd);
+	spin_unlock_irqrestore(&pc->lock, flags);
 	msleep(10);
 
 	return 0;
 }
+
+static int bcmbca_pin_pull_config_set(struct pinctrl_dev *pctldev,
+					   unsigned pin, enum pin_config_param param)
+{
+#define LOAD_PULL_REG_CMD	0x24
+#define PULL_REG_CMD_SHIFT	12
+#define PULL_DOWN		1<<0
+#define PULL_UP			1<<1
+#define PULL_REG_EN		1<<2
+	u32 tp_blk_data_lsb,pull_config;
+	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
+	u32 __iomem *test_port_block_data_msb = pc->base;
+	u32 __iomem *test_port_block_data_lsb = test_port_block_data_msb + 1;
+	u32 __iomem *test_port_cmd            = test_port_block_data_lsb + 1;
+	unsigned long flags;
+
+	if (param == PIN_CONFIG_BIAS_PULL_UP)
+		pull_config = PULL_UP;
+	else
+		pull_config = PULL_DOWN;
+	pull_config |= PULL_REG_EN;
+	tp_blk_data_lsb = pin;
+
+	spin_lock_irqsave(&pc->lock, flags);
+	writel(0, test_port_block_data_msb);
+	writel((pull_config << PULL_REG_CMD_SHIFT) | tp_blk_data_lsb, test_port_block_data_lsb);
+	writel(LOAD_PULL_REG_CMD, test_port_cmd);
+	spin_unlock_irqrestore(&pc->lock, flags);
+
+	return 0;
+}
+
+static int bcmbca_gpio_set_direction(struct pinctrl_dev *pctldev, struct pinctrl_gpio_range *range,
+    unsigned offset, bool input)
+{
+#define SELECT_VALUE            0x2b
+	int num_gpios = 0;
+	struct property *gpios;
+	int rc = 0, i;
+
+	gpios = of_find_property(pctldev->dev->of_node, "brcm,gpio-dir-quirk", NULL);
+
+	if (gpios) {
+		u32 gpio;
+		num_gpios = gpios->length/sizeof(u32);
+		for (i = 0; i < num_gpios; i++) {
+			rc = of_property_read_u32_index(pctldev->dev->of_node, "brcm,gpio-dir-quirk", i, &gpio);
+			if (rc)
+				goto out;
+
+			if (gpio == offset) {
+				bcmbca_pin_sel_config_set(pctldev, offset, SELECT_VALUE);
+				bcmbca_pin_pull_config_set(pctldev, offset, PIN_CONFIG_BIAS_PULL_UP);
+				goto out;
+			}
+		}
+	}
+
+out:
+	return rc;
+}
+
+static const struct pinmux_ops bcmbca_pmx_ops = {
+	.get_functions_count = bcmbca_pmx_get_functions_count,
+	.get_function_name = bcmbca_pmx_get_function_name,
+	.get_function_groups = bcmbca_pmx_get_function_groups,
+	.set_mux = bcmbca_pmx_set,
+	.gpio_request_enable = bcmbca_gpio_request,
+	.gpio_set_direction = bcmbca_gpio_set_direction,
+};
 
 static int bcmbca_group_config_get(struct pinctrl_dev *pctldev,
 					   unsigned group,
@@ -516,11 +625,15 @@ static int bcmbca_group_config_set(struct pinctrl_dev *pctldev,
 					   unsigned num_configs)
 {
 #define SEL_DRV_STR_MASK	0x7
+	enum pin_config_param param;
 	u32 drive_strength, sel_config;
 	int i;
 
- 	for(i=0; i<num_configs; i++) {
-		switch(pinconf_to_config_param(configs[i])) {
+	struct bcmbca_pinctrl *pc = pinctrl_dev_get_drvdata(pctldev);
+
+	for(i=0; i<num_configs; i++) {
+		param = pinconf_to_config_param(configs[i]);
+		switch(param) {
 			case PIN_CONFIG_DRIVE_STRENGTH:
 				/* retrieve and map drive strength */
 				drive_strength = pinconf_to_config_argument(configs[i]);
@@ -532,15 +645,25 @@ static int bcmbca_group_config_set(struct pinctrl_dev *pctldev,
 				/* commit new drive strength setting */
 				sel_config &= ~SEL_DRV_STR_MASK;
 				sel_config |= drive_strength;
-				
+
 				/* set pin config */
 				bcmbca_pin_sel_config_set(pctldev, group, sel_config);
+				dev_info(pc->dev, "GPIO_%d is set drive strength to %d\n",
+					group, pinconf_to_config_argument(configs[i]));
 			break;
-
+			case PIN_CONFIG_BIAS_PULL_DOWN:
+			case PIN_CONFIG_BIAS_PULL_UP:
+				/* if the pull up/down value is zero, it is a no op */
+				if (pinconf_to_config_argument(configs[i])) {
+					bcmbca_pin_pull_config_set(pctldev, group, param);
+					dev_info(pc->dev, "GPIO_%d is set to pull %s\n",
+						group, param == PIN_CONFIG_BIAS_PULL_UP ? "up" : "down");
+				}
+			break;
 			default:
 			break;
 		}
-	}	
+	}
 
 	return 0;
 }
@@ -548,6 +671,12 @@ static int bcmbca_group_config_set(struct pinctrl_dev *pctldev,
 static const struct pinconf_ops bcmbca_conf_ops = {
 	.pin_config_group_get = bcmbca_group_config_get,
 	.pin_config_group_set = bcmbca_group_config_set,
+	/* 
+	 * individual pin config is same as group config because we
+	 * map each group only to one pin.
+	 */
+	.pin_config_get = bcmbca_group_config_get,
+	.pin_config_set = bcmbca_group_config_set,
 };
 
 static struct pinctrl_desc bcmbca_pinctrl_desc = {
@@ -593,13 +722,18 @@ static int bcmbca_pinctrl_probe(struct platform_device *pdev)
 	DEVTREE_GET_U32("pinctrl-npins", &pc->desc->npins);
 	DEVTREE_GET_U32("pinctrl-nfuncs", &pc->nfuncs);
 	DEVTREE_GET_U32("gpio-mux", &pc->gpio_mux);
-	
-	/* 
+
+	/* check to see if chip requires pinmux setting data shift */
+	err = of_property_read_u32(np, "pinmux-sel-out-shift", &pc->pinmux_sel_out_shift);
+	if (err < 0) /* property not found, default to zero */
+		pc->pinmux_sel_out_shift = 0;
+
+	/*
 	 * In our implementation we only support single pin groups i.e Number of groups
 	 * and number of pins are equal. This means one group per pin and thus we have
-	 * to use 'group' based accessors and map group<->pin internally. 
+	 * to use 'group' based accessors and map group<->pin internally.
 	 */
-	pc->ngroups = pc->desc->npins; 
+	pc->ngroups = pc->desc->npins;
 
 	err = bcmbca_create_pinctrl_tables(pc);
 	if (0 > err) {
@@ -618,6 +752,8 @@ static int bcmbca_pinctrl_probe(struct platform_device *pdev)
 		err = PTR_ERR(pc->base);
 		goto out;
 	}
+
+	spin_lock_init(&pc->lock);
 
 	pc->pctl_dev = pinctrl_register(&bcmbca_pinctrl_desc, dev, pc);
 	if (!pc->pctl_dev) {
@@ -692,7 +828,11 @@ out:
 	return -ENOMEM;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int bcmbca_pinctrl_remove(struct platform_device *pdev)
+#else
+static void bcmbca_pinctrl_remove(struct platform_device *pdev)
+#endif
 {
 	struct bcmbca_pinctrl *pc = platform_get_drvdata(pdev);
 
@@ -702,7 +842,11 @@ static int bcmbca_pinctrl_remove(struct platform_device *pdev)
 	FREE_KZALLOCATION(pc->groups_names);
 	pinctrl_unregister(pc->pctl_dev);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 	return 0;
+#else
+	return;
+#endif
 }
 
 static const struct of_device_id bcmbca_pinctrl_match[] = {
@@ -730,6 +874,7 @@ postcore_initcall(bcmbca_pinctrl_drv_reg);
 MODULE_DESCRIPTION("BCMBCA Pin control driver");
 MODULE_LICENSE("GPL");
 
+int bcmbca_pinctrl_get_pins_by_state(struct pinctrl_state *state, int *pins, int *num_pins);
 int bcmbca_pinctrl_get_pins_by_state(struct pinctrl_state *state, int *pins, int *num_pins)
 {
     struct pinctrl_setting *setting;
@@ -738,7 +883,7 @@ int bcmbca_pinctrl_get_pins_by_state(struct pinctrl_state *state, int *pins, int
 	const unsigned *_pins;
 	unsigned _num_pins = 0;
 	int ret = 0;
-    int i,j = 0;
+	int i,j = 0;
 
 	list_for_each_entry(setting, &state->settings, node) 
     {
@@ -761,7 +906,7 @@ int bcmbca_pinctrl_get_pins_by_state(struct pinctrl_state *state, int *pins, int
 
         if (j == *num_pins && _num_pins != 0)
         {
-            dev_err(pctldev->dev, "Number of requested Pins are bigger than allocated\n");
+            dev_err(pctldev->dev, "Number of requested Pins is more than allocated\n");
             return -ENOMEM;
         }
 

@@ -41,7 +41,6 @@
 #define RDD_QOS_MAPPER_ID_MAX_TABLES      (RDD_TC_TO_QUEUE_TABLE_SIZE - 1)
 #define RDD_QOS_MAPPER_INVALID_TABLE       RDD_TC_TO_QUEUE_TABLE_SIZE
 
-/* TODO: maybe ifdef on not G9991 RDD_DS_QOS_MAPPER_ID_MAX_TABLES = 8*/
 #define RDD_DS_QOS_MAPPER_ID_MAX_TABLES   (RDD_QOS_MAPPER_ID_MAX_TABLES/2)    /* Max number of TC-to-QM_QUEUE DS mapping tables. */
 #define RDD_US_QOS_MAPPER_ID_MAX_TABLES   (RDD_QOS_MAPPER_ID_MAX_TABLES/2)    /* Max number of TC-to-QM_QUEUE US mapping tables. */
 
@@ -57,6 +56,8 @@ bdmf_error_t rdd_pbit_to_queue_entry_set(uint16_t port_or_wan_flow, rdpa_traffic
     uint16_t qm_queue_index,  bdmf_boolean is_tcont, bdmf_number tcont_idx);
 bdmf_error_t rdd_us_pbits_to_wan_flow_entry_cfg(uint8_t gem_mapping_table, uint8_t pbit, uint8_t gem);
 void rdd_qos_mapper_set_table_id_to_tx_flow(uint16_t src_tx_flow, uint16_t dst_tx_flow);
+bdmf_error_t _rdd_qos_mapping_entry_set(uint16_t port_or_wan_flow, rdpa_traffic_dir dir,
+    bdmf_boolean is_pbit, uint8_t *rdd_index_out, bdmf_boolean is_tcont, bdmf_number tcont_idx);
 
 #endif
 

@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_cpu_drv);
  * order to create a cpu object.
  * \return cpu type handle
  */
+bdmf_type_handle rdpa_cpu_drv(void);
 bdmf_type_handle rdpa_cpu_drv(void)
 {
    if (!f_rdpa_cpu_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_cpu_get);
  * \param[out] cpu_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_cpu_get(rdpa_cpu_port index_, bdmf_object_handle *cpu_obj);
 int rdpa_cpu_get(rdpa_cpu_port index_, bdmf_object_handle *cpu_obj)
 {
    if (!f_rdpa_cpu_get)

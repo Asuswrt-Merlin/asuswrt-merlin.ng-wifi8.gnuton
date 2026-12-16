@@ -13,10 +13,21 @@
 #include <linux/version.h>
 #include "shared_utils.h"
 #include <linux/bcm_version_compat.h>
+#include "thermal_core.h"
 
 typedef int tempmc_t;
 #define Thermal_zone_bind_cooling_device(a, b, c, d, e)		\
 	thermal_zone_bind_cooling_device(a, b, c, d, e, THERMAL_WEIGHT_DEFAULT)
+
+static struct {
+#ifdef CONFIG_BCM94908
+  struct thermal_cooling_device *cpuCoolCompDev;
+#endif
+  struct thermal_cooling_device *cpuCoolDev;
+  struct thermal_cooling_device *cpuFreqDev;
+  struct thermal_cooling_device *rebootDev;
+  struct thermal_zone_device *thermalZoneDev;
+} broadcomTempDrv_data;
 
 #ifndef CONFIG_BCM_PON
 static unsigned int __iomem
@@ -205,13 +216,13 @@ struct thermal_cooling_device_ops broadcomCpuColdCompensationOps =
 
 /* CPU PROCESSORS COOLING DEVICE */
 
-int broadcom_cpu_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
+static int broadcom_cpu_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
 {
   *states = 3;
   return 0;
 }
 
-int broadcom_cpu_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
+static int broadcom_cpu_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
 {
   *currentState = 0;
   return 0;
@@ -225,7 +236,9 @@ static struct cpumask brcm_cpu_absent_mask;
 static void brcm_cpu_absent(unsigned int cpu)
 {
   cpumask_clear_cpu(cpu, (struct cpumask *)cpu_present_mask);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5,15,0))
   get_cpu_device(cpu)->offline = true;
+#endif
   cpumask_set_cpu(cpu, &brcm_cpu_absent_mask);
 }
 
@@ -235,11 +248,13 @@ static void brcm_cpu_absent(unsigned int cpu)
 static void brcm_cpu_present(unsigned int cpu)
 {
   cpumask_set_cpu(cpu, (struct cpumask *)cpu_present_mask);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5,15,0))
   get_cpu_device(cpu)->offline = false;
+#endif
   cpumask_clear_cpu(cpu, &brcm_cpu_absent_mask);
 }
 
-int broadcom_cpu_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
+static int broadcom_cpu_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
 {
   int cpuIndex, rc, cpuLast;
 
@@ -314,19 +329,19 @@ struct thermal_cooling_device_ops broadcomCpuCoolingOps =
 
 static int broadcom_cpufreq_cooling_lastAnnouncement = 0;
 
-int broadcom_cpufreq_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
+static int broadcom_cpufreq_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
 {
   *states = 2;
   return 0;
 }
 
-int broadcom_cpufreq_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
+static int broadcom_cpufreq_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
 {
   *currentState = 0;
   return 0;
 }
 
-int broadcom_cpufreq_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
+static int broadcom_cpufreq_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
 {
   switch (state)
   {
@@ -361,19 +376,19 @@ struct thermal_cooling_device_ops broadcomCpuFreqCoolingOps =
 
 static int broadcom_reboot_cooling_lastAnnouncement = 0;
 
-int broadcom_reboot_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
+static int broadcom_reboot_cooling_get_max_state(struct thermal_cooling_device *dev, unsigned long *states)
 {
   *states = 2;
   return 0;
 }
 
-int broadcom_reboot_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
+static int broadcom_reboot_cooling_get_cur_state(struct thermal_cooling_device *dev, unsigned long *currentState)
 {
   *currentState = 0;
   return 0;
 }
 
-int broadcom_reboot_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
+static int broadcom_reboot_cooling_set_cur_state(struct thermal_cooling_device *dev, unsigned long state)
 {
   switch (state)
   {
@@ -477,7 +492,7 @@ static int get_avg_temperature(struct thermal_zone_device *thermDev, tempmc_t *t
     return 0;
 }
 
-int broadcomTempDrv_get_temp(struct thermal_zone_device *thermDev, tempmc_t *tempMillicelsius)
+static int broadcomTempDrv_get_temp(struct thermal_zone_device *thermDev, tempmc_t *tempMillicelsius)
 {
   tempmc_t tempMC;
   int ret;
@@ -497,7 +512,17 @@ int broadcomTempDrv_get_temp(struct thermal_zone_device *thermDev, tempmc_t *tem
   return 0;  
 }
 
-int broadcomTempDrv_get_trip_type(struct thermal_zone_device *thermalZoneDev, int trip, enum thermal_trip_type *type)
+static int broadcomTempDrv_set_trip_temp(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t tempMillicelsius) 
+{
+  if ((trip >= 0) && (trip < BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES))
+  {
+    tripTemperatures[trip] = tempMillicelsius;
+  }
+  return 0;
+}
+
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
+static int broadcomTempDrv_get_trip_type(struct thermal_zone_device *thermalZoneDev, int trip, enum thermal_trip_type *type)
 {
    switch (trip) {
      case 0:
@@ -512,17 +537,7 @@ int broadcomTempDrv_get_trip_type(struct thermal_zone_device *thermalZoneDev, in
    return 0;
 }
 
-int broadcomTempDrv_set_trip_temp(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t tempMillicelsius) 
-{
-  if ((trip >= 0) && (trip < BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES))
-  {
-    tripTemperatures[trip] = tempMillicelsius;
-  }
-  return 0;
-}
-
-
-int broadcomTempDrv_get_trip_temp(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t *tempMillicelsius)
+static int broadcomTempDrv_get_trip_temp(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t *tempMillicelsius)
 {
    if ((trip >= 0) && (trip < BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES))
    {
@@ -533,7 +548,7 @@ int broadcomTempDrv_get_trip_temp(struct thermal_zone_device *thermalZoneDev, in
    return -1;
 }
 
-int broadcomTempDrv_get_trip_hyst(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t *tempMillicelsius)
+static int broadcomTempDrv_get_trip_hyst(struct thermal_zone_device *thermalZoneDev, int trip, tempmc_t *tempMillicelsius)
 {
    switch (trip) {
      case 0:
@@ -545,26 +560,67 @@ int broadcomTempDrv_get_trip_hyst(struct thermal_zone_device *thermalZoneDev, in
    
    return 0;
 }
+#else
+static bool broadcomTempDrv_should_bind(struct thermal_zone_device *tz,
+    const struct thermal_trip *trip, struct thermal_cooling_device *cdev,
+    struct cooling_spec *c)
+{
+    int trip_id = trip_to_trip_desc(trip) - tz->trips;
 
-  
+    if (tz != broadcomTempDrv_data.thermalZoneDev)
+        return false;
+
+    if (cdev == broadcomTempDrv_data.cpuCoolDev && cdev->ops == &broadcomCpuCoolingOps) {
+        switch(trip_id) {
+        case 2:
+            c->lower = c->upper = 1; // do nothing
+            return true;
+        case 3:
+            c->lower = c->upper = 2; // shutdown 1 cpu
+            return true;
+        case 4:
+            c->lower = c->upper = 3; // shutdown all but 1 cpu
+            return true;
+        default:
+            return false;
+        }
+    } else if (cdev == broadcomTempDrv_data.cpuFreqDev && cdev->ops == &broadcomCpuFreqCoolingOps) {
+        switch(trip_id) {
+        case 2:
+            c->lower = c->upper = 1; // do nothing
+            return true;
+        case 4:
+            c->lower = c->upper = 2; // lower cpu freq on last cpu 
+            return true;
+        default:
+            return false;
+        }
+    } else if (cdev == broadcomTempDrv_data.rebootDev && cdev->ops == &broadcomRebootCoolingOps) {
+        switch(trip_id) {
+        case 5:
+            c->lower = c->upper = 2; // soft reboot
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    return false;
+}
+#endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
+
 struct thermal_zone_device_ops thermalOps =
 {
   .get_temp = broadcomTempDrv_get_temp,
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
   .set_trip_temp = broadcomTempDrv_set_trip_temp,
   .get_trip_type = broadcomTempDrv_get_trip_type,
   .get_trip_temp = broadcomTempDrv_get_trip_temp,
   .get_trip_hyst = broadcomTempDrv_get_trip_hyst,
-};
-
-static struct {
-#ifdef CONFIG_BCM94908
-  struct thermal_cooling_device *cpuCoolCompDev;
+#else
+  .should_bind = broadcomTempDrv_should_bind,
 #endif
-  struct thermal_cooling_device *cpuCoolDev;
-  struct thermal_cooling_device *cpuFreqDev;
-  struct thermal_cooling_device *rebootDev;
-  struct thermal_zone_device *thermalZoneDev;
-} broadcomTempDrv_data;
+};
 
 static void broadcomTempDrv_cleanup(void)
 {
@@ -594,7 +650,7 @@ static void broadcomTempDrv_cleanup(void)
 }
 
 // the activate and register function
-int broadcomTempDrv_init(struct platform_device *platDev)
+static int broadcomTempDrv_init(struct platform_device *platDev)
 {
   struct device *dev = &platDev->dev;
   struct device_node *np = dev->of_node;
@@ -671,9 +727,7 @@ int broadcomTempDrv_init(struct platform_device *platDev)
     goto error_out;
   }
 
-  strcpy (zoneParams->governor_name, "step_wise");
   zoneParams->no_hwmon = true;
-  zoneParams->num_tbps = 0;
 
 #ifdef CONFIG_BCM94908
   broadcomTempDrv_data.cpuCoolCompDev =
@@ -718,16 +772,40 @@ int broadcomTempDrv_init(struct platform_device *platDev)
     }
   }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
+  strscpy(zoneParams->governor_name, "step_wise", sizeof(zoneParams->governor_name));
+  zoneParams->num_tbps = 0;
   broadcomTempDrv_data.thermalZoneDev = thermal_zone_device_register(
     "broadcomThermalDrv",                   /* name */
     BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES, /* trips */
     0,                                      /* mask */
-    NULL,                                   /* device data */ 
+    NULL,                                   /* device data */
     &thermalOps,
     zoneParams,                             /* thermal zone params */
     1000,                                   /* passive delay */
     1000                                    /* polling delay */
     );
+#else
+  {
+      struct thermal_trip trips[BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES] = {};
+      int i;
+
+      for (i = 0; i < ARRAY_SIZE(trips); i++)
+          trips[i].temperature = tripTemperatures[i];
+
+      zoneParams->governor_name = "step_wise";
+      broadcomTempDrv_data.thermalZoneDev = thermal_zone_device_register_with_trips(
+        "broadcomThermalDrv",                   /* type */
+        trips,                                /* trips */
+        BROADCOM_THERMAL_NUM_TRIP_TEMPERATURES, /* num_trips */
+        NULL,                                   /* device data */
+        &thermalOps,
+        zoneParams,                             /* thermal zone params */
+        1000,                                   /* passive delay */
+        1000                                    /* polling delay */
+        );
+  }
+#endif
 
   if (IS_ERR(broadcomTempDrv_data.thermalZoneDev))
   {
@@ -738,6 +816,7 @@ int broadcomTempDrv_init(struct platform_device *platDev)
 
   platform_set_drvdata(platDev, &broadcomTempDrv_data);
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 #ifdef CONFIG_BCM94908
   // Configure cold compensation for all known boards
   Thermal_zone_bind_cooling_device(broadcomTempDrv_data.thermalZoneDev, 0 /*trip*/,
@@ -790,6 +869,7 @@ int broadcomTempDrv_init(struct platform_device *platDev)
 
     dev_crit(&platDev->dev, "Registered a cooling device to reboot when temperature exceeds %d millicelsius\n", reboot_temperature);
   }
+#endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(5,15,0))
   thermal_zone_device_enable(broadcomTempDrv_data.thermalZoneDev);
@@ -802,7 +882,8 @@ error_out:
   return -1;
 }
 
-int broadcomTempDrv_remove(struct platform_device *platDev)
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
+static int broadcomTempDrv_remove(struct platform_device *platDev)
 {
   broadcomTempDrv_cleanup();
 #ifndef CONFIG_BCM_PON
@@ -810,6 +891,15 @@ int broadcomTempDrv_remove(struct platform_device *platDev)
 #endif // #ifndef CONFIG_BCM_PON
   return 0;
 }
+#else
+static void broadcomTempDrv_remove(struct platform_device *platDev)
+{
+  broadcomTempDrv_cleanup();
+#ifndef CONFIG_BCM_PON
+  bcm_biucfg_unmap_reg_addr();
+#endif // #ifndef CONFIG_BCM_PON
+}
+#endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 
 static const struct of_device_id broadcom_thermal_id_table[] = {
 	{ .compatible = "brcm,therm" },

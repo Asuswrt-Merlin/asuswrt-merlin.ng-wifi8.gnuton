@@ -97,7 +97,7 @@
 #include <libasuslog.h>
 #endif
 #endif
-#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)) && !defined(RTCONFIG_BCM_MFG)
+#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)) && !defined(RTCONFIG_BCM_MFG)
 #include <wlioctl.h>
 #include <wlutils.h>
 #endif
@@ -222,7 +222,7 @@ static int eth1_count = 0;
 static int chkusb3_period = 0;
 static int u3_chk_life = 6;
 #endif
-#if !defined(RTCONFIG_BCM_MFG) && (defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(DSL_AX82U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)
+#if !defined(RTCONFIG_BCM_MFG) && (defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(DSL_AX82U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 static int ledg_count = 0;
 #endif
 static int wanduck_count = 0;
@@ -574,6 +574,8 @@ int init_toggle(void)
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -4162,10 +4164,14 @@ void btn_check(void)
 				eval("wl", "-i", "eth6", "ledbh", "13", "7");
 #elif defined(GTAXE16000)
 				eval("wl", "-i", "eth7", "ledbh", "13", "7");
+#elif defined(GTBN98_PRO) || defined(GTBN98)
+				eval("wl", "-i", nvram_safe_get("wl3_ifname"), "ledbh", "16", "7");
 #elif defined(GTBE98) || defined(GTBE98_PRO)
 				eval("wl", "-i", nvram_safe_get("wl3_ifname"), "ledbh", "12", "7");
 #elif defined(RTBE88U) || defined(RTBE96U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
 				eval("wl", "-i", "wl0", "ledbh", "12", "7");
+#elif defined(GTBN96X) || defined(GTBN96)
+				eval("wl", "-i", nvram_safe_get("wl0_ifname"), "ledbh", "16", "7");
 #elif defined(RTBE86U) || defined(RTBE92U)
 				eval("wl", "-i", nvram_safe_get(wl_nvname("ifname", 0, 0)), "ledbh", "7", "7");
 #elif defined(RTBE95U)
@@ -4178,7 +4184,7 @@ void btn_check(void)
 				eval("wl", "-i", "eth4", "ledbh", "10", "7");
 #elif defined(BT12)
 				eval("wl", "-i", "wl0", "ledbh", "10", "7");
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12) || defined(BN12X)
 				eval("wl", "-i", WL_2G_IFNAME, "ledbh", "10", "7");
 #elif defined(BQ16)
 				eval("wl", "-i", "wl3", "ledbh", "10", "7");
@@ -4235,7 +4241,7 @@ void btn_check(void)
 				eval("wl", "-i", "eth5", "ledbh", "10", "7");
 #elif defined(BT12)
 				eval("wl", "-i", "wl1", "ledbh", "10", "7");
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12) || defined(BN12X)
 				eval("wl", "-i", WL_5G_IFNAME, "ledbh", "10", "7");
 #elif defined(BQ16)
 				eval("wl", "-i", "wl0", "ledbh", "10", "7");
@@ -4257,11 +4263,16 @@ void btn_check(void)
 				eval("wl", "-i", "eth7", "ledbh", "13", "7");
 #elif defined(GTAXE16000)
 				eval("wl", "-i", "eth8", "ledbh", "13", "7");
+#elif defined(GTBN98_PRO) || defined(GTBN98)
+				eval("wl", "-i", nvram_safe_get("wl0_ifname"), "ledbh", "16", "7");
+				eval("wl", "-i", nvram_safe_get("wl1_ifname"), "ledbh", "16", "7");
 #elif defined(GTBE98) || defined(GTBE98_PRO)
 				eval("wl", "-i", nvram_safe_get("wl0_ifname"), "ledbh", "12", "7");
 				eval("wl", "-i", nvram_safe_get("wl1_ifname"), "ledbh", "12", "7");
 #elif defined(RTBE88U) || defined(RTBE96U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
 				eval("wl", "-i", "wl1", "ledbh", "12", "7");
+#elif defined(GTBN96X) || defined(GTBN96)
+				eval("wl", "-i", nvram_safe_get("wl1_ifname"), "ledbh", "16", "7");
 #elif defined(RTBE86U)
 				eval("wl", "-i", nvram_safe_get(wl_nvname("ifname", 1, 0)), "ledbh", "12", "7");
 #elif defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO)
@@ -4311,8 +4322,10 @@ void btn_check(void)
 				eval("wl", "-i", "eth6", "ledbh", "15", "7");
 #elif defined(BT12) || defined(RTBE96U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
 				eval("wl", "-i", "wl2", "ledbh", "15", "7");
-#elif defined(BT10)
+#elif defined(BT10) || defined(BN12)
 				eval("wl", "-i", WL_6G_IFNAME, "ledbh", "15", "7");
+#elif defined(BN12X)
+				eval("wl", "-i", WL_5G_2_IFNAME, "ledbh", "15", "7");
 #elif defined(BQ16)
 				eval("wl", "-i", "wl1", "ledbh", "15", "7");
 #elif defined(BQ16_PRO)
@@ -4323,6 +4336,8 @@ void btn_check(void)
 				eval("wl", "-i", "eth8", "ledbh", "13", "7");
 #elif defined(GTAXE16000)
 				eval("wl", "-i", "eth9", "ledbh", "13", "7");
+#elif defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
+				eval("wl", "-i", nvram_safe_get("wl2_ifname"), "ledbh", "16", "7");
 #elif defined(GTBE98) || defined(GTBE98_PRO)
 				eval("wl", "-i", nvram_safe_get("wl2_ifname"), "ledbh", "12", "7");
 #elif defined(RTAXE7800)
@@ -4353,7 +4368,7 @@ void btn_check(void)
 			led_control(LED_LOGO, LED_ON);
 #endif
 			kill_pidfile_s("/var/run/usbled.pid", SIGTSTP); // inform usbled to reset status
-#if defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI)
+#if defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 			kill_pidfile_s("/var/run/ledg.pid", SIGTSTP);
 #endif
 #ifdef GTAX6000
@@ -5454,6 +5469,7 @@ end_of_wl_sched:
 #if defined(RTCONFIG_MULTILAN_CFG)
 wifi_band_cap_st band_cap[MAX_BAND_CAP_LIST_SIZE];
 int band_cap_total = 0;
+static int vif_svcStatus[12][32];
 int is_reserved_if(int unit, int subunit, int filter_main)
 {
 	int i, j;
@@ -5502,6 +5518,43 @@ int check_wlX_sched(int unit) {
 }
 #endif
 
+/*
+   10 minutes with 30 seconds check interval (no recording mode), to avoid wrong wifi status due to some unexpected long time operation like restart_net_and_phy, 
+   which may cause some wifi check to be skipped and then cause wrong wifi status.
+*/
+#define NO_RECORDING_MAX_COUNT (600/30)
+#define RESET_SVC_STATUS_MAX_COUNT (600/30)
+static int g_no_recording_mode = 0;
+static int g_reset_svc_status_period = 0;
+
+static void reset_svc_status_cache_v2(void)
+{
+	int unit = 0, item = 0, subunit;
+	char word[256], *next;
+#if defined(RTCONFIG_MULTILAN_CFG)
+	char word2[256], *next2;
+	char nv[81];
+#endif
+
+	foreach (word, nvram_safe_get("wl_ifnames"), next) {
+		SKIP_ABSENT_BAND_AND_INC_UNIT(unit);
+		svcStatus[item] = -1;
+
+#if defined(RTCONFIG_MULTILAN_CFG)
+		subunit = 1;
+		memset(nv, 0, sizeof(nv));
+		snprintf(nv, sizeof(nv), "wl%d_vifnames", unit);
+		foreach (word2, nvram_safe_get(nv), next2) {
+			vif_svcStatus[item][subunit] = -1;
+			subunit++;
+		}
+#endif
+
+		item++;
+		unit++;
+	}
+}
+
 void timecheck_v2(void)
 {
 	int activeNow;
@@ -5514,7 +5567,6 @@ void timecheck_v2(void)
 #endif
 
 #ifdef RTCONFIG_MULTILAN_CFG
-	int vif_svcStatus[12][32];
 	int activeNow2;
 	int expireNow;
 	int timesched;
@@ -5540,30 +5592,23 @@ void timecheck_v2(void)
 	item = 0;
 	unit = 0;
 
+	if (++g_reset_svc_status_period >= RESET_SVC_STATUS_MAX_COUNT) {
+		reset_svc_status_cache_v2();
+		g_reset_svc_status_period = 0;
+		WL_SCHED_DBG("[wifi-scheduler] Reset svc status cache every %d checks to recover stale cache without reload_svc_radio.\n", RESET_SVC_STATUS_MAX_COUNT);
+	}
+
 	if (nvram_match("reload_svc_radio", "1"))
 	{
 		nvram_set("reload_svc_radio", "0");
 
-		foreach (word, nvram_safe_get("wl_ifnames"), next) {
-			SKIP_ABSENT_BAND_AND_INC_UNIT(unit);
-			svcStatus[item] = -1;
-
-#if defined(RTCONFIG_MULTILAN_CFG)
-			subunit = 1;
-			memset(nv, 0, sizeof(nv));
-			snprintf(nv, sizeof(nv), "wl%d_vifnames", unit);
-			foreach (word2, nvram_safe_get(nv), next2) {
-				vif_svcStatus[item][subunit] = -1;
-				subunit++;
-			}
-#endif	
-
-			item++;
-			unit++;
-		}
+		reset_svc_status_cache_v2();
 
 		item = 0;
 		unit = 0;
+
+		g_no_recording_mode = NO_RECORDING_MAX_COUNT;
+		WL_SCHED_DBG("[wifi-scheduler] Enter no recording svc mode, for next %d checks to avoid wrong wifi status.", NO_RECORDING_MAX_COUNT);
 	}
 
 	if (nvram_get_int("ntp_ready") != 1)
@@ -5667,12 +5712,14 @@ void timecheck_v2(void)
 #else
 				if (match_radio_status(unit, activeNow2)) {
 #endif
-					vif_svcStatus[item][subunit] = activeNow2;
+					if (g_no_recording_mode == 0)
+						vif_svcStatus[item][subunit] = activeNow2;
 					subunit++;
 					continue;
 				}
 #else
-				vif_svcStatus[item][subunit] = activeNow2;
+				if (g_no_recording_mode == 0)
+					vif_svcStatus[item][subunit] = activeNow2;
 #endif
 
 				if (activeNow2 == 0) {
@@ -5759,13 +5806,15 @@ void timecheck_v2(void)
 #else
 			if (match_radio_status(unit, activeNow)) {
 #endif
-				svcStatus[item] = activeNow;
+				if (g_no_recording_mode == 0)
+					svcStatus[item] = activeNow;
 				item++;
 				unit++;
 				continue;
 			}
 #else
-			svcStatus[item] = activeNow;
+			if (g_no_recording_mode == 0)
+				svcStatus[item] = activeNow;
 #endif
 
 			if (activeNow == 0) {
@@ -5800,6 +5849,9 @@ void timecheck_v2(void)
 		unit++;
 
 	}
+
+	if (g_no_recording_mode > 0)
+		g_no_recording_mode--;
 }
 #endif
 
@@ -5998,11 +6050,11 @@ unsigned long get_etlan_count()
 	char buf[256];
 	char *ifname, *p;
 	unsigned long counter=0;
-#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(RTAX86U) || defined(RTAX5700) || defined(RTAX68U) || defined(RTAX55) || defined(RTAX1800) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(RTAX3000N) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(XC5) || defined(RTAX9000) || defined(GTBE96) || defined(RTBE88U) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GTBE96_AI)
+#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(RTAX86U) || defined(RTAX5700) || defined(RTAX68U) || defined(RTAX55) || defined(RTAX1800) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(RTAX3000N) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(XC5) || defined(RTAX9000) || defined(GTBE96) || defined(RTBE88U) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(BN12) || defined(BN12X) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 	unsigned long tmpcnt=0;
 #endif
 
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(XC5) || defined(EBA63)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(CTAX56_XD4) || defined(XC5) || defined(EBA63) || defined(BN12) || defined(BN12X)
 	return -1;
 #endif
 #if defined(RTAX86U)
@@ -6021,15 +6073,15 @@ unsigned long get_etlan_count()
 		if ((ifname = strrchr(buf, ' ')) == NULL) ifname = buf;
 		else ++ifname;
 
-#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX68U) || defined(RTAX55) || defined(RTAX1800) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTAX6000) || defined(RTAX3000N) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(GTBE98_PRO) || defined(RTAX9000) || defined(GTBE96) || defined(RTBE88U) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GTBE96_AI)
+#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX68U) || defined(RTAX55) || defined(RTAX1800) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTAX6000) || defined(RTAX3000N) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(GTBE98_PRO) || defined(RTAX9000) || defined(GTBE96) || defined(RTBE88U) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(GTBE19000) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(BN12) || defined(BN12X) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 		if (strcmp(ifname, "eth1")
-#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX68U) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTAX6000) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(RTAX9000) || defined(RTBE88U)
+#if defined(GTAC5300) || defined(RTAX88U) || defined(GTAX11000) || defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56U) || defined(RTAX68U) || defined(GTAXE11000) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTAX6000) || defined(RTAX88U_PRO) || defined(RTBE96U) || defined(RTAX9000) || defined(RTBE88U) || defined(BN12) || defined(BN12X)
 			&& strcmp(ifname, "eth2") && strcmp(ifname, "eth3") && strcmp(ifname, "eth4")
 #endif
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 			&& strcmp(ifname, "eth2")
 #endif
-#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 			&& strcmp(ifname, "eth0") && !nvram_match("wan_ifname", ifname)
 #endif
 #if defined(RTBE88U)
@@ -6224,10 +6276,10 @@ void fake_etlan_led(void)
 	if (!((phystatus & 0x2) || (phystatus & 0x4) || (phystatus & 0x8) || (phystatus & 0x10) || (phystatus & 0x20)))
 #else
 	if (!phystatus
-#if defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX68U)
+#if defined(RTAX92U) || defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX68U) || defined(BN12) || defined(BN12X)
 			|| phystatus == 1 // ignore WAN
 #endif
-#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(RTBE96U)
+#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 			|| (nvram_match("wan_ifname", "eth0") && phystatus == 0x1)
 			|| (nvram_match("wan_ifname", "eth5") && phystatus == 0x20 && !hnd_get_phy_status("eth0"))
 			|| (nvram_match("wan_ifname", "eth6") && phystatus == 0x40 && !hnd_get_phy_status("eth0"))
@@ -6305,7 +6357,7 @@ void fake_etlan_led(void)
 #endif
 }
 
-#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 static int lstatus_extra = -1;
 static int allstatus_extra = 0;
 
@@ -6338,7 +6390,7 @@ void fake_etlan_led_extra(void)
 	phystatus = GetPhyStatus(0, NULL);
 #if defined(GTAXE16000) || defined(GTAX11000_PRO)
 	if (!(phystatus & 0x60)) // both 10GE ports(L5 & L6) are not connected
-#elif defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#elif defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 	if ((nvram_get_int("wans_extwan") && !(phystatus & 0x41)) || 	// configure 2.5G WAN/LAN1 as default WAN and both 10GE ports(W0/L6) are not connected
 	    (!nvram_get_int("wans_extwan") && !(phystatus & 0x40))) 	// configure 10GE(W0) as as default WAN and 10GE port(L6) is not connected
 #elif defined(RTBE88U)
@@ -6376,7 +6428,7 @@ void fake_etlan_led_extra(void)
 		if (phystatus & 0x1) { curr_count += get_etlan_count_specific_if("eth0");}
 #else
 		if (phystatus & 0x20) { curr_count += get_etlan_count_specific_if("eth5"); lan_num++;}
-#if defined(GTAXE16000) || defined(GTAX11000_PRO)
+#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 		if (phystatus & 0x40) { curr_count += get_etlan_count_specific_if("eth6"); lan_num++;}
 #endif
 #endif
@@ -6523,10 +6575,14 @@ unsigned long get_etwan_count()
 	unsigned long tmpcnt=0;
 	unsigned long counter=0;
 
+	if ((f = fopen("/proc/net/dev", "r")) == NULL) return -1;
 #if defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE92U) || defined(GT7)
 	if (!nvram_match("wan_ifname", "vlan4094")) return -1;
+#elif defined(GS7_PRO_MAX)
+	if (!nvram_match("wan_ifname", "eth0") &&
+	    !nvram_match("wan_ifname", "vlan4094"))
+		return -1;
 #endif
-	if ((f = fopen("/proc/net/dev", "r")) == NULL) return -1;
 
 	fgets(buf, sizeof(buf), f);
 	fgets(buf, sizeof(buf), f);
@@ -6538,6 +6594,10 @@ unsigned long get_etwan_count()
 		else ++ifname;
 #if defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE92U) || defined(GT7)
 		if (strcmp(ifname, "vlan4094")) continue;
+#elif defined(GS7_PRO_MAX)
+		if ((nvram_match("wan_ifname", "eth0") && strcmp(ifname, "eth0")) ||
+		    (nvram_match("wan_ifname", "vlan4094") && strcmp(ifname, "vlan4094")))
+			continue;
 #else
 		if (strcmp(ifname, "eth0")) continue;
 #endif
@@ -6577,6 +6637,14 @@ void fake_etwan_led(void)
 	phystatus = mxl_get_phy_status(3);
 #elif defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE92U)
 	phystatus = nvram_match("wan_ifname", "vlan4094") && rtk_get_phy_status(1);
+#elif defined(GS7_PRO_MAX)
+	if (!is_router_mode())
+		return;
+
+	if (nvram_match("wan_ifname", "eth0"))
+		phystatus = hnd_get_phy_status("eth0");
+	else if (nvram_match("wan_ifname", "vlan4094"))
+		phystatus = hnd_get_phy_status("vlan4094");
 #else
 	phystatus = hnd_get_phy_status(0);
 #endif
@@ -6809,7 +6877,7 @@ void fake_wl_led_5g(void)
 }
 #endif
 
-#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)) && !defined(RTCONFIG_BCM_MFG)
+#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)) && !defined(RTCONFIG_BCM_MFG)
 unsigned long long get_wifi_count()
 {
 	FILE *f;
@@ -7305,15 +7373,15 @@ void led_check(int sig)
 	if (nvram_match("bl_version", "1.0.0.0"))
 		fake_wl_led_2g();
 #endif
-#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7)) && !defined(RTCONFIG_BCM_MFG)
+#if (defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX)) && !defined(RTCONFIG_BCM_MFG)
 	fake_wifi_led();
 #endif
 #ifdef RTCONFIG_FAKE_ETLAN_LED
 	fake_etlan_led();
-#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(RTBE96U) || defined(GTBE96) || defined(RTBE88U) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
 	fake_etlan_led_extra();
 #endif
-#if defined(RTAX9000) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE82M) || defined(RTBE58U_PRO) || defined(RTBE92U) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO)
+#if defined(RTAX9000) || defined(RTBE58U) || defined(TUFBE3600) || defined(RTBE58U_V2) || defined(TUFBE3600_V2) || defined(RTBE55) || defined(RTBE82U) || defined(TUFBE82) || defined(RTBE58U_PRO) || defined(RTCONFIG_MXL_826XX) || defined(RTBE92U)
 	fake_etwan_led();
 #endif
 #if defined(RTCONFIG_BCMWL6) && defined(RTCONFIG_SFPP_LED)
@@ -7344,6 +7412,8 @@ void led_check(int sig)
 		case MODEL_BT10:
 		case MODEL_BQ16:
 		case MODEL_BQ16_PRO:
+		case MODEL_BN12:
+		case MODEL_BN12X:
 		case MODEL_BM68:
 		case MODEL_XT8_V2:
 		case MODEL_RTAXE95Q:
@@ -7375,6 +7445,10 @@ void led_check(int sig)
 		case MODEL_GTBE19000:
 		case MODEL_GTBE19000AI:
 		case MODEL_GTBE96_AI:
+		case MODEL_GTBN98_PRO:
+		case MODEL_GTBN96X:
+		case MODEL_GTBN98:
+		case MODEL_GTBN96:
 		default:
 			snprintf(p1_node, sizeof(p1_node), "%s", nvram_safe_get("usb_path1_node"));
 			snprintf(p2_node, sizeof(p2_node), "%s", nvram_safe_get("usb_path2_node"));
@@ -7442,8 +7516,11 @@ void led_table_ctrl(int on_off)
 
 	for(i=0; i < LED_ID_MAX; ++i) {
 		if (led_gpio_table[i] != 0xff && led_gpio_table[i] != -1 && i != PWR_USB
-#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE19000) || defined(RTBE96U) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE19000) || defined(RTBE96U) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96)
 			&& i != LED_AFC
+#endif
+#if defined(GTBN98_PRO)
+			&& i != LED_AFC2
 #endif
 #if defined(GTBE19000AI) || defined(GSBE18000) || defined(GS7_PRO) || defined(GTBE96_AI)
 			&& i != ES_RESET && i != ES_SOP0 && i != ES_SOP1 && i != ES_SOP2 && i != PWR_SWITCH
@@ -11629,7 +11706,7 @@ void watchdog(int sig)
 	single_led_status();
 #endif
 #if defined(RTCONFIG_BT_CONN)
-#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(XD6_V2) || defined(XC5) || defined(EBG15) || defined(EBG19P)
+#if defined(RTAX95Q) || defined(XT8PRO) || defined(BT12) || defined(BT10) || defined(BQ16) || defined(BQ16_PRO) || defined(BM68) || defined(XT8_V2) || defined(RTAXE95Q) || defined(ET8PRO) || defined(ET8_V2) || defined(RTAX56_XD4) || defined(XD4PRO) || defined(RTAX82_XD6) || defined(RTAX82_XD6S) || defined(XD6_V2) || defined(XC5) || defined(EBG15) || defined(EBG19P) || defined(BN12) || defined(BN12X)
 	bluetooth_check();
 #endif
 	bt_turn_off_service();
@@ -11754,11 +11831,14 @@ void watchdog(int sig)
 	mem_chk_period = nvram_get_int("mem_chk_period");
 	if (mem_chk_period) {
 		mem_chk = (mem_chk + 1) % mem_chk_period ;
-		if (!mem_chk)
+		if (!mem_chk) {
+#ifdef HND_ROUTER
 			memleakdbg();
+#endif
+		}
 	}
 
-#if !defined(RTCONFIG_BCM_MFG) && (defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(DSL_AX82U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI))
+#if !defined(RTCONFIG_BCM_MFG) && (defined(RTAX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX11000_PRO) || defined(GTAXE16000) || defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX6000) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(DSL_AX82U) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96))
 	if (nvram_get_int("x_Setting") && !pids("ledg")) {
 		ledg_count = (ledg_count + 1) % 2 ;
 		if (!ledg_count) {
@@ -12200,6 +12280,10 @@ watchdog_main(int argc, char *argv[])
 	led_control_normal();
 #ifdef RTL_WTDOG
 	start_rtl_watchdog();
+#endif
+
+#if !defined(RTCONFIG_SCHED_DAEMON) && defined(RTCONFIG_WL_SCHED_V2)
+	reset_svc_status_cache_v2();
 #endif
 
 	/* Most of time it goes to sleep */

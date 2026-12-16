@@ -31,6 +31,67 @@
  *
  */
 
+static void xport_reset_p0_ctrl_dump(uint8_t xlmac_id);
+static void xport_reset_p1_ctrl_dump(uint8_t xlmac_id);
+static void xport_reset_p2_ctrl_dump(uint8_t xlmac_id);
+static void xport_reset_p3_ctrl_dump(uint8_t xlmac_id);
+static void xport_reset_config_dump(uint8_t xlmac_id);
+static void xport_reset_p0_link_debounce_dump(uint8_t xlmac_id);
+static void xport_reset_p1_link_debounce_dump(uint8_t xlmac_id);
+static void xport_reset_p2_link_debounce_dump(uint8_t xlmac_id);
+static void xport_reset_p3_link_debounce_dump(uint8_t xlmac_id);
+static void xport_reset_p0_sig_en_dump(uint8_t xlmac_id);
+static void xport_reset_p1_sig_en_dump(uint8_t xlmac_id);
+static void xport_reset_p2_sig_en_dump(uint8_t xlmac_id);
+static void xport_reset_p3_sig_en_dump(uint8_t xlmac_id);
+static void xport_proc_cmd_port_reset_dump(uint8_t xlmac_id, char *reg_str);
+static void xport_mab_ctrl_dump(uint8_t xlmac_id);
+static void xport_mab_tx_wrr_ctrl_dump(uint8_t xlmac_id);
+static void xport_mab_tx_threshold_dump(uint8_t xlmac_id);
+static void xport_mab_status_dump(uint8_t xlmac_id);
+static void xport_proc_cmd_mab_reg_dump(uint8_t xlmac_id, char *reg_str);
+static void xlmac_reg_dir_acc_data_write_dump(uint8_t xlmac_id);
+static void xlmac_reg_dir_acc_data_read_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_addr_0_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_data_low_0_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_data_high_0_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_addr_1_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_data_low_1_dump(uint8_t xlmac_id);
+static void xlmac_reg_indir_acc_data_high_1_dump(uint8_t xlmac_id);
+static void xlmac_reg_config_dump(uint8_t xlmac_id);
+static void xlmac_reg_interrupt_check_dump(uint8_t xlmac_id);
+static void xlmac_reg_port_0_rxerr_mask_dump(uint8_t xlmac_id);
+static void xlmac_reg_port_1_rxerr_mask_dump(uint8_t xlmac_id);
+static void xlmac_reg_port_2_rxerr_mask_dump(uint8_t xlmac_id);
+static void xlmac_reg_port_3_rxerr_mask_dump(uint8_t xlmac_id);
+static void xlmac_reg_rmt_lpbk_cntrl_dump(uint8_t xlmac_id);
+static void xport_proc_cmd_xlmac_reg_dump(uint8_t xlmac_id, char *reg_str);
+static void mib_reg_cntrl_dump(uint8_t xlmac_id);
+static void mib_reg_eee_pulse_duration_cntrl_dump(uint8_t xlmac_id);
+static void mib_reg_gport0_max_pkt_size_dump(uint8_t xlmac_id);
+static void mib_reg_gport1_max_pkt_size_dump(uint8_t xlmac_id);
+static void mib_reg_gport2_max_pkt_size_dump(uint8_t xlmac_id);
+static void mib_reg_gport3_max_pkt_size_dump(uint8_t xlmac_id);
+static void mib_reg_ecc_cntrl_dump(uint8_t xlmac_id);
+static void mib_reg_force_sb_ecc_err_dump(uint8_t xlmac_id);
+static void mib_reg_force_db_ecc_err_dump(uint8_t xlmac_id);
+static void mib_reg_rx_mem0_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_rx_mem1_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_rx_mem2_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_rx_mem3_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_rx_mem4_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_tx_mem0_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_tx_mem1_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_tx_mem2_ecc_status_dump(uint8_t xlmac_id);
+static void mib_reg_tx_mem3_ecc_status_dump(uint8_t xlmac_id);
+static void xport_proc_cmd_mib_reg_dump(uint8_t xlmac_id, char *reg_str);
+static void xport_top_ctrl_dump(uint8_t xlmac_id);
+static void xport_top_status_dump(uint8_t xlmac_id);
+static void xport_top_revision_dump(uint8_t xlmac_id);
+static void xport_top_spare_dump(uint8_t xlmac_id);
+static void xport_proc_cmd_xport_top_reg_dump(uint8_t xlmac_id, char *reg_str);
+static int xport_proc_cmd_reg_dump(int argc, char *argv[]);
+
 void xport_reset_p0_ctrl_dump(uint8_t xlmac_id)
 {
     uint8_t port_sw_reset;

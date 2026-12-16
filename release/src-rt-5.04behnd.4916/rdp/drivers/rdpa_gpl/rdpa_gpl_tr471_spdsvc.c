@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_tr471_spdsvc_drv);
  * order to create a tr471_spdsvc object.
  * \return tr471_spdsvc type handle
  */
+bdmf_type_handle rdpa_tr471_spdsvc_drv(void);
 bdmf_type_handle rdpa_tr471_spdsvc_drv(void)
 {
    if (!f_rdpa_tr471_spdsvc_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_tr471_spdsvc_get);
  * \param[out] tr471_spdsvc_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_tr471_spdsvc_get(bdmf_number index_, bdmf_object_handle *tr471_spdsvc_obj);
 int rdpa_tr471_spdsvc_get(bdmf_number index_, bdmf_object_handle *tr471_spdsvc_obj)
 {
    if (!f_rdpa_tr471_spdsvc_get)

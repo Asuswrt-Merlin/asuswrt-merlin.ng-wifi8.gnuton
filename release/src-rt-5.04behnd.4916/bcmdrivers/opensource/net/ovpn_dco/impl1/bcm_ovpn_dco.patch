@@ -1,0 +1,35 @@
+--- a/udp.c	2024-07-12 14:20:17.000000000 -0700
++++ b/udp.c	2025-05-08 14:26:56.560626122 -0700
+@@ -24,6 +24,10 @@
+ #include <net/ipv6_stubs.h>
+ #include <net/udp_tunnel.h>
+ 
++#if defined(CONFIG_BLOG)
++#include <linux/blog.h>
++#endif
++
+ /**
+  * ovpn_udp_encap_recv() - Start processing a received UDP packet.
+  * If the first byte of the payload is DATA_V2, the packet is further processed,
+@@ -107,6 +111,10 @@
+ 		return 1;
+ 	}
+ 
++#if defined(CONFIG_BLOG)
++	blog_skip(skb, blog_skip_reason_openvpn);
++#endif
++
+ 	/* pop off outer UDP header */
+ 	__skb_pull(skb, sizeof(struct udphdr));
+ 
+@@ -257,6 +265,10 @@
+ 	/* always permit openvpn-created packets to be (outside) fragmented */
+ 	skb->ignore_df = 1;
+ 
++#if defined(CONFIG_BLOG)
++	blog_skip(skb, blog_skip_reason_openvpn);
++#endif
++
+ 	switch (bind->sa.in4.sin_family) {
+ 	case AF_INET:
+ 		ret = ovpn_udp4_output(ovpn, bind, cache, sk, skb);

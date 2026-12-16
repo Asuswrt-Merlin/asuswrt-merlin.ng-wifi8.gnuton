@@ -112,8 +112,6 @@ typedef unsigned long long u64;
 #ifdef RTCONFIG_OPENVPN
 #include "openvpn_options.h"
 #include "openvpn_config.h"
-#include "amvpn_routing.h"
-#include "openvpn_setup.h"
 #endif
 
 #include <net/if.h>
@@ -186,6 +184,7 @@ typedef unsigned long long u64;
 #include <cfg_onboarding.h>
 #ifdef RTCONFIG_MULTILAN_CFG
 #include <cfg_mtlan.h>
+#include <amas_apg_shared.h>
 #endif	// RTCONFIG_MULTILAN_CFG
 #ifdef RTCONFIG_AMAS_CENTRAL_CONTROL
 #include <cfg_centralcontrol.h>
@@ -349,6 +348,10 @@ extern int ej_wl_rate_5g_2(int eid, webs_t wp, int argc, char_t **argv);
 extern int ej_wl_rate_6g(int eid, webs_t wp, int argc, char_t **argv);
 extern int ej_wl_rate_6g_2(int eid, webs_t wp, int argc, char_t **argv);
 #endif
+#if (defined(RTCONFIG_WIFI8) || defined(WIFI7_SDK_20250506)) && defined(RTCONFIG_MLO)
+extern int wl_mlo_mb_link_status(char *ifname, char *ssid_buf, int ssid_len, int *rate, int *rssi);
+extern int wl_mlo_mb_ap_ssid(char *ifname, char *ssid_buf, int ssid_len);
+#endif
 #ifdef CONFIG_BCMWL5
 extern int ej_wl_cap_2g(int eid, webs_t wp, int argc, char **argv);
 extern int ej_wl_cap_5g(int eid, webs_t wp, int argc, char **argv);
@@ -373,6 +376,7 @@ extern int ej_wps_info_6g(int eid, webs_t wp, int argc, char_t **argv);
 extern int ej_wps_info_6g_2(int eid, webs_t wp, int argc, char_t **argv);
 #endif
 extern int ej_nat_accel_status(int eid, webs_t wp, int argc, char_t **argv);
+extern int ej_hw_accel_status(int eid, webs_t wp, int argc, char_t **argv);
 #ifdef RTCONFIG_PROXYSTA
 int ej_wl_auth_psta(int eid, webs_t wp, int argc, char_t **argv);
 #endif
@@ -1317,29 +1321,16 @@ ej_nvram_clean_get(int eid, webs_t wp, int argc, char_t **argv)
 			websError(wp, 400, "Insufficient args\n");
 		return -1;
 	}
+
 	if(hook_get_json == 1)
 		websWrite(wp, "\"");
-
-	if (!strcmp(name, "vpn_client_custom3")) {
-		unit = nvram_get_int("vpn_client_unit");
-		c = get_ovpn_custom(OVPN_TYPE_CLIENT, unit, buffer, sizeof (buffer));
-	}
-	else if (!strcmp(name, "vpn_server_custom3")) {
-		unit = nvram_get_int("vpn_server_unit");
-		c = get_ovpn_custom(OVPN_TYPE_SERVER, unit, buffer, sizeof (buffer));
-	}
-	else
-		c = nvram_safe_get(name);
-
-	while (*c) {
+	for (c = nvram_safe_get(name); *c; c++) {
 		if (isprint(*c) &&
 			*c != '"' && *c != '&' && *c != '<' && *c != '>')
 				ret += websWrite(wp, "%c", *c);
 		else
 			ret += websWrite(wp, "&#%d;", *c);
-		c++;
 	}
-
 	if(hook_get_json == 1)
 		websWrite(wp, "\"");
 
@@ -1921,13 +1912,9 @@ ej_nvram_char_to_ascii(int eid, webs_t wp, int argc, char_t **argv)
 		return websWrite(wp, "%s", "");
 #endif
 
-	if (!strcmp(name, "vpndirector_rulelist"))
-		str = amvpn_get_policy_rules(-1, buffer, sizeof (buffer), VPNDIR_PROTO_NONE);
-	else {
-		wl_nband_to_wlx(name, name_tmp, sizeof(name_tmp));
+	wl_nband_to_wlx(name, name_tmp, sizeof(name_tmp));
 
-		str = nvram_safe_get_x(sid, name_tmp);
-	}
+	str = nvram_safe_get_x(sid, name_tmp);
 
 #if defined(RTCONFIG_NVRAM_ENCRYPT)
 	if(strcmp(name, "pptpd_clientlist") == 0 || strcmp(name, "vpn_serverx_clientlist") == 0){
@@ -3078,62 +3065,165 @@ ej_vpn_client_get_parameter(int eid, webs_t wp, int argc, char_t **argv)
 	else
 		return (websWrite(wp,"%s",""));
 }
-
-void
-_get_vpn_crt_value(int eid, webs_t wp, int type, int cert, int idx) {
-	char buf[8000];
-	char filename[32];
-	char *c;
-
-	get_ovpn_filename(type, idx, cert, filename, sizeof(filename));
-	get_ovpn_key(type, idx, cert, buf, sizeof(buf));
-
-		if(hook_get_json == 1)
-			websWrite(wp, "\"%s\":[\"", filename);
-		else
-			websWrite(wp, "%s=['", filename);
-
-	for (c = buf; *c; c++) {
-		if (isprint(*c) &&
-			*c != '"' && *c != '&' && *c != '<' && *c != '>')
-			websWrite(wp, "%c", *c);
-		else
-			websWrite(wp, "&#%d", *c);
-	}
-		if(hook_get_json == 1)
-			websWrite(wp, "\"],\n");
-		else
-			websWrite(wp, "'];\n");
-}
-
 static int
 ej_vpn_crt_server(int eid, webs_t wp, int argc, char **argv) {
+	char buf[4000];
+	char file_name[32];
 	int idx = 0;
 	if(hook_get_json == 1)
 		websWrite(wp, "{");
 	for (idx = 1; idx <= OVPN_SERVER_MAX; idx++) {
+		char *c;
 
 		//vpn_crt_server_ca
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_CA, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_ca", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_CA, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
 		//vpn_crt_server_crt
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_CERT, idx);
-
-		//vpn_crt_server_key
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_KEY, idx);
-
-		//vpn_crt_server_dh
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_DH, idx);
-
-		//vpn_crt_server_crl
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_CRL, idx);
-
-		//vpn_crt_server_static
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_STATIC, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_crt", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_CERT, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
 		//vpn_crt_server_extra
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_SERVER, OVPN_SERVER_EXTRA, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_extra", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_EXTRA, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
+		//vpn_crt_server_key
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_key", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_KEY, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		//vpn_crt_server_dh
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_dh", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_DH, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		//vpn_crt_server_crl
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_crl", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_CRL, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		//vpn_crt_server_static
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_server%d_static", idx);
+		get_ovpn_key(OVPN_TYPE_SERVER, idx, OVPN_SERVER_STATIC, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		websWrite(wp, "\n");
 	}
 	if(hook_get_json == 1)
 		websWrite(wp, "\"end\":[\"\"]}");
@@ -3141,71 +3231,156 @@ ej_vpn_crt_server(int eid, webs_t wp, int argc, char **argv) {
 }
 static int
 ej_vpn_crt_client(int eid, webs_t wp, int argc, char **argv) {
+	char buf[4000];
+	char file_name[32];
 	int idx = 0;
 
 	if(hook_get_json == 1)
 		websWrite(wp, "{");
 	for (idx = 1; idx <= OVPN_CLIENT_MAX; idx++) {
+		char *c;
 
 		//vpn_crt_client_ca
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_CA, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_ca", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_CA, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
 		//vpn_crt_client_crt
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_CERT, idx);
-
-		//vpn_crt_client_key
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_KEY, idx);
-
-		//vpn_crt_client_static
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_STATIC, idx);
-
-		//vpn_crt_client_crl
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_CRL, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_crt", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_CERT, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
 		//vpn_crt_client_extra
-		_get_vpn_crt_value(eid, wp, OVPN_TYPE_CLIENT, OVPN_CLIENT_EXTRA, idx);
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_extra", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_EXTRA, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
 
+		//vpn_crt_client_key
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_key", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_KEY, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		//vpn_crt_client_static
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_static", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_STATIC, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		//vpn_crt_client_crl
+		memset(buf, 0, sizeof(buf));
+		memset(file_name, 0, sizeof(file_name));
+		snprintf(file_name, sizeof(file_name), "vpn_crt_client%d_crl", idx);
+		get_ovpn_key(OVPN_TYPE_CLIENT, idx, OVPN_CLIENT_CRL, buf, sizeof(buf));
+		if(hook_get_json == 1)
+			websWrite(wp, "\"%s\":[\"", file_name);
+		else
+			websWrite(wp, "%s=['", file_name);
+		for (c = buf; *c; c++) {
+			if (isprint(*c) &&
+				*c != '"' && *c != '&' && *c != '<' && *c != '>')
+					websWrite(wp, "%c", *c);
+			else
+				websWrite(wp, "&#%d", *c);
+		}
+		if(hook_get_json == 1)
+			websWrite(wp, "\"],\n");
+		else
+			websWrite(wp, "'];\n");
+
+		websWrite(wp, "\n");
 	}
 	if(hook_get_json == 1)
 		websWrite(wp, "\"end\":[\"\"]}");
 
 	return 0;
 }
-
-static int
-ej_ovpn_generate_client_key(int eid, webs_t wp, int argc, char **argv) {
-	char buffer[4096];
-	int unit;
-	char *key;
-	int retVal;
-	json_object *root;
-
-	root = json_object_new_object();
-
-	unit = nvram_get_int("vpn_server_unit");
-	if (unit < 1 || unit > OVPN_SERVER_MAX) {
-		return 0;
-	}
-
-	key = ovpn_generate_client_key(OVPN_TYPE_SERVER, unit, buffer, sizeof(buffer));
-	if (!key) {
-		json_object_object_add(root, "client_key", json_object_new_string("Error: Failed to generate client key"));
-		retVal = websWrite(wp, "%s", json_object_to_json_string(root));
-		json_object_put(root);
-		return retVal;
-	}
-
-	json_object_object_add(root, "client_key", json_object_new_string(key));
-	retVal = websWrite(wp, "%s", json_object_to_json_string(root));
-	json_object_put(root);
-	return retVal;
-}
 #endif
 
 //2008.08 magic {
 // Largest POST will be the OpenVPN key page:
-// 7 fields at up to 8000 bytes each, for 56KB in worst-case scenario
-// Add the other settings, would fit in a 64 KB buffer
+// 2*5 fields + 2*4 fields = 18 fields total
+// Each field can have up to 3500 characters, for a potential
+// total of 63KB.  Going for 64KB to account for additional POST/GET data.
 
 static char post_buf[65535] = { 0 };
 static char post_buf_backup[65535] = { 0 };
@@ -4091,9 +4266,6 @@ int validate_instance(webs_t wp, char *name, json_object *root, json_object *act
 				else if(!strcmp(name+15, "dh")) {
 					key_type = OVPN_SERVER_DH;
 				}
-				else if(!strcmp(name+15, "extra")) {
-					key_type = OVPN_SERVER_EXTRA;
-				}
 				else {
 					continue;
 				}
@@ -4142,9 +4314,6 @@ int validate_instance(webs_t wp, char *name, json_object *root, json_object *act
 				}
 				else if(!strcmp(name+15, "crl")) {
 					key_type = OVPN_CLIENT_CRL;
-				}
-				else if(!strcmp(name+15, "extra")) {
-					key_type = OVPN_CLIENT_EXTRA;
 				}
 				else {
 					continue;
@@ -4635,9 +4804,6 @@ int validate_apply(webs_t wp, json_object *root)
 				else if(!strcmp(name+15, "dh")) {
 					key_type = OVPN_SERVER_DH;
 				}
-				else if(!strcmp(name+15, "extra")) {
-					key_type = OVPN_SERVER_EXTRA;
-				}
 				else {
 					_dprintf("unknown key type %s\n", name);
 					continue;
@@ -4673,9 +4839,6 @@ int validate_apply(webs_t wp, json_object *root)
 				else if(!strcmp(name+15, "crl")) {
 					key_type = OVPN_CLIENT_CRL;
 				}
-				else if(!strcmp(name+15, "extra")) {
-					key_type = OVPN_CLIENT_EXTRA;
-				}
 				else {
 					_dprintf("unknown key type %s\n", name);
 					continue;
@@ -4689,52 +4852,7 @@ int validate_apply(webs_t wp, json_object *root)
 					_dprintf("set %s=%s\n", tmp, value);
 				}
 			}
-			else if(!strncmp(name, "vpn_server_", 11) && unit!=-1) {
-				snprintf(prefix, sizeof(prefix), "vpn_server%d_", unit);
-				(void)strlcat_r(prefix, name+11, tmp, sizeof(tmp));
-
-				if (!strcmp(name, "vpn_server_custom3")) {
-					set_ovpn_custom(OVPN_TYPE_SERVER, unit, value);
-					nvram_modified = 1;
-					_dprintf("set %s=%s\n", tmp, value);
-				}
-				else if(strcmp(nvram_safe_get(tmp), value)) {
-					nvram_set(tmp, value);
-					nvram_modified = 1;
-					_dprintf("set %s=%s\n", tmp, value);
-				}
-
-			}
-			else if(!strncmp(name, "vpn_client_", 11) && unit!=-1) {
-				snprintf(prefix, sizeof(prefix), "vpn_client%d_", unit);
-				(void)strlcat_r(prefix, name+11, tmp, sizeof(tmp));
-
-				if (!strcmp(name, "vpn_client_custom3")) {
-					set_ovpn_custom(OVPN_TYPE_CLIENT, unit, value);
-					nvram_modified = 1;
-					_dprintf("set %s=%s\n", tmp, value);
-				}
-				else if(strcmp(nvram_safe_get(tmp), value)) {
-					nvram_set(tmp, value);
-					nvram_modified = 1;
-					_dprintf("set %s=%s\n", tmp, value);
-				}
-			}
-			else if (!strcmp(name, "vpndirector_rulelist")) {
-				amvpn_set_policy_rules(value);
-			}
 #endif
-			else if(!strncmp(name, "sshd_", 5)) {
-				write_encoded_crt(name, value);
-				nvram_modified = 1;
-				_dprintf("set %s=%s\n", name, value);
-			}
-			else if(!strcmp(name, "amng_custom")) {
-				write_custom_settings(value);
-				_dprintf("set amng_custom to %s\n", value);
-				nvram_modified = 1;
-			}
-
 #ifdef RTCONFIG_DISK_MONITOR
 			else if(!strncmp(name, "diskmon_", 8)) {
 				snprintf(prefix, sizeof(prefix), "usb_path%s_diskmon_", nvram_safe_get("diskmon_usbport"));
@@ -12932,31 +13050,54 @@ static void prefer_node_convert_nvram(char *re_mac, char *target_bssid, char *co
 	int shm_client_tbl_id;
 	P_CM_CLIENT_TABLE p_client_tbl;
 	void *shared_client_info = (void *)0;
- 	unsigned char ea[MAC_LEN];
+	unsigned char ea[MAC_LEN];
 	char ap2g_buf[18] = {};
 	char ap5g_buf[18] = {};
 	char ap5g1_buf[18] = {};
 	char ap6g_buf[18] = {};
 	int i;
 	char buf[128] = {}, tmp[32] = {};
+	char amas_wlc_key[sizeof("amas_wlcXXX_target_bssid")] = {};
+#ifdef RTCONFIG_MULTILAN_MWL
+	char ap6g1_buf[18] = {};
+	char base_apDwb_buf[18] = "00:00:00:00:00:00";
+	int base_dwb_band_type;
+	int base_sdn_support;
+	int target_sdn_support;
+	int is_dwb_band;
+	int bt;
+	int dual_5g_applicable;
+	int dual_6g_applicable;
+	int obtained;
+	char target_bssid_candidate[128] = {};
+#endif
 
 	/* Init Map table structure */
-	enum { BAND2G = 0, BAND5G = 1, BAND5G1 = 2, BAND6G = 3};
-	struct client_node_model_s
-	{
+#ifdef RTCONFIG_MULTILAN_MWL
+	enum { BAND2G = 0, BAND5G = 1, BAND5G1 = 2, BAND6G = 3, BAND6G1 = 4, BAND_MAX = 5 };
+#else
+	enum { BAND2G = 0, BAND5G = 1, BAND5G1 = 2, BAND6G = 3, BAND_MAX = 4 };
+#endif
+	struct client_node_model_s {
 		int bandNum;
-		int wlc_type[4];
+		int wlc_type[BAND_MAX];
 		int support_2g;
 		int support_5g;
 		int support_5g1;
 		int support_6g;
+#ifdef RTCONFIG_MULTILAN_MWL
+		int support_6g1;
+#endif
 	} client_model;
 	memset(&client_model, 0, sizeof(client_model));
 
-	struct target_node_model_s
-	{
+	struct target_node_model_s {
 		int bandNum;
-		char wl_ap_bssid[4][18];
+		char wl_ap_bssid[BAND_MAX][18];
+#ifdef RTCONFIG_MULTILAN_MWL
+		char wl_ap_fh_bssid[BAND_MAX][18];
+		char wl_ap_iot_bssid[BAND_MAX][18];
+#endif
 	} target_model;
 	memset(&target_model, 0, sizeof(target_model));
 
@@ -13008,25 +13149,53 @@ static void prefer_node_convert_nvram(char *re_mac, char *target_bssid, char *co
 				client_model.support_2g = 1;
 			else
 				client_model.support_2g = 0;
-
 			if (strcmp(ap5g_buf, "00:00:00:00:00:00"))
 				client_model.support_5g = 1;
 			else
 				client_model.support_5g = 0;
-
 			if (strcmp(ap5g1_buf, "00:00:00:00:00:00"))
 				client_model.support_5g1 = 1;
 			else
 				client_model.support_5g1 = 0;
-
 			if (strcmp(ap6g_buf, "00:00:00:00:00:00"))
 				client_model.support_6g = 1;
 			else
 				client_model.support_6g = 0;
-
 			client_model.bandNum = p_client_tbl->bandnum[i];
+#ifdef RTCONFIG_MULTILAN_MWL
+			/* 6G1 */
+			snprintf(ap6g1_buf, sizeof(ap6g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g1[i][0], p_client_tbl->ap6g1[i][1],
+				p_client_tbl->ap6g1[i][2], p_client_tbl->ap6g1[i][3],
+				p_client_tbl->ap6g1[i][4], p_client_tbl->ap6g1[i][5]);
+			if (strcmp(ap6g1_buf, "00:00:00:00:00:00"))
+				client_model.support_6g1 = 1;
+			else
+				client_model.support_6g1 = 0;
+			/* DWB BSSID — matched against band BH BSSIDs to identify DWB band type */
+			snprintf(base_apDwb_buf, sizeof(base_apDwb_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->apDwb[i][0], p_client_tbl->apDwb[i][1],
+				p_client_tbl->apDwb[i][2], p_client_tbl->apDwb[i][3],
+				p_client_tbl->apDwb[i][4], p_client_tbl->apDwb[i][5]);
+#endif
 		}
 	}
+
+#ifdef RTCONFIG_MULTILAN_MWL
+	/* Determine DWB band type by matching DWB BSSID against per-band BH BSSIDs.
+	 * Non-SDN base RE does not report apDwb, so base_apDwb_buf stays "00:00:00:00:00:00". */
+	base_dwb_band_type = -1;
+	if (strcmp(base_apDwb_buf, "00:00:00:00:00:00") != 0) {
+		if (!strcmp(base_apDwb_buf, ap5g_buf))
+			base_dwb_band_type = BAND5G;
+		else if (!strcmp(base_apDwb_buf, ap5g1_buf))
+			base_dwb_band_type = BAND5G1;
+		else if (!strcmp(base_apDwb_buf, ap6g_buf))
+			base_dwb_band_type = BAND6G;
+		else if (!strcmp(base_apDwb_buf, ap6g1_buf))
+			base_dwb_band_type = BAND6G1;
+	}
+#endif
 
 	i = 0;
 	if (client_model.support_2g == 1) {
@@ -13045,68 +13214,157 @@ static void prefer_node_convert_nvram(char *re_mac, char *target_bssid, char *co
 		client_model.wlc_type[i] = BAND6G;
 		i++;
 	}
+#ifdef RTCONFIG_MULTILAN_MWL
+	if (client_model.support_6g1 == 1) {
+		client_model.wlc_type[i] = BAND6G1;
+		i++;
+	}
+#endif
 
-	/* Step 2. Get target node band number & type */
+	/* Step 2. Get target node BSSIDs */
 	ether_atoe(target_bssid, ea);
 	for(i = 0 ; i < p_client_tbl->count; i++) {
 		if (memcmp(p_client_tbl->realMacAddr[i], ea, MAC_LEN) == 0) {
-			/* 2.4G */
+			/* 2G BH */
 			snprintf(ap2g_buf, sizeof(ap2g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
 				p_client_tbl->ap2g[i][0], p_client_tbl->ap2g[i][1],
 				p_client_tbl->ap2g[i][2], p_client_tbl->ap2g[i][3],
 				p_client_tbl->ap2g[i][4], p_client_tbl->ap2g[i][5]);
-
-			/* 5G */
+			if (strcmp(ap2g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap2g_buf);
+				strncpy(target_model.wl_ap_bssid[BAND2G], ap2g_buf, sizeof(target_model.wl_ap_bssid[BAND2G]) - 1);
+			} else {
+				target_model.wl_ap_bssid[BAND2G][0] = '\0';
+			}
+			/* 5G BH */
 			snprintf(ap5g_buf, sizeof(ap5g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
 				p_client_tbl->ap5g[i][0], p_client_tbl->ap5g[i][1],
 				p_client_tbl->ap5g[i][2], p_client_tbl->ap5g[i][3],
 				p_client_tbl->ap5g[i][4], p_client_tbl->ap5g[i][5]);
-
-			/* 5G1 */
+			if (strcmp(ap5g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g_buf);
+				strncpy(target_model.wl_ap_bssid[BAND5G], ap5g_buf, sizeof(target_model.wl_ap_bssid[BAND5G]) - 1);
+			} else {
+				target_model.wl_ap_bssid[BAND5G][0] = '\0';
+			}
+			/* 5G1 BH */
 			snprintf(ap5g1_buf, sizeof(ap5g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
 				p_client_tbl->ap5g1[i][0], p_client_tbl->ap5g1[i][1],
 				p_client_tbl->ap5g1[i][2], p_client_tbl->ap5g1[i][3],
 				p_client_tbl->ap5g1[i][4], p_client_tbl->ap5g1[i][5]);
-
-			/* 6G */
+			if (strcmp(ap5g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g1_buf);
+				strncpy(target_model.wl_ap_bssid[BAND5G1], ap5g1_buf, sizeof(target_model.wl_ap_bssid[BAND5G1]) - 1);
+			} else {
+				target_model.wl_ap_bssid[BAND5G1][0] = '\0';
+			}
+			/* 6G BH */
 			snprintf(ap6g_buf, sizeof(ap6g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
 				p_client_tbl->ap6g[i][0], p_client_tbl->ap6g[i][1],
 				p_client_tbl->ap6g[i][2], p_client_tbl->ap6g[i][3],
 				p_client_tbl->ap6g[i][4], p_client_tbl->ap6g[i][5]);
-
-			if (strcmp(ap2g_buf, "00:00:00:00:00:00")) {
-				toUpperCase(ap2g_buf);
-				strncpy(target_model.wl_ap_bssid[BAND2G], ap2g_buf, sizeof(target_model.wl_ap_bssid[BAND2G]) - 1);
-			}
-			else {
-				target_model.wl_ap_bssid[BAND2G][0] = '\0';
-			}
-
-			if (strcmp(ap5g_buf, "00:00:00:00:00:00")) {
-				toUpperCase(ap5g_buf);
-				strncpy(target_model.wl_ap_bssid[BAND5G], ap5g_buf, sizeof(target_model.wl_ap_bssid[BAND5G]) - 1);
-			}
-			else {
-				target_model.wl_ap_bssid[BAND5G][0] = '\0';
-			}
-
-			if (strcmp(ap5g1_buf, "00:00:00:00:00:00")) {
-				toUpperCase(ap5g1_buf);
-				strncpy(target_model.wl_ap_bssid[BAND5G1], ap5g1_buf, sizeof(target_model.wl_ap_bssid[BAND5G1]) - 1);
-			}
-			else {
-				target_model.wl_ap_bssid[BAND5G1][0] = '\0';
-			}
-
 			if (strcmp(ap6g_buf, "00:00:00:00:00:00")) {
 				toUpperCase(ap6g_buf);
 				strncpy(target_model.wl_ap_bssid[BAND6G], ap6g_buf, sizeof(target_model.wl_ap_bssid[BAND6G]) - 1);
-			}
-			else {
+			} else {
 				target_model.wl_ap_bssid[BAND6G][0] = '\0';
 			}
-
 			target_model.bandNum = p_client_tbl->bandnum[i];
+#ifdef RTCONFIG_MULTILAN_MWL
+			/* 6G1 BH */
+			snprintf(ap6g1_buf, sizeof(ap6g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g1[i][0], p_client_tbl->ap6g1[i][1],
+				p_client_tbl->ap6g1[i][2], p_client_tbl->ap6g1[i][3],
+				p_client_tbl->ap6g1[i][4], p_client_tbl->ap6g1[i][5]);
+			if (strcmp(ap6g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap6g1_buf);
+				strncpy(target_model.wl_ap_bssid[BAND6G1], ap6g1_buf, sizeof(target_model.wl_ap_bssid[BAND6G1]) - 1);
+			} else {
+				target_model.wl_ap_bssid[BAND6G1][0] = '\0';
+			}
+			/* MainFH BSSIDs */
+			snprintf(ap2g_buf, sizeof(ap2g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap2g_fh[i][0], p_client_tbl->ap2g_fh[i][1],
+				p_client_tbl->ap2g_fh[i][2], p_client_tbl->ap2g_fh[i][3],
+				p_client_tbl->ap2g_fh[i][4], p_client_tbl->ap2g_fh[i][5]);
+			if (strcmp(ap2g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap2g_buf);
+				strncpy(target_model.wl_ap_fh_bssid[BAND2G], ap2g_buf, sizeof(target_model.wl_ap_fh_bssid[BAND2G]) - 1);
+			}
+			snprintf(ap5g_buf, sizeof(ap5g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap5g_fh[i][0], p_client_tbl->ap5g_fh[i][1],
+				p_client_tbl->ap5g_fh[i][2], p_client_tbl->ap5g_fh[i][3],
+				p_client_tbl->ap5g_fh[i][4], p_client_tbl->ap5g_fh[i][5]);
+			if (strcmp(ap5g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g_buf);
+				strncpy(target_model.wl_ap_fh_bssid[BAND5G], ap5g_buf, sizeof(target_model.wl_ap_fh_bssid[BAND5G]) - 1);
+			}
+			snprintf(ap5g1_buf, sizeof(ap5g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap5g1_fh[i][0], p_client_tbl->ap5g1_fh[i][1],
+				p_client_tbl->ap5g1_fh[i][2], p_client_tbl->ap5g1_fh[i][3],
+				p_client_tbl->ap5g1_fh[i][4], p_client_tbl->ap5g1_fh[i][5]);
+			if (strcmp(ap5g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g1_buf);
+				strncpy(target_model.wl_ap_fh_bssid[BAND5G1], ap5g1_buf, sizeof(target_model.wl_ap_fh_bssid[BAND5G1]) - 1);
+			}
+			snprintf(ap6g_buf, sizeof(ap6g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g_fh[i][0], p_client_tbl->ap6g_fh[i][1],
+				p_client_tbl->ap6g_fh[i][2], p_client_tbl->ap6g_fh[i][3],
+				p_client_tbl->ap6g_fh[i][4], p_client_tbl->ap6g_fh[i][5]);
+			if (strcmp(ap6g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap6g_buf);
+				strncpy(target_model.wl_ap_fh_bssid[BAND6G], ap6g_buf, sizeof(target_model.wl_ap_fh_bssid[BAND6G]) - 1);
+			}
+			snprintf(ap6g1_buf, sizeof(ap6g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g1_fh[i][0], p_client_tbl->ap6g1_fh[i][1],
+				p_client_tbl->ap6g1_fh[i][2], p_client_tbl->ap6g1_fh[i][3],
+				p_client_tbl->ap6g1_fh[i][4], p_client_tbl->ap6g1_fh[i][5]);
+			if (strcmp(ap6g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap6g1_buf);
+				strncpy(target_model.wl_ap_fh_bssid[BAND6G1], ap6g1_buf, sizeof(target_model.wl_ap_fh_bssid[BAND6G1]) - 1);
+			}
+			/* IoT FH BSSIDs */
+			snprintf(ap2g_buf, sizeof(ap2g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap2g_iot_fh[i][0], p_client_tbl->ap2g_iot_fh[i][1],
+				p_client_tbl->ap2g_iot_fh[i][2], p_client_tbl->ap2g_iot_fh[i][3],
+				p_client_tbl->ap2g_iot_fh[i][4], p_client_tbl->ap2g_iot_fh[i][5]);
+			if (strcmp(ap2g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap2g_buf);
+				strncpy(target_model.wl_ap_iot_bssid[BAND2G], ap2g_buf, sizeof(target_model.wl_ap_iot_bssid[BAND2G]) - 1);
+			}
+			snprintf(ap5g_buf, sizeof(ap5g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap5g_iot_fh[i][0], p_client_tbl->ap5g_iot_fh[i][1],
+				p_client_tbl->ap5g_iot_fh[i][2], p_client_tbl->ap5g_iot_fh[i][3],
+				p_client_tbl->ap5g_iot_fh[i][4], p_client_tbl->ap5g_iot_fh[i][5]);
+			if (strcmp(ap5g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g_buf);
+				strncpy(target_model.wl_ap_iot_bssid[BAND5G], ap5g_buf, sizeof(target_model.wl_ap_iot_bssid[BAND5G]) - 1);
+			}
+			snprintf(ap5g1_buf, sizeof(ap5g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap5g1_iot_fh[i][0], p_client_tbl->ap5g1_iot_fh[i][1],
+				p_client_tbl->ap5g1_iot_fh[i][2], p_client_tbl->ap5g1_iot_fh[i][3],
+				p_client_tbl->ap5g1_iot_fh[i][4], p_client_tbl->ap5g1_iot_fh[i][5]);
+			if (strcmp(ap5g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap5g1_buf);
+				strncpy(target_model.wl_ap_iot_bssid[BAND5G1], ap5g1_buf, sizeof(target_model.wl_ap_iot_bssid[BAND5G1]) - 1);
+			}
+			snprintf(ap6g_buf, sizeof(ap6g_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g_iot_fh[i][0], p_client_tbl->ap6g_iot_fh[i][1],
+				p_client_tbl->ap6g_iot_fh[i][2], p_client_tbl->ap6g_iot_fh[i][3],
+				p_client_tbl->ap6g_iot_fh[i][4], p_client_tbl->ap6g_iot_fh[i][5]);
+			if (strcmp(ap6g_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap6g_buf);
+				strncpy(target_model.wl_ap_iot_bssid[BAND6G], ap6g_buf, sizeof(target_model.wl_ap_iot_bssid[BAND6G]) - 1);
+			}
+			snprintf(ap6g1_buf, sizeof(ap6g1_buf), "%02X:%02X:%02X:%02X:%02X:%02X",
+				p_client_tbl->ap6g1_iot_fh[i][0], p_client_tbl->ap6g1_iot_fh[i][1],
+				p_client_tbl->ap6g1_iot_fh[i][2], p_client_tbl->ap6g1_iot_fh[i][3],
+				p_client_tbl->ap6g1_iot_fh[i][4], p_client_tbl->ap6g1_iot_fh[i][5]);
+			if (strcmp(ap6g1_buf, "00:00:00:00:00:00")) {
+				toUpperCase(ap6g1_buf);
+				strncpy(target_model.wl_ap_iot_bssid[BAND6G1], ap6g1_buf, sizeof(target_model.wl_ap_iot_bssid[BAND6G1]) - 1);
+			}
+#endif
 		}
 	}
 
@@ -13117,25 +13375,144 @@ static void prefer_node_convert_nvram(char *re_mac, char *target_bssid, char *co
 	res = json_object_new_object();
 
 	toUpperCase(target_bssid);
-	memset(&buf, 0, sizeof(tmp));
+	memset(buf, 0, sizeof(buf));
 	if (strlen(target_bssid) > 0) {
 		snprintf(tmp, sizeof(tmp), "<%s", target_bssid);
 		strlcat(buf, tmp, sizeof(buf));
-	} else {
-		buf[0] = '\0';
 	}
 	json_object_object_add(res, "amas_wlc_target_bssid", json_object_new_string(buf));
 
+#ifdef RTCONFIG_MULTILAN_MWL
+	base_sdn_support = is_sdn_supported(re_mac);
+	target_sdn_support = is_sdn_supported(target_bssid);
+
+	/*
+	 * MWL_BUILD_BSSID_CANDIDATE(bt, arr, d5g, d6g):
+	 *   Build target_bssid_candidate from BSSID array arr[] for band type bt.
+	 *   d5g: base single-5G vs target dual-5G → <5G-2_BSSID<5G-1_BSSID
+	 *   d6g: base single-6G vs target dual-6G → <6G-1_BSSID<6G-2_BSSID
+	 */
+#define MWL_BUILD_BSSID_CANDIDATE(bt, arr, d5g, d6g) \
+	do { \
+		memset(target_bssid_candidate, 0, sizeof(target_bssid_candidate)); \
+		if ((bt) == BAND2G) { \
+			if (strlen((arr)[BAND2G]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND2G]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if (d5g) { \
+			if (strlen((arr)[BAND5G1]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND5G1]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+			if (strlen((arr)[BAND5G]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND5G]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if ((bt) == BAND5G) { \
+			if (strlen((arr)[BAND5G]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND5G]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if ((bt) == BAND5G1) { \
+			if (strlen((arr)[BAND5G1]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND5G1]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if (d6g) { \
+			if (strlen((arr)[BAND6G]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND6G]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+			if (strlen((arr)[BAND6G1]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND6G1]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if ((bt) == BAND6G) { \
+			if (strlen((arr)[BAND6G]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND6G]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} else if ((bt) == BAND6G1) { \
+			if (strlen((arr)[BAND6G1]) > 0) { \
+				snprintf(tmp, sizeof(tmp), "<%s", (arr)[BAND6G1]); \
+				strlcat(target_bssid_candidate, tmp, sizeof(target_bssid_candidate)); \
+			} \
+		} \
+	} while (0)
+#endif
+
 	for (i = 0; i < client_model.bandNum; i++) {
-		memset(&buf, 0, sizeof(tmp));
-		char amas_wlc_target_bssid[] = "amas_wlcXXX_target_bssid";
-		snprintf(amas_wlc_target_bssid, sizeof(amas_wlc_target_bssid), "amas_wlc%d_target_bssid", i);
-		if (client_model.wlc_type[i] == BAND2G) {  // 2.4G
+		memset(buf, 0, sizeof(buf));
+		snprintf(amas_wlc_key, sizeof(amas_wlc_key), "amas_wlc%d_target_bssid", i);
+#ifdef RTCONFIG_MULTILAN_MWL
+		bt = client_model.wlc_type[i];
+		/* is_dwb_band: this wlc index is the DWB band on the base RE */
+		is_dwb_band = (base_sdn_support && bt == base_dwb_band_type);
+		/* dual_5g_applicable: base has single 5G but target has dual 5G */
+		dual_5g_applicable = (bt == BAND5G && !client_model.support_5g1 &&
+			strlen(target_model.wl_ap_bssid[BAND5G1]) > 0);
+		/* dual_6g_applicable: base has single 6G but target has dual 6G */
+		dual_6g_applicable = (bt == BAND6G && !client_model.support_6g1 &&
+			strlen(target_model.wl_ap_bssid[BAND6G1]) > 0);
+		obtained = 0;
+		if (!base_sdn_support && target_sdn_support) {
+			/* Case 1: base no-SDN, target SDN
+			 * non-dwb: MainFH → IoT FH → no bssid
+			 * dwb:     MainFH → MainBH */
+			if (!is_dwb_band) {
+				MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_fh_bssid,
+					dual_5g_applicable, dual_6g_applicable);
+				if (strlen(target_bssid_candidate) > 0) {
+					strlcpy(buf, target_bssid_candidate, sizeof(buf));
+					obtained = 1;
+				}
+				if (!obtained) {
+					MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_iot_bssid,
+						dual_5g_applicable, dual_6g_applicable);
+					if (strlen(target_bssid_candidate) > 0)
+						strlcpy(buf, target_bssid_candidate, sizeof(buf));
+				}
+			} else {
+				MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_fh_bssid,
+					dual_5g_applicable, dual_6g_applicable);
+				if (strlen(target_bssid_candidate) > 0) {
+					strlcpy(buf, target_bssid_candidate, sizeof(buf));
+					obtained = 1;
+				}
+				if (!obtained) {
+					MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_bssid,
+						dual_5g_applicable, dual_6g_applicable);
+					if (strlen(target_bssid_candidate) > 0)
+						strlcpy(buf, target_bssid_candidate, sizeof(buf));
+				}
+			}
+		} else if (base_sdn_support && !target_sdn_support) {
+			/* Case 2: base SDN, target no-SDN → MainBH */
+			MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_bssid,
+				dual_5g_applicable, dual_6g_applicable);
+			if (strlen(target_bssid_candidate) > 0)
+				strlcpy(buf, target_bssid_candidate, sizeof(buf));
+		} else if (!base_sdn_support && !target_sdn_support) {
+			/* Case 3: both no-SDN → MainBH */
+			MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_bssid,
+				dual_5g_applicable, dual_6g_applicable);
+			if (strlen(target_bssid_candidate) > 0)
+				strlcpy(buf, target_bssid_candidate, sizeof(buf));
+		} else {
+			/* Case 4: both SDN → MainBH */
+			MWL_BUILD_BSSID_CANDIDATE(bt, target_model.wl_ap_bssid,
+				dual_5g_applicable, dual_6g_applicable);
+			if (strlen(target_bssid_candidate) > 0)
+				strlcpy(buf, target_bssid_candidate, sizeof(buf));
+		}
+#else
+		if (client_model.wlc_type[i] == BAND2G) {
 			if (strlen(target_model.wl_ap_bssid[BAND2G]) > 0) {
 				snprintf(tmp, sizeof(tmp), "<%s", target_model.wl_ap_bssid[BAND2G]);
 				strlcat(buf, tmp, sizeof(buf));
 			}
-		} else if (client_model.wlc_type[i] == BAND5G || client_model.wlc_type[i] == BAND5G1) {  // 5G, 5G1
+		} else if (client_model.wlc_type[i] == BAND5G || client_model.wlc_type[i] == BAND5G1) {
 			if (strlen(target_model.wl_ap_bssid[BAND5G1]) > 0) {
 				snprintf(tmp, sizeof(tmp), "<%s", target_model.wl_ap_bssid[BAND5G1]);
 				strlcat(buf, tmp, sizeof(buf));
@@ -13144,19 +13521,19 @@ static void prefer_node_convert_nvram(char *re_mac, char *target_bssid, char *co
 				snprintf(tmp, sizeof(tmp), "<%s", target_model.wl_ap_bssid[BAND5G]);
 				strlcat(buf, tmp, sizeof(buf));
 			}
-		} else if (client_model.wlc_type[i] == BAND6G) {  // 6G
+		} else if (client_model.wlc_type[i] == BAND6G) {
 			if (strlen(target_model.wl_ap_bssid[BAND6G]) > 0) {
 				snprintf(tmp, sizeof(tmp), "<%s", target_model.wl_ap_bssid[BAND6G]);
 				strlcat(buf, tmp, sizeof(buf));
 			}
 		}
-
-		if (strlen(buf) > 0) {
-			json_object_object_add(res, amas_wlc_target_bssid, json_object_new_string(buf));
-		} else {
-			json_object_object_add(res, amas_wlc_target_bssid, json_object_new_string(""));
-		}
+#endif
+		json_object_object_add(res, amas_wlc_key, json_object_new_string(buf));
 	}
+#ifdef RTCONFIG_MULTILAN_MWL
+#undef MWL_BUILD_BSSID_CANDIDATE
+#endif
+
 	snprintf(config_converted, size, "%s", json_object_to_json_string(res));
 	json_object_put(res);
 
@@ -15663,7 +16040,9 @@ int inc_uploadImg(FILE * stream, int *len, uint32 *imageLen)
 #endif
 	memset(&openParams, 0x0, sizeof(imgutil_open_parms_t));
 	openParams.maxBufSize = imageSizeEst;
+#if !defined(WIFI7_SDK_20250506) && !defined(WIFI8_SDK_20251126) && !defined(WIFI8_SDK_20260204) && !defined(WIFI8_SDK_20260402) && !defined(WIFI8_SDK_20260601) && !defined(WIFI8_SDK_20260804)
 	openParams.forceWholeFlashB = 0;
+#endif
 	openParams.clientCtxP = NULL;
 	openParams.options = CMS_IMAGE_WR_OPT_NO_REBOOT;
 	imgutilHandle = img_util_open(&openParams);
@@ -16931,7 +17310,7 @@ do_vpnupload_cgi(char *url, FILE *stream)
 		//websApply(stream, "OvpnChecking.asp");
 
 		if(!strcmp(filetype, "ovpn")) {
-			reset_ovpn_setting(OVPN_TYPE_CLIENT, unit, 0);
+			reset_ovpn_setting(OVPN_TYPE_CLIENT, unit);
 			ret = read_config_file(VPN_CLIENT_UPLOAD, unit);
 			if (ret < 0)
 				nvram_set("vpn_upload_state", "err");
@@ -25432,7 +25811,7 @@ static void get_upnpc_redirection_list_cgi(char *url, FILE *stream);
 #if defined(RTCONFIG_AURALED) \
 	|| defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX6000) || defined(GTAXE16000) \
 	|| defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(TUFAX6000) \
-	|| defined(GS7) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI)
+	|| defined(GS7) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI)
 static void
 do_set_ledg_cgi(char *url, FILE *stream) {
 
@@ -29659,7 +30038,7 @@ struct mime_handler mime_handlers[] =
 #if defined(RTCONFIG_AURALED) \
 	|| defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX6000) || defined(GTAXE16000) \
 	|| defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(TUFAX6000) \
-	|| defined(GS7) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI)
+	|| defined(GS7) || defined(GTBE96) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI)
 	{ "set_ledg.cgi*", "text/html", no_cache, do_html_post_and_get, do_set_ledg_cgi, do_auth },
 #endif
 #if defined(GTAX6000)
@@ -39878,10 +40257,15 @@ ej_get_vpnc_status(int eid, webs_t wp, int argc, char **argv)
 #ifdef RTCONFIG_WIREGUARD
 			else if(prof[i].protocol == VPNC_PROTO_WG)
 			{
+#ifdef RTCONFIG_MULTILAN_CFG
+				snprintf(attr_name1, sizeof(attr_name1), "vpnc%d_state_t", prof[i].vpnc_idx);
+				state_t = nvram_get_int(attr_name1);
+#else
 				if (is_wgc_connected(prof[i].config.wg.wg_idx))
 					state_t = 2;
 				else
 					state_t = 1;
+#endif
 				sb_state_t = 0;
 				snprintf(tmp, sizeof(tmp), i? "<%d>%d>%d": "%d>%d>%d", state_t, sb_state_t, prof[i].vpnc_idx);
 				websWrite(wp, "%s", tmp);
@@ -40548,6 +40932,154 @@ ej_get_wl_bandwidth(int eid, webs_t wp, int argc, char **argv) {
 
 	return 0;
 }
+
+#if (defined(RTCONFIG_WIFI8) || defined(WIFI7_SDK_20250506)) && defined(RTCONFIG_MLO)
+static int
+ej_mlo_mb_link(int eid, webs_t wp, int argc, char **argv) {
+
+	int wl_unit, rate, rssi, is_mlo, is_uplink, connected;
+	char prefix[16] = {0};
+	char ifname[16] = {0};
+	char band[4] = {0};
+	/* wl_mlo_mb_link_status()/wl_mlo_mb_ap_ssid() format the SSID through
+	 * wl_format_ssid_utf8(), which passes valid UTF-8 sequences through
+	 * verbatim but still escapes any other non-printable byte as "\xNN"
+	 * (4 chars) - worst case 32 SSID bytes need 4*32+1 bytes, same as
+	 * SSID_FMT_BUF_LEN in web-broadcom.c. A 33-byte buffer here would
+	 * overflow on a peer AP broadcasting a binary SSID. */
+	char ssid_buf[4 * 32 + 1] = {0};
+	struct json_object *root = json_object_new_object();
+	struct json_object *bands = json_object_new_array();
+	struct json_object *band_obj = NULL;
+
+	if(wl_band_list[0][0] == '\0')
+		gen_wl_nband_array();
+
+	for(wl_unit = 0; wl_unit < num_of_wl_if(); wl_unit++) {
+
+		snprintf(prefix, sizeof(prefix), "wl%d_", wl_unit);
+		strlcpy(ifname, nvram_pf_safe_get(prefix, "ifname"), sizeof(ifname));
+
+		strlcpy(band, wl_band_list[wl_unit], sizeof(band));
+		band[2] = '\0';
+
+		is_mlo = (is_mlo_media_bridge() && wl_mlo_config_is_member(wl_unit)) ? 1 : 0;
+		/* is_psta() covers both this MLO member (mld_enable=1) and the
+		 * single-band wlc_band uplink radio (mld_enable=0), so the real
+		 * link status is queried for either case. */
+		is_uplink = is_psta(wl_unit);
+
+		band_obj = json_object_new_object();
+		json_object_object_add(band_obj, "band_id", json_object_new_string(wl_band_list[wl_unit]));
+		json_object_object_add(band_obj, "band", json_object_new_string(band));
+
+		if(is_uplink) {
+			/* wireless-bridge uplink radio: only report the SSID/rate/rssi
+			 * when the link is actually up and associated, not just the
+			 * configured target. */
+			connected = wl_mlo_mb_link_status(ifname, ssid_buf, sizeof(ssid_buf), &rate, &rssi);
+
+			if(connected)
+				json_object_object_add(band_obj, "ssid", json_object_new_string(ssid_buf));
+			else
+				json_object_object_add(band_obj, "ssid", NULL);
+
+			if(connected && rate > 0)
+				json_object_object_add(band_obj, "linkrate", json_object_new_int(rate / 2));
+			else
+				json_object_object_add(band_obj, "linkrate", NULL);
+
+			if(connected)
+				json_object_object_add(band_obj, "rssi", json_object_new_int(rssi));
+			else
+				json_object_object_add(band_obj, "rssi", NULL);
+		} else {
+			/* Not the uplink radio: report the live over-the-air SSID
+			 * (null if the radio isn't actually up), not the nvram
+			 * config value, which can be stale or mirrored from the
+			 * uplink target. */
+			if(wl_mlo_mb_ap_ssid(ifname, ssid_buf, sizeof(ssid_buf)))
+				json_object_object_add(band_obj, "ssid", json_object_new_string(ssid_buf));
+			else
+				json_object_object_add(band_obj, "ssid", NULL);
+			json_object_object_add(band_obj, "linkrate", NULL);
+			json_object_object_add(band_obj, "rssi", NULL);
+		}
+
+		json_object_object_add(band_obj, "is_mlo", json_object_new_boolean(is_mlo));
+
+		json_object_array_add(bands, band_obj);
+	}
+
+	json_object_object_add(root, "bands", bands);
+
+	websWrite(wp, "%s", json_object_to_json_string(root));
+
+	json_object_put(root);
+
+	return 0;
+}
+
+/* Streams /tmp/ap_mlo_multilink.txt straight through: it is already the JSON
+ * array written by wlcscan_write_mlo_multilink_file() (rc/sysdeps/broadcom/
+ * broadcom.c), one object per MLO-capable network that has a visible SSID and
+ * an actual multi-link (more than one BSSID under the same MLD MAC Address).
+ * The file is refreshed on every "wlcscan" run; a missing/empty file just
+ * means no such network has been found yet.
+ */
+static int
+ej_get_ap_mlo_multilink(int eid, webs_t wp, int argc, char_t **argv)
+{
+	FILE *fp;
+	char buf[MAX_LINE_SIZE];
+	int ret_l = 0, lock, wrote = 0, fd;
+
+	lock = file_lock("sitesurvey");
+	/* O_NOFOLLOW: this path is under the world-writable /tmp; refuse to read
+	 * through a symlink another local process may have planted there ahead
+	 * of us - fopen(path, "r") alone would happily follow it and this hook
+	 * would stream whatever file it points to straight back to the web UI. */
+	fd = open("/tmp/ap_mlo_multilink.txt", O_RDONLY | O_NOFOLLOW);
+	if (fd < 0 || (fp = fdopen(fd, "r")) == NULL) {
+		if (fd >= 0)
+			close(fd);
+		file_unlock(lock);
+		return websWrite(wp, "[]");
+	}
+
+	while (fgets(buf, sizeof(buf), fp)) {
+		ret_l += websWrite(wp, "%s", buf);
+		wrote = 1;
+	}
+	fclose(fp);
+	file_unlock(lock);
+
+	if (!wrote)
+		ret_l += websWrite(wp, "[]");
+
+	return ret_l;
+}
+#else
+/* Neither RTCONFIG_WIFI8/WIFI7_SDK_20250506 nor RTCONFIG_MLO is enabled in this
+ * build, so there is no MLO data to report - but still define these hooks
+ * (returning a valid, empty result) instead of leaving the "get_mlo_mb_link"/
+ * "get_ap_mlo_multilink" ejusb patterns unregistered. An unmatched <% %> tag
+ * silently emits nothing (see ej.c: call()), so e.g. apscan.asp's
+ * `ap_mlo_multilink = [<% get_ap_mlo_multilink(); %>][0];` would otherwise
+ * degrade to `[][0]` (undefined) instead of an empty array, breaking any JS
+ * that expects to iterate over it.
+ */
+static int
+ej_mlo_mb_link(int eid, webs_t wp, int argc, char **argv) {
+	return websWrite(wp, "{\"bands\":[]}");
+}
+
+static int
+ej_get_ap_mlo_multilink(int eid, webs_t wp, int argc, char_t **argv)
+{
+	return websWrite(wp, "[]");
+}
+#endif
 
 static int
 ej_get_wl_channel_list(int eid, webs_t wp, int argc, char **argv, int unit) {
@@ -42214,7 +42746,7 @@ ej_get_ethernet_wan_list(int eid, webs_t wp, int argc, char **argv) {
     json_object_object_add(eth_wan_setting, "extra_settings", extra_setting);
     json_object_object_add(eth_wan_setting, "wans_lanport", json_object_new_string("1"));
     json_object_object_add(eth_wan_list, "1g", eth_wan_setting);
-#elif defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(RTBE86U) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7)
+#elif defined(GTBE98) || defined(GTBE98_PRO) || defined(GTBE96) || defined(GTBE19000) || defined(RTBE86U) || defined(RTBE92U) || defined(RTBE95U) || defined(RTBE58U_PRO) || defined(GTBE19000AI) || defined(GTBE96_AI) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBN98_PRO) || defined(GTBN96X) || defined(GTBN98) || defined(GTBN96)
     struct json_object *eth_wan_setting = json_object_new_object();
     struct json_object *extra_setting = json_object_new_object();
 
@@ -42830,7 +43362,7 @@ static int webapi_get_sdn_type(char *sdn_type, struct json_object *sdn_all_rl_js
 	char *idx = NULL, *sdn_name = NULL, *sdn_enable = NULL, *vlan_idx = NULL, *subnet_idx = NULL, *apg_idx = NULL, *vpnc_idx = NULL, *vpns_idx = NULL, *dns_filter_idx = NULL;
 	char *urlf_idx = NULL, *nwf_idx = NULL, *cp_idx = NULL, *gre_idx = NULL, *firewall_idx = NULL, *kill_switch = NULL, *access_host_service = NULL, *wan_idx = NULL, *pppoe_relay = NULL;
 	char *wan6_unit = NULL, *createby = NULL, *mtwan_idx = NULL, *mswan_idx = NULL;
-	char *apg_info[] = {"enable", "ssid", "hide_ssid", "security", "bw_limit", "timesched", "sched", "expiretime", "ap_isolate", "macmode", "mlo", "maclist", "iot_max_cmpt", "dut_list", "11be", "disabled"};
+	char *apg_info[] = {"enable", "ssid", "hide_ssid", "security", "bw_limit", "timesched", "sched", "expiretime", "ap_isolate", "macmode", "mlo", "maclist", "iot_max_cmpt", "dut_list", "11be", "disabled", "wifi_mode", "iot_cmpt"};
 	char *vlan_idx2 = NULL, *vlan_VID = NULL, *vlan_port_isolation = NULL;
 
 	struct json_object *apg_sched_obj = json_object_new_object();
@@ -43209,6 +43741,93 @@ static int ej_get_apg_wifi7_onoff(int eid, webs_t wp, int argc, char **argv)
 
 	return 0;
 }
+
+static int ej_get_apx_wifi_mode(int eid, webs_t wp, int argc, char **argv)
+{
+	int sdn_idx = -1, apg_idx = -1;
+	size_t i;
+	size_t mtlan_sz = 0;
+	char nv[32] = {0}, apx_name[8] = {0}, wifi_mode[16] = {0}, sdn_idx_tmp[4] = {0};
+	MTLAN_T *p_mtlan = NULL, *p = NULL;
+	struct json_object *apx_wifi_mode = json_object_new_object();
+#ifdef RTCONFIG_WIFI_MODE
+	struct _dutlist_t dut_list[MAX_DUT_LIST_SIZE];
+	int dut_list_sz = 0, j;
+	unsigned short agg_band = 0;
+	int is_apm = 0, is_2g_only = 0, is_6g_only = 0;
+	char cmpt_nv[16] = {0};
+#endif
+
+	if (!(p_mtlan = (MTLAN_T *)INIT_MTLAN(sizeof(MTLAN_T))))
+		return NULL;
+
+	if (get_mtlan(p_mtlan, &mtlan_sz) && mtlan_sz > 0) {
+		for (p=p_mtlan, i=0; i<mtlan_sz && p!=NULL; i++, p++) {
+			sdn_idx = p->sdn_t.sdn_idx;
+			apg_idx = p->sdn_t.apg_idx;
+			if (sdn_idx >= 0){
+				snprintf(sdn_idx_tmp, sizeof(sdn_idx_tmp), "%d", sdn_idx);
+
+				if(!strcmp(p->name, "MAINFH") || !strcmp(p->name, "MAINBH"))
+					snprintf(apx_name, sizeof(apx_name), "%s", "apm");
+				else
+					snprintf(apx_name, sizeof(apx_name), "%s", "apg");
+
+#ifdef RTCONFIG_WIFI_MODE
+				/* 6G only Profile: distinguish WiFi7/WiFi8 via wifi_mode_6g; 2G only Profile: follow
+				 * 2.4GHz compatibility mode (iot_cmpt). Both fall back to the plain wifi_mode nvram
+				 * below when the override key is absent/empty or explicitly "disable". */
+				is_apm = !strcmp(apx_name, "apm");
+				agg_band = 0;
+				dut_list_sz = 0;
+				if (get_apg_dutlist(apg_idx, dut_list, MAX_DUT_LIST_SIZE, &dut_list_sz, is_apm)) {
+					for (j=0; j<dut_list_sz; j++)
+						agg_band |= dut_list[j].wifi_band;
+				}
+
+				is_2g_only = (agg_band == WIFI_BAND_2G);
+				is_6g_only = (agg_band != 0 && (agg_band & ~(WIFI_BAND_6G|WIFI_BAND_6GL|WIFI_BAND_6GH)) == 0);
+
+				memset(nv, 0, sizeof(nv));
+				if (is_6g_only)
+					snprintf(nv, sizeof(nv), "%s%d_%s", apx_name, apg_idx, "wifi_mode_6g");
+				else if (is_2g_only)
+					snprintf(nv, sizeof(nv), "%s%d_%s", apx_name, apg_idx, "iot_cmpt");
+
+				memset(cmpt_nv, 0, sizeof(cmpt_nv));
+				if (nv[0] != '\0')
+					snprintf(cmpt_nv, sizeof(cmpt_nv), "%s", nvram_safe_get(nv));
+
+				if (cmpt_nv[0] != '\0' && strcmp(cmpt_nv, "disable") != 0) {
+					snprintf(wifi_mode, sizeof(wifi_mode), "%s", cmpt_nv);
+				}
+				else {
+					snprintf(nv, sizeof(nv), "%s%d_%s", apx_name, apg_idx, "wifi_mode");
+					snprintf(wifi_mode, sizeof(wifi_mode), "%s", nvram_safe_get(nv));
+					if(wifi_mode[0] == '\0')
+						snprintf(wifi_mode, sizeof(wifi_mode), "%s", "ax");
+				}
+#else
+				snprintf(nv, sizeof(nv), "%s%d_%s", apx_name, apg_idx, "11be");
+				if(nvram_get_int(nv) == 1)
+					snprintf(wifi_mode, sizeof(wifi_mode), "%s", "be");
+				else
+					snprintf(wifi_mode, sizeof(wifi_mode), "%s", "ax");
+#endif
+				json_object_object_add(apx_wifi_mode, sdn_idx_tmp, json_object_new_string(wifi_mode));
+			}
+		}
+	}
+
+	FREE_MTLAN((void*)p_mtlan);
+
+	websWrite(wp, "%s", json_object_to_json_string(apx_wifi_mode));
+
+	if(apx_wifi_mode)
+		json_object_put(apx_wifi_mode);
+
+	return 0;
+}
 #endif
 
 #ifdef RTCONFIG_MULTIWAN_PROFILE
@@ -43396,6 +44015,16 @@ static int ej_check_ark_setting(int eid, webs_t wp, int argc, char **argv)
 {
 	websWrite(wp, "%d", is_ARK_service());
 	return 0;
+}
+
+int ej_ark_disable_hw_accel_status(int eid, webs_t wp, int argc, char **argv)
+{
+	return websWrite(wp, "%d", ark_disable_hw_accel());
+}
+
+int ej_ark_feature_nat_notice(int eid, webs_t wp, int argc, char **argv)
+{
+	return websWrite(wp, "%s", ark_feature_nat_notice());
 }
 #endif
 
@@ -43647,7 +44276,6 @@ struct ej_handler ej_handlers[] = {
 	{ "wl_auth_list", ej_wl_auth_list},
 #if defined(CONFIG_BCMWL5) || defined(RTCONFIG_QCA) || defined(RTCONFIG_LANTIQ) || defined(RTCONFIG_RALINK)
 	{ "wl_control_channel", ej_wl_control_channel},
-	{ "wl_extent_channel", ej_wl_extent_channel},
 #endif
 #if defined(GTAXY16000)
 	{ "wl_edmg_channel", ej_wl_edmg_channel},
@@ -43744,12 +44372,18 @@ struct ej_handler ej_handlers[] = {
 #endif	
 #endif
 	{ "nat_accel_status", ej_nat_accel_status },
+	{ "hw_accel_status", ej_hw_accel_status },
 	{ "get_wl_channel_list_2g", ej_get_wl_channel_list_2g },
 	{ "get_wl_channel_list_5g", ej_get_wl_channel_list_5g },
 	{ "get_wl_channel_list_5g_2", ej_get_wl_channel_list_5g_2 },
 	{ "get_wl_channel_list_6g", ej_get_wl_channel_list_6g },
 	{ "get_wl_channel_list_6g_2", ej_get_wl_channel_list_6g_2 },
 	{ "get_wl_bandwidth", ej_get_wl_bandwidth },
+	/* ej_mlo_mb_link()/ej_get_ap_mlo_multilink() are always defined (real
+	 * implementation or an empty-result stub - see their #else branch above),
+	 * so register them unconditionally rather than gating on the MLO macros. */
+	{ "get_mlo_mb_link", ej_mlo_mb_link},
+	{ "get_ap_mlo_multilink", ej_get_ap_mlo_multilink},
 #ifdef RTCONFIG_PROXYSTA
 	{ "wlc_psta_state", ej_wl_auth_psta},
 #endif
@@ -43776,7 +44410,6 @@ struct ej_handler ej_handlers[] = {
 	{ "get_connlist_array", ej_connlist_array},
 	{ "get_custom_settings", ej_get_custom_settings},
 #ifdef RTCONFIG_BCMWL6
-	{ "get_wl_status", ej_wl_status_array},
 #endif
 	{ "radio_status", ej_radio_status},
 	{ "asus_sysinfo", ej_sysinfo},
@@ -43785,7 +44418,6 @@ struct ej_handler ej_handlers[] = {
 	{ "vpn_client_get_parameter", ej_vpn_client_get_parameter},
 	{ "vpn_crt_server", ej_vpn_crt_server},
 	{ "vpn_crt_client", ej_vpn_crt_client},
-	{ "ovpn_generate_client_key", ej_ovpn_generate_client_key},
 #endif
 	{ "nvram_clean_get", ej_nvram_clean_get},
 	{ "check_pw", ej_check_pw},
@@ -44005,6 +44637,7 @@ struct ej_handler ej_handlers[] = {
 	{ "get_sdn_main_list", ej_get_sdn_main_list },
 	{ "get_node_wifi_band", ej_get_node_wifi_band },
 	{ "get_apg_wifi7_onoff", ej_get_apg_wifi7_onoff },
+	{ "get_apx_wifi_mode", ej_get_apx_wifi_mode },
 #endif
 #ifdef RTCONFIG_MULTIWAN_PROFILE
 	{ "get_mtwan_parameter", ej_get_mtwan_parameter},
@@ -44021,6 +44654,8 @@ struct ej_handler ej_handlers[] = {
 #if defined(RTCONFIG_GTBOOSTER)
 	{ "get_ark_app_list", ej_get_ark_app_list},
 	{ "check_ark_setting", ej_check_ark_setting },
+	{ "ark_disable_hw_accel_status", ej_ark_disable_hw_accel_status },
+	{ "ark_feature_nat_notice", ej_ark_feature_nat_notice },
 #endif
 	{ "get_operation_mode", ej_get_operation_mode },
 #ifdef RTCONFIG_AI_SERVICE
@@ -44472,7 +45107,7 @@ struct log_pass_url_list log_pass_handlers[] = {
 #if defined(RTCONFIG_AURALED) \
 	|| defined(RTAX82U) || defined(DSL_AX82U) || defined(GSAX3000) || defined(GSAX5400) || defined(TUFAX5400) || defined(GTAX6000) || defined(GTAXE16000) \
 	|| defined(GTBE98) || defined(GTBE98_PRO) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX82U_V2) || defined(TUFAX5400_V2) || defined(TUFAX6000) || defined(GTBE96) \
-	|| defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GTBE96_AI)
+	|| defined(GTBE19000) || defined(GTBE19000AI) || defined(GSBE18000) || defined(GSBE12000) || defined(GS7_PRO) || defined(GT7) || defined(GS7_PRO_MAX) || defined(GTBE96_AI)
 void httpd_switch_ledg(int action)
 {
 	if(switch_ledg(action))
@@ -44889,7 +45524,9 @@ const char APXx_NVRAM_LIST[] = {
 	NV_APX_X_MLO","\
 	NV_APX_X_EXPIRETIME","\
 	NV_APX_X_11BE","\
-	NV_APX_X_DISABLED
+	NV_APX_X_DISABLED","\
+	NV_APX_X_WIFI_MODE","\
+	NV_APX_X_IOT_CMPT
 };
 
 int create_sdn_profile(struct json_object *wgn_obj)
@@ -45073,6 +45710,9 @@ int create_sdn_mwl_profile(struct json_object *mwl_obj)
 	json_object *sdn_security_obj = NULL, *auth_obj = NULL, *psk_obj = NULL, *enable_obj = NULL, *hide_ssid_obj = NULL, *ap_isolate_obj = NULL;
 	json_object *bw_limit_obj = NULL, *macmode_obj = NULL, *maclist_obj = NULL, *timesched_obj = NULL, *sched_obj = NULL, *expiretime_obj = NULL;
 	json_object *iot_max_cmpt_obj = NULL, *dut_list_obj = NULL, *disabled_obj = NULL;
+#ifdef RTCONFIG_WIFI_MODE
+	json_object *wifi_mode_obj = NULL, *iot_cmpt_obj = NULL;
+#endif
 	json_object *activity_obj = json_object_new_object();
 
 	if (!web_get_availabel_sdn_profile(&sdn_idx, &apg_idx, &apm_idx, &subnet_idx, &subnet_class_c, &vlan_idx, &vlan_vid))
@@ -45271,6 +45911,26 @@ int create_sdn_mwl_profile(struct json_object *mwl_obj)
 			else
 				continue;
 		}
+#ifdef RTCONFIG_WIFI_MODE
+		else if (!strcmp(name+1, "wifi_mode")){
+			if(json_object_object_get_ex(mwl_obj, "wifi_mode", &wifi_mode_obj))
+				snprintf(b, sizeof(b), "%s", json_object_get_string(wifi_mode_obj));
+			else
+				snprintf(b, sizeof(b), "%s", "bn");
+		}
+		else if (!strcmp(name+1, "iot_cmpt")){
+			if(json_object_object_get_ex(mwl_obj, "iot_cmpt", &iot_cmpt_obj))
+				snprintf(b, sizeof(b), "%s", json_object_get_string(iot_cmpt_obj));
+			else{
+				if(!strcmp(sdn_type, "MAINFH")){
+					snprintf(b, sizeof(b), "%s", "ax");
+				}
+				else{
+					snprintf(b, sizeof(b), "%s", "disable");
+				}
+			}
+		}
+#endif
 		else  {
 			memset(b, 0, sizeof(b));
 		}

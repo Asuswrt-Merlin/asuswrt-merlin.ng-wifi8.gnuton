@@ -81,7 +81,7 @@
  *   5. Cleanup all PKTC entry points, retaining a single dhd_pktfwd_request.
  *      May retain the dhd_pktfwd_match() which is invoked on WLAN receive path
  *      on a per packet basis for Receive is chainable.
- *        - dhd_pktc_del_hook() registered with Blog SHIM
+ *        - dhd_pktfwd_del_hook() registered with Blog SHIM
  *        - fdb_check_expired_dhd_hook registered with Linux Bridge
  *
  * =============================================================================
@@ -100,7 +100,7 @@
 #include <ethernet.h>
 #include <bcmevent.h>
 #include <bcmendian.h>
-#include <wl_pktc.h>
+#include <wl_pktfwd.h>
 
 #include <dhd.h>
 #include <dhd_linux.h>
@@ -108,6 +108,7 @@
 #include <dhd_bus.h>
 #include <dhd_dbg.h>
 #include <dhd_wfd.h>
+#include <dhd_blog.h>
 
 #if defined(BCM_AWL)
 #include <dhd_awl.h>
@@ -262,6 +263,11 @@ static void
 _dhd_pktfwd_lut_del(uint8_t * d3addr, d3lut_elem_t * d3lut_elem,
 		uint32_t d3domain, struct net_device *net_device);
 
+#ifdef WDS_FREXP
+static void
+dhd_pktfwd_lut_remote_sta_update(uint8_t *d3addr, struct net_device *net_device);
+#endif /* WDS_FREXP */
+
 /**
  * =============================================================================
  * Section: DHD PKTFWD Key mapping
@@ -381,7 +387,6 @@ static void _dhd_pktwd_d3fwd_wlif_reset(d3fwd_wlif_t * d3fwd_wlif)
 /**
  * -----------------------------------------------------------------------------
  * Function : Helper routine to free all packet in a pktlist.
- * CAUTION: DHD does not support PKTC like chaining
  * -----------------------------------------------------------------------------
  */
 
@@ -511,7 +516,7 @@ static void dhd_pktwd_d3fwd_wlif_reset(d3fwd_wlif_t * d3fwd_wlif)
  * Operation: dhd_alloc_if, dhd_alloc_linux_if allocates a 1:1 <wlif,net_device>
  *            net_device is linked to a wlif by an extension to the net_device
  *            using priv_link_t. wlif->dev is setup.
- *            A call is then made (via dhd_pktc_init) to dhd_pktfwd_wlif_ins() to
+ *            A call is then made to dhd_pktfwd_wlif_ins() to
  *            further extend the pair <wlif,net_device> with a d3fwd_wlif_t.
  *            In the case of the primary interface (dhd_attach), the interface
  *            may be registered with the pktfwd layer before the radio (dhd_info)
@@ -621,7 +626,7 @@ void *dhd_pktfwd_radio_ins(dhd_pub_t * dhdp, unsigned int unit, struct net_devic
 	(void)snprintf(dhd_name, sizeof(dhd_name), "dhd%d", unit);
 
 	/**
-	 * dhd_wfd_bind() is not yet invoked, when dhd_pktc_attach is invoked.
+	 * dhd_wfd_bind() is not yet invoked, when dhd_pktfwd_radio_ins is invoked.
 	 * so pointless trying to setup dhd_pktfwd_g::wfd_idx[], leave as -1.
 	 */
 	PKTFWD_LOCK();		// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -818,8 +823,8 @@ static void dhd_pktfwd_wfd_dbg(dhd_pub_t * dhdp, struct bcmstrbuf *b)
 
 	// use dhdp->wfd_idx to invoke a wfd_dump by wfd_idx ... not available.
 	if ((dhdp != (dhd_pub_t *) NULL) && (dhdp->unit < DHD_PKTFWD_RADIOS))
-		bcm_bprintf(b, "\t dhd%d wfd_idx %d pktfwd %u\n", dhdp->unit,
-				dhdp->wfd_idx, dhd_pktfwd->wfd_idx[dhdp->unit]);
+		bcm_bprintf(b, "\t dhd%d wfd_idx %d pktfwd %u dhdhdr %d\n", dhdp->unit,
+			dhdp->wfd_idx, dhd_pktfwd->wfd_idx[dhdp->unit], DHDHDR_SUPPORT(dhdp));
 
 } /* dhd_pktfwd_wfd_dbg() */
 
@@ -907,6 +912,9 @@ void dhd_pktfwd_link_update(dhd_pub_t * dhdp, wl_event_msg_t * event)
 
 		/* cleanup d3lut associated with the device */
 		dhd_pktfwd_lut_clr(net_device);
+
+		/* for roaming without disassoc event */
+		dhd_handle_blog_disconnect_event(dhdp, event);
 	}
 }
 
@@ -977,13 +985,6 @@ dhd_pktfwd_cache(uint8_t * d3addr, struct net_device *net_device, bool perim_hel
 		dhdp = g_dhd_info[dhd_pktfwd_priv->radio_unit];
 		ASSERT(dhdp);
 
-		if (is_netdev_vlan(root_net_device)) {
-			PKTFWD_WARN
-			    ("%s: dev name=%s is VLAN device, pktfwd acceleration not allowed!\n",
-			     __FUNCTION__, root_net_device->name);
-			goto dhd_pktfwd_cache_failure;
-		}
-
 		cache_eligible =
 			(dhd_pktfwd_priv->ifp && (dhd_pktfwd_priv->d3fwd_wlif != D3FWD_WLIF_NULL))
 				? true : false;	/* only WLAN NIC endpoints, exclude DHD endpoints */
@@ -995,19 +996,6 @@ dhd_pktfwd_cache(uint8_t * d3addr, struct net_device *net_device, bool perim_hel
 				is_netdev_wlan_dwds_client(dhd_pktfwd_priv->d3fwd_wlif))
 			goto dhd_pktfwd_cache_failure;
 	} else {
-		/* Allow default LAN vlan devices (e.g., ethx.0, treat
-		 * them as untag devices) to create d3lut_elem for acceleration.
-		 * Otherwise, no pktfwd accel for LAN vlan devices.
-		 * i.e. PKTFWD acceleration is not allowed when dst is behind
-		 * eth1.110 but allowed for eth1.0
-		 */
-		if (is_netdev_vlan(net_device)) {
-			int len = strlen(net_device->name);
-			if ((len > 3) && !((net_device->name[len - 2] == '.') &&
-					(net_device->name[len - 1] == '0'))) {
-				goto dhd_pktfwd_cache_failure;
-			}
-		}
 		/* LAN endpoints, exclude bonding endpoints */
 		cache_eligible = (root_net_device->priv_flags & IFF_BONDING) ? false : true;
 	}
@@ -1044,7 +1032,7 @@ dhd_pktfwd_cache(uint8_t * d3addr, struct net_device *net_device, bool perim_hel
 
 	/* 2b wfdidx | 16 chainidx (3b domain, 1b incarn, 12b index) */
 	wfd_chain_idx =
-		(unsigned long)PKTC_WFD_CHAIN_IDX(d3lut_elem->key.domain, d3lut_elem->key.v16);
+		(unsigned long)PKTFWD_WFD_CHAIN_IDX(d3lut_elem->key.domain, d3lut_elem->key.v16);
 
 dhd_pktfwd_cache_fail_unlock:
 
@@ -1064,9 +1052,8 @@ dhd_pktfwd_cache_failure:
  * -----------------------------------------------------------------------------
  *
  * Function : Requests from bridge, wlan subsystems. See enum dhd_pktfwd_req_t.
- *            Retaining the dhd_pktc_req() signature along with PKTC and PKTC_TBL
  *
- * Operation: Invoked by Linux bridge and WLAN driver via dhd_pktc_req_hook().
+ * Operation: Invoked by Linux bridge and WLAN driver via dhd_pktfwd_req_hook().
  *
  * -----------------------------------------------------------------------------
  */
@@ -1122,6 +1109,28 @@ dhd_pktfwd_request(int request, unsigned long param0,
 			--dhd_pktfwd->stats.tot_stations;
 
 		/* LUT is not populated on association, for consistency in bridge */
+
+#ifdef WDS_FREXP
+		if ((dhd_dwds_ap_pktfwd_accel == false) || (dhd_dwds_sta_pktfwd_accel == false))
+			goto dhd_pktfwd_request_done;
+
+		/* specially for WDS RS: param0: event, param1: dev, param2: event type */
+		if ((param2 == WLC_E_WDS_RS_ASSOC) || (param2 == WLC_E_WDS_RS_DISASSOC)) {
+			wl_event_msg_t *event = (wl_event_msg_t *)param0;
+			struct net_device *dev = (struct net_device *)param1;
+
+			PKTFWD_PRINT("dev=%s, type=%s, sta=" D3LUT_SYM_FMT, dev->name,
+				param2 == WLC_E_WDS_RS_ASSOC ? "WLC_E_WDS_RS_ASSOC" :
+				"WLC_E_WDS_RS_DISASSOC", D3LUT_SYM_VAL(event->addr.octet));
+
+			if (param2 == WLC_E_WDS_RS_ASSOC) {
+				dhd_pktfwd_lut_remote_sta_update(event->addr.octet, dev);
+			}
+			if (param2 == WLC_E_WDS_RS_DISASSOC) {
+				dhd_pktfwd_lut_del((uint8_t *)event->addr.octet, dev);
+			}
+		}
+#endif /* WDS_FREXP */
 		break;
 
 	case dhd_pktfwd_req_pktlist_e:	/* param0: unit */
@@ -1202,12 +1211,13 @@ dhd_pktfwd_lut_lkup(struct net_device * net_device, d3lut_t * d3lut,
 	int dev;
 	d3lut_elem_t *d3lut_elem = NULL;
 	d3fwd_wlif_t *d3fwd_wlif;
-	dhd_pktfwd_priv_t *dhd_pktfwd_priv;
 	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
+
+	/* For WDS_FREXP, lookup regular/infra d3lut for expansion first, then wds backhaul. */
+#ifndef WDS_FREXP
 	/* check WDS case first */
 	if ((net_device != NULL) && is_netdev_wlan(net_device)) {
-
-		dhd_pktfwd_priv = dhd_pktfwd_get_priv(net_device);
+		dhd_pktfwd_priv_t *dhd_pktfwd_priv = dhd_pktfwd_get_priv(net_device);
 		d3fwd_wlif = dhd_pktfwd_priv->d3fwd_wlif;
 
 		if ((D3LUT_LKUP_GLOBAL_POOL != pool) && d3fwd_wlif && (d3fwd_wlif->unit != pool)) {
@@ -1222,6 +1232,7 @@ dhd_pktfwd_lut_lkup(struct net_device * net_device, d3lut_t * d3lut,
 			goto done;
 		}
 	}
+#endif /* WDS_FREXP */
 
 	/* for infrastructure cases */
 	d3lut_elem = d3lut_lkup(d3lut, d3_addr, pool);
@@ -1250,7 +1261,9 @@ dhd_pktfwd_lut_lkup(struct net_device * net_device, d3lut_t * d3lut,
 		}
 	}
 
+#ifndef WDS_FREXP
 done:
+#endif /* WDS_FREXP */
 	return d3lut_elem;
 }
 
@@ -1324,6 +1337,16 @@ dhd_pktfwd_lut_ins(uint8_t * d3addr, struct net_device *net_device, bool is_wlan
 				d3lut_sta_t *sta;
 				bool exist = false;
 
+#ifdef WDS_FREXP
+				/* first, look in global pool for expanded d3lut.
+				 */
+				d3lut_elem = dhd_pktfwd_lut_lkup(NULL, dhd_pktfwd->d3lut,
+						d3addr, D3LUT_LKUP_GLOBAL_POOL);
+				if (d3lut_elem != D3LUT_ELEM_NULL) {
+					goto dhd_pktfwd_lut_ins_done;
+				}
+#endif /* WDS_FREXP */
+
 				/* check if exists */
 				sta = _d3lut_find_sta(&d3fwd_wlif->wds_d3lut_elem->sta_list,
 						d3addr);
@@ -1332,11 +1355,8 @@ dhd_pktfwd_lut_ins(uint8_t * d3addr, struct net_device *net_device, bool is_wlan
 
 				/* add d3addr sta to sta list if it doesn't exist */
 				if (exist == false) {
-					if (dll_empty(&d3fwd_wlif->sta_free_list)) {
-						PKTFWD_WARN("sta_free_list is empty");
-						goto dhd_pktfwd_lut_ins_done;
-					}
-
+#ifndef WDS_FREXP
+					/* non FREXP, sta should not exist in other d3lut */
 					d3lut_elem = dhd_pktfwd_lut_lkup(NULL,
 							dhd_pktfwd->d3lut,
 							d3addr, D3LUT_LKUP_GLOBAL_POOL);
@@ -1350,6 +1370,11 @@ dhd_pktfwd_lut_ins(uint8_t * d3addr, struct net_device *net_device, bool is_wlan
 
 						_dhd_pktfwd_lut_del(d3addr, d3lut_elem,
 							d3lut_elem->key.domain, dev);
+					}
+#endif /* !WDS_FREXP */
+					if (dll_empty(&d3fwd_wlif->sta_free_list)) {
+						PKTFWD_WARN("sta_free_list is empty");
+						goto dhd_pktfwd_lut_ins_done;
 					}
 					sta = (d3lut_sta_t *)
 						dll_head_p(&d3fwd_wlif->sta_free_list);
@@ -1455,16 +1480,102 @@ dhd_pktfwd_lut_ins(uint8_t * d3addr, struct net_device *net_device, bool is_wlan
 		d3lut_elem->ext.net_device = (struct net_device *)if_handle;
 		d3lut_elem->ext.ssid = ssid;
 	}
+	if (d3lut_elem_ext_cb_op != NULL) {
+		d3lut_elem_ext_cb_op(d3lut_elem, D3LUT_ELEM_EXT_CB_SET);
+	}
 
 dhd_pktfwd_lut_ins_done:
 
 	return (void *)d3lut_elem;
 } /* dhd_pktfwd_lut_ins() */
 
+#ifdef WDS_FREXP
+/*
+ * Function: update d3lut_elem w/ WDS remote sta properly
+ * 	1. search sta in the sta_list of backhaul.
+ * 	2. if found, remove it from the sta_list.
+ * 	3. find sta in the dhd sta list, and get its sta idx.
+ * 	4. use the sta idx to insert/create a new d3lut_elem for it.
+ */
+static void
+dhd_pktfwd_lut_remote_sta_update(uint8_t *d3addr, struct net_device *net_device)
+{
+	int ssid = ~0, d3domain;
+	d3lut_policy_t d3lut_policy;
+	uint32_t radio_idx = -1;
+	d3lut_elem_t *d3lut_elem;
+	d3fwd_wlif_t *d3fwd_wlif;
+	d3lut_sta_t *d3lut_sta;
+	dhd_pub_t *dhdp;
+	dhd_sta_t *dhd_sta = NULL;
+	uint16_t staidx = ID16_INVALID;
+	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
+
+	dhd_pktfwd_priv_t *dhd_pktfwd_priv = dhd_pktfwd_get_priv(net_device);
+
+	ASSERT(dhd_pktfwd_priv);
+	d3fwd_wlif = dhd_pktfwd_priv->d3fwd_wlif;
+	radio_idx = dhd_pktfwd_priv->radio_unit;
+	ssid = dhd_pktfwd_priv->ifidx;
+	d3domain = radio_idx;
+	dhdp = g_dhd_info[radio_idx];
+
+	D3LUT_LOCK(dhd_pktfwd->d3lut);	// ++++++++++++++++++++++++++++++++++++++++++
+
+	/* find if sta is in backhaul */
+	if (d3fwd_wlif->wds_d3lut_elem != NULL) {
+		d3lut_sta = _d3lut_find_sta(&d3fwd_wlif->wds_d3lut_elem->sta_list, d3addr);
+		if (d3lut_sta != NULL) {
+			d3lut_elem = d3lut_sta->d3lut_elem;
+
+			/* found and deleted the existing one */
+			d3fwd_wlif = d3lut_elem->ext.d3fwd_wlif;
+
+			/* recycle the sta from d3lut_elem */
+			if (!dll_empty(&d3lut_elem->sta_list)) {        /* dwds d3lut_elem */
+				memset(d3lut_sta->mac, 0, ETHER_ADDR_LEN);
+				d3lut_sta->d3lut_elem = NULL;
+				dll_delete(&d3lut_sta->node); /* Move to free list */
+				dll_append(&d3fwd_wlif->sta_free_list, &d3lut_sta->node);
+			}
+		}
+	}
+
+	/* create/insert a new d3lut_elem for this remote sta */
+	dhd_sta = dhd_find_sta(dhdp, ssid /* ifidx */, d3addr);
+	ASSERT(dhd_sta);
+	staidx = dhd_sta->idx;
+	if (staidx == ID16_INVALID) {
+		goto dhd_pktfwd_lut_remote_sta_update_done;
+	}
+	d3lut_policy.pool_by_index = DHD_STAIDX2LUTID(staidx);
+	PKTFWD_ASSERT(d3lut_policy.v16 < PKTFWD_ENDPOINTS_MAX);
+
+	d3lut_elem = d3lut_ins(dhd_pktfwd->d3lut, d3addr, d3domain, d3lut_policy);
+	if (unlikely(d3lut_elem == D3LUT_ELEM_NULL)) {
+		PKTFWD_WARN("d3lut_ins failure");
+		++dhd_pktfwd->stats.ops_failures;
+
+		goto dhd_pktfwd_lut_remote_sta_update_done;
+	}
+	d3lut_elem->ext.assoc = 1;	/* tag station as associated */
+	d3lut_elem->ext.wlan = 1;
+	d3lut_elem->ext.virt_net_device = net_device;
+	d3lut_elem->ext.d3fwd_wlif = (d3fwd_wlif_t *) d3fwd_wlif;
+	d3lut_elem->ext.flowid = d3lut_elem->key.v16;
+	d3lut_elem->ext.ssid = ssid;
+
+dhd_pktfwd_lut_remote_sta_update_done:
+
+	D3LUT_UNLK(dhd_pktfwd->d3lut);	// ------------------------------------------
+
+} /* dhd_pktfwd_lut_remote_sta_update() */
+#endif /* WDS_FREXP */
+
 /**
  * -----------------------------------------------------------------------------
  * Function : Delete an endpoint from the PKTFWD LUT
- * HOOK_FN  : Invoked by Blog SHIM via dhd_pktc_del_hook
+ * HOOK_FN  : Invoked by Blog SHIM via dhd_pktfwd_del_hook
  * -----------------------------------------------------------------------------
  */
 static inline void /* must be called with d3lut lock and non-null d3lut_elem */
@@ -1489,7 +1600,7 @@ _dhd_pktfwd_lut_del(uint8_t * d3addr, d3lut_elem_t * d3lut_elem,
 		d3lut_sta_t *sta;
 
 		/* check if exists */
-		if (d3fwd_wlif->wds_d3lut_elem != NULL) {
+		if (d3lut_elem == d3fwd_wlif->wds_d3lut_elem) {
 			sta = _d3lut_find_sta(&d3fwd_wlif->wds_d3lut_elem->sta_list, d3addr);
 			if (sta != NULL) {
 				/* remove this sta from list */
@@ -1499,10 +1610,11 @@ _dhd_pktfwd_lut_del(uint8_t * d3addr, d3lut_elem_t * d3lut_elem,
 				dll_append(&d3fwd_wlif->sta_free_list, &sta->node);
 			}
 
-			/*
-			 * delete the d3lut_elem only when no more sta in the list for the dwds case
+			/* Delete the d3lut_elem only when no more sta in the
+			 * list for the dwds case and wlif is disconnected
 			 */
-			if (!dll_empty(&d3fwd_wlif->wds_d3lut_elem->sta_list)) {
+			if (!dll_empty(&d3fwd_wlif->wds_d3lut_elem->sta_list) &&
+				!is_netdev_wlan_dwds_disconnected(d3fwd_wlif)) {
 				to_del = false;
 			}
 		}
@@ -1523,7 +1635,7 @@ _dhd_pktfwd_lut_del(uint8_t * d3addr, d3lut_elem_t * d3lut_elem,
 		 * note: d3fwd_wlif could be eth dev pointer where d3fwd_wlif->wds_d3lut_elem
 		 * is stall to cause crash.
 		 */
-		if (is_wlan && d3fwd_wlif && (d3fwd_wlif->wds_d3lut_elem != NULL)) {
+		if (is_wlan && d3fwd_wlif && (d3lut_elem == d3fwd_wlif->wds_d3lut_elem)) {
 			d3addr = d3fwd_wlif->wds_d3lut_elem->sym.v8;
 			_dhd_pktwd_free_wds_d3lut_elem(d3fwd_wlif);
 			/* reset peer mac */
@@ -1551,7 +1663,7 @@ _dhd_pktfwd_lut_del(uint8_t * d3addr, d3lut_elem_t * d3lut_elem,
 	}
 }
 
-typedef void (*dhd_pktfwd_del_hook_t) (unsigned long addr, struct net_device * net_device);
+typedef void (*dhd_pktfwd_del_hook_t) (uint8_t * addr, struct net_device * net_device);
 void dhd_pktfwd_lut_del(uint8_t * d3addr, struct net_device *net_device)
 {
 	int d3domain;		/* d3addr in d3domain (by WLAN radio and LAN) */
@@ -1562,9 +1674,9 @@ void dhd_pktfwd_lut_del(uint8_t * d3addr, struct net_device *net_device)
 	if (net_device != NULL) {
 		bool is_wlan, lut_del_eligible;
 
-		is_wlan = is_netdev_wlan(net_device);
+		is_wlan = is_netdev_wlan(net_device) && is_netdev_wlan_dhd(net_device);
 
-		if ((is_wlan && is_netdev_vlan(net_device)) || is_vlan_dev(net_device))
+		if (is_vlan_dev(net_device))
 			return;
 
 		if (is_wlan) {
@@ -1648,7 +1760,7 @@ int dhd_pktfwd_lut_hit(uint8_t * d3addr, struct net_device *net_device)
 	if (net_device != NULL) {
 		is_wlan = is_netdev_wlan(net_device);
 
-		if ((is_wlan && is_netdev_vlan(net_device)) || is_vlan_dev(net_device))
+		if (is_vlan_dev(net_device))
 			return expired;
 
 		if (is_wlan) {
@@ -1746,7 +1858,7 @@ int dhd_pktfwd_lut_hit(uint8_t * d3addr, struct net_device *net_device)
  * stack.
  *
  * See dhd_linux.c:: dhd_netdev_ops::ndo_uninit = dhd_uninit
- *    dhd_pktfwd_request(PKTC_TBL_FLUSH = dhd_pktfwd_req_flush_full_e)
+ *    dhd_pktfwd_request(dhd_pktfwd_req_flush_full_e)
  * -----------------------------------------------------------------------------
  */
 
@@ -1760,7 +1872,7 @@ void dhd_pktfwd_lut_clr(struct net_device *net_device)
 	PKTFWD_FUNC();
 	PKTFWD_ASSERT(dhd_pktfwd->initialized == true);
 	/* Should be called only for wlan root interface */
-	ASSERT(is_netdev_wlan(net_device) && !is_netdev_vlan(net_device));
+	ASSERT(is_netdev_wlan(net_device));
 
 	dhd_pktfwd_priv = dhd_pktfwd_get_priv(net_device);
 	ASSERT(dhd_pktfwd_priv);
@@ -1835,22 +1947,22 @@ static const struct proc_ops enable_fops = {
  * Function : initialize the proc entry
  * -----------------------------------------------------------------------------
  */
-static void pktfwd_proc_init(void)
+static int pktfwd_proc_init(void)
 {
 	if (!(proc_pktfwd_dir = proc_mkdir("pktfwd_dhd", NULL)))
-		return;		/* root dir creation failed */
+		return -ENOMEM;		/* root dir creation failed */
 
 	if (!
 	    (proc_pktfwd_stats_file =
-	     proc_create("pktfwd_dhd/stats", 0644, NULL, &stats_fops)))
+	     proc_create("stats", S_IRUGO | S_IWUSR, proc_pktfwd_dir, &stats_fops)))
 		goto fail;
 
 	if (!
 	    (proc_pktfwd_enable_file =
-	     proc_create("pktfwd_dhd/enable", 0644, NULL, &enable_fops)))
+	     proc_create("enable", S_IRUGO | S_IWUSR, proc_pktfwd_dir, &enable_fops)))
 		goto fail;
 
-	return;
+	return 0;
 
 fail:
 	printk("%s %s: Failed to create proc /pktfwd_dhd\n", __FILE__,
@@ -1867,12 +1979,12 @@ fail:
 		remove_proc_entry("pktfwd_dhd", NULL);
 		proc_pktfwd_dir = NULL;
 	}
-	return;
+	return -ENOMEM;
 }
 
 /**
  * -----------------------------------------------------------------------------
- * Function : initialize the proc entry
+ * Function : cleanup the proc entry
  * -----------------------------------------------------------------------------
  */
 static void pktfwd_proc_fini(void)
@@ -1922,13 +2034,26 @@ pktfwd_stats_file_read_proc(struct file *filep, char __user * page, size_t count
 static ssize_t
 pktfwd_enable_file_read_proc(struct file *filep, char __user * page, size_t cnt, loff_t * offset)
 {
-	//EOF
+	char buf[32] = {0};
+	int len = 0;
+
+	//EOF - return 0 if already read
 	if (*offset != 0)
 		return 0;
 
-	*offset += sprintf(page + *offset, "%d\n", dhd_pktfwd_accel);
+	//Write to kernel buffer first
+	len = snprintf(buf, sizeof(buf), "%d\n", dhd_pktfwd_accel);
 
-	return *offset;
+	// Check if user buffer is large enough
+	if (cnt < len)
+		len = cnt;
+
+	//Copy to user space
+	if (copy_to_user(page, buf, len))
+		return -EFAULT;
+
+	*offset += len;
+	return len;
 }
 
 static ssize_t
@@ -1936,16 +2061,18 @@ pktfwd_enable_file_write_proc(struct file *filep, const char *buf, size_t cnt, l
 {
 	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
 	char input[64];
+	size_t copy_len = min(cnt, sizeof(input) - 1);
 	int32 argc = 0;
 	uint32 val32;
 
-	if (copy_from_user(input, buf, cnt) != 0)
+	if (copy_from_user(input, buf, copy_len) != 0)
 		return -EFAULT;
+	input[copy_len] = '\0';
 
 	argc = sscanf(input, "%d\n", &val32);
 	if (argc == 0) {
 		printk("%s: wrong input\n", __FUNCTION__);
-		return cnt;
+		return -EINVAL;
 	}
 
 	dhd_pktfwd_accel = val32;
@@ -2055,13 +2182,11 @@ int dhd_pktfwd_sys_init(void)
 	 * Section: Initialize the global network stack interfaces (hooks)
 	 * ---------------------------------------------------------------
 	 */
-#if defined(PKTC)
+#if defined(BCM_PKTFWD)
 	/* register with bridge and wlc */
-	dhd_pktc_req_hook = dhd_pktfwd_request;
-#endif
-#if defined(BCM_BLOG)
+	dhd_pktfwd_req_hook = dhd_pktfwd_request;
 	/* register hook with Blog Shim */
-	dhd_pktc_del_hook = (dhd_pktfwd_del_hook_t) dhd_pktfwd_lut_del;
+	dhd_pktfwd_del_hook = (dhd_pktfwd_del_hook_t) dhd_pktfwd_lut_del;
 #endif
 	/* register bridge refresh */
 	fdb_check_expired_dhd_hook = (dhd_pktfwd_hit_hook_t) dhd_pktfwd_lut_hit;
@@ -2126,11 +2251,9 @@ void dhd_pktfwd_sys_fini(void)
 
 	PKTFWD_FUNC();
 
-#if defined(BCM_BLOG)
-	dhd_pktc_del_hook = NULL;
-#endif
-#if defined(PKTC)
-	dhd_pktc_req_hook = NULL;
+#if defined(BCM_PKTFWD)
+	dhd_pktfwd_del_hook = NULL;
+	dhd_pktfwd_req_hook = NULL;
 #endif
 	fdb_check_expired_dhd_hook = NULL;
 
@@ -2157,6 +2280,7 @@ void dhd_pktfwd_sys_fini(void)
 	d3fwd_wlif = dhd_pktfwd->d3fwd_wlif;	/* d3fwd_wlif pool */
 
 	dhd_pktfwd->wlif_cnt = (int8_t) 0;
+	/* coverity[missing_lock] : Not needed during module_exit */
 	dhd_pktfwd->radio_cnt = (int8_t) 0;
 
 	if (d3fwd_wlif != D3FWD_WLIF_NULL) {	/* Destruct the d3fwd_wlif pool */
@@ -2358,6 +2482,9 @@ _dhd_pktfwd_mcasthandler(uint32_t radio_idx, uint16_t ifidx, pNBuff_t * pNBuf)
 #endif /* DHD_WMF */
 
 	DHD_PKT_CLR_WFD_BUF(pNBuf);
+#ifdef MLO_BCMC
+	DHD_PKT_CLR_MLO_BCMC(pNBuf);
+#endif /* MLO_BCMC */
 
 	ret = dhd_flowid_update(dhd_pub, ifidx, dhd_pub->flow_prio_map[(PKTPRIO(pNBuf))], pNBuf);
 	if (ret == BCME_OK) {
@@ -2406,11 +2533,13 @@ dhd_pktfwd_mcast_pktlist_xmit(pktlist_context_t * dhd_pktlist_context,
 {
 	uint16_t ssid_vector, ifidx;
 	dhd_pub_t *dhd_pub;
-	pktlist_pkt_t *pkt;
-	FkBuff_t *fkb, *fkb_cloned;
+	pktlist_pkt_t *pkt, *pkt_cloned;
 	struct net_device *net_device;
 	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
 	int orig_pkt_handled = 0;
+#if defined(BCM_WKB)
+	void *skb;
+#endif /* ! BCM_WKB */
 
 	dhd_pub = g_dhd_info[dhd_pktlist_context->unit];
 
@@ -2418,53 +2547,81 @@ dhd_pktfwd_mcast_pktlist_xmit(pktlist_context_t * dhd_pktlist_context,
 
 	while (pktlist_mcast->len) {
 		pkt = pktlist_mcast->head;
-		pktlist_mcast->head = PKTLIST_PKT_SLL(pkt, FKBUFF_PTR);
-		PKTLIST_PKT_SET_SLL(pkt, PKTLIST_PKT_NULL, FKBUFF_PTR);
+		pktlist_mcast->head = PKTLIST_PKT_SLL(pkt, DHD_NBUFF_PTR_TYPE);
+		PKTLIST_PKT_SET_SLL(pkt, PKTLIST_PKT_NULL, DHD_NBUFF_PTR_TYPE);
 		pktlist_mcast->len--;
 		orig_pkt_handled = 0;
 
-		fkb = (FkBuff_t *) PNBUFF_2_FKBUFF(pkt);
-		ssid_vector = fkb->wl.mcast.ssid_vector;
-		/* clear fkb dhdhdr,all fkb is master fkb here */
-		dhd_clr_fkb_dhdhdr_flag(fkb);
-		DHD_PKT_CLR_FKB_FLOW_UNHANDLED(FKBUFF_2_PNBUFF(fkb));
+		ASSERT(NBUFF_PTR_TYPE(pkt) == DHD_NBUFF_PTR_TYPE);
+
+		/* Clear DHDHDR and BLOG FLOW handled */
+
+#if defined(BCM_WKB)
+		/* XXX: BCM_WKB_TODO: Multicast forwarding with WKB */
+		skb = nbuff_xlate_to_skb(pkt);
+		if (skb == NULL) {
+			dhd_pktfwd->stats.pkts_dropped++;
+			PKTFREE(dhd_pub->osh, pkt, TRUE);
+			continue;
+		}
+
+		pkt = skb;
+		ssid_vector = PNBUFF_2_SKBUFF(pkt)->wl.mcast.ssid_vector;
+		DHD_PKT_SET_SKB_FLOW_HANDLED(pkt);
+#else /* ! BCM_WKB */
+		ssid_vector = PNBUFF_2_FKBUFF(pkt)->wl.mcast.ssid_vector;
+		DHD_PKT_CLR_FKB_FLOW_UNHANDLED(pkt);
+#endif /* ! BCM_WKB */
+
+		DHD_PKT_CLR_DATA_DHDHDR(pkt);
 
 		while (ssid_vector) {
 			ifidx = pktfwd_map_ssid_vector_to_ssid(&ssid_vector);
 #if !defined(BCM_AWL) && defined(BCM_WFD)
-			if (!wfd_dev_by_id_get
-			    (dhd_pktlist_context->unit, ifidx))
+			if (!wfd_dev_by_id_get(dhd_pktlist_context->unit, ifidx)) {
 				continue;
-#endif
+			}
+#endif /* ! BCM_AWL && BCM_WFD */
+
 			net_device = dhd_idx2net(dhd_pub, ifidx);
 
 			PKTFWD_ASSERT(net_device != NULL);
 
 			if (ssid_vector) {	/* Don't make a copy for only/last interface */
-				/* FKB clone */
-				fkb_cloned = fkb_clone(fkb);
-
-				if (fkb_cloned == (FkBuff_t *) NULL) {
-					PKTFWD_ERROR
-					    ("fkb clone failed; dropping packet<%px>",
-					     fkb);
+#if defined(BCM_WKB)
+				pkt_cloned = skb_clone(PNBUFF_2_SKBUFF(pkt), GFP_ATOMIC);
+#else /* ! BCM_WKB */
+				pkt_cloned = FKBUFF_2_PNBUFF(fkb_clone(PNBUFF_2_FKBUFF(pkt)));
+#endif /* ! BCM_WKB */
+				if (pkt_cloned == NULL) {
+					PKTFWD_ERROR("%s: pkt clone failed; dropping packet<%px>",
+						__FUNCTION__, pkt);
 					break;
 				}
 			} else {
 				orig_pkt_handled = 1;
-				fkb_cloned = fkb;
+				pkt_cloned = pkt;
 			}
 
-			PKTFWD_PTRACE("dhd<%d> pkt %px", dhd_pub->unit, fkb_cloned);
+			PKTFWD_PTRACE("dhd<%d> pkt %px", dhd_pub->unit, pkt_cloned);
 			dhd_pktfwd->stats.txf_chn_pkts++;
 			dhd_pktfwd->stats.txf_mcast_pkts++;
-			_dhd_pktfwd_mcasthandler(dhd_pktlist_context->unit, ifidx,
-				FKBUFF_2_PNBUFF(fkb_cloned));
+
+			_dhd_pktfwd_mcasthandler(dhd_pktlist_context->unit, ifidx, pkt_cloned);
+
 		} /* while (ssid_vector) */
 
 		if (!orig_pkt_handled) {
 			dhd_pktfwd->stats.pkts_dropped++;
 
+#if defined(BCM_WKB)
+			/* XXX: BCM_WKB_TODO:
+			 * PKTLIST Accessors expects only WKB packets
+			 * so don't add SKB to PKTLIST and free them immediately
+			 */
+			/* No osh accounting, as not yet in DHD */
+			PKTLIST_PKT_FREE(pkt);
+#else /* ! BCM_WKB */
 			/* Add it to pktlist_free */
 			if (pktlist_free->len != 0U) {	/* Do not use <head,tail> */
 				/* Append to tail */
@@ -2475,6 +2632,7 @@ dhd_pktfwd_mcast_pktlist_xmit(pktlist_context_t * dhd_pktlist_context,
 				pktlist_free->head = pktlist_free->tail = pkt;
 			}
 			++pktlist_free->len;
+#endif /* ! BCM_WKB */
 		}
 
 	} /* while (pktlist_mcast->len) */
@@ -2507,7 +2665,7 @@ dhd_pktfwd_xfer_callback(pktlist_context_t * dhd_pktlist_context)
 {
 	uint32_t prio;
 	dll_t *worklist;
-	pktlist_t pktlist_free;	/* local pktlist, for lockless kfree_skb */
+	pktlist_t pktlist_free;	/* local pktlist, for lockless PKTFREE */
 
 	PKTFWD_PFUNC();
 
@@ -2572,50 +2730,48 @@ dhd_pktfwd_xfer_pktlist_test(pktlist_t * pktlist_pkts, d3lut_elem_t * d3lut_elem
  * Returns a DHD capable packet list, prepared: PKTTAG
  */
 static inline void
-dhd_pktfwd_pktlist_prepare(pktlist_t * pktlist, int ifidx, uint16_t flowid)
+dhd_pktfwd_pktlist_prepare(dhd_pub_t *dhd_pub, pktlist_t * pktlist, int ifidx, uint16_t flowid)
 {
-#if defined(NBUFF_IS_SKBUFF)
-	struct sk_buff *xkbuff;
-#else
-	FkBuff_t *xkbuff;
-#endif /* NBUFF_IS_SKBUFF */
-	pNBuff_t pNBuf, pNBuf_sll;
+	pNBuff_t pNBuff, pNBuff_sll;
 
 	PKTFWD_PFUNC();
 
-	pNBuf = (pNBuff_t) pktlist->head;
-	ASSERT(NBUFF_PTR_TYPE(pNBuf) == DHD_NBUFF_PTR_TYPE);
-#if defined(NBUFF_IS_SKBUFF)
-	xkbuff = PNBUFF_2_SKBUFF(pNBuf);
-#else
-	xkbuff = (FkBuff_t *) PNBUFF_2_FKBUFF(pNBuf);
-#endif /* NBUFF_IS_SKBUFF */
+	pNBuff = (pNBuff_t) pktlist->head;
+	ASSERT(NBUFF_PTR_TYPE(pNBuff) == DHD_NBUFF_PTR_TYPE);
 
-	bcm_prefetch(xkbuff);
+	bcm_prefetch(pNBuff);
 
-	while (pNBuf != (pNBuff_t) NULL) {
-		pNBuf_sll = PKTLIST_PKT_SLL(pNBuf, DHD_NBUFF_PTR_TYPE);
-		PKTFWD_ASSERT(PKTLIST_PKT_SLL(pNBuf, DHD_NBUFF_PTR_TYPE) == PKTLINK(pNBuf));
+	while (pNBuff != (pNBuff_t) NULL) {
+		pNBuff_sll = PKTLIST_PKT_SLL(pNBuff, DHD_NBUFF_PTR_TYPE);
+		PKTFWD_ASSERT(PKTLIST_PKT_SLL(pNBuff, DHD_NBUFF_PTR_TYPE) == PKTLINK(pNBuff));
 
-#if defined(NBUFF_IS_SKBUFF)
-		xkbuff = PNBUFF_2_SKBUFF(pNBuf);
-#else
-		xkbuff = (FkBuff_t *) PNBUFF_2_FKBUFF(pNBuf);
-#endif /* NBUFF_IS_SKBUFF */
 		/* Reset flags */
-		DHD_PKTTAG_FD(pNBuf)->flags = 0;
+		DHD_PKTTAG_FD(pNBuff)->flags = 0;
 
-		ASSERT(ifidx == xkbuff->wl.ucast.dhd.ssid);
-		ASSERT(flowid == xkbuff->wl.ucast.dhd.flowring_idx);
+		if (ifidx != PNBUFF_2_DHD_NBUFF(pNBuff)->wl.ucast.dhd.ssid) {
+			PKTFWD_WARN("%s: flowring ifidx %d and packet ifidx %d mismatch \n",
+				__FUNCTION__, ifidx, PNBUFF_2_DHD_NBUFF(pNBuff)->wl.ucast.dhd.ssid);
+		}
+
+#if defined(BCM_WLAN_FPI)
+		if ((flowid != PNBUFF_2_DHD_NBUFF(pNBuff)->wl.ucast.dhd.flowring_idx) &&
+			printk_ratelimit()) {
+			PKTFWD_ERROR("%s: flowring %d and packet flowid %d mismatch \n",
+				__FUNCTION__, flowid,
+				PNBUFF_2_DHD_NBUFF(pNBuff)->wl.ucast.dhd.flowring_idx);
+		}
+#else /* ! BCM_WLAN_FPI */
+		ASSERT(flowid == PNBUFF_2_DHD_NBUFF(pNBuff)->wl.ucast.dhd.flowring_idx);
+#endif /* ! BCM_WLAN_FPI */
 
 		/* Save the flowid */
-		DHD_PKT_SET_FLOWID(pNBuf, flowid);
+		DHD_PKT_SET_FLOWID(pNBuff, flowid);
 #if !defined(BCM_EAPFWD)
 		/* tag this packet as coming from wfd */
-		DHD_PKT_SET_WFD_BUF(pNBuf);
+		DHD_PKT_SET_WFD_BUF(pNBuff);
 #endif /* !defined(BCM_EAPFWD) */
-		DHD_PKT_CLR_DATA_DHDHDR(pNBuf);
-		pNBuf = pNBuf_sll;
+		DHD_PKT_CLR_DATA_DHDHDR(pNBuff);
+		pNBuff = pNBuff_sll;
 	}
 } /* dhd_pktfwd_pktlist_prepare */
 
@@ -2662,13 +2818,13 @@ int dhd_gsopktlist_flush(int radio_idx, pktlist_t * pktlist, uint16 flowid)
 
 #if 0				//The task performed in dhd_bcmgsolist_out()
 	/* Prepare pkttag for DHD */
-	dhd_pktfwd_pktlist_prepare(pktlist, ifidx, flowid);
+	dhd_pktfwd_pktlist_prepare(dhd_pub, pktlist, ifidx, flowid);
 #endif
 
 	/* Add to flowring backup queue */
 #if defined(DHD_SBF)
 	pkts_queued = dhd_pktfwd_pktlist_enqueue_sbf(dhd_pub, flowid, pktlist);
-#else				/* !DHD_SBF */
+#else	/* !DHD_SBF */
 	ret = dhd_pktfwd_pktlist_enqueue(dhd_pub, flowid,
 			pktlist->head, pktlist->tail, pktlist->len);
 
@@ -2688,15 +2844,18 @@ int dhd_gsopktlist_flush(int radio_idx, pktlist_t * pktlist, uint16 flowid)
 	if (pkts_queued) {
 		dhd_pub->tx_packets += pkts_queued;
 
-#if IS_ENABLED(CONFIG_BCM_DHD_ARCHER) || defined(BCM_DHD_RUNNER)
-		if (DHD_FLOWRING_RNR_OFFL(flow_ring_node))
+#if IS_ENABLED(CONFIG_BCM_DHD_ARCHER) || IS_ENABLED(CONFIG_BCM_DHD_CROSSBOW) || \
+	defined(BCM_DHD_RUNNER)
+		if (DHD_FLOWRING_RNR_OFFL(flow_ring_node)) {
 			/* from queue to flowring */
 			dhd_bus_schedule_queue(dhd_pub->bus, flowid, FALSE);
-		else
+		} else
 #endif
+		{
 #ifdef BCM_WFD
 			dhd_wfd_invoke_func(radio_idx, dhd_bus_txqueue_flush);
 #endif
+		}
 
 #ifdef BCM_WFD
 		dhd_pub->tx_packets_wfd += pkts_queued;
@@ -2718,11 +2877,13 @@ dhd_gsopktlist_flush_done:
 	/* xfer all packets from pktlist_pkts to tail of pktlist_free */
 	PKTLIST_RESET(&pktlist_free);	/* len = 0U, key.v16 = don't care */
 
+	ASSERT(NBUFF_PTR_TYPE(pktlist->head) == DHD_NBUFF_PTR_TYPE);
+
 	if (pktlist_free.len == 0u) {
 		pktlist_free.head = pktlist->head;
 		pktlist_free.tail = pktlist->tail;
 	} else {
-		PKTLIST_PKT_SET_SLL(pktlist_free.tail, pktlist->head, FKBUFF_PTR);
+		PKTLIST_PKT_SET_SLL(pktlist_free.tail, pktlist->head, DHD_NBUFF_PTR_TYPE);
 		pktlist_free.tail = pktlist->tail;
 	}
 
@@ -2741,8 +2902,8 @@ dhd_gsopktlist_flush_done:
 
 		for (pkt = (pktlist_pkt_t *) pktlist_free.head;
 		     pkt != PKTLIST_PKT_NULL; pkt = npkt) {
-			npkt = PKTLIST_PKT_SLL(pkt, FKBUFF_PTR);
-			PKTLIST_PKT_SET_SLL(pkt, PKTLIST_PKT_NULL, FKBUFF_PTR);
+			npkt = PKTLIST_PKT_SLL(pkt, DHD_NBUFF_PTR_TYPE);
+			PKTLIST_PKT_SET_SLL(pkt, PKTLIST_PKT_NULL, DHD_NBUFF_PTR_TYPE);
 
 			/* No osh accounting, as not yet in DHD */
 			PKTLIST_PKT_FREE(pkt);
@@ -2857,12 +3018,12 @@ dhd_pktfwd_pktlist_xmit(pktlist_context_t * dhd_pktlist_context,
 	ifidx = flow_ring_node->flow_info.ifindex;
 
 	/* Prepare pkttag for DHD */
-	dhd_pktfwd_pktlist_prepare(pktlist, ifidx, flowid);
+	dhd_pktfwd_pktlist_prepare(dhd_pub, pktlist, ifidx, flowid);
 
 	/* Add to flowring backup queue */
 #if defined(DHD_SBF)
 	pkts_queued = dhd_pktfwd_pktlist_enqueue_sbf(dhd_pub, flowid, pktlist);
-#else				/* !DHD_SBF */
+#else /* !DHD_SBF */
 	ret = dhd_pktfwd_pktlist_enqueue(dhd_pub, flowid,
 			pktlist->head, pktlist->tail, pktlist->len);
 
@@ -2952,11 +3113,6 @@ dhd_pktfwd_pktqueue_add_pkt(dhd_pub_t * dhd_pub, struct net_device *rx_net_devic
 	d3lut_elem_t *d3lut_elem;
 	pktqueue_t *pktqueue;
 	pktqueue_table_t *pktqueue_table;
-#if defined(NBUFF_IS_SKBUFF)
-	struct sk_buff *xkbuff;
-#else
-	FkBuff_t *xkbuff;
-#endif /* defined(NBUFF_IS_SKBUFF) */
 	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
 	struct ether_header *eh;
 
@@ -2969,32 +3125,42 @@ dhd_pktfwd_pktqueue_add_pkt(dhd_pub_t * dhd_pub, struct net_device *rx_net_devic
 
 	ASSERT(NBUFF_PTR_TYPE(pkt) == DHD_NBUFF_PTR_TYPE);
 
+	pkt = PKTTONATIVE(dhd_pub->osh, pkt);
 	eh = (struct ether_header *) PKTDATA(dhd_pub->osh, pkt);
+
 #if defined(BCM_WFD) && defined(BCM_WLAN_NIC_RX_RNR_ACCEL)
 	if (DHD_WFD_IDX_VALID(dhd_pub->unit) && (inject_to_fastpath) &&
 		(eh->ether_type != hton16(ETHER_TYPE_BRCM)))
 	{
 		if (send_nbuff_to_wfd != NULL)
 		{
-			send_nbuff_to_wfd(pkt, rx_net_device);
-			return BCME_OK;
+#if defined(BCM_WKB)
+			/* Handoff WKB to Runner (send_packet_to_upper_layer) in WFD SWQ thread */
+
+			PNBUFF_2_WL_NBUFF(pkt)->wl.ucast.dhd.wl_prio = PKTPRIO(pkt);
+			PKTSETIFINDEX(dhd_pub->osh, pkt,
+				WLAN_NETDEVPATH_SSID(netdev_path_get_hw_port(rx_net_device)));
+			dhd_pktfwd->stats.rx_fast_fwds++;
+
+			PKTFWD_LOCK();		// ++++++++++++++++++++++++++++++++++++++++++++++++
+
+			d3domain = dhd_pub->unit;
+			goto pktqueue_add_pkt;
+#else /* ! BCM_WKB */
+			if (send_nbuff_to_wfd(pkt, rx_net_device) == BCME_OK) {
+				dhd_pktfwd->stats.rx_fast_fwds++;
+				return BCME_OK;
+			}
+#endif /* ! BCM_WKB */
 		}
 	}
-#endif
-
-#if defined(NBUFF_IS_SKBUFF)
-	xkbuff = PNBUFF_2_SKBUFF(pkt);
-#else
-	xkbuff = (FkBuff_t *) PNBUFF_2_FKBUFF(pkt);
-#endif /* defined(NBUFF_IS_SKBUFF) */
+#endif /* BCM_WFD && BCM_WLAN_NIC_RX_RNR_ACCEL */
 
 	d3_addr = (uint8_t *) eh->ether_dhost;
 
 	if (ETHER_ISMULTI(d3_addr)) {	/* Only unicast packets are bridged via LUT */
 		return BCME_UNSUPPORTED;
 	}
-
-	pktqueue_table = dhd_pktfwd->pktqueue_table[dhd_pub->unit];
 
 	PKTFWD_LOCK();		// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -3033,9 +3199,7 @@ dhd_pktfwd_pktqueue_add_pkt(dhd_pub_t * dhd_pub, struct net_device *rx_net_devic
 		/* if tx device is vlan on top of WLAN, pass it through the network
 		 * stack to add vlan tag.
 		 */
-		if (d3lut_elem->ext.wlan && is_netdev_vlan(dst_dev)) {
-			d3lut_elem = D3LUT_ELEM_NULL;
-		} else {
+		{
 			if (rtnl_trylock()) {
 				rtnl_lock_taken = TRUE;
 			}
@@ -3068,14 +3232,14 @@ dhd_pktfwd_pktqueue_add_pkt(dhd_pub_t * dhd_pub, struct net_device *rx_net_devic
 		d3lut_elem->ext.hit = 1;
 
 		/* Reset dhd FlowInf and set pktfwd FlowInf */
-		xkbuff->wl.u32 = 0U;
+		PNBUFF_2_DHD_NBUFF(pkt)->wl.u32 = 0U;
 
-		pktfwd_key = PKTC_WFD_CHAIN_IDX(d3lut_elem->key.domain, d3lut_elem->key.v16);
+		pktfwd_key = PKTFWD_WFD_CHAIN_IDX(d3lut_elem->key.domain, d3lut_elem->key.v16);
 		/* Tag packet with d3lut pktfwd_key_t  */
-		xkbuff->wl.pktfwd.is_ucast = 1;
-		xkbuff->wl.pktfwd.pktfwd_key = pktfwd_key;
-		xkbuff->wl.pktfwd.wl_prio = prio;
-		xkbuff->wl.pktfwd.ssid = d3lut_elem->ext.ssid;
+		PNBUFF_2_DHD_NBUFF(pkt)->wl.pktfwd.is_ucast = 1;
+		PNBUFF_2_DHD_NBUFF(pkt)->wl.pktfwd.pktfwd_key = pktfwd_key;
+		PNBUFF_2_DHD_NBUFF(pkt)->wl.pktfwd.wl_prio = prio;
+		PNBUFF_2_DHD_NBUFF(pkt)->wl.pktfwd.ssid = d3lut_elem->ext.ssid;
 	} else {		/* !d3lut_elem || VLAN */
 
 		/* Send d3lut miss and VLAN tagged frames to Network stack */
@@ -3105,6 +3269,11 @@ dhd_pktfwd_pktqueue_add_pkt(dhd_pub_t * dhd_pub, struct net_device *rx_net_devic
 		goto dhd_pktfwd_pktqueue_add_pkt_bypass;
 	}
 
+#if defined(BCM_WKB) && defined(BCM_WFD) && defined(BCM_WLAN_NIC_RX_RNR_ACCEL)
+pktqueue_add_pkt:
+#endif /* BCM_WKB && BCM_WFD && BCM_WLAN_NIC_RX_RNR_ACCEL */
+
+	pktqueue_table = dhd_pktfwd->pktqueue_table[dhd_pub->unit];
 	pktqueue = PKTQUEUE_TBL_QUEUE(pktqueue_table, d3domain);
 
 	if (likely(pktqueue->len != 0U)) {	/* Do not use <head,tail> PKTQUEUE_RESET */
@@ -3234,6 +3403,12 @@ dhd_pktfwd_flush_pktqueues_continue:
 
 int dhd_pktfwd_upstream(dhd_pub_t * dhdp, pNBuff_t pNBuff)
 {
+#if defined(BCM_WKB) || defined(BCM_AWL) && defined(DHD_AWL_RX)
+	/* Skip pktfwd Archer upstream path
+	 * WKB supports only PKTQUEUE based PKTFWD path
+	 */
+	return BCME_UNSUPPORTED;
+#else /* !BCM_AWL || !DHD_AWL_RX */
 	uint8_t *d3_addr;
 	struct net_device *net_device;
 	d3lut_elem_t *d3lut_elem;
@@ -3241,11 +3416,6 @@ int dhd_pktfwd_upstream(dhd_pub_t * dhdp, pNBuff_t pNBuff)
 	struct ether_header *eh;
 
 	PKTFWD_PTRACE("wl%d pNBuff %px", dhdp->unit, pNBuff);
-
-#if defined(BCM_AWL) && defined(DHD_AWL_RX)
-	/* Skip pktfwd for Archer upstream path */
-	return BCME_UNSUPPORTED;
-#endif /* BCM_AWL && DHD_AWL_RX */
 
 	eh = (struct ether_header *)PKTDATA(dhdp->osh, pNBuff);
 #if defined(BCM_WFD) && defined(BCM_WLAN_NIC_RX_RNR_ACCEL)
@@ -3295,10 +3465,7 @@ int dhd_pktfwd_upstream(dhd_pub_t * dhdp, pNBuff_t pNBuff)
 			/* if tx device is vlan on top of WLAN, pass it through the network
 			 * stack to add vlan tag.
 			 */
-			if (d3lut_elem->ext.wlan &&
-					is_netdev_vlan(d3lut_elem->ext.virt_net_device)) {
-				d3lut_elem = D3LUT_ELEM_NULL;
-			} else if (rtnl_trylock()) {
+			if (rtnl_trylock()) {
 				rtnl_lock_taken = TRUE;
 			}
 
@@ -3337,7 +3504,7 @@ int dhd_pktfwd_upstream(dhd_pub_t * dhdp, pNBuff_t pNBuff)
 		dhd_pktfwd->stats.rx_slow_fwds++;
 		return BCME_ERROR;
 	}
-
+#endif /* !BCM_AWL || !DHD_AWL_RX */
 } /* dhd_pktfwd_upstream() */
 
 /**
@@ -3349,15 +3516,22 @@ static void _dhd_pktfwd_sys_dump(struct bcmstrbuf *b)
 {
 	dhd_pktfwd_t *dhd_pktfwd = &dhd_pktfwd_g;
 	dhd_pktfwd_stats_t *dhd_pktfwd_stats = &dhd_pktfwd_g.stats;
+	bool wds_frexp = false;
+
+#if defined(WDS_FREXP)
+	wds_frexp = true;
+#endif /* WDS_FREXP */
 
 	bcm_bprintf(b, PKTFWD_VRP_FMT
-		" Dump, radios %u wlifs %u tx_accel %s dwds_accel(ap/sta) %s/%s init %s\n",
+		" Dump, radios %u wlifs %u tx_accel %s spc NO dwds_accel(ap/sta) %s/%s init %s "
+		"wds_frexp %s\n",
 		PKTFWD_VRP_VAL(DHD_PKTFWD, DHD_PKTFWD_VERSIONCODE),
 		dhd_pktfwd->radio_cnt, dhd_pktfwd->wlif_cnt,
 		(dhd_pktfwd_accel == false) ? "NO" : "YES",
 		(dhd_dwds_ap_pktfwd_accel == false) ? "NO" : "YES",
 		(dhd_dwds_sta_pktfwd_accel == false) ? "NO" : "YES",
-		(dhd_pktfwd->initialized == false) ? "NO" : "YES");
+		(dhd_pktfwd->initialized == false) ? "NO" : "YES",
+		(wds_frexp == false) ? "NO" : "YES");
 
 	/* Dump global system statistics */
 	bcm_bprintf(b, "\t Pkt Tx[CHN %u MC %u] Rx[Fast %u,  Slow %u] "

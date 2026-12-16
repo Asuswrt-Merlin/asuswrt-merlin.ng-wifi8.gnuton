@@ -42,9 +42,8 @@ Boston, MA 02111-1307, USA.
 #include <linux/kthread.h>
 #include <linux/bcm_realtime.h>
 #include <linux/dma-mapping.h>
+#include <linux/version.h>
 
-#include <bcmspumsg.h>
-#include "pdc.h"
 #include "pdc_debug.h"
 #include "pmc_spu.h"
 
@@ -98,7 +97,11 @@ char BCMHEADER[] = {0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x28};
 struct pdc_global *pdc_glob = NULL;
 
 /* Private functions */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 static int pdc_remove(struct platform_device *pdev);
+#else
+static void pdc_remove(struct platform_device *pdev);
+#endif
 static int pdc_send_queued_data(struct pdc_state * pdcs);
 
 /*
@@ -183,7 +186,7 @@ pdc_crypto_engine_poll(struct pdc_state *pdcs)
 	int descr_ready;
 	struct bcmspu_message *msg = NULL;
 
-	spin_lock(&pdcs->pdc_lock);
+	spin_lock_bh(&pdcs->pdc_lock);
 
 	descr_ready = DESCRCOUNT(pdcs->last_rx_curr, pdcs->rxin);
 	if ((0 == descr_ready) || (descr_ready < pdcs->numd[pdcs->rxin].rx))
@@ -223,11 +226,12 @@ pdc_crypto_engine_poll(struct pdc_state *pdcs)
 		pdc_send_queued_data(pdcs);
 	}
 
-	spin_unlock(&pdcs->pdc_lock);
+	spin_unlock_bh(&pdcs->pdc_lock);
 	return msg;
 }
 
-int pdc_descr_check(struct pdc_state *pdcs, struct scatterlist *rsg, struct scatterlist *tsg)
+static int
+pdc_descr_check(struct pdc_state *pdcs, struct scatterlist *rsg, struct scatterlist *tsg)
 {
 	u32 avail;
 	u32 cnt = 1;   /* Adding a single rx buffer */
@@ -615,18 +619,18 @@ int pdc_send_data(int chan, struct bcmspu_message *msg)
 	}
 	pdcs = &pdc_glob->pdc_state[chan];
 
-	spin_lock(&pdcs->pdc_lock);
+	spin_lock_bh(&pdcs->pdc_lock);
 	if ( pdcs->msg_count > 64 )
 	{
 		dev_dbg(&pdcs->pdev->dev,
 		        "%s unable to queue request, %d", __func__, pdcs->msg_count);
-		spin_unlock(&pdcs->pdc_lock);
+		spin_unlock_bh(&pdcs->pdc_lock);
 		return -EBUSY;
 	}
 	list_add_tail(&msg->list, &pdcs->msg_list);
 	pdcs->msg_count++;
 	pdc_send_queued_data(pdcs);
-	spin_unlock(&pdcs->pdc_lock);
+	spin_unlock_bh(&pdcs->pdc_lock);
 
 	return PDC_SUCCESS;
 }
@@ -667,7 +671,7 @@ static int pdc_interrupts_init(struct platform_device *pdev)
 	return PDC_SUCCESS;
 }
 
-int pdc_channel_init(struct platform_device *pdev, int chan)
+static int pdc_channel_init(struct platform_device *pdev, int chan)
 {
 	struct pdc_global *pdcg = (struct pdc_global *)platform_get_drvdata(pdev);
 	struct pdc_state *pdcs = &pdcg->pdc_state[chan];
@@ -747,7 +751,7 @@ int pdc_channel_init(struct platform_device *pdev, int chan)
 	return PDC_SUCCESS;
 }
 
-void pdc_channel_deinit(struct platform_device *pdev, int chan)
+static void pdc_channel_deinit(struct platform_device *pdev, int chan)
 {
 	struct pdc_global *pdcg = (struct pdc_global *)platform_get_drvdata(pdev);
 	struct pdc_state *pdcs = &pdcg->pdc_state[chan];
@@ -875,7 +879,11 @@ cleanup:
 	return err;
 }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 static int pdc_remove(struct platform_device *pdev)
+#else
+static void pdc_remove(struct platform_device *pdev)
+#endif
 {
 	struct device *dev = &pdev->dev;
 	struct pdc_global *pdcg = platform_get_drvdata(pdev);
@@ -910,7 +918,9 @@ static int pdc_remove(struct platform_device *pdev)
 
 	pmc_spu_power_down();
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 	return 0;
+#endif
 }
 
 static const struct of_device_id bcm_iproc_dt_ids[] = {

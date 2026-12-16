@@ -1,25 +1,37 @@
-#if defined(CONFIG_64BIT)
-#define HI32    0
-#else
-#define HI32
-#endif
-
 compatible = "brcm,bcm963xx-pcie";
 device_type = "pci";
-reg = <HI32 PCIE_ADDR HI32 PCIE_SIZE>;
+#if !defined(CPU_RANGE_ADDR)
+/* Legacy 32-bit-cell PCIe node description (pre-CPU_RANGE_ADDR boards). */
+#define PCIE_LEGACY_CORE
+#if defined(CONFIG_64BIT)
+#define PCIE_HI32 0
+#else
+#define PCIE_HI32
+#endif
+#endif
+#if defined(PCIE_ECAM_ADDR)
+reg-names = "core-base", "ecam-base";
+reg = <PCIE_ADDR PCIE_SIZE>,
+      <PCIE_ECAM_ADDR PCIE_ECAM_SIZE>;
+#elif defined(PCIE_LEGACY_CORE)
+reg-names = "core-base";
+reg = <PCIE_HI32 PCIE_ADDR PCIE_HI32 PCIE_SIZE>;
+#else
+reg-names = "core-base";
+reg = <PCIE_ADDR PCIE_SIZE>;
+#endif
 
 #address-cells = <3>;
 #size-cells = <2>;
 
 #if defined(PCIE_RANGE)
 ranges = <PCIE_RANGE>;
+#elif defined(PCIE_LEGACY_CORE)
+/*       <flags(32b)> <pci_addr(64b)>   <cpu_addr(64b)> <size(64)> */
+ranges = <0x02000000 0 PCIE_RANGE_ADDR PCIE_HI32 PCIE_RANGE_ADDR 0 PCIE_RANGE_SIZE>;
 #else
-/*       <flags(32b)> <pci_addr(64b)>   <cpu_addr(64b)  > <size(64)>      */
-#if defined(CPU_RANGE_ADDR)
-ranges = <0x02000000  0 PCIE_RANGE_ADDR HI32 CPU_RANGE_ADDR 0 PCIE_RANGE_SIZE>;
-#else
-ranges = <0x02000000  0 PCIE_RANGE_ADDR HI32 PCIE_RANGE_ADDR 0 PCIE_RANGE_SIZE>;
-#endif
+/*       <flags(32b)> <pci_addr(64b)>   <cpu_addr> <size(64)>      */
+ranges = <0x02000000  0 PCIE_RANGE_ADDR CPU_RANGE_ADDR 0 PCIE_RANGE_SIZE>;
 #endif
 
 /* core error log interrupts */
@@ -36,6 +48,7 @@ linux,pci-domain = <PCIE_DOMAIN_ID>;
 #else
 linux,pci-domain = <PCIE_ID>;
 #endif
+bus-range = <0 1>;
 
 status = "disabled";
 
@@ -45,9 +58,13 @@ status = "disabled";
 #undef PCIE_SPI
 #undef PCIE_ADDR
 #undef PCIE_SIZE
+#undef PCIE_ECAM_ADDR
+#undef PCIE_ECAM_SIZE
 #undef PCIE_RANGE
 #undef PCIE_RANGE_ADDR
 #undef PCIE_RANGE_SIZE
 #undef CPU_RANGE_ADDR
-#undef HI32
+#undef PCIE_LEGACY_CORE
+#undef PCIE_HI32
+
 

@@ -77,7 +77,7 @@ written consent.
 
 typedef struct t_wlcsm_name_valuepair {
     int len;                                /**< total length of this structure name:value */
-    char value[1];                          /**< acting as pointer to the name:value pair string */
+    char value[];                          /**< acting as pointer to the name:value pair string */
 } t_WLCSM_NAME_VALUEPAIR;
 
 typedef struct t_wlcsm_mngr_varhdr {

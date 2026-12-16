@@ -589,8 +589,9 @@ const ru_field_rec EPON_TOP_CONTROL_CFGEPONTXCLK125_322_FIELD =
     "CFGEPONTXCLK125_322",
 #if RU_INCLUDE_DESC
     "",
-    "Mux select for divided.  0: 125MHz divided from 644MHz.  1: 125MHz"
-    "divided from 322 MHz.",
+    "DEPRECATED: Please refer to wan_top_spare bit [2].  Mux select for"
+    "divided.  0: 125MHz divided from 644MHz.  1: 125MHz divided from 322"
+    "MHz.",
 #endif
     EPON_TOP_CONTROL_CFGEPONTXCLK125_322_FIELD_MASK,
     0,
@@ -609,8 +610,10 @@ const ru_field_rec EPON_TOP_CONTROL_CFGEPONTXCLK125_FIELD =
     "CFGEPONTXCLK125",
 #if RU_INCLUDE_DESC
     "",
-    "Mux select for 125MHz clock.  0: sds_tx_word_clk_div_5_6.  1:"
-    "sds_tx_word_clk_div_2.  2. reserved.  3: sds_tx_word_clk_div_4.",
+    "DEPRECATED: Please refer to wan_top_spare bits [1:0]. Mux select for"
+    "125MHz clock.  0: cfgEponTxClk125_322 mux output.  1:"
+    "sds_tx_word_clk_div_2.  2. sds_tx_word_clk_div_1.  3:"
+    "sds_tx_word_clk_div_4.",
 #endif
     EPON_TOP_CONTROL_CFGEPONTXCLK125_FIELD_MASK,
     0,

@@ -44,7 +44,6 @@ const ru_field_rec TCAM_CONTEXT_RAM_CONTEXT_DATA_FIELD =
     ".\n",
 #endif
     { TCAM_CONTEXT_RAM_CONTEXT_DATA_FIELD_MASK },
-    0,
     { TCAM_CONTEXT_RAM_CONTEXT_DATA_FIELD_WIDTH },
     { TCAM_CONTEXT_RAM_CONTEXT_DATA_FIELD_SHIFT },
     0,
@@ -69,9 +68,10 @@ const ru_reg_rec TCAM_CONTEXT_RAM_CONTEXT_REG =
     "CONTEXT 0..8191 Register",
     "Each 128 bit entry in the context ram occupies four addresses:\nFor 128bit entry number i:\nthe 32 least significant bits of the context are in address 4*i\nthe 32 most significant bits of the context are in address 4*i+3\n\n",
 #endif
+    32,
     { TCAM_CONTEXT_RAM_CONTEXT_REG_OFFSET },
-    TCAM_CONTEXT_RAM_CONTEXT_REG_RAM_CNT,
-    4,
+    { TCAM_CONTEXT_RAM_CONTEXT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1044,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec TCAM_CFG_BANK_EN_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_CFG_BANK_EN_VALUE_FIELD_MASK },
-    0,
     { TCAM_CFG_BANK_EN_VALUE_FIELD_WIDTH },
     { TCAM_CFG_BANK_EN_VALUE_FIELD_SHIFT },
     65535,
@@ -121,9 +120,10 @@ const ru_reg_rec TCAM_CFG_BANK_EN_REG =
     "BANK_ENABLE Register",
     "The TCAM is divided into 8 banks. banks can be disabled to save power. bit i correspond to addresses i*128:i*128+127\n",
 #endif
+    32,
     { TCAM_CFG_BANK_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1045,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec TCAM_CFG_TM_TCAM0_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_CFG_TM_TCAM0_VALUE_FIELD_MASK },
-    0,
     { TCAM_CFG_TM_TCAM0_VALUE_FIELD_WIDTH },
     { TCAM_CFG_TM_TCAM0_VALUE_FIELD_SHIFT },
     0,
@@ -173,9 +172,10 @@ const ru_reg_rec TCAM_CFG_TM_TCAM0_REG =
     "TM_TCAM0 Register",
     "TM_Control\n",
 #endif
+    32,
     { TCAM_CFG_TM_TCAM0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1046,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -200,7 +200,6 @@ const ru_field_rec TCAM_CFG_TM_TCAM1_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_CFG_TM_TCAM1_VALUE_FIELD_MASK },
-    0,
     { TCAM_CFG_TM_TCAM1_VALUE_FIELD_WIDTH },
     { TCAM_CFG_TM_TCAM1_VALUE_FIELD_SHIFT },
     0,
@@ -225,9 +224,10 @@ const ru_reg_rec TCAM_CFG_TM_TCAM1_REG =
     "TM_TCAM1 Register",
     "TM_control\n",
 #endif
+    32,
     { TCAM_CFG_TM_TCAM1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1047,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -252,7 +252,6 @@ const ru_field_rec TCAM_CFG_GLOBAL_MASK_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_CFG_GLOBAL_MASK_VALUE_FIELD_MASK },
-    0,
     { TCAM_CFG_GLOBAL_MASK_VALUE_FIELD_WIDTH },
     { TCAM_CFG_GLOBAL_MASK_VALUE_FIELD_SHIFT },
     4294967295,
@@ -277,9 +276,10 @@ const ru_reg_rec TCAM_CFG_GLOBAL_MASK_REG =
     "GLOBAL_MASK 0..7 Register",
     "Global Mask - 256bit mask for all entries. Default value enable all bits.\n\n",
 #endif
+    32,
     { TCAM_CFG_GLOBAL_MASK_REG_OFFSET },
-    TCAM_CFG_GLOBAL_MASK_REG_RAM_CNT,
-    4,
+    { TCAM_CFG_GLOBAL_MASK_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1048,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -304,7 +304,6 @@ const ru_field_rec TCAM_COUNTERS_SRCH_SHORT_KEY_CNT_FIELD =
     ".\n",
 #endif
     { TCAM_COUNTERS_SRCH_SHORT_KEY_CNT_FIELD_MASK },
-    0,
     { TCAM_COUNTERS_SRCH_SHORT_KEY_CNT_FIELD_WIDTH },
     { TCAM_COUNTERS_SRCH_SHORT_KEY_CNT_FIELD_SHIFT },
     0,
@@ -329,9 +328,10 @@ const ru_reg_rec TCAM_COUNTERS_SRCH_SHORT_KEY_REG =
     "SEARCHES_SHORT_KEY Register",
     "Number of short key searches\n",
 #endif
+    32,
     { TCAM_COUNTERS_SRCH_SHORT_KEY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1049,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -356,7 +356,6 @@ const ru_field_rec TCAM_COUNTERS_HIT_SHORT_KEY_CNT_FIELD =
     ".\n",
 #endif
     { TCAM_COUNTERS_HIT_SHORT_KEY_CNT_FIELD_MASK },
-    0,
     { TCAM_COUNTERS_HIT_SHORT_KEY_CNT_FIELD_WIDTH },
     { TCAM_COUNTERS_HIT_SHORT_KEY_CNT_FIELD_SHIFT },
     0,
@@ -381,9 +380,10 @@ const ru_reg_rec TCAM_COUNTERS_HIT_SHORT_KEY_REG =
     "HITS_SHORT_KEY Register",
     "Number of short key hits\n",
 #endif
+    32,
     { TCAM_COUNTERS_HIT_SHORT_KEY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1050,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -408,7 +408,6 @@ const ru_field_rec TCAM_COUNTERS_SRCH_LONG_KEY_CNT_FIELD =
     ".\n",
 #endif
     { TCAM_COUNTERS_SRCH_LONG_KEY_CNT_FIELD_MASK },
-    0,
     { TCAM_COUNTERS_SRCH_LONG_KEY_CNT_FIELD_WIDTH },
     { TCAM_COUNTERS_SRCH_LONG_KEY_CNT_FIELD_SHIFT },
     0,
@@ -433,9 +432,10 @@ const ru_reg_rec TCAM_COUNTERS_SRCH_LONG_KEY_REG =
     "SEARCHES_LONG_KEY Register",
     "Number of long key searches\n",
 #endif
+    32,
     { TCAM_COUNTERS_SRCH_LONG_KEY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1051,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -460,7 +460,6 @@ const ru_field_rec TCAM_COUNTERS_HIT_LONG_KEY_CNT_FIELD =
     ".\n",
 #endif
     { TCAM_COUNTERS_HIT_LONG_KEY_CNT_FIELD_MASK },
-    0,
     { TCAM_COUNTERS_HIT_LONG_KEY_CNT_FIELD_WIDTH },
     { TCAM_COUNTERS_HIT_LONG_KEY_CNT_FIELD_SHIFT },
     0,
@@ -485,9 +484,10 @@ const ru_reg_rec TCAM_COUNTERS_HIT_LONG_KEY_REG =
     "HITS_LONG_KEY Register",
     "Number of long key hits\n",
 #endif
+    32,
     { TCAM_COUNTERS_HIT_LONG_KEY_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1052,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -512,7 +512,6 @@ const ru_field_rec TCAM_INDIRECT_OP_CMD_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_OP_CMD_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_OP_CMD_FIELD_WIDTH },
     { TCAM_INDIRECT_OP_CMD_FIELD_SHIFT },
     0,
@@ -537,9 +536,10 @@ const ru_reg_rec TCAM_INDIRECT_OP_REG =
     "OPERATION Register",
     "TCAM Operation:\n0 - TCAM READ\n1 - TCAM Write\n2 - TCAM Compare\n3 - TCAM valid bit reset\nWriting to this register triggers the operation. All other relevant register should be ready before SW writes to this register.\n",
 #endif
+    32,
     { TCAM_INDIRECT_OP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1053,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -564,7 +564,6 @@ const ru_field_rec TCAM_INDIRECT_OP_DONE_DONE_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_OP_DONE_DONE_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_OP_DONE_DONE_FIELD_WIDTH },
     { TCAM_INDIRECT_OP_DONE_DONE_FIELD_SHIFT },
     1,
@@ -589,9 +588,10 @@ const ru_reg_rec TCAM_INDIRECT_OP_DONE_REG =
     "OPERATION_DONE Register",
     "Raised when the TCAM operation is completed (cleared by HW on write to the OPERATION regiser)\n",
 #endif
+    32,
     { TCAM_INDIRECT_OP_DONE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1054,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -616,7 +616,6 @@ const ru_field_rec TCAM_INDIRECT_ADDR_KEY1_IND_FIELD =
     "This bit indicate if the operation (RD/WR) is performed on the key0 or key1 part of the entry\n",
 #endif
     { TCAM_INDIRECT_ADDR_KEY1_IND_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_ADDR_KEY1_IND_FIELD_WIDTH },
     { TCAM_INDIRECT_ADDR_KEY1_IND_FIELD_SHIFT },
     0,
@@ -636,7 +635,6 @@ const ru_field_rec TCAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD =
     "Address of the entry\n",
 #endif
     { TCAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_WIDTH },
     { TCAM_INDIRECT_ADDR_ENTRY_ADDR_FIELD_SHIFT },
     0,
@@ -662,9 +660,10 @@ const ru_reg_rec TCAM_INDIRECT_ADDR_REG =
     "ADDRESS Register",
     "Key Address to be used in RD/WR opoerations.\n",
 #endif
+    32,
     { TCAM_INDIRECT_ADDR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1055,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -689,7 +688,6 @@ const ru_field_rec TCAM_INDIRECT_VLID_IN_VALID_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_VLID_IN_VALID_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_VLID_IN_VALID_FIELD_WIDTH },
     { TCAM_INDIRECT_VLID_IN_VALID_FIELD_SHIFT },
     0,
@@ -714,9 +712,10 @@ const ru_reg_rec TCAM_INDIRECT_VLID_IN_REG =
     "VALID_IN Register",
     "Valid value to be written - this value is relevant during write operation on key0.\n",
 #endif
+    32,
     { TCAM_INDIRECT_VLID_IN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1056,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -741,7 +740,6 @@ const ru_field_rec TCAM_INDIRECT_VLID_OUT_VALID_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_VLID_OUT_VALID_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_VLID_OUT_VALID_FIELD_WIDTH },
     { TCAM_INDIRECT_VLID_OUT_VALID_FIELD_SHIFT },
     0,
@@ -766,9 +764,10 @@ const ru_reg_rec TCAM_INDIRECT_VLID_OUT_REG =
     "VALID_OUT Register",
     "Valid value read from the TCAM - this value is relevant during read operation on key0.\n",
 #endif
+    32,
     { TCAM_INDIRECT_VLID_OUT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1057,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -793,7 +792,6 @@ const ru_field_rec TCAM_INDIRECT_RSLT_MATCH_FIELD =
     "indicate if a match was found\n",
 #endif
     { TCAM_INDIRECT_RSLT_MATCH_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_RSLT_MATCH_FIELD_WIDTH },
     { TCAM_INDIRECT_RSLT_MATCH_FIELD_SHIFT },
     0,
@@ -813,7 +811,6 @@ const ru_field_rec TCAM_INDIRECT_RSLT_INDEX_FIELD =
     "index related to a match result\n",
 #endif
     { TCAM_INDIRECT_RSLT_INDEX_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_RSLT_INDEX_FIELD_WIDTH },
     { TCAM_INDIRECT_RSLT_INDEX_FIELD_SHIFT },
     0,
@@ -839,9 +836,10 @@ const ru_reg_rec TCAM_INDIRECT_RSLT_REG =
     "SEARCH_RESULT Register",
     "The result of a search operation\n",
 #endif
+    32,
     { TCAM_INDIRECT_RSLT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1058,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -866,7 +864,6 @@ const ru_field_rec TCAM_INDIRECT_KEY_IN_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_KEY_IN_VALUE_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_KEY_IN_VALUE_FIELD_WIDTH },
     { TCAM_INDIRECT_KEY_IN_VALUE_FIELD_SHIFT },
     0,
@@ -891,9 +888,10 @@ const ru_reg_rec TCAM_INDIRECT_KEY_IN_REG =
     "KEY_IN 0..7 Register",
     "Key to be used in Write/Compare operations.\nThe Key is 256bit long and is represented by 8 registers. The lower address register correspond to the least significant bits of the key.\n",
 #endif
+    32,
     { TCAM_INDIRECT_KEY_IN_REG_OFFSET },
-    TCAM_INDIRECT_KEY_IN_REG_RAM_CNT,
-    4,
+    { TCAM_INDIRECT_KEY_IN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1059,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -918,7 +916,6 @@ const ru_field_rec TCAM_INDIRECT_KEY_OUT_VALUE_FIELD =
     ".\n",
 #endif
     { TCAM_INDIRECT_KEY_OUT_VALUE_FIELD_MASK },
-    0,
     { TCAM_INDIRECT_KEY_OUT_VALUE_FIELD_WIDTH },
     { TCAM_INDIRECT_KEY_OUT_VALUE_FIELD_SHIFT },
     0,
@@ -943,9 +940,10 @@ const ru_reg_rec TCAM_INDIRECT_KEY_OUT_REG =
     "KEY_OUT 0..7 Register",
     "Key returned from the CAM in a read operation. The Key is 256bit long and is represented by 8 registers. The lower address register correspond to the least significant bits of the key.\n",
 #endif
+    32,
     { TCAM_INDIRECT_KEY_OUT_REG_OFFSET },
-    TCAM_INDIRECT_KEY_OUT_REG_RAM_CNT,
-    4,
+    { TCAM_INDIRECT_KEY_OUT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     1060,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -970,7 +968,6 @@ const ru_field_rec TCAM_TCAM_DEBUG_BUS_SELECT_SELECT_MODULE_FIELD =
     "selection\n\n",
 #endif
     { TCAM_TCAM_DEBUG_BUS_SELECT_SELECT_MODULE_FIELD_MASK },
-    0,
     { TCAM_TCAM_DEBUG_BUS_SELECT_SELECT_MODULE_FIELD_WIDTH },
     { TCAM_TCAM_DEBUG_BUS_SELECT_SELECT_MODULE_FIELD_SHIFT },
     0,
@@ -995,9 +992,10 @@ const ru_reg_rec TCAM_TCAM_DEBUG_BUS_SELECT_REG =
     "SELECT Register",
     "Select\n",
 #endif
+    32,
     { TCAM_TCAM_DEBUG_BUS_SELECT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     1061,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1038,8 +1036,11 @@ static const ru_reg_rec *TCAM_REGS[] =
 const ru_block_rec TCAM_BLOCK =
 {
     "TCAM",
-    TCAM_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x00008604 },
+#endif
+    { TCAM_ADDRS },
+    { 1 },
     18,
     TCAM_REGS,
 };

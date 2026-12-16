@@ -145,12 +145,10 @@ extern bcm_mcast_ctrl *mcast_ctrl;
 void bcm_mcast_set_pri_queue(int queue);
 void bcm_mcast_set_uplink(int uplinkExists);
 void bcm_mcast_set_admission(int proto, int enable);
-#if defined(CONFIG_BLOG)
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
 void bcm_mcast_process_blog_enable(int enable);
 #endif
 
-void bcm_mcast_find_vlan_devs(struct net_device *dev_p,
-                                   bcm_mcast_vlandev_list_t *vlandev_list);
 struct net_device * bcm_mcast_find_root_dev(struct net_device *dev_p);
 
 static inline int bcm_mcast_igmp_hash(const u32 grp)
@@ -247,7 +245,7 @@ static inline struct net_device *mc_fdb_get_acceldev(void *mc_fdb, int proto)
     return NULL;
 }
 
-static inline unsigned char *mc_fdb_get_dstdev_addr(void *mc_fdb, int proto)
+static inline const unsigned char *mc_fdb_get_dstdev_addr(void *mc_fdb, int proto)
 {
 #if defined(CONFIG_BR_IGMP_SNOOP)
     if ( BCM_MCAST_PROTO_IPV4 == proto )

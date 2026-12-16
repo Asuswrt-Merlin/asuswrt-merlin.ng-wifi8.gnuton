@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_ip_class_drv);
  * order to create an ip_class object.
  * \return ip_class type handle
  */
+bdmf_type_handle rdpa_ip_class_drv(void);
 bdmf_type_handle rdpa_ip_class_drv(void)
 {
    if (!f_rdpa_ip_class_drv)
@@ -57,6 +58,7 @@ EXPORT_SYMBOL(f_rdpa_ip_class_get);
  * \param[out] ip_class_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_ip_class_get(bdmf_object_handle *ip_class_obj);
 int rdpa_ip_class_get(bdmf_object_handle *ip_class_obj)
 {
    if (!f_rdpa_ip_class_get)

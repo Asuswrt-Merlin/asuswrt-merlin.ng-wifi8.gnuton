@@ -138,7 +138,7 @@
 	reg = <0x80411020 0x40>,
 	      <0xff800500 0x78>,
 	      <0x80411004 0x04>;
-	switch-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;
+	switch-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;
 
 	ports {
 		#address-cells = <1>;
@@ -256,7 +256,7 @@
 };
 
 &hsspi {
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&spim_ss1_b_pin_76>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -265,7 +265,7 @@
 		reset-gpio = <&gpioc 26 GPIO_ACTIVE_LOW>;
 		spi-index = <0>;/* voice header index */
 	};
-	voice1 {
+	voice@2 {
 		pinctrl-0 = <&spim_ss2_b_pin_10>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

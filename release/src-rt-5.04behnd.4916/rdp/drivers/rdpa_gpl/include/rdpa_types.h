@@ -105,11 +105,7 @@ typedef uint16_t rdpa_flow;
 #define RDPA_VALUE_ANY ((unsigned)-2)
 
 /** VID/PBIT/DEI */
-#ifdef G9991_COMMON
-#define RDPA_MAX_VID 4095
-#else
 #define RDPA_MAX_VID 4094
-#endif
 #define RDPA_MAX_PBIT 7
 #define RDPA_MAX_DEI  1
 #define RDPA_VID_MASK 0xFFF
@@ -220,8 +216,11 @@ typedef enum
     rdpa_port_type_none,         /**< Not configured */
     rdpa_port_gpon,              /**< GPON */
     rdpa_port_xgpon,             /**< XGPON */
+    rdpa_port_gspon,             /**< 25G GS-PON */
+    rdpa_port_hsp,               /**<50G HSP */
     rdpa_port_epon,              /**< EPON */
     rdpa_port_xepon,             /**< XEPON */
+    rdpa_port_gepon,             /**< GEPON */
     rdpa_port_dsl,               /**< xDSL */
     rdpa_port_epon_ae,           /**< Active Ethernet */
     rdpa_port_emac,              /**< emac */
@@ -236,11 +235,14 @@ typedef enum
     rdpa_vport_sq,               /**< virtual service queue, cant create phisical port with this type */
     rdpa_port_type__num_of
 } rdpa_port_type;
+/* _type - value from enum rdpa_port_type, _sub_type - 0, 1  */
 
 #define IS_RDPA_WAN_TYPE_EPON(_type) ((_type == rdpa_port_epon) || (_type == rdpa_port_xepon))
-#define IS_RDPA_WAN_TYPE_GPON(_type) ((_type == rdpa_port_gpon) || (_type == rdpa_port_xgpon))
+#define IS_RDPA_WAN_TYPE_GPON(_type) ((_type == rdpa_port_gpon) || (_type == rdpa_port_xgpon) || (_type == rdpa_port_hsp))
 
-#define RDPA_PORT_CPU_HANDLE 0xFEFEFEFE
+#define RDPA_PORT_CPU_HANDLE 0x1EFEFEFE
+#define PORT_HANDLE_SELECT(_type, _sub_type) (RDPA_PORT_CPU_HANDLE + 2*(_type) + (_sub_type))
+#define IS_CPU_PORT_HANDLE(_port) (((_port) >= RDPA_PORT_CPU_HANDLE) && ((_port) < (RDPA_PORT_CPU_HANDLE + 2*rdpa_port_type__num_of)))
 
 /** Link speed */
 typedef enum
@@ -251,6 +253,8 @@ typedef enum
     rdpa_speed_2_5g,            /**< Speed of 2.5 Giga */
     rdpa_speed_5g,              /**< Speed of 5 Giga */
     rdpa_speed_10g,             /**< Speed of 10 Giga */
+    rdpa_speed_25g,             /**< Speed of 25 Giga */
+    rdpa_speed_50g,             /**< Speed of 50 Giga */
 } rdpa_speed_type;
 
 /** Simple statistics */
@@ -303,17 +307,20 @@ typedef enum
     rdpa_emac4,             /**< EMAC4 */
     rdpa_emac5,             /**< EMAC5 */
     rdpa_emac6,             /**< EMAC6 */
+#if (defined(BCM6888) || defined(BCM4912) || defined(BCM63146) || defined(BCM63158) || defined(BCM6813) || \
+        defined(BCM6837) || defined(BCM6855) || defined(BCM6856) || defined(BCM6858))
     rdpa_emac7,             /**< EMAC7 */
     rdpa_emac8,             /**< EMAC8 */
     rdpa_emac9,             /**< EMAC9 */
     rdpa_emac10,            /**< EMAC10 */
-#if defined(BCM6888) || defined(BCM6837)
+#if defined(BCM6888) || defined(BCM6837) 
     rdpa_emac11,            /**< EMAC11 */
     rdpa_emac12,            /**< EMAC12 */
 #if defined(BCM6888)
     rdpa_emac13,            /**< EMAC13 */
     rdpa_emac14,            /**< EMAC14 */
     rdpa_emac15,            /**< EMAC15 */
+#endif
 #endif
 #endif
     rdpa_emac__num_of,      /* Max number of EMACs */
@@ -470,12 +477,11 @@ typedef uint64_t rdpa_ports __attribute__((aligned(8)));
 #endif /* CONFIG_BCM_PON */
 
 /** All EMACs */
-#if !defined(XRDP) && !defined(BCM_XRDP)
+#if defined(BCM6885) 
 #define RDPA_PORT_ALL_EMACS \
     (rdpa_emac_id(rdpa_emac0) | rdpa_emac_id(rdpa_emac1) | rdpa_emac_id(rdpa_emac2) | \
-        rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4) | rdpa_emac_id(rdpa_emac5))
-#else
-#ifdef BCM6888
+        rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4))
+#elif defined(BCM6888) 
 #define RDPA_PORT_ALL_EMACS \
     (rdpa_emac_id(rdpa_emac0) | rdpa_emac_id(rdpa_emac1) | rdpa_emac_id(rdpa_emac2) | \
         rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4) | rdpa_emac_id(rdpa_emac5) |\
@@ -489,14 +495,23 @@ typedef uint64_t rdpa_ports __attribute__((aligned(8)));
         rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4) | rdpa_emac_id(rdpa_emac5) |\
         rdpa_emac_id(rdpa_emac6) | rdpa_emac_id(rdpa_emac7) | rdpa_emac_id(rdpa_emac8) |\
         rdpa_emac_id(rdpa_emac9) | rdpa_emac_id(rdpa_emac10))
+#elif defined(BCM68375)
+#define RDPA_PORT_ALL_EMACS \
+    (rdpa_emac_id(rdpa_emac0) | rdpa_emac_id(rdpa_emac1) | rdpa_emac_id(rdpa_emac2) | \
+        rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4) | rdpa_emac_id(rdpa_emac5) |\
+        rdpa_emac_id(rdpa_emac6))
 #else
 #define RDPA_PORT_ALL_EMACS \
     (rdpa_emac_id(rdpa_emac0) | rdpa_emac_id(rdpa_emac1) | rdpa_emac_id(rdpa_emac2) | \
         rdpa_emac_id(rdpa_emac3) | rdpa_emac_id(rdpa_emac4) | rdpa_emac_id(rdpa_emac5) |\
         rdpa_emac_id(rdpa_emac6) | rdpa_emac_id(rdpa_emac7))
 #endif        
-#endif
 
+
+/** Dummy type */
+typedef enum {
+    dummy,
+} rdpa_dummy_enum_t;
 
 /** System operation mode */
 typedef enum
@@ -551,6 +566,7 @@ typedef enum  port_speed_e
     PORT_2_5_GB ,
     PORT_5_GB ,
     PORT_10_GB ,
+    PORT_SPEED_UNKNOWN ,
 } port_speed_e;
 
 typedef struct
@@ -600,8 +616,7 @@ typedef enum {
     rdpa_port_meter_mcast, /**< Per port multicast CPU meter */
     rdpa_port_meter_bcast, /**< Per port broadcast CPU meter */
     rdpa_port_meter_unknown_da, /**< Per port unknown DA CPU meter */
-    rdpa_port_meter_any, /**< Per port meter for any kind of traffic trapped to CPU */
-    rdpa_port_meter_last = rdpa_port_meter_any,
+    rdpa_port_meter_last = rdpa_port_meter_unknown_da,
     rdpa_port_meter_num,
 } rdpa_port_meter_t;
 
@@ -615,20 +630,24 @@ typedef enum
     rdpa_tm_map_port_emac2,
     rdpa_tm_map_port_emac3,
     rdpa_tm_map_port_emac4,
+#if !defined(BCM6885) 
     rdpa_tm_map_port_emac5,
+#if !defined(BCM4918) 
     rdpa_tm_map_port_emac6,
     rdpa_tm_map_port_emac7,
-#if defined(BCM6888) || defined(BCM4912) || defined(BCM6813) || defined(BCM6837)
+#if defined(BCM6888) || defined(BCM4912) || defined(BCM6813) || defined(BCM6837) || defined(BCM68375)
     rdpa_tm_map_port_emac8,
     rdpa_tm_map_port_emac9,
     rdpa_tm_map_port_emac10,
-#if defined(BCM6888) || defined(BCM6837)
+#if defined(BCM6888) || defined(BCM6837) || defined(BCM68375)
     rdpa_tm_map_port_emac11,
     rdpa_tm_map_port_emac12,
-#if defined(BCM6888)
+#if defined(BCM6888) || defined(BCM68375)
     rdpa_tm_map_port_emac13,
     rdpa_tm_map_port_emac14,
     rdpa_tm_map_port_emac15,
+#endif
+#endif
 #endif
 #endif
 #endif
@@ -643,6 +662,21 @@ typedef enum
 #endif
     rdpa_tm_map_port__num_of
 } rdpa_system_tm_map_port;
+
+typedef enum
+{
+    rdpa_natc_table_name_l3_ucast = 0,
+    rdpa_natc_table_name_l2_ucast,
+    rdpa_natc_table_name_mcast,
+    rdpa_natc_table_name_ct,
+    rdpa_natc_table_name_ds,
+    rdpa_natc_table_name_us,
+    rdpa_natc_table_name_vlan_action,
+    rdpa_natc_table_name_counter,
+    rdpa_natc_table_name_mcast_whitelist,
+    rdpa_natc_table_name_invalid,
+    rdpa_natc_table_name__num_of = rdpa_natc_table_name_invalid
+} rdpa_natc_table_name_t;
 
 /** @} end of types Doxygen group */
 
@@ -674,6 +708,15 @@ typedef enum
     RDPA_FLOW_MC,
 } rdpa_flow_t;
 
+typedef enum
+{
+    rdpa_tunnel_type_l2_gre           = 0,
+    rdpa_tunnel_type_l3_gre           = 1,
+    rdpa_tunnel_type_ds_lite          = 2,
+    rdpa_tunnel_type_vxlan            = 4,
+    rdpa_tunnel_type_6rd              = 5,
+    rdpa_tunnel_type_l2tp             = 6,
+} rdpa_tunnel_type_t;
 
 typedef enum
 {
@@ -716,10 +759,17 @@ typedef struct
     uint32_t enabled_map:15;            /**< port bitmap */
 } rdpa_tm_core_emac_map; 
 
+typedef enum
+{
+    rdpa_1_lan_50g_mode,
+    rdpa_2_lan_25g_mode,
+    rdpa_5_lan_10g_mode,
+} rdpa_crdp_lan_mode_t;
+
 typedef struct
 {
-    void *sysb;             /**< Buffer pointer */
-    void *data;             /**< Buffer pointer */
+    bdmf_sysb sysb;         /**< System buffer pointer */
+    void *data;             /**< Data pointer */
     uint32_t fpm_bn;        /**< Buffer number */
     uint16_t offset;        /**< Buffer offset */
     uint16_t length;        /**< Buffer length */
@@ -728,7 +778,9 @@ typedef struct
     uint8_t fpm_fallback:1;   /**< if no SBPM copy to FPM */
     uint8_t bufmng_cnt_id:5;  /**< buffer manager counter id */
     uint8_t fpm_pool_id;      /**< FPM pool id */
-    uint16_t reserve:14;
+    uint16_t sq_enable:1;     /**< service queue enable flag */
+    uint16_t sq_id:5;         /**< service queue ID */
+    uint16_t reserve:8;
     uint16_t is_sg_desc:1;
     uint16_t do_not_recycle:1;
 } pbuf_t;
@@ -746,8 +798,12 @@ typedef union
         uint8_t client_idx;
     } l2;
     struct {
+        bdmf_mac_t sa;
+        bdmf_mac_t da;
         bdmf_ip_t sip;
         bdmf_ip_t dip;
+        uint16_t src_port;   /**< Source port */
+        uint16_t dst_port;   /**< Destination port */
     } l3;
     struct {
         bdmf_ip_t sip;
@@ -755,10 +811,6 @@ typedef union
         uint32_t vtag0;
         uint32_t vtag1;
         uint8_t vtag_num;
-#if defined(BCM_DSL_RDP)
-        uint8_t tos;
-        uint8_t lkup_port;
-#endif
         uint16_t eth_type;
     } mc;
 } flow_display_info_t;

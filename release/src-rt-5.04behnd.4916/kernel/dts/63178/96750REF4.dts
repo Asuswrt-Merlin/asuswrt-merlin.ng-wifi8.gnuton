@@ -103,8 +103,9 @@
 		active_low;
 		status = "okay";
 	};
-	led6: sw_led_02-pin_57 {
+	led6: led_gpio_57 {
 		compatible = "brcm,gpio-led";
+		software_led;
 		active_low;
 		init_low;
 		pin=<57>;

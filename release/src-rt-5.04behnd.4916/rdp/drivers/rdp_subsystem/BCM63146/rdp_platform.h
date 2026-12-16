@@ -62,6 +62,7 @@ extern int drv_qm_get_tm_core_per_image(int image_index);
 
 /* NATC */
 #define NATC_CACHE_ENTRIES_NUM   1024
+#define NUM_OF_NATC_ENGINES 1
 
 /* DISP CONGESTION */
 #define DIS_REOR_LINKED_LIST_BUFFER_NUM   512
@@ -294,6 +295,7 @@ typedef enum tm_identifier_e
     TM_MAX = 2,
     TM_MAX_GROUP = TM_ETH_END - TM_ETH_START + 1,
     TM_ERROR = 3,
+    TM_STILL_NOT_DEFINED = 4,
     TM_NUM_OF_IDENTITY = 3
 } tm_identifier_e;
 

@@ -33,23 +33,20 @@ Boston, MA 02111-1307, USA.
 #else
 #include <linux/dma-mapping.h>
 #endif
-#include "bcm_hwdefs.h"
 #include "bcm_rsvmem.h"
+#if IS_ENABLED(CONFIG_BCM_KF_NBUFF)
+#include <linux/pvmap.h>
+#endif
 
 static char* dt_scan_mem_str[] = {
 #if IS_ENABLED(CONFIG_BCM_ADSL)
 	ADSL_BASE_ADDR_STR,
 #endif
 #if IS_ENABLED(CONFIG_BCM_RDPA)
-#ifdef CONFIG_RDPA_NEW_RSVMEM
 	BUFMEM_BASE_ADDR_STR,
 	RNRMEM_BASE_ADDR_STR,
 #if (defined(CONFIG_BCM_HW_FIREWALL) || defined(CONFIG_BCM_HW_FIREWALL_MODULE))
 	DDOSMEM_BASE_ADDR_STR,
-#endif
-#else
-	PARAM1_BASE_ADDR_STR,
-	PARAM2_BASE_ADDR_STR,
 #endif
 #elif IS_ENABLED(CONFIG_BCM_MPM)
 	BUFMEM_BASE_ADDR_STR,
@@ -57,7 +54,10 @@ static char* dt_scan_mem_str[] = {
 #if defined(CONFIG_BCM_CROSSBOW_FULL_OFFLOAD)
 	RNRMEM_BASE_ADDR_STR,
 #endif
-#if IS_ENABLED(CONFIG_BCM_DHD_RUNNER) || IS_ENABLED(CONFIG_BCM_DHD_ARCHER)
+#if IS_ENABLED(CONFIG_BCM_WLAN)
+	WLAN_CMA_BASE_ADDR_STR,
+#endif
+#if IS_ENABLED(CONFIG_BCM_DHD_RUNNER) || IS_ENABLED(CONFIG_BCM_DHD_ARCHER) || IS_ENABLED(CONFIG_BCM_DHD_CROSSBOW)
 	DHD_BASE_ADDR_STR,
 	DHD_BASE_ADDR_STR_1,
 	DHD_BASE_ADDR_STR_2,
@@ -147,7 +147,7 @@ static int bcm_rsvmem_addmem(char* rsv_name, void* virt_addr, phys_addr_t phys_a
 	if (!bcm_rsvmem_entry_exist(rsv_name, &index)) {
 		i =  bcm_rsvmem_next_entry();
 		if (i >= 0 && i < TOTAL_RESERVE_MEM_NUM) {
-			strncpy(reserve_mem[i].name, rsv_name, MAX_RESREVE_MEM_NAME_SIZE);
+			strncpy(reserve_mem[i].name, rsv_name, MAX_RESREVE_MEM_NAME_SIZE-1);
 			reserve_mem[i].virt_addr = virt_addr;
 			reserve_mem[i].phys_addr = phys_addr;
 			reserve_mem[i].size = rsv_size;
@@ -214,6 +214,7 @@ static int bcm_rsvmem_probe(struct platform_device *pdev)
 	int pad_size = -1;
 	int cached = of_dma_is_coherent(dn);
 	int ret;
+	phys_addr_t phys_addr;
 
 	ret = of_reserved_mem_device_init(&pdev->dev);
 	if (ret && ret != -ENODEV) {
@@ -247,8 +248,17 @@ static int bcm_rsvmem_probe(struct platform_device *pdev)
 			if (virt_addr == NULL)
 				dev_err(&pdev->dev,"Failed to allocated cma memory of 0x%x bytes!!\n", rsv_size);
 			else {
-				bcm_rsvmem_addmem(rsv_name, virt_addr, dma_to_phys(&pdev->dev, dma_addr), rsv_size, cached);
+				phys_addr = dma_to_phys(&pdev->dev, dma_addr);
+				bcm_rsvmem_addmem(rsv_name, virt_addr, phys_addr, rsv_size, cached);
 				total_alloc_size += rsv_size;
+#if IS_ENABLED(CONFIG_BCM_KF_NBUFF)
+				/* Initialize PVMAP for bufmem region */
+				if (strncmp(rsv_name, BUFMEM_BASE_ADDR_STR, sizeof(rsv_name)) == 0) {
+					ret = pvmap_init(virt_addr, phys_addr, rsv_size);
+					if (ret)
+						dev_err(&pdev->dev, "Failed to initialize pvmap for bufmem (ret=%d)\n", ret);
+				}
+#endif
 			}
 		}
 	}
@@ -274,7 +284,11 @@ static int bcm_rsvmem_probe(struct platform_device *pdev)
 	return ret;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int bcm_rsvmem_remove(struct platform_device *pdev)
+#else
+static void bcm_rsvmem_remove(struct platform_device *pdev)
+#endif
 {
 	struct device_node *dn = pdev->dev.of_node;
 	struct device_node *rsv_node;
@@ -293,7 +307,11 @@ static int bcm_rsvmem_remove(struct platform_device *pdev)
 		}
 	}
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 	return 0;
+#else
+	return;
+#endif
 }
 
 

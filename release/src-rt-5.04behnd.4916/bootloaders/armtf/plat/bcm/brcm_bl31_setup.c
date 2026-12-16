@@ -22,6 +22,14 @@
 #include <itc_rpc.h>
 #include <ba_svc.h>
 #endif
+#if SDEI_SUPPORT
+#include <bl31/ehf.h>
+#include <platform_def.h>
+#include <services/sdei.h>
+#include <bl31/interrupt_mgmt.h>
+#include <lib/mmio.h>
+#include <drivers/arm/gicv2.h>
+#endif
 
 #define BL31_END (uintptr_t)(&__BL31_END__)
 
@@ -40,6 +48,13 @@
 						BL_COHERENT_RAM_END		\
 							- BL_COHERENT_RAM_BASE, \
 						MT_DEVICE | MT_RW | MT_SECURE)
+
+#if defined (PLATFORM_FLAVOR_68375)
+#define MAP_SOTP_EXCHANGE_AREA	  MAP_REGION_FLAT(			\
+						SOTP_EXCHANGE_AREA_ADDR_START,			\
+						PAGE_SIZE,		\
+						MT_DEVICE | MT_RW | MT_SECURE)
+#endif
 
 extern void console_8250_register(uintptr_t baseaddr, console_t *console);
 /*
@@ -73,23 +88,40 @@ const mmap_region_t plat_arm_mmap[] = {
 #if defined (SMC_BASE)
   MAP_REGION_FLAT(SMC_BASE,     SMC_SIZE,    MT_DEVICE | MT_RW | MT_SECURE),
 #endif
+#if defined (RNG_BASE) && (RNG_BASE != UART0_BASE)
+  MAP_REGION_FLAT(RNG_BASE,     RNG_SIZE,    MT_DEVICE | MT_RW | MT_SECURE),
+#endif
+#if defined (TRNG_BASE)
+  MAP_REGION_FLAT(TRNG_BASE,    TRNG_SIZE,    MT_DEVICE | MT_RW | MT_SECURE),
+#endif
   {0}
 };
 
+#define STMR_EN_REG 0x81061030
+
 /* Customized BRCM specific PSCI call handler */
 #define CTMR_CTRL_STMR_WRITE 0x80000000
+#define CTMR_CTRL_STMR_READ  0x40000000
 unsigned long psci_brcm_system_control (unsigned long x1, unsigned long x2, unsigned long x3, unsigned long x4)
 {
+	int ret = 0;
 	switch((uint32_t)x1){
 	case CTMR_CTRL_STMR_WRITE:
-#if defined (PLATFORM_FLAVOR_6765)
+#if defined(PLATFORM_FLAVOR_68375)
+        ret = ba_svc_write_ctmr_reg(STMR_EN_REG, x2);
+#elif defined (PLATFORM_FLAVOR_6765)
 		*(uint32_t*)0x81061030 = (uint32_t)x2;
 #endif
 		break;
+#if defined(PLATFORM_FLAVOR_68375)
+	case CTMR_CTRL_STMR_READ:
+		ret = ba_svc_read_ctmr_reg(x2);
+		break;
+#endif
 	default:
 		return -1;
 	}
-	return 0;
+	return ret;
 }
 
 /*******************************************************************************
@@ -235,7 +267,7 @@ static const interrupt_prop_t irq_sec_array[] = {
 	PLATFORM_G1S_PROPS(GICV2_INTR_GROUP0)
 };
 
-static unsigned int target_mask_array[PLATFORM_CORE_COUNT];
+static unsigned int target_mask_array[PLATFORM_CORE_COUNT] =  {0x1, 0x2, 0x4, 0x8};
 
 static const struct gicv2_driver_data plat_gicv2_driver_data = {
 	.gicd_base = GICD_BASE,
@@ -298,6 +330,9 @@ void arm_bl31_plat_arch_setup(void)
 #if USE_COHERENT_MEM
 		ARM_MAP_BL_COHERENT_RAM,
 #endif
+#if defined (PLATFORM_FLAVOR_68375)
+		MAP_SOTP_EXCHANGE_AREA,
+#endif
 		{0}
 	};
 
@@ -312,7 +347,7 @@ void bl31_plat_arch_setup(void)
 {
 	arm_bl31_plat_arch_setup();
 
-#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837)
+#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837) || defined (PLATFORM_FLAVOR_68375) || defined (PLATFORM_FLAVOR_68850)
 	console_8250_register(UART0_BASE, &console);
 #else
 	console_pl011_register(UART0_BASE, UART0_CLOCK, UART0_BAUD, &console);
@@ -323,3 +358,130 @@ unsigned int plat_get_syscnt_freq2(void)
 {
 	return SYS_COUNTER_FREQ_IN_TICKS;
 }
+
+#if SDEI_SUPPORT
+
+ehf_pri_desc_t bcm_exceptions[] = {
+	/* Critical priority SDEI */
+	EHF_PRI_DESC(PLAT_PRI_BITS, PLAT_SDEI_CRITICAL_PRI),
+
+	/* Normal priority SDEI */
+  	EHF_PRI_DESC(PLAT_PRI_BITS, PLAT_SDEI_NORMAL_PRI)
+};
+
+/* Plug in ARM exceptions to Exception Handling Framework. */
+EHF_REGISTER_PRIORITIES(bcm_exceptions, ARRAY_SIZE(bcm_exceptions), PLAT_PRI_BITS);
+
+
+int arm_validate_ns_entrypoint(uintptr_t sdei_entrypoint)
+{
+  	//TODO: We need to verify the Linux SDEI
+  	//      client entry address is valid
+  	return 0;
+}
+
+/* Private event mappings */
+static sdei_ev_map_t bcm_sdei_private[] = {
+	SDEI_DEFINE_EVENT_0(PLAT_SDEI_SGI_PRIVATE),
+};
+
+/* Shared event mappings */
+static sdei_ev_map_t bcm_sdei_shared[] = {
+	SDEI_SHARED_EVENT(3000, SDEI_DYN_IRQ, SDEI_MAPF_DYNAMIC),
+	SDEI_SHARED_EVENT(3001, SDEI_DYN_IRQ, SDEI_MAPF_DYNAMIC),
+	SDEI_SHARED_EVENT(3002, SDEI_DYN_IRQ, SDEI_MAPF_DYNAMIC),
+	SDEI_SHARED_EVENT(3003, SDEI_DYN_IRQ, SDEI_MAPF_DYNAMIC),
+	SDEI_SHARED_EVENT(3004, SDEI_DYN_IRQ, SDEI_MAPF_DYNAMIC)
+};
+
+/* Export ARM SDEI events */
+REGISTER_SDEI_MAP(bcm_sdei_private, bcm_sdei_shared);
+
+
+#define for_each_mapping_type(_i, _mapping) \
+	for ((_i) = 0, (_mapping) = &sdei_global_mappings[(_i)]; \
+			(_i) < SDEI_MAP_IDX_MAX_; \
+			(_i)++, (_mapping) = &sdei_global_mappings[(_i)])
+
+#define iterate_mapping(_mapping, _i, _map) \
+	for ((_map) = (_mapping)->map, (_i) = 0; \
+			(_i) < (_mapping)->num_maps; \
+			(_i)++, (_map)++)
+
+#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837) || defined (PLATFORM_FLAVOR_68375) || defined (PLATFORM_FLAVOR_68850)
+unsigned char wake_intr[PLATFORM_CORE_COUNT];
+#else
+static unsigned char wake_intr[PLATFORM_CORE_COUNT];
+#endif
+unsigned int plat_wd_intr = -1;
+
+void plat_sdei_setup(void)
+{
+	const sdei_mapping_t *mapping;
+	sdei_ev_map_t *map;
+	unsigned int i, j;
+
+#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837) || defined (PLATFORM_FLAVOR_68375) || defined (PLATFORM_FLAVOR_68850)
+	memset(wake_intr, 0, sizeof(wake_intr));
+	//CPU0 already running
+	wake_intr[0] = 1;
+#else
+	memset(wake_intr, 1, sizeof(wake_intr));
+#endif
+	for_each_mapping_type(i, mapping) {
+		iterate_mapping(mapping, j, map) {
+		  	if (mapping->map == bcm_sdei_private)
+			  	NOTICE("SDEI Private Event %4d:intr_%d\n", map->ev_num, map->intr);
+			else
+			  	NOTICE("SDEI Shared  Event %d\n", map->ev_num);
+		}
+	}
+}
+
+bool plat_sdei_interrupt(unsigned int intr_num)
+{
+  	const sdei_mapping_t *mapping;
+  	sdei_ev_map_t *map;
+	unsigned int i, j;
+
+	/* Return "true" if interrupt is bind with SDEI */
+	for_each_mapping_type(i, mapping) {
+		iterate_mapping(mapping, j, map) {
+		  	if (map->intr == intr_num)
+				return true;
+		}
+	}
+
+	return false;
+}
+
+void plat_sdei_process_wake_event(unsigned int intr)
+{
+	static int wd_fired = 0;
+	unsigned int cur_core, core, mpidr;
+
+	if (intr == plat_wd_intr)
+		wd_fired = 1;
+
+	if (!wd_fired)
+	  	return;
+
+	cur_core = plat_my_core_pos();
+	wake_intr[cur_core] = 0;
+
+	for (core = PLATFORM_CORE_COUNT - 1; core >= 0; core--) {
+		mdelay(10);
+
+	  	if (wake_intr[core]) {
+#if defined (PLATFORM_FLAVOR_68880) || defined (PLATFORM_FLAVOR_6837) || defined (PLATFORM_FLAVOR_68375) || defined (PLATFORM_FLAVOR_68850)//Cortex-a55
+			mpidr = core << MPIDR_AFF1_SHIFT;
+#else //Coretex-a53
+			mpidr = core;
+#endif
+			plat_ic_set_spi_routing(intr, INTR_ROUTING_MODE_PE, mpidr);
+			plat_ic_set_interrupt_pending(intr);
+			return;
+		}
+	}
+}
+#endif

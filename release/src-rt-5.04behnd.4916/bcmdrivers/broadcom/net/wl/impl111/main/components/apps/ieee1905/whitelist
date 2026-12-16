@@ -1,0 +1,15 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+
+JIRA:BCAWLAN-290373 IEEE1905: Security Vulerability Fixes. ID-1949, ID-1950, ID-1951, ID-1952, ID-1953, ID-1954, ID-1955, ID-1980, ID-1981, ID-1982, ID-1983, ID-1984, ID-1985, ID-1986, ID-1987, ID-1988, ID-1989, ID-1990, ID-1991, ID-1992, ID-1993, ID-2457, ID-2458, ID-2459
+JIRA:BCAWLAN-290594 IEEE 1905: Add MIC failure couter for device restart detection. This is to fix a regression due to security vulnerability fix from review board 226606
+JIRA:BCAWLAN-290648 IEEE1905: Fix two high-severity security vulerabilities in IEEE 1905 implementation to prevent command injection and infinite loops. ID-2719, ID-2720
+JIRA:BCAWLAN-290355 CS00012457081 : [BGW620][WiFi]wbd_slave killed because of sig - 11

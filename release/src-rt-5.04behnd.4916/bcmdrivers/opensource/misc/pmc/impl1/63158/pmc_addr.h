@@ -201,7 +201,7 @@ enum {
 #define   BPCM_PCM_SRESET_PCM_N       0x00000040
 
 #include "pmc_sysfs.h" 
-static const struct bpcm_device bpcm_devs[] = {
+static const struct bpcm_device bpcm_devs[] __maybe_unused = {
         /* name                dev                         zones                      */
         { "pcm",               PMB_ADDR_PCM,               PMB_ZONES_PCM               },
         { "switch",            PMB_ADDR_SWITCH,            PMB_ZONES_SWITCH            },
@@ -241,12 +241,12 @@ static const struct bpcm_device bpcm_devs[] = {
         { "vdsl3_core",        PMB_ADDR_VDSL3_CORE,        PMB_ZONES_VDSL3_CORE        },
 };
 
-static const unsigned int cpu_pmb[] = {
+static const unsigned int cpu_pmb[] __maybe_unused = {
 	PMB_ADDR_ORION_CPU0, PMB_ADDR_ORION_CPU1,
 	PMB_ADDR_ORION_CPU2, PMB_ADDR_ORION_CPU3,
 };
 
-static const pmb_init_t xrdp_pmb[] = {
+static const pmb_init_t xrdp_pmb[] __maybe_unused = {
     /* name      dev                reset value  */
     {"xrdp",     PMB_ADDR_XRDP,     0xfffffff8},
     {"xrdp_rc0", PMB_ADDR_XRDP_RC0, 0xffffffff},

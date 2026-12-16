@@ -1,6 +1,7 @@
 #include <linux/platform_device.h>
 #include <linux/printk.h>
 #include "pmc_core_api.h"
+#include "bcm_thermal.h"
 
 int bcm_thermal_get_temperature(int *temp)
 {

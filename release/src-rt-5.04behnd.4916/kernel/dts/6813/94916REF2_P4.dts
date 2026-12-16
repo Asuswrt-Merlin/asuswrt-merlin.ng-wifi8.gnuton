@@ -16,11 +16,15 @@
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
 #define PCIE0_REG_GPIO    42    /* SLEEP_0 for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE1_REG_GPIO    43    /* SLEEP_1 for vreg_pcie1 node */
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE2_REG_GPIO    44    /* SLEEP_2 for vreg_pcie2 node */
+#define PCIE2_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE3_REG_GPIO    47    /* SLEEP_3 for vreg_pcie3 node */
+#define PCIE3_REG_POLARITY GPIO_ACTIVE_HIGH
 
-#include "../bcm_wlan_regulator.dtsi"
+#include "../bcm_pcie_regulator.dtsi"
 
 /**********************************************************************/
 /* Shared: Add brcm,supply-names = "vreg-pcieX" for shared PCIe nodes */
@@ -32,3 +36,8 @@
 /*       - Skip if this is a derivative board (already done in base)  */
 /**********************************************************************/
 #endif //#if defined(CONFIG_BCM_PCIE_HCD) || defined(CONFIG_BCM_PCIE_HCD_MODULE)
+
+&sdhci {
+	brcm,sdhci-pll-baseclk-mhz = <5200>;
+	status = "okay";
+};

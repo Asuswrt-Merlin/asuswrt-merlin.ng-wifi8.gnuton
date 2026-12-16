@@ -37,6 +37,10 @@ written consent.
 #ifndef __BCM_ASYNC_QUEUE_H_INCLUDED__
 #define __BCM_ASYNC_QUEUE_H_INCLUDED__
 
+#if defined(__KERNEL__)
+#include <linux/slab.h>  /* Needed by kmalloc, kfree */
+#endif /* __KERNEL__ */
+
 typedef struct {
     uint32_t writes;
     uint64_t write_bytes;
@@ -46,14 +50,14 @@ typedef struct {
 } bcm_async_queue_stats_t;
 
 typedef struct {
-    volatile uint8_t *mmap_alloc_p;
-#if !(defined(__KERNEL__) && defined(CONFIG_64BIT))
-    uint32_t reserved1;
-#endif
-    volatile uint8_t *alloc_p;
-#if !(defined(__KERNEL__) && defined(CONFIG_64BIT))
-    uint32_t reserved2;
-#endif
+    union { // force space for 64bit pointer
+        volatile uint8_t *mmap_alloc_p;
+        uint64_t reserved1;
+    };
+    union { // force space for 64bit pointer
+        volatile uint8_t *alloc_p;
+        uint64_t reserved2;
+    };
     volatile uint16_t write;
     volatile uint16_t read;
     int depth;
@@ -78,6 +82,16 @@ _STATIC_INLINE_ uint16_t bcm_async_queue_avail_entries(bcm_async_queue_t *queue_
     return (queue_p->write - queue_p->read);
 }
 
+_STATIC_INLINE_ uint16_t bcm_async_queue_avail_entries_no_wrap(bcm_async_queue_t *queue_p)
+{
+    uint16_t read_pos = queue_p->read & (queue_p->depth - 1);
+    uint16_t write_pos = queue_p->write & (queue_p->depth - 1);
+
+    if (read_pos > write_pos)
+        return queue_p->depth - read_pos;
+    return write_pos - read_pos;
+}
+
 _STATIC_INLINE_ uint16_t bcm_async_queue_free_entries(bcm_async_queue_t *queue_p)
 {
     return queue_p->depth - bcm_async_queue_avail_entries(queue_p);
@@ -94,6 +108,18 @@ _STATIC_INLINE_ volatile uint8_t *bcm_async_queue_entry_read(bcm_async_queue_t *
 #endif
 
     return read_p;
+}
+
+_STATIC_INLINE_ void bcm_async_queue_entry_dequeue_n(bcm_async_queue_t *queue_p, uint16_t n)
+{
+#if !defined(CC_BCM_ASYNC_QUEUE_NO_BARRIER)
+#if defined(__KERNEL__)
+    smp_rmb();
+#else
+    asm volatile("" ::: "memory");
+#endif
+#endif
+    queue_p->read += n;
 }
 
 _STATIC_INLINE_ void bcm_async_queue_entry_dequeue(bcm_async_queue_t *queue_p)
@@ -134,22 +160,31 @@ _STATIC_INLINE_ void bcm_async_queue_entry_enqueue(bcm_async_queue_t *queue_p)
 }
 
 #if defined(__KERNEL__)
-_STATIC_INLINE_ int bcm_async_queue_init(bcm_async_queue_t *queue_p, int queue_size, int entry_size)
+_STATIC_INLINE_ void bcm_async_queue_init_from(bcm_async_queue_t *queue_p, uint8_t * mem_p, int queue_size, int entry_size)
 {
     int alloc_size = entry_size * queue_size;
 
     memset((void *)queue_p, 0, sizeof(bcm_async_queue_t));
-    queue_p->alloc_p = (uint8_t *)kmalloc(alloc_size, GFP_KERNEL);
-
-    if (queue_p->alloc_p == NULL)
-    {
-        return -1;
-    }
+    queue_p->alloc_p = mem_p;
 
     memset((void *)queue_p->alloc_p, 0, alloc_size);
 
     queue_p->entry_size = entry_size;
     queue_p->depth = queue_size;
+}
+
+_STATIC_INLINE_ int bcm_async_queue_init(bcm_async_queue_t *queue_p, int queue_size, int entry_size)
+{
+    int alloc_size = entry_size * queue_size;
+
+    uint8_t * mem_p = (uint8_t *)kmalloc(alloc_size, GFP_KERNEL);
+
+    if (mem_p == NULL)
+    {
+        return -1;
+    }
+
+    bcm_async_queue_init_from(queue_p, mem_p, queue_size, entry_size);
 
     return 0;
 }

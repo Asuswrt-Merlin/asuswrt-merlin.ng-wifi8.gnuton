@@ -174,6 +174,11 @@ endif
 endif
 endif
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+CFLAGS += -D$(ASUSWRT_BRCM_SDK_VERSION)
+CFLAGS += -DNEW_WPA_CLI
+endif
+
 ifeq ($(RTCONFIG_MUSL_LIBC),y)
 export RTCONFIG_MUSL_LIBC
 MUSL_CFLAGS += -Dloff_t=off_t
@@ -182,7 +187,7 @@ endif
 export comma=","
 
 # New Broadcom/Ralink/MTK/QCA/RTK platform.
-KPATH_2636_OR_3X = $(if $(or $(findstring linux-2.6.36,$(LINUXDIR)),$(findstring linux-3.x,$(LINUXDIR)),$(findstring linux-3.3.x,$(LINUXDIR)),$(findstring linux-3.3.8,$(LINUXDIR)),$(findstring linux-3.4.x,$(LINUXDIR)),$(findstring linux-4.1,$(LINUXDIR)),$(findstring linux-3.10,$(LINUXDIR)),$(findstring linux-3.14.x,$(LINUXDIR)),$(findstring linux-4.4.x,$(LINUXDIR)),$(findstring linux-5.4.x,$(LINUXDIR))),y)
+KPATH_2636_OR_3X = $(if $(or $(findstring linux-2.6.36,$(LINUXDIR)),$(findstring linux-3.x,$(LINUXDIR)),$(findstring linux-3.3.x,$(LINUXDIR)),$(findstring linux-3.3.8,$(LINUXDIR)),$(findstring linux-3.4.x,$(LINUXDIR)),$(findstring linux-4.1,$(LINUXDIR)),$(findstring linux-3.10,$(LINUXDIR)),$(findstring linux-3.14.x,$(LINUXDIR)),$(findstring linux-4.4.x,$(LINUXDIR)),$(findstring linux-5.4.x,$(LINUXDIR)),$(findstring linux-5.15,$(LINUXDIR))),y)
 
 # New Ralink/MTK/QCA platform.
 KPATH_2636X_OR_3X = $(if $(or $(findstring linux-2.6.36.x,$(LINUXDIR)),$(findstring linux-3.x,$(LINUXDIR)),$(findstring linux-3.3.x,$(LINUXDIR)),$(findstring linux-3.3.8,$(LINUXDIR)),$(findstring linux-3.4.x,$(LINUXDIR)),$(findstring linux-3.14.x,$(LINUXDIR)),$(findstring linux-4.4.x,$(LINUXDIR)),$(findstring linux-5.4.x,$(LINUXDIR))),y)
@@ -237,13 +242,27 @@ else
 export LINUX_KERNEL=4.19.183
 endif
 else ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506))
+export LINUX_KERNEL=5.15.167
+else
 export LINUX_KERNEL=4.19.235
+endif
 else
 export LINUX_KERNEL=4.1.51
 endif
 else
 export LINUX_KERNEL=4.1.27
 endif
+
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126))
+export LINUX_KERNEL=5.15.176
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+export LINUX_KERNEL=5.15.182
+endif
+endif
+
 export KBUILD_VERBOSE := 1
 export BUILD_MFG := 0
 SUBMAKE_SETTINGS = SRCBASE=$(SRCBASE) BASEDIR=$(BASEDIR)
@@ -253,7 +272,9 @@ LINUX_KERNEL=2.6.36
 endif
 
 ifeq ($(HND_ROUTER_BE_4916),y)
-ifeq ($(ASUSWRT_BRCM_SDK_VERSION),$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126 WIFI7_SDK_20250122))
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506))
+export LINUX_KERNEL=5.15.167
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126 WIFI7_SDK_20250122))
 export LINUX_KERNEL=4.19.294
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20240103)
 export LINUX_KERNEL=4.19.275
@@ -263,6 +284,15 @@ else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20230426)
 export LINUX_KERNEL=4.19.275
 else
 export LINUX_KERNEL=4.19.235
+endif
+endif
+
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126))
+export LINUX_KERNEL=5.15.176
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+export LINUX_KERNEL=5.15.182
 endif
 endif
 
@@ -278,6 +308,7 @@ export BCMSRC=src-rt-5.02axhnd
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export BCMEX :=
+export EX7 :=
 export DHD_MONITOR := debug_monitor
 export LIBNL_PLT := arm
 export LIBNL_BUILD := i386-pc-linux-gnu
@@ -337,6 +368,8 @@ ifeq ($(RPBE58),y)
 export JFFS2_UBI_VOLUME_SIZE := 6
 else ifeq ($(RTBE55),y)
 export JFFS2_UBI_VOLUME_SIZE := 20
+else ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), GT-BN98_PRO GT-BN98 GT-BN96X BN12 BN12X))
+export JFFS2_UBI_VOLUME_SIZE := 32
 else
 export JFFS2_UBI_VOLUME_SIZE := 50
 endif
@@ -406,9 +439,9 @@ KDIR=$(TOP)/kernel_header
 KERNEL_HEADER_DIR=$(TOP)/kernel_header/include
 else
 ifeq ($(HND_ROUTER),y)
-KDIR=$(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/usr
+KDIR=$(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/usr
 KERNEL_HEADER_DIR=$(KDIR)/include
-TOOL_SYS_INCLUDE=$(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/usr/include
+TOOL_SYS_INCLUDE=$(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/usr/include
 export SRCBASE_ROUTER=$(SRCBASE)/router
 ifeq ($(RTCONFIG_VISUALIZATION),y)
 export TOOLCHAIN_LIB_DIR=$(KDIR)/lib
@@ -423,7 +456,7 @@ ifeq ($(HND_ROUTER_AX),y)
   else ifeq ($(BRCM_CHIP),4912)
   export CROSS_COMPILE_64 := /opt/toolchains/crosstools-aarch64-gcc-9.2-linux-4.19-glibc-2.30-binutils-2.32/usr/bin/aarch64-buildroot-linux-gnu-
   endif
-else
+else # not HND_ROUTER_AX
 export CROSS_COMPILE_64 := /opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25/usr/bin/aarch64-buildroot-linux-gnu-
 endif
 ifeq ($(BRCM_CHIP),$(filter $(BRCM_CHIP),4908 4912))
@@ -437,10 +470,10 @@ ifeq ($(HND_ROUTER_AX),y)
     export PATH:=$(PATH):/opt/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin
   endif
   endif
-else
+else	# not HND_ROUTER_AX
 export PATH:=$(PATH):/opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25/usr/bin
-endif
-else
+endif	# end of HND_ROUTER_AX
+else	# not HND_ROUTER
 KDIR=$(LINUXDIR)
 KERNEL_HEADER_DIR=$(LINUXDIR)/include
 endif
@@ -451,7 +484,7 @@ export PATH:=$(PATH):$(BUILD_DIR)/bcmdrivers/broadcom/net/wl/bcm9$(BRCM_CHIP)/ma
 endif
 
 ifeq ($(HND_ROUTER),y)
-export LINUX_INC_DIR := $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/usr
+export LINUX_INC_DIR := $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/usr
 else ifeq ($(or $(RTACRH18),$(RT4GAC86U),$(RTAX53U),$(RTAX54),$(RT4GAX56),$(if $(filter $(BUILD_NAME),XD4S),y,)),y)
 export LINUX_INC_DIR := $(KDIR)
 else
@@ -479,6 +512,23 @@ ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126)
 include Makefile.fw.be
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250122)
 include Makefile.fw.be_369_39041
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506)
+include Makefile.fw.be_6.2.0_25.438.64.0
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126)
+export SRCBASE_DHD := $(SRCBASE)/../../main/src
+include Makefile.fw.be_6.3.0_17.10.515.0
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204)
+export SRCBASE_DHD := $(SRCBASE)/../../main/src
+include Makefile.fw.be_6.4.0rc1_26.522.5.0
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260804)
+export SRCBASE_DHD := $(SRCBASE)/../../main/src
+include Makefile.fw.be_6.4.0_26.522.32.0
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260601)
+export SRCBASE_DHD := $(SRCBASE)/../../main/src
+include Makefile.fw.be_6.4.0_26.522.24.0
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402)
+export SRCBASE_DHD := $(SRCBASE)/../../main/src
+include Makefile.fw.be_6.4.0_26.522.15.0
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20240103)
 include Makefile.fw.be_369_1808
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20241007)
@@ -541,6 +591,12 @@ ifneq ($(RTCONFIG_NOWL),y)
 include Makefile.fw.ax
 endif
 endif	# HND_ROUTER_AX
+ifeq ($(HND_ROUTER_BE_4916),y)
+export SRCBASE_SYS := $(SRCBASE)/../../sys/src
+ifeq ($(origin SRCBASE_DHD), undefined)
+export SRCBASE_DHD := $(SRCBASE_SYS)
+endif
+endif
 endif	# RTCONFIG_DHDAP
 
 ifeq ($(HND_ROUTER),y)
@@ -788,8 +844,8 @@ SEP=printf "\033[41;1m   $@   \033[0m\n"
 # standard packages
 #
 ifeq ($(HND_ROUTER),y)
-export BUSYBOX ?= busybox
-export BUSYBOX_DIR := $(BUSYBOX)
+export BUSYBOX ?= busybox-1.24.1
+export BUSYBOX_DIR := busybox-1.24.1/busybox-1.24.1
 else
 export BUSYBOX ?= busybox
 export BUSYBOX_DIR := $(BUSYBOX)
@@ -815,7 +871,7 @@ obj-$(RTCONFIG_TRUSTZONE) += openssl
 obj-$(RTCONFIG_TRUSTZONE) += ateed
 endif
 
-ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7))
+ifeq ($(RTCONFIG_MXL_826XX),y)
 obj-y += libhostapi
 obj-y += ethswbox
 endif
@@ -858,7 +914,12 @@ endif
 endif
 obj-$(RTCONFIG_DHDAP) += dhd
 ifeq ($(wildcard $(SRCBASE_DHD)/dongle/sysdeps),)
+ifneq ($(wildcard $(SRCBASE)/router-sysdep/hnd_dhd/prebuilt/dhd.o),)
+# Prebuilt DHD driver and firmware are supplied by router-sysdep; the
+# dongle source build makefiles are not present in the GPL archive.
+else
 obj-$(RTCONFIG_DHDAP) += $(if $(or $(RTCONFIG_BCM7),$(RTCONFIG_HND_ROUTER_AX)),pciefd)
+endif
 endif
 
 ifeq ($(or $(RTCONFIG_BCM_7114),$(HND_ROUTER)),y)
@@ -1030,26 +1091,40 @@ obj-$(RTCONFIG_DSL_REMOTE) += dsl_drv_tool
 obj-$(RTCONFIG_DSL_HOST) += dsl_diag
 obj-$(RTCONFIG_DSL_HOST) += dsl_autodet
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+IPTABLES_VER := iptables-1.8.11
+else
+ifeq ($(RTCONFIG_IPTABLES1810),y)
+IPTABLES_VER := iptables-1.8.10
+else
+IPTABLES_VER := iptables-1.4.x
+endif
+endif
+
 ifneq ($(RTCONFIG_ALPINE)$(RTCONFIG_LANTIQ)$(RTL8198D),y)
 ifeq ($(KPATH_2636_OR_3X)$(RTACRH18)$(RT4GAC86U)$(RTAX53U)$(RTAX54)$(RT4GAX56)$(if $(filter $(BUILD_NAME),XD4S),y,),y)
 ifeq ($(RTCONFIG_IPTABLES1810),y)
-IPTABLES := iptables-1.8.10
+IPTABLES := $(IPTABLES_VER)
 else
-IPTABLES := iptables-1.4.x
+IPTABLES := $(IPTABLES_VER)
 endif
 IPTC_LIBDIR := $(TOP)/$(IPTABLES)/libiptc/.libs
 ifeq ($(RTCONFIG_IPTABLES1810),y)
 IPTC_LIBS := -lip4tc $(if $(RTCONFIG_IPV6),-lip6tc,)
-obj-y += iptables-1.8.10
+obj-y += $(IPTABLES_VER)
+else
+ifeq ($(IPTABLES_VER),iptables-1.8.11)
+IPTC_LIBS := -lip4tc $(if $(RTCONFIG_IPV6),-lip6tc,)
 else
 IPTC_LIBS := -lip4tc $(if $(RTCONFIG_IPV6),-lip6tc,) -liptc
-obj-y += iptables-1.4.x
+endif
+obj-y += $(IPTABLES_VER)
 endif	
 ifeq ($(HND_ROUTER),y)
 ifeq ($(or $(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916)),y)
-obj-y += iproute2-5.11.0
+obj-y += iproute2-5.7.0
 else
-obj-y += iproute2-5.11.0
+obj-y += iproute2-4.3
 endif
 else ifeq ($(or $(RTAX53U),$(RTAX54),$(RT4GAX56),$(RTCONFIG_MT798X),$(RTCONFIG_SOC_IPQ8074),$(if $(filter $(BUILD_NAME),XD4S),y,)),y)
 obj-y += iproute2-5.18.0
@@ -1108,6 +1183,7 @@ obj-$(RTCONFIG_SPEEDTEST) += curl
 
 obj-$(RTCONFIG_HNS) += hns
 obj-$(RTCONFIG_GTBOOSTER) += ark
+obj-$(RTCONFIG_GTBOOSTER) += pcre-8.31
 obj-$(RTCONFIG_GTBOOSTER) += expat-2.0.1
 obj-$(RTCONFIG_GTBOOSTER) += dbus-1.8.8
 obj-$(RTCONFIG_GTBOOSTER) += libgdbm
@@ -1142,7 +1218,8 @@ obj-$(RTCONFIG_ASD) += asd
 obj-$(RTCONFIG_ASD) += onig-6.9.9
 obj-$(RTCONFIG_ASD) += jq-1.7.1
 
-obj-$(RTCONFIG_OPENVPN) += libovpn
+obj-$(RTCONFIG_OPENVPN) += openssl
+obj-$(RTCONFIG_OPENVPN) += libvpn
 
 obj-y += rc
 obj-y += rom
@@ -1164,10 +1241,8 @@ obj-y += etc
 endif
 # obj-y += vlan # use Busybox vconfig
 #obj-y += utils
-ifneq ($(RTCONFIG_NTPD),y)
 obj-y += ntpclient
-endif
-ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), RT-AX82_XD6 XD6_V2))
+ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), RT-AX82_XD6 XD6_V2 ET12))
 obj-y += ntp-4.2.8p15
 endif
 
@@ -1286,7 +1361,10 @@ endif
 endif
 
 ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+else
 obj-y += qosmgmt
+endif
 ifeq ($(RTCONFIG_AIRIQ),y)
 obj-y += airiq
 endif
@@ -1596,7 +1674,6 @@ ifeq ($(or $(RTCONFIG_TIMEMACHINE),$(RTCONFIG_MDNS)),y)
 obj-y += libdaemon
 obj-y += expat-2.0.1
 obj-y += avahi
-obj-y += libnss-mdns
 else
 ifeq ($(or $(RTCONFIG_MEDIA_SERVER),$(RTCONFIG_BWDPI)),y)
 obj-y += mDNSResponder
@@ -1604,12 +1681,12 @@ endif
 endif
 
 #add for snmpd
-#SNMPD_CFLAGS += -D$(BUILD_NAME)
+SNMPD_CFLAGS += -D$(BUILD_NAME)
 ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), RT-N66U RT-AC66U RT-AC68U))
 SNMPD_CFLAGS += -DDUAL_BAND
 endif
 obj-$(RTCONFIG_SNMPD) += openssl
-#obj-$(RTCONFIG_SNMPD) += libnmp
+obj-$(RTCONFIG_SNMPD) += libnmp
 obj-$(RTCONFIG_SNMPD) += net-snmp-5.7.2
 ifeq ($(RTCONFIG_SNMPD),y)
 export MIB_MODULE_PASSPOINT =
@@ -1650,6 +1727,7 @@ LZO_VER := -2.10
 else
 LZO_VER :=
 endif
+obj-$(RTCONFIG_OPENVPN) += libnl-3.12.0
 obj-$(RTCONFIG_LZO) += lzo$(LZO_VER)
 obj-$(RTCONFIG_OPENVPN) += lz4
 obj-$(RTCONFIG_OPENVPN) += libcap-ng
@@ -1692,7 +1770,9 @@ endif
 obj-y += udpxy
 ifeq ($(CONFIG_BCMWL5),y)
 ifeq ($(RTCONFIG_BCMARM),y)
+ifneq ($(USER_ARCH_AARCH64),y)
 obj-y += lltd.arm
+endif
 obj-y += taskset
 obj-$(RTCONFIG_COMA) += comad
 else
@@ -1750,7 +1830,11 @@ endif
 
 obj-n += lsof
 obj-$(RTCONFIG_IPERF) += iperf
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+obj-$(RTCONFIG_IPERF3) += iperf-3.20
+else
 obj-$(RTCONFIG_IPERF3) += iperf3
+endif
 
 obj-$(RTCONFIG_PUSH_EMAIL) += openssl
 obj-$(RTCONFIG_PUSH_EMAIL) += email-3.1.3
@@ -1853,25 +1937,10 @@ obj-$(RTCONFIG_TRANSMISSION) += Transmission curl libevent-2.0.21
 obj-$(RTCONFIG_SAMBASRV) += wsdd2
 
 # Begin merlin add-ons
-obj-y += ethtool-6.2
-obj-$(RTCONFIG_NANO) += ncurses-6.3
-obj-$(RTCONFIG_NANO) += nano
-obj-$(RTCONFIG_OPENVPN) += ministun
 obj-$(RTCONFIG_DNSSEC) += $(if $(RTCONFIG_DNSSEC_OPENSSL),openssl,) $(if $(RTCONFIG_DNSSEC_NETTLE),nettle,)
-obj-$(RTCONFIG_SAMBA36X) += libiconv-1.14
-obj-$(RTCONFIG_TELENET) += lanauth
-#ifeq ($(HND_ROUTER),y)
-#obj-y += jitterentropy-rngd
-#endif
-obj-y += haveged
-
-ifeq ($(RTCONFIG_BCMARM),y)
-obj-y += libnfnetlink-1.0.1
-obj-y += libmnl-1.0.4
-obj-y += ipset-7.6
+ifeq ($(HND_ROUTER),y)
+obj-y += jitterentropy-rngd
 endif
-obj-$(RTCONFIG_NFS) += nfs-utils-1.3.4
-obj-$(RTCONFIG_NFS) += portmap
 # End merlin add-ons
 
 obj-$(RTCONFIG_SAMBASRV) += wsdd2
@@ -1955,8 +2024,8 @@ obj-$(HND_ROUTER) += urlfilterd
 obj-$(HND_ROUTER) += bpmctl
 obj-$(HND_ROUTER) += dnsspoof
 ifeq ($(or $(RTCONFIG_HND_ROUTER_AX_6756),$(RTCONFIG_HND_ROUTER_BE_4916)),y)
-obj-$(RTCONFIG_SECUREBOOT) += sotpctl
-ifeq ($(or $(RTCONFIG_SECUREBOOT),$(RTCONFIG_FSCRYPTCTL)),y)
+# obj-$(RTCONFIG_SECUREBOOT) += sotpctl
+ifeq ($(RTCONFIG_FSCRYPTCTL),y)
 obj-y += fscryptctl
 endif
 endif
@@ -1965,13 +2034,20 @@ obj-$(HND_ROUTER) += bp3hal
 obj-$(HND_ROUTER) += civetweb
 obj-$(HND_ROUTER) += cjson
 obj-$(HND_ROUTER) += bp3
+obj-$(HND_ROUTER) += bcmnetdevctl
+ifneq ($(findstring CONFIG_BCM_TINY_KCORE=, $(shell cat $(LINUXDIR)/.config)),)
+obj-$(HND_ROUTER) += bcm_tkcore_collect
+endif
 endif
 obj-$(HND_ROUTER) += ethctl
 obj-$(HND_ROUTER) += ethctl_lib
 obj-$(HND_ROUTER) += fcctl
 obj-$(HND_ROUTER) += fcctl_lib
 obj-$(HND_ROUTER) += scripts
-#obj-$(HND_ROUTER) += stress
+obj-$(HND_ROUTER) += stress
+ifeq ($(BUILD_MEMTESTER),y)
+obj-$(HND_ROUTER) += memtester
+endif
 obj-$(HND_ROUTER) += vpmstats
 obj-$(HND_ROUTER) += bcm_boot_launcher
 obj-$(HND_ROUTER) += bdmf_shell
@@ -2029,7 +2105,10 @@ endif
 ifeq ($(and $(HND_ROUTER_BE_4916),$(BUILD_GPTFDISK)),y)
 obj-$(HND_ROUTER) += uuid
 obj-$(HND_ROUTER) += popt
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+else
 obj-$(HND_ROUTER) += gptdfisk
+endif
 endif
 
 # BCM AFC features
@@ -2075,6 +2154,8 @@ obj-$(HND_ROUTER) += dhcpfwd
 obj-$(RTCONFIG_DUPVIF) += dhcpfwd
 obj-$(RTCONFIG_DUPVIF) += dupvif
 
+#obj-$(RTCONFIG_HINET_MESH_SNOOPER) += mod_snooper
+
 obj-$(RTCONFIG_FSMD) += fsmd
 obj-$(RTCONFIG_DNS_PING) += sqlite3
 obj-$(RTCONFIG_DNS_PING) += json-c
@@ -2105,12 +2186,22 @@ LINUX_ARCH_ASM_INCL_DIR = $(if ($KPATH_3X),$(LINUXDIR)/arch/mips/include/asm,$(L
 #
 
 ifeq ($(HND_ROUTER),y)
-all: clean-build kernel_header version fsbuild $(obj-y)
+all: prepare-autotools clean-build kernel_header version fsbuild $(obj-y)
 else ifeq ($(RTCONFIG_ARM),y)
-all: clean-build kernel_header libc version obj_prelibs kernel $(obj-postlibs)
+all: prepare-autotools clean-build kernel_header libc version obj_prelibs kernel $(obj-postlibs)
 else
-all: clean-build kernel_header libc version obj_prelibs kernel $(obj-y)
+all: prepare-autotools clean-build kernel_header libc version obj_prelibs kernel $(obj-y)
 endif
+
+.PHONY: prepare-autotools
+prepare-autotools:
+	@if [ ! -f .autotools-prep-stamp ]; then \
+		for d in libogg flac libvorbis libexif libid3tag jpeg ffmpeg libgdbm sqlite minidlna mt-daapd; do \
+			[ -d $$d ] || continue; \
+			find $$d -maxdepth 6 -type f \( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \) -exec touch {} +; \
+		done; \
+		touch .autotools-prep-stamp; \
+	fi
 
 ifeq ($(RTCONFIG_BCMARM),y)
 ifneq ($(RTCONFIG_HND_ROUTER_AX_6710),y)
@@ -2123,7 +2214,7 @@ EPIVERS_OPTION =
 
 ifeq ($(RTCONFIG_HND_ROUTER_AX_675X),y)
 version:  $(SRCBASE)/include/epivers.h
-#	$(MAKE) -C $(SRCBASE)/include $(EPIVERS_OPTION) REUSE_VERSION=1
+	$(MAKE) -C $(SRCBASE)/include $(EPIVERS_OPTION) REUSE_VERSION=1
 ifeq ($(RTCONFIG_DHDAP),y)
 	$(MAKE) pciefd-version
 endif
@@ -2131,10 +2222,10 @@ endif
 endif # RTCONFIG_HND_ROUTER_AX_6710
 
 $(SRCBASE)/include/epivers.h:
-#	$(MAKE) -C $(SRCBASE)/include $(EPIVERS_OPTION)
+	$(MAKE) -C $(SRCBASE)/include $(EPIVERS_OPTION)
 ifeq ($(RTCONFIG_DHDAP),y)
-#	$(MAKE) -C $(SRCBASE_DHD)/include
-#	$(MAKE) -C $(SRCBASE_FW)/include
+	$(MAKE) -C $(SRCBASE_DHD)/include
+	$(MAKE) -C $(SRCBASE_FW)/include
 endif
 	+$(MAKE) $(MAKE_ARGS) post_preplibs
 
@@ -2393,7 +2484,7 @@ endif
 else ifeq ($(RTCONFIG_QCA),y)
 	$(MAKE) -j 8 -C $(LINUXDIR) vmlinux CROSS_COMPILE=$(patsubst %-gcc,%-,$(KERNELCC)) CC=$(KERNELCC) LD=$(KERNELLD)
 	if grep -q "CONFIG_MODULES=y" $(LINUXDIR)/.config ; then \
-		$(MAKE) -j 8 -C $(LINUXDIR) modules CROSS_COMPILE=$(patsubst %-gcc,%-,$(KERNELCC)) CC=$(KERNELCC) LD=$(KERNELLD); \
+	    $(MAKE) -j 8 -C $(LINUXDIR) modules CROSS_COMPILE=$(patsubst %-gcc,%-,$(KERNELCC)) CC=$(KERNELCC) LD=$(KERNELLD); \
 	fi
 ifeq ($(KPATH_37_OR_ABOVE),y)
 	$(MAKE) -C $(LINUXDIR) CROSS_COMPILE=$(patsubst %-gcc,%-,$(KERNELCC)) dtbs
@@ -2428,12 +2519,12 @@ endif
 endif
 else	# RTCONFIG_BCMARM
 	(echo '.NOTPARALLEL:' ; cat ${LINUXDIR}/Makefile) |\
-		$(MAKE) $(PARALLEL_BUILD) -C ${LINUXDIR} -f - $(SUBMAKE_SETTINGS) zImage
+		$(MAKE) -C ${LINUXDIR} -f - $(SUBMAKE_SETTINGS) zImage
 	+$(MAKE) CONFIG_SQUASHFS=$(CONFIG_SQUASHFS) -C $(SRCBASE)/router/compressed ARCH=$(ARCH)
 
 	$(if $(shell grep "CONFIG_MODULES=y" ${LINUXDIR}/.config), \
-	(echo '.NOTPARALLEL:' ; cat ${LINUXDIR}/Makefile) | $(MAKE) $(PARALLEL_BUILD) -C ${LINUXDIR} -f - $(SUBMAKE_SETTINGS) MFG_WAR=1 zImage ; \
-	(echo '.NOTPARALLEL:' ; cat ${LINUXDIR}/Makefile) | $(MAKE) $(PARALLEL_BUILD) -C ${LINUXDIR} -f - ARCH=$(ARCH) modules)
+	(echo '.NOTPARALLEL:' ; cat ${LINUXDIR}/Makefile) | $(MAKE) -C ${LINUXDIR} -f - $(SUBMAKE_SETTINGS) MFG_WAR=1 zImage ; \
+	(echo '.NOTPARALLEL:' ; cat ${LINUXDIR}/Makefile) | $(MAKE) -C ${LINUXDIR} -f - ARCH=$(ARCH) modules)
 	# Preserve the debug versions of these and strip for release
 	$(call STRIP_DEBUG_SYMBOLS,$(LINUXDIR)/vmlinux)
 	$(call STRIP_DEBUG_SYMBOLS,$(LINUXDIR)/drivers/net/wl/wl.ko)
@@ -2527,24 +2618,35 @@ reinstall:
 	# extra install in case build-process skip them
 # why precompiled?
 	install -D $(TOOLCHAIN)/lib/libexpat.so $(INSTALLDIR)/lib/public/libexpat.so
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/ld-linux.so.3 $(INSTALLDIR)/lib/ld-linux.so.3
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libresolv.so.2 $(INSTALLDIR)/lib/libresolv.so.2
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libcrypt.so.1 $(INSTALLDIR)/lib/libcrypt.so.1
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ifeq ($(PROFILE_KARCH),aarch64)
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/ld-linux$(LD-LINUX_SO_TYPE).so.1 $(INSTALLDIR)/lib/ld-linux.so.1
+else
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/ld-linux$(LD-LINUX_SO_TYPE).so.3 $(INSTALLDIR)/lib/ld-linux.so.3
+endif
+else
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/ld-linux$(LD-LINUX_SO_TYPE).so.3 $(INSTALLDIR)/lib/ld-linux.so.3
+endif
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libresolv.so.2 $(INSTALLDIR)/lib/libresolv.so.2
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libcrypt.so.1 $(INSTALLDIR)/lib/libcrypt.so.1
 ifeq ($(RTL8198D),y)
 else
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libutil.so.1 $(INSTALLDIR)/lib/libutil.so.1
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libutil.so.1 $(INSTALLDIR)/lib/libutil.so.1
 endif
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libm.so.6 $(INSTALLDIR)/lib/libm.so.6
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libnss_dns.so.2 $(INSTALLDIR)/lib/libnss_dns.so.2
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libnsl.so.1 $(INSTALLDIR)/lib/libnsl.so.1
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libm.so.6 $(INSTALLDIR)/lib/libm.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libnss_dns.so.2 $(INSTALLDIR)/lib/libnss_dns.so.2
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libnsl.so.1 $(INSTALLDIR)/lib/libnsl.so.1
 ifeq ($(HND_ROUTER_BE_4916),y)
-	install -D $(TOOLS)/arm-buildroot-linux-gnueabi/sysroot/lib/libnsl-2.32.so $(INSTALLDIR)/lib/libnsl.so.1
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+else
+	install -D $(TOOLS)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libnsl-2.32.so $(INSTALLDIR)/lib/libnsl.so.1
 endif
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libnss_files.so.2 $(INSTALLDIR)/lib/libnss_files.so.2
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libc.so.6 $(INSTALLDIR)/lib/libc.so.6
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libpthread.so.0 $(INSTALLDIR)/lib/libpthread.so.0
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libdl.so.2 $(INSTALLDIR)/lib/libdl.so.2
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/libgcc_s.so.1 $(INSTALLDIR)/lib/libgcc_s.so.1
+endif
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libnss_files.so.2 $(INSTALLDIR)/lib/libnss_files.so.2
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libc.so.6 $(INSTALLDIR)/lib/libc.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libpthread.so.0 $(INSTALLDIR)/lib/libpthread.so.0
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libdl.so.2 $(INSTALLDIR)/lib/libdl.so.2
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libgcc_s.so.1 $(INSTALLDIR)/lib/libgcc_s.so.1
 ifeq ($(BRCM_CHIP),$(filter $(BRCM_CHIP),4908 4912))
 	install -D $(TOOLCHAIN_64)/aarch64-buildroot-linux-gnu/sysroot/lib/ld-linux-aarch64.so.1 $(INSTALLDIR)/lib/ld-linux-aarch64.so.1
 	install -D $(TOOLCHAIN_64)/aarch64-buildroot-linux-gnu/sysroot/lib/libc.so.6 $(INSTALLDIR)/lib/aarch64/libc.so.6
@@ -2561,6 +2663,9 @@ endif
 	$(BUSYBOX_DIR)/examples/depmod.pl -k $(LINUXDIR)/vmlinux -b $(TARGETDIR)/../modules/lib/modules/$(LINUX_KERNEL)
 
 ifeq ($(HND_ROUTER),y)
+ifeq ($(RTCONFIG_TUXERA_NTFS),y)
+	echo "kernel/fs/tfs_linux.ko:" >> $(TARGETDIR)/../modules/lib/modules/$(LINUX_KERNEL)/modules.dep
+endif
 ifeq ($(RTCONFIG_TFAT),y)
 	echo "kernel/fs/tfat.ko:" >> $(TARGETDIR)/../modules/lib/modules/$(LINUX_KERNEL)/modules.dep
 endif
@@ -2926,17 +3031,16 @@ endif
 	$(if $(RTCONFIG_OPENVPN),@cp -f,$(if $(RTCONFIG_USB_MODEM),@cp -f,@mv)) $(TARGETDIR)/lib/modules/*/kernel/drivers/net/tun.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(RTCONFIG_EBTABLES),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/net/bridge/netfilter/ebt*.*o $(PLATFORMDIR)/extras/ || true
 
-	@cp $(TARGETDIR)/lib/modules/*/kernel/net/ipv4/netfilter/ip_set*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/net/ifb.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/net/sched/sch_red.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/ntfs.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/smbfs.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/reiserfs.*o $(PLATFORMDIR)/extras/ || true
-	$(if $(RTCONFIG_NFS),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/nfs.*o $(PLATFORMDIR)/extras/ || true
-	$(if $(RTCONFIG_NFS),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/nfsd.*o $(PLATFORMDIR)/extras/ || true
-	$(if $(RTCONFIG_NFS),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/lockd.*o $(PLATFORMDIR)/extras/ || true
-	$(if $(RTCONFIG_NFS),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/exportfs.*o $(PLATFORMDIR)/extras/ || true
-	$(if $(RTCONFIG_NFS),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/net/sunrpc.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/nfs.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/nfsd.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/lockd.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/exportfs.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/net/sunrpc.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/net/auth_rpcgss.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/net/rpcsec_gss_krb5.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/fs/xfs.*o $(PLATFORMDIR)/extras/ || true
@@ -2960,7 +3064,7 @@ endif
 
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/usbkbd.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/usbmouse.*o $(PLATFORMDIR)/extras/ || true
-#	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/hid*.*o $(PLATFORMDIR)/extras/ || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/hid*.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/ipw.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/audio.*o $(PLATFORMDIR)/extras/ || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/usb/ov51*.*o $(PLATFORMDIR)/extras/ || true
@@ -2973,10 +3077,10 @@ endif
 	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/sound || true
 	@mv $(TARGETDIR)/lib/modules/*/kernel/sound/* $(PLATFORMDIR)/extras/ || true
 	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/sound || true
-#	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/input/* $(PLATFORMDIR)/extras/ || true
-#	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/input || true
-#	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/hid/* $(PLATFORMDIR)/extras/ || true
-#	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/hid || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/input/* $(PLATFORMDIR)/extras/ || true
+	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/input || true
+	@mv $(TARGETDIR)/lib/modules/*/kernel/drivers/hid/* $(PLATFORMDIR)/extras/ || true
+	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/hid || true
 	@cp -f $(TARGETDIR)/lib/modules/*/kernel/drivers/net/bcm57*.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(RTCONFIG_PPTP),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/drivers/net/pptp.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(RTCONFIG_L2TP),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/drivers/net/pppol2tp.*o $(PLATFORMDIR)/extras/ || true
@@ -3020,8 +3124,7 @@ ifneq ($(RTCONFIG_USB_EXTRAS),y)
 	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/connector || true
 	@rm -rf $(TARGETDIR)/lib/modules/*/kernel/drivers/block || true
 endif
-#	$(if $(or $(RTCONFIG_CIFS),$(RTCONFIG_APP_FILEFLEX)),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/cifs.*o $(PLATFORMDIR)/extras/ || true
-	@cp -f $(TARGETDIR)/lib/modules/*/kernel/fs/cifs.*o $(PLATFORMDIR)/extras/ || true
+	$(if $(or $(RTCONFIG_CIFS),$(RTCONFIG_APP_FILEFLEX)),@cp -f,@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/cifs.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(or $(RTCONFIG_BRCM_NAND_JFFS2),$(RTCONFIG_JFFS2)),$(if $(RTCONFIG_JFFSV1),@mv,@cp -f),@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/jffs2.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(or $(RTCONFIG_BRCM_NAND_JFFS2),$(RTCONFIG_JFFS2)),$(if $(RTCONFIG_JFFSV1),@mv,@cp -f),@mv) $(TARGETDIR)/lib/modules/*/kernel/lib/zlib_*.*o $(PLATFORMDIR)/extras/ || true
 	$(if $(or $(RTCONFIG_BRCM_NAND_JFFS2),$(RTCONFIG_JFFS2)),$(if $(RTCONFIG_JFFSV1),@cp -f,@mv),@mv) $(TARGETDIR)/lib/modules/*/kernel/fs/jffs.*o $(PLATFORMDIR)/extras/ || true
@@ -3314,53 +3417,54 @@ roldconf: config/conf
 ifeq ($(RTCONFIG_BCMARM),y)
 	$(MAKE) compressed-clean
 endif
-#ifeq ($(RTCONFIG_DHDAP),y)
-#ifeq ($(RTCONFIG_BCM7),y)
-#ifneq ($(wildcard $(SRCBASE_FW)/wl/sys),)
-#ifeq ($(wildcard /projects/hnd/tools/linux/hndtools-armeabi-2011.09),)
-#	# build 43602 src and to match its path
-#	sudo mkdir /projects/hnd/tools/linux -p
-#	sudo rm -rf /projects/hnd/tools/linux/hndtools-armeabi-2011.09
-#	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2011.09 /projects/hnd/tools/linux/hndtools-armeabi-2011.09
-#endif
-#endif
-#else ifeq ($(RTCONFIG_BCM_7114),y) # hnd models use same dongle toolchain as 7114
-#ifeq ($(wildcard /projects/hnd/tools/linux/hndtools-armeabi-2013.11),)
-#	# build pciefd
-#	sudo mkdir /projects/hnd/tools/linux/bin -p
-#	sudo rm -rf /projects/hnd/tools/linux/hndtools-armeabi-2013.11
-#	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2013.11 /projects/hnd/tools/linux/hndtools-armeabi-2013.11
-#	sudo ln -sf $(SRCBASE)/toolchains/fwtag.ini /projects/hnd/tools/linux/bin/fwtag.ini
-#endif
-#else ifeq ($(HND_ROUTER_AX),y)
-#ifeq ($(wildcard /projects/bca/tools/linux/hndtools-armeabi-2013.11),)
-#        # build pciefd
-#	sudo mkdir /projects/bca/tools/linux/bin -p
-#	sudo rm -rf /projects/bca/tools/linux/hndtools-armeabi-2013.11
-#	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2013.11 /projects/bca/tools/linux/hndtools-armeabi-2013.11
-#	sudo ln -sf $(SRCBASE)/toolchains/fwtag.ini /projects/bca/tools/linux/bin/fwtag.ini
-#endif
-#endif
-#endif
-#ifeq ($(HND_ROUTER),y)
-#ifeq ($(wildcard /opt/toolchains),)
-#	sudo mkdir /opt/toolchains -p
-#endif
-#ifeq ($(HND_ROUTER_AX),y)
-#ifeq ($(wildcard /opt/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1),)
-#	sudo ln -sf $(SRCBASE)/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1 /opt/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1
-#endif
-#ifeq ($(wildcard /opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1),)
-#	sudo ln -sf $(SRCBASE)/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1 /opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1
-#endif
-#else
-#ifeq ($(wildcard /opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25),)
-#	sudo ln -sf $(SRCBASE)/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25 /opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25
-#endif
-#ifeq ($(wildcard /opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25),)
-#	sudo ln -sf $(SRCBASE)/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25 /opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25
-#endif
-#endif
+ifeq ($(RTCONFIG_DHDAP),y)
+ifeq ($(RTCONFIG_BCM7),y)
+ifneq ($(wildcard $(SRCBASE_FW)/wl/sys),)
+ifeq ($(wildcard /projects/hnd/tools/linux/hndtools-armeabi-2011.09),)
+	# build 43602 src and to match its path
+	sudo mkdir /projects/hnd/tools/linux -p
+	sudo rm -rf /projects/hnd/tools/linux/hndtools-armeabi-2011.09
+	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2011.09 /projects/hnd/tools/linux/hndtools-armeabi-2011.09
+endif
+endif
+else ifeq ($(RTCONFIG_BCM_7114),y) # hnd models use same dongle toolchain as 7114
+ifeq ($(wildcard /projects/hnd/tools/linux/hndtools-armeabi-2013.11),)
+	# build pciefd
+	sudo mkdir /projects/hnd/tools/linux/bin -p
+	sudo rm -rf /projects/hnd/tools/linux/hndtools-armeabi-2013.11
+	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2013.11 /projects/hnd/tools/linux/hndtools-armeabi-2013.11
+	sudo ln -sf $(SRCBASE)/toolchains/fwtag.ini /projects/hnd/tools/linux/bin/fwtag.ini
+endif
+else ifeq ($(HND_ROUTER_AX),y)
+ifeq ($(wildcard /projects/bca/tools/linux/hndtools-armeabi-2013.11),)
+        # build pciefd
+	sudo mkdir /projects/bca/tools/linux/bin -p
+	sudo rm -rf /projects/bca/tools/linux/hndtools-armeabi-2013.11
+	sudo ln -sf $(SRCBASE)/toolchains/hndtools-armeabi-2013.11 /projects/bca/tools/linux/hndtools-armeabi-2013.11
+	sudo ln -sf $(SRCBASE)/toolchains/fwtag.ini /projects/bca/tools/linux/bin/fwtag.ini
+endif
+endif
+endif
+ifeq ($(HND_ROUTER),y)
+ifeq ($(wildcard /opt/toolchains),)
+	sudo mkdir /opt/toolchains -p
+endif
+ifeq ($(HND_ROUTER_AX),y)
+ifeq ($(wildcard /opt/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1),)
+	sudo ln -sf $(SRCBASE)/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1 /opt/toolchains/crosstools-aarch64-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1
+endif
+ifeq ($(wildcard /opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1),)
+	sudo ln -sf $(SRCBASE)/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1 /opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1
+endif
+else
+ifeq ($(wildcard /opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25),)
+	sudo ln -sf $(SRCBASE)/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25 /opt/toolchains/crosstools-aarch64-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25
+endif
+ifeq ($(wildcard /opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25),)
+	sudo ln -sf $(SRCBASE)/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25 /opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.22-binutils-2.25
+endif
+endif
+endif
 
 kconf:
 	$(MAKE) -C $(LINUXDIR) config
@@ -3391,7 +3495,7 @@ oldconfig oldconf: koldconf roldconf bboldconf
 
 ifeq ($(HND_ROUTER),y)
 define makeBusybox
-	@$(MAKE) -C $(BUSYBOX_DIR) $(1) $(PARALLEL_BUILD) \
+	@$(MAKE) -C $(BUSYBOX_DIR) $(1) \
 		EXTRA_CFLAGS="-fPIC $(PRIVATE_EXTRACFLAGS) -I$(STAGEDIR)/usr/include -I$(TOOL_SYS_INCLUDE) \
 			$(if $(RTCONFIG_PROTECTION_SERVER),-DSECURITY_NOTIFY,) \
 			$(if $(RTCONFIG_BWDPI),-DBWDPI_LOGWAR,)" \
@@ -3400,7 +3504,7 @@ define makeBusybox
 endef
 else
 define makeBusybox
-	@$(MAKE) -C $(BUSYBOX_DIR) $(1) $(PARALLEL_BUILD) \
+	@$(MAKE) -C $(BUSYBOX_DIR) $(1) \
 		EXTRA_CFLAGS="-fPIC $(EXTRACFLAGS) -I$(STAGEDIR)/usr/include -idirafter $(KDIR)/include \
 			$(if $(RTCONFIG_PROTECTION_SERVER),-DSECURITY_NOTIFY,) \
 			$(if $(RTCONFIG_BWDPI),-DBWDPI_LOGWAR,)" \
@@ -3477,7 +3581,7 @@ libcbor-0.11-clean:
 
 libjwt/Makefile:
 	@cd libjwt && autoreconf -i -f && $(CONFIGURE) CC=$(CC) --prefix=/usr \
-	LDFLAGS="-L$(TOP)/openssl -lssl -lcrypto -L$(TOP)/jansson-2.7/src/.libs -ljansson" \
+	LDFLAGS="-L$(TOP)/openssl -lssl -lcrypto -L$(STAGEDIR)/usr/lib -ljansson" \
 	CFLAGS="-Wall -g -O0 -DDEBUG -I$(STAGEDIR)/usr/local/include -I$(TOP)/openssl/include -I$(TOP)/jansson-2.7/src"
 
 libjwt:jansson-2.7 libjwt/Makefile
@@ -3588,7 +3692,6 @@ libmnl-1.0.4/Makefile:
 
 libmnl-1.0.4-configure:
 	( cd libmnl-1.0.4 ; \
-		autoreconf -i -f && \
 		$(CONFIGURE) \
 		--prefix=/usr \
 		--bindir=/usr/sbin \
@@ -3596,10 +3699,11 @@ libmnl-1.0.4-configure:
 	)
 
 libmnl-1.0.4-install:
-	install -D libmnl-1.0.4/src/.libs/libmnl.so $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0
-	ln -sf $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0 $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so
-	ln -sf $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0 $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0.2.0
-	$(STRIP) $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0
+	install -D libmnl-1.0.4/src/.libs/libmnl.so.0.2.0 $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0.2.0
+	cd $(INSTALLDIR)/libmnl-1.0.4/usr/lib/ && \
+		ln -sf libmnl.so.0.2.0 libmnl.so && \
+		ln -sf libmnl.so.0.2.0 libmnl.so.0
+	$(STRIP) $(INSTALLDIR)/libmnl-1.0.4/usr/lib/libmnl.so.0.2.0
 
 libmnl-1.0.4-clean:
 	[ ! -f libmnl-1.0.4/Makefile ] || $(MAKE) -C libmnl-1.0.4 distclean
@@ -3714,7 +3818,7 @@ ifneq ($(RTCONFIG_BCM4906_504),y)
 	-mkdir -p $(INSTALL_DIR)/lib/aarch64
 endif
 endif
-	#-mkdir -p $(INSTALL_DIR)/opt
+#	-mkdir -p $(INSTALL_DIR)/opt
 	-mkdir -p $(INSTALL_DIR)/sbin
 	-mkdir -p $(INSTALL_DIR)/usr
 	-mkdir -p $(INSTALL_DIR)/usr/lib
@@ -3740,7 +3844,7 @@ endif
 #      no-ec no-ecdh no-ecdsa no-err no-hw no-jpake no-threads \
 #      no-zlib no-engine no-engines no-sse2 no-perlasm \
 #      no-dtls1 no-store no-psk no-md2 no-mdc2 no-ts
-OPENSSL_CIPHERS := no-gost no-heartbeats no-err no-unit-test
+OPENSSL_CIPHERS := no-ssl2 no-gost no-heartbeats no-err no-unit-test
 ifeq ($(RTCONFIG_OPENVPN),y)
 OPENSSL_CIPHERS += enable-rc5
 endif
@@ -3751,9 +3855,10 @@ else
 INSTALLSUBDIR = /openssl
 endif
 
-openssl: $(if $(filter y,$(HND_ROUTER)),fsbuild,) $(OPENSSL)
+openssl: $(OPENSSL)/Makefile $(if $(filter y,$(HND_ROUTER)),fsbuild,)
 	@$(SEP)
 	[ "$(notdir $(realpath $@))" = "$(OPENSSL)" ] || (rm -f $@ && ln -s $(OPENSSL) $@)
+	$(MAKE) $(OPENSSL)
 
 openssl-clean:
 	@$(MAKE) $(OPENSSL)-clean
@@ -3777,16 +3882,16 @@ endif
 openssl-stage:
 	@$(MAKE) $(OPENSSL)-stage
 
-ifeq ($(or $(filter 4908 4912 4916,$(BRCM_CHIP))),)
-export PRIORITY_CHACHA = -DOPENSSL_PREFER_CHACHA_OVER_GCM
-else
-export PRIORITY_CHACHA =
-endif
-
 ifeq ($(HND_ROUTER_BE_4916),y)
 HOSTCONFIG_OPENSSL:= linux-bcmarm
 else
 HOSTCONFIG_OPENSSL:= $(HOSTCONFIG)
+endif
+
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+HOSTCONFIG_OPENSSL:= linux-aarch64
+endif
 endif
 
 openssl-3.5/Makefile:
@@ -3803,7 +3908,7 @@ openssl-3.5/Makefile:
 	@touch $@
 
 openssl-3.5: openssl-3.5/Makefile
-	$(MAKE) -C openssl-3.5 $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -j 8 -C openssl-3.5 && $(MAKE) $@-stage
 
 openssl-3.5-clean:
 	[ ! -f openssl-3.5/Makefile ] || $(MAKE) -C openssl-3.5 clean
@@ -3855,23 +3960,31 @@ openssl-3.0-install:
 	cd $(INSTALLDIR)$(INSTALLSUBDIR)/usr/lib && rm -f libcrypto.so && ln -sf libcrypto.so.3 libcrypto.so && ln -sf libcrypto.so.3 libcrypto.so.1.1	
 	cd $(INSTALLDIR)$(INSTALLSUBDIR)/usr/lib && rm -f libssl.so && ln -sf libssl.so.3 libssl.so && ln -sf libssl.so.3 libssl.so.1.1
 
+OPENSSL_1_1_ASM_FLAG := 
+
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ifeq ($(PROFILE_KARCH),armhfp)
+OPENSSL_1_1_ASM_FLAG := no-asm
+endif
+endif
+
 openssl-1.1/Makefile:
 	cd openssl-1.1 && \
 	./Configure $(HOSTCONFIG_OPENSSL) --prefix=/usr --openssldir=/etc --cross-compile-prefix=' ' \
 	$(if $(filter y,$(RTCONFIG_SFP) $(RTCONFIG_4M_SFP) $(RTCONFIG_8M_SFP)),-Os,-O2) \
 	$(if $(RTCONFIG_DEBUG),-g) \
-	-ffunction-sections -fdata-sections -Wl,--gc-sections \
-	shared $(OPENSSL_CIPHERS) no-err no-async --api=1.0.0 \
-	no-aria no-sm2 no-sm3 no-sm4 \
-	--with-rand-seed=devrandom \
-	$(if $(filter y,$(RTCONFIG_WTFAST)),-DRTCONFIG_WTFAST,) \
-	$(PRIORITY_CHACHA)
+	-ffunction-sections -fdata-sections -Wl,--gc-sections $(OPENSSL_1_1_ASM_FLAG) \
+	shared $(OPENSSL_CIPHERS) no-async --api=1.0.0 \
+	    no-aria no-sm2 no-sm3 no-sm4 \
+	    --with-rand-seed=devrandom \
+	    $(if $(filter y,$(RTCONFIG_WTFAST)),-DRTCONFIG_WTFAST,) \
+	    $(if $(filter y,$(HND_ROUTER)),,-DOPENSSL_PREFER_CHACHA_OVER_GCM)
 	@$(MAKE) -C openssl-1.1 depend
 	@$(MAKE) -C openssl-1.1 clean
 	@touch $@
 
 openssl-1.1: openssl-1.1/Makefile
-	$(MAKE) -C openssl-1.1 $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -j 8 -C openssl-1.1 && $(MAKE) $@-stage
 
 openssl-1.1-clean:
 	[ ! -f openssl-1.1/Makefile ] || $(MAKE) -C openssl-1.1 clean
@@ -3908,17 +4021,17 @@ endif
 
 openssl-1.0/Makefile:
 	cd openssl-1.0 && \
-	./Configure $(HOSTCONFIG) -DOPENSSL_NO_BUF_FREELISTS --prefix=/usr --openssldir=/etc/ssl --cross-compile-prefix=' ' \
+	./Configure $(HOSTCONFIG) --prefix=/usr --openssldir=/etc --cross-compile-prefix=' ' \
 	$(if $(filter y,$(RTCONFIG_SFP) $(RTCONFIG_4M_SFP) $(RTCONFIG_8M_SFP)),-Os,-O2) \
 	-ffunction-sections -fdata-sections -Wl,--gc-sections -Wa,--noexecstack \
 	$(if $(filter y,$(RTCONFIG_WTFAST)),-DRTCONFIG_WTFAST,) \
-	shared $(OPENSSL_CIPHERS) no-ssl2 no-err
+	shared $(OPENSSL_CIPHERS)
 	@$(MAKE) -C openssl-1.0 depend
 	@$(MAKE) -C openssl-1.0 clean
 	@touch $@
 
 openssl-1.0: openssl-1.0/Makefile
-	$(MAKE) -C openssl-1.0 && $(MAKE) $@-stage
+	$(MAKE) -j 8 -C openssl-1.0 && $(MAKE) $@-stage
 
 openssl-1.0-clean:
 	[ ! -f openssl-1.0/Makefile ] || $(MAKE) -C openssl-1.0 clean
@@ -4213,6 +4326,21 @@ ifneq ($(BCM_EXTFDIMAGE_PATH),)
 	install -d $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
 ifneq ($(wildcard $(SRCBASE_DHD)/dongle/bin/*),)
 	cp -r $(SRCBASE_DHD)/dongle/bin/* $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
+	@for d in $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)/*/release; do \
+		[ -d "$$d" ] || continue; \
+		if [ ! -e "$$d/rtecdc.bin" ]; then \
+			cfg=$$(ls "$$d"/rtecdc.bin_config_pcie_fdap_release* 2>/dev/null | grep -E '_airiq_mlo$$' | head -n1); \
+			if [ -z "$$cfg" ]; then \
+				cfg=$$(ls "$$d"/rtecdc.bin_config_pcie_fdap_release* 2>/dev/null | grep -E '_mlo$$' | head -n1); \
+			fi; \
+			if [ -z "$$cfg" ]; then \
+				cfg=$$(ls "$$d"/rtecdc.bin_config_pcie_fdap_release* 2>/dev/null | head -n1); \
+			fi; \
+			if [ -n "$$cfg" ]; then \
+				ln -sf "$$(basename "$$cfg")" "$$d/rtecdc.bin"; \
+			fi; \
+		fi; \
+	done
 endif
 endif
 
@@ -4220,26 +4348,32 @@ dhd:
 	@true
 ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe),)
 ifeq ($(wildcard $(SRCBASE_DHD)/dhd/exe/prebuilt/dhd),)
+ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe/Makefile),)
 	$(MAKE) TARGET_PREFIX=$(CROSS_COMPILE) -C $(SRCBASE_DHD)/dhd/exe
+endif
 endif
 endif
 
 dhd-clean :
 ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe),)
+ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe/Makefile),)
 	$(MAKE) TARGET_PREFIX=$(CROSS_COMPILE) -C $(SRCBASE_DHD)/dhd/exe clean
+endif
 	rm -f $(INSTALLDIR)/dhd/usr/sbin/dhd
 	cd $(SRCBASE_DHD) && rm -f `find ./ -name "*.cmd" && find ./ -name "*.o"`
 endif
 
 dhd-install :
-ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe),)
-	install -d $(INSTALLDIR)/dhd/usr/sbin
-ifneq ($(wildcard $(SRCBASE_DHD)/dhd/exe/prebuilt/dhd),)
-	cp -f $(SRCBASE_DHD)/dhd/exe/prebuilt/dhd $(SRCBASE_DHD)/dhd/exe/dhd
-endif
-	install $(SRCBASE_DHD)/dhd/exe/dhd $(INSTALLDIR)/dhd/usr/sbin
-	$(STRIP) $(INSTALLDIR)/dhd/usr/sbin/dhd
-endif
+	@if [ -f "$(SRCBASE_DHD)/dhd/exe/prebuilt/dhd" ]; then \
+		install -d $(INSTALLDIR)/dhd/usr/sbin; \
+		cp -f $(SRCBASE_DHD)/dhd/exe/prebuilt/dhd $(SRCBASE_DHD)/dhd/exe/dhd; \
+		install $(SRCBASE_DHD)/dhd/exe/dhd $(INSTALLDIR)/dhd/usr/sbin; \
+		$(STRIP) $(INSTALLDIR)/dhd/usr/sbin/dhd; \
+	elif [ -f "$(SRCBASE_DHD)/dhd/exe/dhd" ]; then \
+		install -d $(INSTALLDIR)/dhd/usr/sbin; \
+		install $(SRCBASE_DHD)/dhd/exe/dhd $(INSTALLDIR)/dhd/usr/sbin; \
+		$(STRIP) $(INSTALLDIR)/dhd/usr/sbin/dhd; \
+	fi
 #endif
 
 .PHONY: dhd_monitor
@@ -4273,7 +4407,7 @@ dnsmasq:  $(if $(RTCONFIG_DNSSEC_OPENSSL),openssl,) $(if $(RTCONFIG_DNSSEC_NETTL
 		$(if $(RTCONFIG_USB_EXTRAS),,-DNO_TFTP) \
 		$(if $(RTCONFIG_DNSSEC_OPENSSL),-I$(TOP)/openssl/include -DHAVE_DNSSEC,) \
 		$(if $(RTCONFIG_DNSSEC_NETTLE),-I$(TOP)/nettle/include -I$(TOP)/gmp -DHAVE_DNSSEC -DHAVE_DNSSEC_STATIC -DNO_GOST,)" \
-	CFLAGS="-Os -ffunction-sections -DASUSWRT -fdata-sections $(EXTRACFLAGS) -std=gnu99 \
+	CFLAGS="-Os -ffunction-sections -DASUSWRT -fdata-sections $(EXTRACFLAGS) \
 		$(if $(filter $(BUILD_NAME),RT-AX82_XD6 XD6_V2 ET12),-I$(TOP)/shared -I$(SRCBASE)/include -D$(MODEL),)" \
 	LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections $(EXTRALDFLAGS) \
 		$(if $(filter $(BUILD_NAME),RT-AX82_XD6 XD6_V2 ET12),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram -L$(TOP_PLATFORM)/wlcsm -lwlcsm,) \
@@ -4324,20 +4458,20 @@ getdns/build/Makefile:
 		-DBUILD_STUBBY=TRUE -DENABLE_STUB_ONLY=TRUE \
 		-DBUILD_LIBEV=FALSE -DBUILD_LIBEVENT2=FALSE -DBUILD_LIBUV=FALSE \
 		-DBUILD_TESTING=FALSE \
-		-DOPENSSL_ROOT_DIR=$(TOP)/openssl \
-		-DOPENSSL_INCLUDE_DIR=$(TOP)/openssl/include \
-		-DOPENSSL_CRYPTO_LIBRARY=$(TOP)/openssl/libcrypto.so \
-		-DOPENSSL_SSL_LIBRARY=$(TOP)/openssl/libssl.so \
-		-DLIBYAML_DIR=$(TOP)/libyaml \
-		-DLIBYAML_INCLUDE_DIR=$(TOP)/libyaml/include \
-		-DLIBYAML_LIBRARY=$(TOP)/libyaml/src/.libs/libyaml.a \
+		-DOPENSSL_ROOT_DIR=$(STAGEDIR)/usr \
+		-DOPENSSL_INCLUDE_DIR=$(STAGEDIR)/usr/include \
+		-DOPENSSL_CRYPTO_LIBRARY=$(STAGEDIR)/usr/lib/libcrypto.so \
+		-DOPENSSL_SSL_LIBRARY=$(STAGEDIR)/usr/lib/libssl.so \
+		-DLIBYAML_DIR=$(STAGEDIR)/usr \
+		-DLIBYAML_INCLUDE_DIR=$(STAGEDIR)/usr/include \
+		-DLIBYAML_LIBRARY=$(STAGEDIR)/usr/lib/libyaml.a \
 		-DCMAKE_DISABLE_FIND_PACKAGE_Libsystemd=TRUE \
 		-DUSE_LIBIDN2=FALSE \
 		-DSTRPTIME_WORKS_EXITCODE=0 \
 		-DSTRPTIME_WORKS_EXITCODE__TRYRUN_OUTPUT=0 \
 		..
 
-getdns: openssl libyaml getdns/build/Makefile
+getdns: $(OPENSSLDIR) libyaml getdns/build/Makefile
 	$(MAKE) -C getdns/build
 
 getdns-install:
@@ -4403,7 +4537,7 @@ iptables-1.4.21: iptables-1.4.21/Makefile
 	@$(SEP)
 	$(MAKE) -C $@ KERNEL_DIR=$(LINUXDIR) COPT_FLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZE"
 
-iptables-1.4.21-install:
+iptables-1.4.21-install: iptables-1.4.21
 	install -D iptables-1.4.21/iptables/.libs/xtables-multi $(INSTALLDIR)/iptables-1.4.21/usr/sbin/xtables-multi
 	cd $(INSTALLDIR)/iptables-1.4.21/usr/sbin && \
 		ln -sf xtables-multi iptables-restore && \
@@ -4538,13 +4672,11 @@ else
 		CFLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZE"
 endif
 
-iptables-1.4.x: iptables-1.4.x/Makefile libnfnetlink-1.0.1
+iptables-1.4.x: iptables-1.4.x/Makefile
 	@$(SEP)
 	$(MAKE) -C $@ KERNEL_DIR=$(LINUX_INC_DIR) COPT_FLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZE"
-#		CFLAGS="-Wall -Os -D_GNU_SOURCE $(EXTRACFLAGS) -I$(TOP)/libnfnetlink/include" \
-#		LDFLAGS="-L$(TOP)/libnfnetlink/src/.libs -lnfnetlink"
 
-iptables-1.4.x-install:
+iptables-1.4.x-install: iptables-1.4.x
 	install -D iptables-1.4.x/iptables/.libs/xtables-multi $(INSTALLDIR)/iptables-1.4.x/usr/sbin/xtables-multi
 	cd $(INSTALLDIR)/iptables-1.4.x/usr/sbin && \
 		ln -sf xtables-multi iptables-restore && \
@@ -4661,38 +4793,124 @@ iptables-1.8.10-clean:
 	[ ! -f iptables-1.8.10/Makefile ] || $(MAKE) -C iptables-1.8.10 KERNEL_DIR=$(LINUX_INC_DIR) distclean
 	@rm -f iptables-1.8.10/Makefile
 
-miniupnpd/config.h: shared/version.h
-ifeq ($(RTCONFIG_IGD2),y)
-	cd miniupnpd-igdv2 && ./configure --vendorcfg --leasefile $(if $(RTCONFIG_IPV6),--ipv6,) --igd2 --portinuse $(if $(RTCONFIG_AURASYNC),--aurasync,) $(if $(RTCONFIG_GEFORCENOW),--nvgfn) --iptablespath=$(TOP)/$(IPTABLES) --disable-pppconn
-endif
-	cd miniupnpd && ./configure --vendorcfg --leasefile --portinuse $(if $(RTCONFIG_AURASYNC),--aurasync,) $(if $(RTCONFIG_GEFORCENOW),--nvgfn) --iptablespath=$(TOP)/$(IPTABLES) --disable-pppconn
+IPTABLES_1811_BCMMARK_64_PATCH := $(TOP)/iptables-1.8.11/20260506-iptables-BCMMARK-6.4.0.patch
+IPTABLES_1811_BCMMARK_64_STAMP := $(TOP)/iptables-1.8.11/.bcmmark-sdk64-applied
+IPTABLES_1811_BCMMARK_64_PATCH_STRIP := 4
 
-miniupnpd: $(IPTABLES) e2fsprogs miniupnpd/config.h
-	@$(SEP)
-	cp -f ./shared/version.h miniupnpd$(MUVER)/.
-	PKG_CONFIG=false ARCH=$(PLATFORM) \
-	$(MAKE) -C $@ -f Makefile $(PARALLEL_BUILD) \
-	    IPTABLESPATH=$(TOP)/$(IPTABLES) \
-	    EXTRACFLAGS="-Os $(EXTRACFLAGS) -idirafter$(KERNEL_HEADER_DIR) $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)), -I$(TOP)/shared) -ffunction-sections -fdata-sections  $(if $(RTCONFIG_AUPNPC),-DASUSWRT) -I$(TOP)/e2fsprogs/lib" \
-	    LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections -L$(IPTC_LIBDIR) -L$(TOP)/e2fsprogs/lib" \
-		LDLIBS="-Wl,--as-needed $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib -lethctl)) -luuid -lrt $(IPTC_LIBS) $(if $(RTCONFIG_HND_ROUTER),-L$(TOP_PLATFORM)/wlcsm$(EXHND) -lwlcsm)"
-ifeq ($(RTCONFIG_IGD2),y)
-	cp -f ./shared/version.h miniupnpd-igdv2/.
-	PKG_CONFIG=false ARCH=$(PLATFORM) \
-	$(MAKE) -C miniupnpd-igdv2 -f Makefile $(PARALLEL_BUILD) \
-	    IPTABLESPATH=$(TOP)/$(IPTABLES) \
-	    EXTRACFLAGS="-Os $(EXTRACFLAGS) -idirafter$(KERNEL_HEADER_DIR) $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)), -I$(TOP)/shared) -ffunction-sections -fdata-sections  $(if $(RTCONFIG_AUPNPC),-DASUSWRT) -I$(TOP)/e2fsprogs/lib" \
-	    LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections -L$(IPTC_LIBDIR) -L$(TOP)/e2fsprogs/lib" \
-		LDLIBS="-Wl,--as-needed $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib -lethctl)) -luuid -lrt $(IPTC_LIBS) $(if $(RTCONFIG_HND_ROUTER),-L$(TOP_PLATFORM)/wlcsm$(EXHND) -lwlcsm)"
+.PHONY: iptables-1.8.11-bcmmark-sync
+iptables-1.8.11-bcmmark-sync:
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	@if [ -f "$(IPTABLES_1811_BCMMARK_64_STAMP)" ]; then \
+		:; \
+	elif cd $(TOP) && patch --dry-run -N -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)" >/dev/null 2>&1; then \
+		cd $(TOP) && patch -N -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)"; \
+		touch "$(IPTABLES_1811_BCMMARK_64_STAMP)"; \
+	elif cd $(TOP) && patch --dry-run -R -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)" >/dev/null 2>&1; then \
+		touch "$(IPTABLES_1811_BCMMARK_64_STAMP)"; \
+	else \
+		echo "iptables-1.8.11 BCMMARK patch state is inconsistent"; \
+		exit 1; \
+	fi
+else
+	@if [ -f "$(IPTABLES_1811_BCMMARK_64_STAMP)" ]; then \
+		if cd $(TOP) && patch --dry-run -R -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)" >/dev/null 2>&1; then \
+			cd $(TOP) && patch -R -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)"; \
+		fi; \
+		rm -f "$(IPTABLES_1811_BCMMARK_64_STAMP)"; \
+	elif cd $(TOP) && patch --dry-run -R -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)" >/dev/null 2>&1; then \
+		cd $(TOP) && patch -R -p$(IPTABLES_1811_BCMMARK_64_PATCH_STRIP) < "$(IPTABLES_1811_BCMMARK_64_PATCH)"; \
+	fi
 endif
+
+iptables-1.8.11/configure:
+	cd iptables-1.8.11 && ./autogen.sh
+
+iptables-1.8.11/Makefile: iptables-1.8.11/configure | iptables-1.8.11-bcmmark-sync
+ifeq ($(HND_ROUTER),y)
+	cd iptables-1.8.11 && $(CONFIGURE) \
+		--prefix=/usr \
+		--bindir=/usr/sbin \
+		--libdir=/usr/lib \
+		--enable-ipv6 \
+		--disable-nftables \
+		--with-kbuild=$(TOOLCHAIN_INCLUDE_DIR) \
+		--target=$(TOOLCHAIN_ARCH_TYPE) \
+		--with-xt-lock-name=/tmp/xtables.lock \
+		LDFLAGS=-L$(INSTALL_DIR)/lib \
+		CFLAGS="-Os $(BRCM_FLAG) -U CONFIG_NVRAM_SIZE -I$(SRCBASE)/kernel/bcmkernel/include/uapi/"
+else ifneq ($(or $(findstring linux-3.10,$(LINUXDIR))),)
+	cd iptables-1.8.11 && $(CONFIGURE) \
+		--prefix=/usr \
+		--bindir=/usr/sbin \
+		--libdir=/usr/lib \
+		--with-kernel=$(KDIR)/include \
+		$(if $(RTCONFIG_IPV6),--enable-ipv6,--disable-ipv6) \
+		CFLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZEi -I$(KDIR)/include"
+else
+	cd iptables-1.8.11 && $(CONFIGURE) \
+		--prefix=/usr \
+		--bindir=/usr/sbin \
+		--libdir=/usr/lib \
+		--with-kernel=$(LINUXDIR) \
+		$(if $(RTCONFIG_IPV6),--enable-ipv6,--disable-ipv6) \
+		CFLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZE"
+endif
+
+iptables-1.8.11: iptables-1.8.11/Makefile | iptables-1.8.11-bcmmark-sync
+	@$(SEP)
+	$(MAKE) -C $@ KERNEL_DIR=$(LINUX_INC_DIR) COPT_FLAGS="-Os $(EXTRACFLAGS) -U CONFIG_NVRAM_SIZE"
+
+iptables-1.8.11-install: iptables-1.8.11
+	install -D iptables-1.8.11/iptables/.libs/xtables-legacy-multi $(INSTALLDIR)/iptables-1.8.11/usr/sbin/xtables-legacy-multi
+	cd $(INSTALLDIR)/iptables-1.8.11/usr/sbin && \
+		ln -sf xtables-legacy-multi iptables-restore && \
+		ln -sf xtables-legacy-multi iptables-save && \
+		ln -sf xtables-legacy-multi iptables
+	install -d $(INSTALLDIR)/iptables-1.8.11/usr/lib/xtables
+	# install -D iptables-1.8.11/libiptc/.libs/libiptc.so $(INSTALLDIR)/iptables-1.8.11/usr/lib/libiptc.so
+	install -D iptables-1.8.11/libiptc/.libs/libip4tc.so $(INSTALLDIR)/iptables-1.8.11/usr/lib/libip4tc.so
+	cd $(INSTALLDIR)/iptables-1.8.11/usr/lib && \
+		ln -sf libip4tc.so libip4tc.so.2 && \
+		ln -sf libip4tc.so libip4tc.so.2.0.0
+	install -D iptables-1.8.11/libxtables/.libs/lib*.so $(INSTALLDIR)/iptables-1.8.11/usr/lib/
+	cd $(INSTALLDIR)/iptables-1.8.11/usr/lib && \
+		ln -sf libxtables.so libxtables.so.12 && \
+		ln -sf libxtables.so libxtables.so.12.4.0
+	install -D iptables-1.8.11/extensions/*.so $(INSTALLDIR)/iptables-1.8.11/usr/lib/xtables
+
+ifeq ($(RTCONFIG_IPV6),y)
+	cd $(INSTALLDIR)/iptables-1.8.11/usr/sbin && \
+		ln -sf xtables-legacy-multi ip6tables-restore && \
+		ln -sf xtables-legacy-multi ip6tables-save && \
+		ln -sf xtables-legacy-multi ip6tables
+	install -D iptables-1.8.11/libiptc/.libs/libip6tc.so $(INSTALLDIR)/iptables-1.8.11/usr/lib/libip6tc.so
+	cd $(INSTALLDIR)/iptables-1.8.11/usr/lib && \
+		ln -sf libip6tc.so libip6tc.so.2 && \
+		ln -sf libip6tc.so libip6tc.so.2.0.0
+endif
+
+	$(STRIP) $(INSTALLDIR)/iptables-1.8.11/usr/sbin/xtables-legacy-multi
+	$(STRIP) $(INSTALLDIR)/iptables-1.8.11/usr/lib/*.so*
+	$(STRIP) $(INSTALLDIR)/iptables-1.8.11/usr/lib/xtables/*.so*
+
+iptables-1.8.11-clean:
+	[ ! -f iptables-1.8.11/Makefile ] || $(MAKE) -C iptables-1.8.11 KERNEL_DIR=$(LINUX_INC_DIR) distclean
+	@rm -f iptables-1.8.11/Makefile
+
+miniupnpd/config.h: shared/version.h
+	cd miniupnpd && ./configure --vendorcfg --leasefile --portinuse $(if $(RTCONFIG_AURASYNC),--aurasync,) $(if $(RTCONFIG_GEFORCENOW),--nvgfn) --iptablespath=$(TOP)/$(IPTABLES)
+
+miniupnpd: $(IPTABLES) miniupnpd/config.h
+	@$(SEP)
+	PKG_CONFIG=false ARCH=$(PLATFORM_ARCH) \
+	$(MAKE) -C $@ -f Makefile \
+		IPTABLESPATH=$(TOP)/$(IPTABLES) \
+		EXTRACFLAGS="-Os $(EXTRACFLAGS) -idirafter$(KERNEL_HEADER_DIR) $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)), -I$(TOP)/shared) -ffunction-sections -fdata-sections $(if $(RTCONFIG_AUPNPC),-DASUSWRT)" \
+		LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections -L$(IPTC_LIBDIR)" \
+		LDLIBS="-Wl,--as-needed $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib -lethctl)) -lrt $(IPTC_LIBS) $(if $(RTCONFIG_HND_ROUTER),-L$(TOP_PLATFORM)/wlcsm$(EXHND) -lwlcsm)"
 
 miniupnpd-clean:
 	-@$(MAKE) -C miniupnpd -f Makefile clean
-	-@rm miniupnpd/config.h
-ifeq ($(RTCONFIG_IGD2),y)
-	-@$(MAKE) -C miniupnpd-igdv2 -f Makefile clean
-	-@rm miniupnpd-igdv2/config.h
-endif
 
 miniupnpd_1.4: $(IPTABLES) shared/version.h
 	@$(SEP)
@@ -4709,10 +4927,6 @@ miniupnpd_1.4-clean:
 miniupnpd$(MUVER)-install: miniupnpd$(MUVER)
 	install -D miniupnpd$(MUVER)/miniupnpd $(INSTALLDIR)/miniupnpd$(MUVER)/usr/sbin/miniupnpd
 	$(STRIP) $(INSTALLDIR)/miniupnpd$(MUVER)/usr/sbin/miniupnpd
-ifeq ($(RTCONFIG_IGD2),y)
-	install -D miniupnpd-igdv2/miniupnpd $(INSTALLDIR)/miniupnpd$(MUVER)/usr/sbin/miniupnpd-igdv2
-	$(STRIP) $(INSTALLDIR)/miniupnpd$(MUVER)/usr/sbin/miniupnpd-igdv2
-endif
 
 miniupnpc:
 	$(MAKE) -C miniupnpc
@@ -4749,7 +4963,6 @@ aupnpc-clean:
 
 
 # !!TB
-#shared:
 shared: $(if $(RTCONFIG_QTN),libqcsapi_client) $(if $(RTCONFIG_HTTPS),openssl) $(if $(RTCONFIG_SW_HW_AUTH),sw-hw-auth) $(if $(BCM_502L07P2),ethctl_lib)
 # Dig into our collection of prebuilt objects based on model.
 	@-rm -f shared/prebuild/*.o || true
@@ -4767,22 +4980,19 @@ ftp_dep=openssl
 else
 ftp_dep=
 endif
-
 vsftpd: nvram$(BCMEX)$(EX7) shared $(if $(BCM_502L07P2),ethctl_lib) libdisk $(ftp_dep)
 	@$(SEP)
-ifeq ($(RTCONFIG_FTP_SSL),y)
-	-cp vsftpd/builddefs-ssl.h vsftpd/builddefs.h
-else
-	-cp vsftpd/builddefs-nossl.h vsftpd/builddefs.h
-endif
 	$(MAKE) -C vsftpd
 
 vsftpd-install:
 	install -D vsftpd/vsftpd $(INSTALLDIR)/vsftpd/usr/sbin/vsftpd
 	$(STRIP) -s $(INSTALLDIR)/vsftpd/usr/sbin/vsftpd
 
-vsftpd-3.x: nvram$(BCMEX)$(EX7) shared libdisk $(ftp_dep)
+vsftpd-3.x: $(ftp_dep)
 	@$(SEP)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	cp -f $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/libnsl.so.1 arm-glibc/stage/usr/lib/libnsl.so
+endif
 ifeq ($(RTCONFIG_FTP_SSL),y)
 	-cp vsftpd-3.x/builddefs-ssl.h vsftpd-3.x/builddefs.h
 else
@@ -4790,7 +5000,7 @@ else
 endif
 	$(MAKE) -C $@
 
-vsftpd-3.x-install:
+vsftpd-3.x-install: vsftpd-3.x
 	install -D vsftpd-3.x/vsftpd $(INSTALLDIR)/vsftpd-3.x/usr/sbin/vsftpd
 	$(STRIP) -s $(INSTALLDIR)/vsftpd-3.x/usr/sbin/vsftpd
 
@@ -5150,7 +5360,7 @@ endif
 	-@$(MAKE) -C 6relayd clean
 
 e2fsprogs: e2fsprogs/Makefile
-	$(MAKE) -C e2fsprogs $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -C e2fsprogs && $(MAKE) $@-stage
 
 e2fsprogs/Makefile:
 	$(MAKE) e2fsprogs-configure
@@ -5230,7 +5440,6 @@ ifeq ($(RTCONFIG_EXT4FS),y)
 	ln -sf e2fsck $(INSTALLDIR)/e2fsprogs/usr/sbin/fsck.ext4
 endif
 ifneq ($(NO_MKTOOLS),y)
-	install -D e2fsprogs/misc/tune2fs $(INSTALLDIR)/e2fsprogs/usr/sbin/tune2fs
 	install -D e2fsprogs/misc/mke2fs $(INSTALLDIR)/e2fsprogs/usr/sbin/mke2fs
 #	install -D e2fsprogs/misc/tune2fs $(INSTALLDIR)/e2fsprogs/usr/sbin/tune2fs
 	ln -sf mke2fs $(INSTALLDIR)/e2fsprogs/usr/sbin/mkfs.ext2
@@ -5281,14 +5490,21 @@ ifeq ($(RTCONFIG_CFEZ),y)
 envram_bin:
 	$(SEP)
 
+ifeq ($(HND_ROUTER_BE_4916),y)
+ENVRAM_BIN_EXT :=
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ENVRAM_BIN_EXT := _saved-$(PROFILE_KARCH)
+endif
+endif
+
 envram_bin-install:
 #ifeq ($(or $(HND_ROUTER_AX_6756),$(BCM_502L07P2)),y)
 ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX_6756),$(BCM_502L07P2)),y)
 	install -D $(TOP_PLATFORM)/envram_bin/envram/envrams_saved-$(BRCM_CHIP)-arm $(INSTALLDIR)/usr/sbin/envrams
 	install -D $(TOP_PLATFORM)/envram_bin/envram/envram_saved-$(BRCM_CHIP)-arm $(INSTALLDIR)/usr/sbin/envram
 else ifeq ($(HND_ROUTER_BE_4916),y)
-	install -D $(TOP_PLATFORM)/envram_bin/envram/envrams $(INSTALLDIR)/usr/sbin/envrams
-	install -D $(TOP_PLATFORM)/envram_bin/envram/envram $(INSTALLDIR)/usr/sbin/envram
+	install -D $(TOP_PLATFORM)/envram_bin/envram/envrams$(ENVRAM_BIN_EXT) $(INSTALLDIR)/usr/sbin/envrams
+	install -D $(TOP_PLATFORM)/envram_bin/envram/envram$(ENVRAM_BIN_EXT) $(INSTALLDIR)/usr/sbin/envram
 else
 	install -D $(TOP_PLATFORM)/envram_bin/envram$(BCMEX)$(EX7)/envrams $(INSTALLDIR)/usr/sbin/envrams
 	install -D $(TOP_PLATFORM)/envram_bin/envram$(BCMEX)$(EX7)/envram $(INSTALLDIR)/usr/sbin/envram
@@ -5508,11 +5724,11 @@ inadyn/Makefile: inadyn/configure
 		confuse_LIBS="-L$(STAGEDIR)/usr/lib -lconfuse" \
 		OpenSSL_CFLAGS="-I$(STAGEDIR)/usr/include" \
 		OpenSSL_LIBS="-L$(STAGEDIR)/usr/lib -lcrypto -lssl $(if $(RTCONFIG_OPENSSL11),-lpthread,)" \
-		CFLAGS="-Wall -Os -I$(TOP)/shared -I$(SRCBASE)/include -DASUSWRT $(if $(RTCONFIG_IPV6),-DUSE_IPV6,) $(if $(RTCONFIG_LETSENCRYPT),-DASUSWRT_LE,)  $(if $(RTCONFIG_ASUSDDNS_ACCOUNT_BASE),-DRTCONFIG_ASUSDDNS_ACCOUNT_BASE,) \
+		CFLAGS="-Wall -Os -I$(TOP)/shared -I$(SRCBASE)/include -DASUSWRT $(if $(RTCONFIG_IPV6),-DUSE_IPV6,) $(if $(RTCONFIG_LETSENCRYPT),-DASUSWRT_LE,) $(if $(RTCONFIG_ASUSDDNS_ACCOUNT_BASE),-DRTCONFIG_ASUSDDNS_ACCOUNT_BASE,) \
 			-I$(STAGEDIR)/usr/include  -ffunction-sections -fdata-sections $(EXTRACFLAGS)" \
 		LDFLAGS="-L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -L$(TOP)/shared $(EXTRA_NV_LDFLAGS) $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib) \
 			$(if $(RTCONFIG_TRUSTZONE),-L$(TOP)/ateed/ -latee) \
-			$(if $(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7),-L$(TOP)/libhostapi -lhostapi,) \
+			$(if $(RTCONFIG_MXL_826XX),-L$(TOP)/libhostapi -lhostapi) \
 			 -L$(STAGEDIR)/usr/lib -Wl,--gc-sections $(LDFLAGS) $(EXTRALDFLAGS)" \
 		LIBS="-lnvram -lshared $(if $(BCM_502L07P2),-lethctl) $(if $(RTCONFIG_QTN),-L$(TOP)/libqcsapi_client -lqcsapi_client) -ldl"
 
@@ -5532,7 +5748,7 @@ quagga/stamp-h1:
 	CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) \
 	CFLAGS="$(CFLAGS) -Os -Wall -ffunction-sections -fdata-sections -fPIC" \
 	LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections" \
-	$(CONFIGURE) --prefix=/usr --sysconfdir=/etc --enable-shared --disable-static \
+	$(CONFIGURE) --prefix=/usr --sysconfdir=/etc --localstatedir=/var/run --enable-shared --disable-static \
 	--disable-ripngd --disable-ospfd --disable-doc --disable-ospfclient \
 	--disable-ospf6d --disable-bgpd --disable-bgp-announce --disable-babeld \
 	--disable-silent-rules \
@@ -5540,7 +5756,7 @@ quagga/stamp-h1:
 	@touch $@
 
 quagga: quagga/stamp-h1
-	@$(MAKE) -C quagga CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) $(PARALLEL_BUILD)
+	@$(MAKE) -C quagga CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD)
 
 quagga-clean:
 	-@$(MAKE) -C quagga clean
@@ -5569,7 +5785,11 @@ ifeq ($(HND_ROUTER_AX),y)
 ifeq ($(HND_ROUTER_AX_6756),y)
 	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/librt-2.30.so $(INSTALLDIR)/lib/librt.so.1
 else ifeq ($(HND_ROUTER_BE_4916),y)
-	install -D $(TOOLS)/arm-buildroot-linux-gnueabi/sysroot/lib/librt-2.32.so $(INSTALLDIR)/lib/librt.so.1
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	install -D $(TOOLS)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/librt.so.1 $(INSTALLDIR)/lib/librt.so.1
+else
+	install -D $(TOOLS)/$(TOOLCHAIN_ARCH_TYPE)/sysroot/lib/librt-2.32.so $(INSTALLDIR)/lib/librt.so.1
+endif # HND_ROUTER_BE_4916
 else ifeq ($(BCM_502L07P2),y)
 	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/sysroot/lib/librt-2.26.so $(INSTALLDIR)/lib/librt.so.1
 else
@@ -5713,9 +5933,7 @@ protect_srv-clean:
 socat/Makefile:
 	cd socat && \
 	$(CONFIGURE) --prefix=/usr \
-	--disable-socks4 --disable-socks4a --disable-proxy --disable-sctp --disable-termios \
-	--disable-ext2 --disable-tun --disable-abstract-unixsocket --disable-unix \
-	--disable-openssl --disable-libwrap \
+		--disable-openssl \
 	CFLAGS="-I$(STAGEDIR)/usr/include" \
 	LDFLAGS="-L$(STAGEDIR)/usr/lib -ldl"
 	touch $@
@@ -6275,13 +6493,46 @@ lldpd-1.0.11-clean:
 	[ ! -f lldpd-1.0.11/libevent/Makefile ] || $(MAKE) -C lldpd-1.0.11/libevent clean
 	@rm -f lldpd-1.0.11/libevent/Makefile
 
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI7_SDK_20250506
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI8_SDK_20251126
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI8_SDK_20260204
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260804))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI8_SDK_20260804
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260601))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI8_SDK_20260601
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402))
+LIBEVENT_EXT_PKG += -DRTCONFIG_HND_ROUTER_BE_4916 -DWIFI8_SDK_20260402
+# LIBEVENT_EXT_PKG += -DARC4RANDOM_DISABLED
+LIBEVENT_EXT_PKG2 += ac_cv_func_arc4random=no ac_cv_func_arc4random_buf=no
+endif
+endif
+
 libevent-2.0.21: libevent-2.0.21/Makefile
-	$(MAKE) -C $@ $(PARALLEL_BUILD) && $(MAKE) $@-stage && sed 's|/usr/lib|$(STAGEDIR)/usr/lib|g' -i $(STAGEDIR)/usr/lib/libevent.la
+	$(MAKE) -j 8 -C $@ && $(MAKE) $@-stage && sed 's|/usr/lib|$(STAGEDIR)/usr/lib|g' -i $(STAGEDIR)/usr/lib/libevent.la
 
 libevent-2.0.21/Makefile:
 	( cd libevent-2.0.21 && autoreconf -i -f ; \
-		CFLAGS="$(CFLAGS) -Os -Wall $(EXTRACFLAGS) -I$(STAGEDIR)/usr/include" \
-		LDFLAGS="-L$(STAGEDIR)/usr/lib" \
+		CFLAGS="$(CFLAGS) -Os -Wall $(EXTRACFLAGS) $(LIBEVENT_EXT_PKG) -I$(STAGEDIR)/usr/include" \
+		LDFLAGS="-L$(STAGEDIR)/usr/lib" $(LIBEVENT_EXT_PKG2) \
 		$(CONFIGURE) --prefix=/usr --bindir=/usr/sbin --libdir=/usr/lib \
 		--disable-openssl --disable-debug-mode \
 	)
@@ -6297,20 +6548,21 @@ libevent-2.0.21-clean:
 
 tor: openssl zlib libevent-2.0.21 tor/Makefile
 	@$(SEP)
-	$(MAKE) -C $@ $(PARALLEL_BUILD)
+	$(MAKE) -C $@
 
 tor/Makefile:
-	(cd tor ; autoreconf -i -f && $(CONFIGURE) --with-libevent-dir=$(STAGEDIR)/usr \
+	(cd tor ; $(CONFIGURE) --with-libevent-dir=$(STAGEDIR)/usr \
 		--with-openssl-dir=$(TOP)/openssl --with-zlib-dir=$(TOP)/zlib \
-		--disable-asciidoc --disable-manpage --disable-html-manual \
-		--disable-tool-name-check --disable-unittests --disable-lzma --disable-zstd \
-		--disable-seccomp --disable-libscrypt \
+		--disable-asciidoc --disable-unittests \
+		--disable-tool-name-check --disable-unittests \
 		CFLAGS="-I$(TOP)/openssl/include" \
 		CPPFLAGS="-I$(TOP)/openssl/include")
 
 tor-install:
-	install -D tor/src/app/tor $(INSTALLDIR)/tor/usr/sbin/Tor
-	$(STRIP) $(INSTALLDIR)/tor/usr/sbin/Tor
+	if [ -f tor/Makefile ] ; then \
+		install -D tor/src/app/tor $(INSTALLDIR)/tor/usr/sbin/Tor ; \
+		$(STRIP) $(INSTALLDIR)/tor/usr/sbin/Tor ; \
+	fi
 
 tor-clean:
 	[ ! -f tor/Makefile ] || $(MAKE) -C tor clean
@@ -6318,7 +6570,7 @@ tor-clean:
 
 iproute2:
 	@$(SEP)
-	@$(MAKE) -C $@ KERNEL_INCLUDE=$(LINUX_INC_DIR)/include EXTRACFLAGS="$(EXTRACFLAGS) $(if $(RTCONFIG_IPV6),-DUSE_IPV6,-DNO_IPV6)" $(PARALLEL_BUILD)
+	@$(MAKE) -C $@ KERNEL_INCLUDE=$(LINUX_INC_DIR)/include EXTRACFLAGS="$(EXTRACFLAGS) $(if $(RTCONFIG_IPV6),-DUSE_IPV6,-DNO_IPV6)"
 
 iproute2-install: iproute2
 	install -D iproute2/tc/tc $(INSTALLDIR)/iproute2/usr/sbin/tc
@@ -6363,24 +6615,17 @@ iproute2-3.15.0-clean:
 	-rm -f iproute2-3.15.0/Config
 
 iproute2-4.3:
-	touch iproute2-4.3/iproute2/configure
+	touch iproute2-4.3/iproute2-4.3.0/configure
 	$(MAKE) -C iproute2-4.3
 
 iproute2-4.3-install:
-	install -D iproute2-4.3/iproute2/tc/tc $(INSTALLDIR)/iproute2-4.3/usr/sbin/tc
-	install -D iproute2-4.3/iproute2/ip/ip $(INSTALLDIR)/iproute2-4.3/usr/sbin/ip
+	install -D iproute2-4.3/iproute2-4.3.0/tc/tc $(INSTALLDIR)/iproute2-4.3/usr/sbin/tc
+	install -D iproute2-4.3/iproute2-4.3.0/ip/ip $(INSTALLDIR)/iproute2-4.3/usr/sbin/ip
 	-$(STRIP) $(INSTALLDIR)/iproute2-4.3/usr/sbin/*
-	@if [ -e iproute2-4.3/iproute2/tc/m_xt.so ] ; then \
-		install -D iproute2-4.3/iproute2/tc/m_xt.so $(INSTALLDIR)/iproute2-4.3/usr/lib/tc/m_xt.so ; \
-		ln -sf m_xt.so $(INSTALLDIR)/iproute2-4.3/usr/lib/tc/m_ipt.so ; \
-		$(STRIP) $(INSTALLDIR)/iproute2-4.3/usr/lib/tc/*.so ; \
-	fi
 
 iproute2-4.3-clean:
 	-@$(MAKE) -C iproute2-4.3 clean
-	-rm -f $(INSTALL_DIR)/usr/sbin/tc
-	-rm -f $(INSTALL_DIR)/usr/sbin/ip
-	-rm -f iproute2-4.3/iproute2/Config
+	-rm -f iproute2-4.3/iproute2-4.3.0/Config
 
 iproute2-4.19.0:
 	touch iproute2-4.19.0/iproute2-4.19.0/configure
@@ -6469,12 +6714,12 @@ dropbear/config.h.in: $(if $(RTCONFIG_PROTECTION_SERVER),protect_srv-stage,)
 
 dropbear/config.h: dropbear/config.h.in
 	cd dropbear && \
-		CPPFLAGS="-O2 -Wall $(EXTRACFLAGS) -DARGTYPE=3 -ffunction-sections -fdata-sections -I$(STAGEDIR)/usr/include \
+		CPPFLAGS="-Os -Wall $(EXTRACFLAGS) -DARGTYPE=3 -ffunction-sections -fdata-sections -I$(STAGEDIR)/usr/include \
 			$(if $(RTCONFIG_PROTECTION_SERVER),-DSECURITY_NOTIFY,)" \
 		LDFLAGS="-Wl,--gc-sections -L$(STAGEDIR)/usr/lib" \
 		LIBS="$(if $(RTCONFIG_PROTECTION_SERVER),-lptcsrv) \
 			$(if $(RTCONFIG_TRUSTZONE),-L$(TOP)/ateed -latee) \
-			$(if $(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7),-L$(TOP)/libhostapi -lhostapi,) \
+			$(if $(RTCONFIG_MXL_826XX),-L$(TOP)/libhostapi -lhostapi) \
 			-L$(TOP_PLATFORM)/nvram${BCMEX}$(EX7) -lnvram -L$(TOP)/shared -lshared $(EXTRA_NV_LDFLAGS)" \
 		$(CONFIGURE) --disable-harden --disable-zlib --disable-pam \
 		--enable-openpty --enable-syslog --enable-shadow --enable-bundled-libtom \
@@ -6486,7 +6731,7 @@ dropbear/config.h: dropbear/config.h.in
 
 dropbear: dropbear/config.h
 	@$(SEP)
-	@$(MAKE) -C $@ PROGRAMS="dropbear dbclient dropbearkey scp" MULTI=1 IGNORE_SPEED=1 $(PARALLEL_BUILD)
+	@$(MAKE) -j 8 -C $@ PROGRAMS="dropbear dbclient dropbearkey" MULTI=1 IGNORE_SPEED=1
 
 dropbear-install:
 	install -D dropbear/dropbearmulti $(INSTALLDIR)/dropbear/usr/bin/dropbearmulti
@@ -6494,8 +6739,7 @@ dropbear-install:
 	cd $(INSTALLDIR)/dropbear/usr/bin && \
 	ln -sf dropbearmulti dropbearkey && \
 	ln -sf dropbearmulti dbclient && \
-	ln -sf dropbearmulti ssh && \
-        ln -sf dropbearmulti scp
+	ln -sf dropbearmulti ssh
 	install -d $(INSTALLDIR)/dropbear/usr/sbin
 	cd $(INSTALLDIR)/dropbear/usr/sbin && \
 	ln -sf ../bin/dropbearmulti dropbear
@@ -6641,7 +6885,7 @@ mxl371x_sdk-install:
 
 sqlite/Makefile:
 	cd sqlite && autoreconf -i -f && \
-	CC=$(CC) CFLAGS="-O2 $(EXTRACFLAGS) -ffunction-sections -fdata-sections -fPIC" \
+	CC=$(CC) CFLAGS="-Os $(EXTRACFLAGS) -ffunction-sections -fdata-sections -fPIC" \
 		LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections -lpthread -ldl" \
 		$(CONFIGURE) --prefix=/usr --enable-shared --enable-static \
 		--disable-readline --disable-dynamic-extensions --enable-threadsafe \
@@ -6744,7 +6988,7 @@ ffmpeg/stamp-h1: $(if $(FFMPEG_ZLIB_REQD),zlib,)
 	touch $@
 
 ffmpeg: ffmpeg/stamp-h1 $(if $(FFMPEG_ZLIB_REQD),zlib,)
-	$(MAKE) -C ffmpeg all $(PARALLEL_BUILD)
+	$(MAKE) -C ffmpeg all
 
 ffmpeg-clean:
 	-@$(MAKE) -C ffmpeg clean
@@ -6764,12 +7008,11 @@ endif
 .PHONY: ffmpeg
 
 libogg/stamp-h1:
-	cd libogg && autoreconf -i -f && \
+	cd libogg && \
 	CFLAGS="-Os $(EXTRACFLAGS) -fPIC -ffunction-sections -fdata-sections" \
 	LDFLAGS="-fPIC -ffunction-sections -fdata-sections -Wl,--gc-sections" \
 	$(CONFIGURE) --enable-shared --enable-static --prefix=''
 	touch $@
-	touch libogg/aclocal.m4
 
 libogg: libogg/stamp-h1
 	@$(MAKE) -C libogg all
@@ -6787,16 +7030,18 @@ endif
 
 flac/stamp-h1: libogg
 	cd flac && \
-	CFLAGS="-Os -fPIC -ffunction-sections -fdata-sections" \
+	CFLAGS="-Os $(EXTRACFLAGS) -fPIC -ffunction-sections -fdata-sections" \
 	CPPFLAGS="-I$(TOP)/libogg/include" \
 	LDFLAGS="-L$(TOP)/libogg/src/.libs -fPIC -ffunction-sections -fdata-sections -Wl,--gc-sections" \
 	$(CONFIGURE) --enable-shared --enable-static --prefix='' --disable-rpath \
+		--with-ogg-includes="$(TOP)/libogg/include" \
+		--with-ogg-libraries="$(TOP)/libogg/src/.libs" \
 		--disable-doxygen-docs --disable-xmms-plugin --disable-cpplibs \
 		--without-libiconv-prefix --disable-altivec --disable-3dnow --disable-sse
 	touch $@
 
 flac: flac/stamp-h1 libogg
-	@$(MAKE) -C flac/src/libFLAC all $(PARALLEL_BUILD)
+	@$(MAKE) -C flac/src/libFLAC all
 
 flac-clean:
 	-@$(MAKE) -C flac clean
@@ -6815,13 +7060,13 @@ jpeg/stamp-h1:
 	touch $@
 
 jpeg: jpeg/stamp-h1
-	@$(MAKE) -C jpeg LIBTOOL="" O=o A=a CC=$(CC) AR2="touch" libjpeg.a libjpeg.so $(PARALLEL_BUILD)
+	@$(MAKE) -C jpeg LIBTOOL="" O=o A=a CC=$(CC) AR2="touch" libjpeg.a libjpeg.so
 
 jpeg-clean:
 	-@$(MAKE) -C jpeg clean
 	@rm -f jpeg/stamp-h1
 
-jpeg-install:
+jpeg-install: jpeg
 	@$(SEP)
 ifneq ($(MEDIA_SERVER_STATIC),y)
 	install -D jpeg/libjpeg.so $(INSTALLDIR)/jpeg/usr/lib/libjpeg.so
@@ -6836,7 +7081,7 @@ libexif/stamp-h1:
 	touch $@
 
 libexif: libexif/stamp-h1
-	@$(MAKE) -C libexif all $(PARALLEL_BUILD)
+	@$(MAKE) -C libexif all
 
 libexif-clean:
 	-@$(MAKE) -C libexif clean
@@ -6851,18 +7096,18 @@ endif
 
 zlib/stamp-h1:
 	cd zlib && \
-	CC=$(CC) AR="ar rc" RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS) -fPIC" LDSHAREDLIBC="$(EXTRALDFLAGS)" \
+	CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS) -fPIC" LDSHAREDLIBC="$(EXTRALDFLAGS)" \
 	./configure --shared --prefix=/usr --libdir=/usr/lib
 	touch $@
 
 zlib: zlib/stamp-h1
-	@$(MAKE) -C zlib CC=$(CC) AR="ar" RANLIB=$(RANLIB) LD=$(LD) all && $(MAKE) $@-stage
+	@$(MAKE) -C zlib CC=$(CC) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) all && $(MAKE) $@-stage
 
 zlib-clean:
 	-@$(MAKE) -C zlib clean
 	@rm -f zlib/stamp-h1
 
-zlib-install:
+zlib-install: zlib
 	@$(SEP)
 # commented out for mt-daapd-svn-1696
 ifneq ($(MEDIA_SERVER_STATIC),y)
@@ -6886,7 +7131,7 @@ libid3tag/stamp-h1: zlib
 	touch $@
 
 libid3tag: libid3tag/stamp-h1 zlib
-	@$(MAKE) -C libid3tag all $(PARALLEL_BUILD)
+	@$(MAKE) -C libid3tag all
 
 libid3tag-clean:
 	-@$(MAKE) -C libid3tag clean
@@ -6913,7 +7158,7 @@ libvorbis/stamp-h1: libogg
 	touch libvorbis/aclocal.m4
 
 libvorbis: libvorbis/stamp-h1
-	@$(MAKE) -C libvorbis/lib all $(PARALLEL_BUILD)
+	@$(MAKE) -C libvorbis/lib all
 
 libvorbis-clean:
 	-@$(MAKE) -C libvorbis clean
@@ -6934,16 +7179,16 @@ minidlna/configure:
 		cd minidlna; autoreconf -fi; \
 	fi
 
-minidlna-configure: minidlna/configure shared/version.h
+minidlna-configure: minidlna/configure
 	if [ ! -f minidlna/Makefile ] ; then \
 		cd minidlna; \
 		$(CONFIGURE) \
 		--with-log-path=/tmp/minidlna \
 		--with-db-path=/tmp/minidlna \
 		--with-os-name=asuswrt \
-		--with-os-version=$(shell cat shared/version.h | grep RT_SERIALNO | cut -d'"' -f 2) \
+		--with-os-version=$(LINUX_KERNEL) \
 		--with-os-url=http://www.asus.com/ \
-		--enable-tivo --disable-nls \
+		--enable-tivo \
 		ac_cv_header_stddef_h=no ac_cv_header_stdlib_h=no \
 		$(if $(MSIPK),ac_cv_func_inotify_init=no ac_cv_header_sys_inotify_h=no) \
 		$(if $(MSIPK),$(if $(filter i686,$(PLATFORM)),EXTRACFLAGS="-DLINUX26 -DCONFIG_BCMWL5 -pipe -DBCMWPA2 -funit-at-a-time -Wno-pointer-sign -DLINUX_KERNEL_VERSION=132630 -DMS_IPK -DMS_I686",EXTRACFLAGS="-DLINUX26 -DCONFIG_BCMWL5 -pipe -DBCMWPA2 -funit-at-a-time -Wno-pointer-sign -mtune=mips32 -mips32 -DLINUX_KERNEL_VERSION=132630 -DMS_IPK"),) \
@@ -6988,7 +7233,7 @@ libgdbm-clean:
 	-@$(MAKE) -C libgdbm clean
 	@rm -f libgdbm/stamp-h1
 
-libgdbm-install:
+libgdbm-install: libgdbm
 	@$(SEP)
 ifneq ($(MEDIA_SERVER_STATIC),y)
 	install -D libgdbm/.libs/libgdbm.so.3.0.0 $(INSTALLDIR)/libgdbm/usr/lib/libgdbm.so.3.0.0
@@ -7000,7 +7245,7 @@ endif
 
 mt-daapd: zlib libid3tag libgdbm
 	@$(SEP)
-	@$(MAKE) -C mt-daapd CC=$(CC) $(if $(MEDIA_SERVER_STATIC),STATIC=1) all $(PARALLEL_BUILD)
+	@$(MAKE) -C mt-daapd CC=$(CC) $(if $(MEDIA_SERVER_STATIC),STATIC=1) all
 
 mt-daapd-svn-1696/stamp-h1: zlib libid3tag sqlite
 	cd mt-daapd-svn-1696 && $(CONFIGURE) --prefix=/usr \
@@ -7034,7 +7279,7 @@ mt-daapd-svn-1696-install:
 
 mDNSResponder:
 	@$(SEP)
-	@$(MAKE) -C mDNSResponder CC=$(CC) all $(PARALLEL_BUILD)
+	@$(MAKE) -C mDNSResponder CC=$(CC) all
 
 igmpproxy/Makefile:
 	cd igmpproxy && autoreconf -i -f && CFLAGS="-O2 -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections" \
@@ -7279,7 +7524,11 @@ clm-clean:
 		$(RM) $(CLMBASE)/src/$(clmb).clm_bin; \
 		$(RM) $(TARGETDIR)/brcm/clm/$(clmb).clm_blob )
 
-SRC_WLEXE = $(SRCBASE_SYS)/wl/exe
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+SRC_WLEXE = $(SRCBASE)/../../main/src/wl/exe
+else
+SRC_WLEXE = $(SRCBASE_DHD)/wl/exe
+endif
 SRC_PRE_WLEXE = $(SRCBASE)/wl/exe
 
 .PHONY: wlexe
@@ -7315,16 +7564,10 @@ endif
 
 else
 	[ -d wlexe ] || install -d wlexe
-
-ifneq ($(wildcard $(SRCBASE)/wl/exe/prebuilt/$(BUILD_NAME)/wl),)
-	-install $(SRC_PRE_WLEXE)/prebuilt/$(BUILD_NAME)/wl wlexe
-	-install $(SRC_PRE_WLEXE)/prebuilt/$(BUILD_NAME)/wl_server_socket wlexe
-else
 	-install $(SRC_PRE_WLEXE)/prebuilt/wl wlexe
 	-install $(SRC_PRE_WLEXE)/prebuilt/wl_server_socket wlexe
-endif
-ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX_6710),$(BCM_502L07P2),$(HND_ROUTER_AX_6756)),y)
-	-install $(SRCBASE)/router-sysdep/hnd_extra/prebuilt/wl_server_socket wlexe
+ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX_6710),$(BCM_502L07P2)),y)
+	install $(SRCBASE)/router-sysdep/hnd_extra/prebuilt/wl_server_socket wlexe
 else
 	-install $(SRCBASE)/router/hnd_extra/prebuilt/wl_server_socket wlexe
 endif
@@ -7391,9 +7634,9 @@ ifeq ($(BUILD_NAME), $(filter $(BUILD_NAME), EBG19P EBG15))
 else
 ifeq ($(RTCONFIG_WLEXE),y)
 	[ ! -d wlexe ] || install -D -m 755 wlexe/wl $(INSTALLDIR)/wlexe/usr/sbin/wl
-	#[ ! -d wlexe ] || install -D -m 755 wlexe/wl_server_socket $(INSTALLDIR)/wlexe/usr/sbin/wl_server_socket
+	[ ! -d wlexe ] || install -D -m 755 wlexe/wl_server_socket $(INSTALLDIR)/wlexe/usr/sbin/wl_server_socket
 	[ ! -d wlexe ] || $(STRIP) $(INSTALLDIR)/wlexe/usr/sbin/wl
-	#[ ! -d wlexe ] || $(STRIP) $(INSTALLDIR)/wlexe/usr/sbin/wl_server_socket
+	[ ! -d wlexe ] || $(STRIP) $(INSTALLDIR)/wlexe/usr/sbin/wl_server_socket
 endif
 	@true
 endif
@@ -7411,15 +7654,15 @@ $(LIBNL_DIR)/Makefile:
 		--prefix=$(LIBNL_DIR)/install)
 
 libnl: $(LIBNL_DIR)/Makefile
-	+$(MAKE) $(PARALLEL_BUILD) -C $(LIBNL_DIR)
+	+$(MAKE) -C $(LIBNL_DIR)
 	+$(MAKE) -C $(LIBNL_DIR) install
 
 libnl-install:
 	install -d $(INSTALL_DIR)/lib/gpl
 	cp -rf $(LIBNL_DIR)/install/lib/* $(INSTALL_DIR)/lib/gpl/
-	find $(INSTALL_DIR)/lib/gpl -name "*.la" -delete
-	find $(INSTALL_DIR)/lib/gpl -name "*.pc" -delete
-	find $(INSTALL_DIR)/lib/gpl -name "*.a" -delete
+	find $(INSTALL_DIR)/lib/gpl -name "libnl*.la" -delete
+	find $(INSTALL_DIR)/lib/gpl -name "libnl*.pc" -delete
+	find $(INSTALL_DIR)/lib/gpl -name "libnl*.a" -delete
 
 libnl-clean:
 	+$(MAKE) -C $(LIBNL_DIR) distclean
@@ -7429,14 +7672,12 @@ $(HOSTAPD_DIR)/hostapd/.config: $(HOSTAPD_DIR)/hostapd/brcm.config
 	cp $(HOSTAPD_DIR)/hostapd/brcm.config $(HOSTAPD_DIR)/hostapd/.config;
 
 hostapd: libnl openssl $(HOSTAPD_DIR)/hostapd/.config
-	+$(MAKE) $(PARALLEL_BUILD) -C $(HOSTAPD_DIR)/hostapd
+	+$(MAKE) -C $(HOSTAPD_DIR)/hostapd
 
 hostapd-install:
 	install -d $(INSTALLDIR)/hostapd/usr/sbin
 	cp -rf $(HOSTAPD_DIR)/hostapd/hostapd $(INSTALLDIR)/hostapd/usr/sbin
 	cp -rf $(HOSTAPD_DIR)/hostapd/hostapd_cli $(INSTALLDIR)/hostapd/usr/sbin
-	$(STRIP) $(INSTALLDIR)/hostapd/usr/sbin/hostapd
-	$(STRIP) $(INSTALLDIR)/hostapd/usr/sbin/hostapd_cli
 
 hostapd-clean:
 	+$(MAKE) -C $(HOSTAPD_DIR)/hostapd clean
@@ -7446,15 +7687,13 @@ $(WPA_SUPPLICANT_DIR)/wpa_supplicant/.config: $(WPA_SUPPLICANT_DIR)/wpa_supplica
 	cp $(WPA_SUPPLICANT_DIR)/wpa_supplicant/brcm.config $(WPA_SUPPLICANT_DIR)/wpa_supplicant/.config;
 
 wpa_supplicant-2.7: libnl $(WPA_SUPPLICANT_DIR)/wpa_supplicant/.config $(if $(or $(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916),$(BCM_502L07P2)),cevent_app)
-	+$(MAKE) $(PARALLEL_BUILD) -C $(WPA_SUPPLICANT_DIR)/wpa_supplicant
+	+$(MAKE) -C $(WPA_SUPPLICANT_DIR)/wpa_supplicant
 
 wpa_supplicant-2.7-install:
 	install -d $(INSTALLDIR)/wpa_supplicant-2.7/usr/sbin
 	cp -rf $(WPA_SUPPLICANT_DIR)/wpa_supplicant/wpa_supplicant $(INSTALLDIR)/wpa_supplicant-2.7/usr/sbin/wpa_supplicant-2.7
 	cp -rf $(WPA_SUPPLICANT_DIR)/wpa_supplicant/wpa_cli $(INSTALLDIR)/wpa_supplicant-2.7/usr/sbin/wpa_cli-2.7
 	cp -rf $(WPA_SUPPLICANT_DIR)/wpa_supplicant/libwpa_client.so $(INSTALLDIR)/usr/lib
-	$(STRIP)  $(INSTALLDIR)/wpa_supplicant-2.7/usr/sbin/wpa_supplicant-2.7
-	$(STRIP)  $(INSTALLDIR)/wpa_supplicant-2.7/usr/sbin/wpa_cli-2.7
 
 wpa_supplicant-2.7-clean:
 	+$(MAKE) -C $(WPA_SUPPLICANT_DIR)/wpa_supplicant clean
@@ -7466,7 +7705,6 @@ iw: libnl
 iw-install:
 	install -d $(INSTALLDIR)/iw/usr/sbin
 	cp -rf $(IW_DIR)/iw $(INSTALLDIR)/iw/usr/sbin
-	$(STRIP) $(INSTALLDIR)/iw/usr/sbin/iw
 endif
 
 udev:
@@ -7567,6 +7805,15 @@ endif
 
 ifeq ($(HND_ROUTER_BE_4916),y)
 ifeq ($(BRCM_CHIP),$(filter $(BRCM_CHIP),6764 6766))
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+# EBTABLES_HOST := --host=arm-buildroot-linux-gnueabihf
+EBTABLES_TARGET := --target=arm-buildroot-linux-gnueabihf
+EBTABLES_INCLUDE := -Iinclude -I$(HND_SRC)/kernel/bcmkernel/ -I$(HND_SRC)/kernel/linux-5.15/
+EBTABLES_CC_PATH := /opt/toolchains/crosstools-arm_hf-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41/usr/bin
+EBTABLES_CC := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabihf-gcc
+EBTABLES_CPP := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabihf-cpp
+EBTABLES_LD := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabihf-ld
+else
 EBTABLES_HOST := --host=mips-linux-uclibc
 EBTABLES_TARGET := --target=mips-linux-uclibc
 EBTABLES_INCLUDE := -Iinclude -I$(HND_SRC)/kernel/bcmkernel/ -I$(HND_SRC)/kernel/linux-4.19/
@@ -7574,6 +7821,7 @@ EBTABLES_CC_PATH := /opt/toolchains/crosstools-arm_softfp-gcc-10.3-linux-4.19-gl
 EBTABLES_CC := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabi-gcc
 EBTABLES_CPP := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabi-cpp
 EBTABLES_LD := $(EBTABLES_CC_PATH)/arm-buildroot-linux-gnueabi-ld
+endif
 else
 EBTABLES_HOST := --host=mips-linux-uclibc
 EBTABLES_TARGET := --target=mips-linux-uclibc
@@ -7582,6 +7830,24 @@ EBTABLES_CC_PATH := /opt/toolchains/crosstools-aarch64-gcc-10.3-linux-4.19-glibc
 EBTABLES_CC := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-gcc
 EBTABLES_CPP := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-cpp
 EBTABLES_LD := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-ld
+endif
+endif
+
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+# EBTABLES_HOST := --host=aarch64-buildroot-linux-gnu
+EBTABLES_TARGET := --target=aarch64-buildroot-linux-gnu
+EBTABLES_INCLUDE := -Iinclude -I$(HND_SRC)/kernel/bcmkernel/ -I$(HND_SRC)/kernel/linux-5.15/
+EBTABLES_CC_PATH := /opt/toolchains/crosstools-aarch64-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41/usr/bin
+EBTABLES_CC := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-gcc
+EBTABLES_CPP := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-cpp
+EBTABLES_LD := $(EBTABLES_CC_PATH)/aarch64-buildroot-linux-gnu-ld
+endif
+endif
+
+ifeq ($(HND_ROUTER_BE_4916),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+EBTABLES_INCLUDE := -Iinclude -I$(HND_SRC)/kernel/bcmkernel/ -I$(SRCBASE)/kernel/bcmkernel/include/uapi/ -I$(HND_SRC)/kernel/linux-5.15/
 endif
 endif
 
@@ -7610,7 +7876,7 @@ ebtables-2.0.11-install: ebtables-2.0.11/.libs/ebtables-legacy
 .PHONY: ebtables-2.0.11
 
 ebtables: kernel_header dummy
-	$(MAKE) -C ebtables $(PARALLEL_BUILD) $(if $(filter 4908 4912,$(BRCM_CHIP)),CC=$(CROSS_COMPILE_64)gcc LD=$(CROSS_COMPILE_64)ld CURRENT_ARCH=aarch64,CC=$(CC) LD=$(LD)) \
+	$(MAKE) -C ebtables $(if $(filter 4908 4912,$(BRCM_CHIP)),CC=$(CROSS_COMPILE_64)gcc LD=$(CROSS_COMPILE_64)ld CURRENT_ARCH=aarch64,CC=$(CC) LD=$(LD)) \
 	CFLAGS="-Os -Wall -Wunused $(if $(RTCONFIG_HND_ROUTER),-DHND_ROUTER,) $(if $(MUSL_LIBC),-DMUSL_LIBC,) $(if $(RTCONFIG_HND_ROUTER_AX_6756),-DHND_ROUTER_AX_6756,) $(if $(RTCONFIG_HND_ROUTER_BE_4916),-DHND_ROUTER_BE_4916,)" \
 	BINDIR="/usr/sbin" LIBDIR="/usr/lib/ebtables" KERNEL_INCLUDES=$(EBK_INC) $(if $(RTCONFIG_IPV6),DO_IPV6=1,) $(if $(OLD_QCA),USE_ARPNAT=1,)
 
@@ -7641,9 +7907,24 @@ endif
 ebtables-clean:
 	-@make -C ebtables clean
 
+libnl-3.12.0/configure:
+	cd libnl-3.12.0 && autoreconf -fi; \
+		$(CONFIGURE) CC=$(CC) --disable-shared --disable-cli --disable-debug
+	touch $@
+
+libnl-3.12.0: libnl-3.12.0/configure
+	$(MAKE) -C $@
+
+libnl-3.12.0-install:
+	@$(SEP)
+
+libnl-3.12.0-clean:
+	-@$(MAKE) -C libnl-3.12.0 clean
+	-@rm -f libnl-3.12.0/configure
+
 lzo$(LZO_VER)/stamp-h1:
 	cd lzo$(LZO_VER) && \
-	CFLAGS="-O3 -Wall $(EXTRACFLAGS)" $(CONFIGURE) --enable-shared --enable-static \
+	CFLAGS="-Os -Wall $(EXTRACFLAGS)" $(CONFIGURE) --enable-shared --enable-static \
 		--prefix=/usr \
 		--bindir=/usr/sbin \
 		--libdir=/usr/lib
@@ -7661,38 +7942,20 @@ lzo$(LZO_VER)-install: lzo$(LZO_VER)
 	$(STRIP) $(INSTALLDIR)/lzo$(LZO_VER)/usr/lib/liblzo2.so.2
 	cd $(INSTALLDIR)/lzo$(LZO_VER)/usr/lib && ln -sf liblzo2.so.2 liblzo2.so
 
+.PHONY: lzo$(LZO_VER)
+
 lz4:
-	$(MAKE) -C $@ $(PARALLEL_BUILD)
+	$(MAKE) -C $@ && $(MAKE) $@-stage
+
+lz4-stage:
+	$(MAKE) -C lz4 install DESTDIR=$(STAGEDIR) PREFIX=/usr LIBDIR=/usr/lib
 
 lz4-install:
-	install -D lz4/lib/liblz4.so.1.9.2 $(INSTALLDIR)/lz4/usr/lib/liblz4.so.1.9.2
-	$(STRIP) $(INSTALLDIR)/lz4/usr/lib/liblz4.so.1.9.2
-	cd $(INSTALLDIR)/lz4/usr/lib && ln -sf liblz4.so.1.9.2 liblz4.so.1
-	cd $(INSTALLDIR)/lz4/usr/lib && ln -sf liblz4.so.1.9.2 liblz4.so
-
-libcap-ng/configure:
-	cd libcap-ng && ./autogen.sh ; \
-	CFLAGS="-Os -ffunction-sections -fdata-sections $(EXTRACFLAGS)" \
-		LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections $(EXTRALDFLAGS)" \
-		$(CONFIGURE) --prefix=/usr --bindir=/usr/sbin --libdir=/usr/lib \
-			--disable-static
-	touch $@
-
-libcap-ng: libcap-ng/configure
-	@$(SEP)
-	$(MAKE) -C $@
-
-libcap-ng-clean:
-	-$(MAKE) -C libcap-ng clean
-	@rm -f libcap-ng/configure
-
-libcap-ng-install: libcap-ng
-	install -D libcap-ng/src/.libs/libcap-ng.so.0.0.0 $(INSTALLDIR)/libcap-ng/usr/lib/libcap-ng.so.0.0.0
-	install -D libcap-ng/src/.libs/libdrop_ambient.so.0.0.0 $(INSTALLDIR)/libcap-ng/usr/lib/libdrop_ambient.so.0.0.0
-	$(STRIP) $(INSTALLDIR)/libcap-ng/usr/lib/libcap-ng.so.0.0.0
-	$(STRIP) $(INSTALLDIR)/libcap-ng/usr/lib/libdrop_ambient.so.0.0.0
-	cd $(INSTALLDIR)/libcap-ng/usr/lib && ln -sf libcap-ng.so.0.0.0 libcap-ng.so.0 && ln -sf libcap-ng.so.0.0.0 libcap-ng.so
-	cd $(INSTALLDIR)/libcap-ng/usr/lib && ln -sf libdrop_ambient.so.0.0.0 libdrop_ambient.so.0 && ln -sf libdrop_ambient.so.0.0.0 libdrop_ambient.so
+	@lib=$$(basename $$(ls -1 lz4/lib/liblz4.so.1.* 2>/dev/null | head -n1)); \
+	if [ -z "$$lib" ]; then echo "liblz4 shared library not found"; exit 1; fi; \
+	install -D lz4/lib/$$lib $(INSTALLDIR)/lz4/usr/lib/$$lib; \
+	$(STRIP) $(INSTALLDIR)/lz4/usr/lib/$$lib; \
+	cd $(INSTALLDIR)/lz4/usr/lib && ln -sf $$lib liblz4.so.1 && ln -sf $$lib liblz4.so
 
 libcap-ng/configure:
 	cd libcap-ng && ./autogen.sh ; \
@@ -7719,15 +7982,15 @@ libcap-ng-install: libcap-ng
 	cd $(INSTALLDIR)/libcap-ng/usr/lib && ln -sf libdrop_ambient.so.0.0.0 libdrop_ambient.so.0 && ln -sf libdrop_ambient.so.0.0.0 libdrop_ambient.so
 
 openpam: openpam/Makefile
-	$(MAKE) -C $@ $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -C $@ && $(MAKE) $@-stage
 
 openpam/Makefile:
 	( cd openpam ; \
 		LDFLAGS=-ldl \
 		$(CONFIGURE) \
-		--prefix=/usr \
-		--bindir=/usr/sbin \
-		--libdir=/usr/lib \
+		--prefix=$(STAGEDIR)/usr \
+		--bindir=$(STAGEDIR)/usr/sbin \
+		--libdir=$(STAGEDIR)/usr/lib \
 		--without-doc --with-pam-unix \
 	)
 
@@ -7759,13 +8022,16 @@ else
 	install easy-rsa/2.0/* $(TARGETDIR)/rom/$(EX_ROM)/easy-rsa
 endif
 
-openvpn: shared $(if $(BCM_502L07P2),ethctl_lib) openssl lzo$(LZO_VER) libcap-ng openpam zlib openvpn/Makefile
-	$(MAKE) -C $@ $(PARALLEL_BUILD)
+openvpn/dh2048.pem:
+	openssl dhparam -dsaparam -out $@ 2048
+
+openvpn: shared $(if $(BCM_502L07P2),ethctl_lib) openssl lzo$(LZO_VER) openpam zlib openvpn/dh2048.pem openvpn/Makefile
+	$(MAKE) -j 8 -C $@
 
 openvpn/Makefile:
 	( cd openvpn ; ./autogen.sh ; \
 		OPENSSL_CFLAGS="-I$(TOP)/openssl/include" \
-		OPENSSL_LIBS="-L$(TOP)/openssl/ -lcrypto -lssl" \
+		OPENSSL_LIBS="-L$(TOP)/openssl/ -lssl -lcrypto" \
 		LIBPAM_CFLAGS="-I$(TOP)/openpam/include" \
 		LIBPAM_LIBS="-L$(TOP)/openpam/lib/libpam/.libs -lpam" \
 		LZO_CFLAGS="-I$(TOP)/lzo$(LZO_VER)/include" \
@@ -7774,20 +8040,20 @@ openvpn/Makefile:
 		LZ4_LIBS="-L$(TOP)/lz4/lib -llz4" \
 		LIBCAPNG_CFLAGS="-I$(TOP)/libcap-ng/src" \
 		LIBCAPNG_LIBS="-L$(TOP)/libcap-ng/src/.libs -lcap-ng" \
-		CFLAGS="-O3 -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections -std=gnu99 \
-			-DASUSWRT -I$(TOP)/libcap-ng/src" \
+		LIBNL_GENL_CFLAGS="-I$(TOP)/libnl-3.12.0/include" \
+		LIBNL_GENL_LIBS="$(TOP)/libnl-3.12.0/lib/.libs/libnl-genl-3.a $(TOP)/libnl-3.12.0/lib/.libs/libnl-3.a" \
+		CFLAGS="-Os -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections -std=gnu99 \
+			-DASUSWRT" \
 		LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections \
 			-Wl,--gc-sections \
 			-lpthread -ldl \
 			-L$(TOP)/zlib -lz" \
-		IPROUTE="/usr/sbin/ip" \
+		IPROUTE="/usr/sbin/ip" IFCONFIG="/sbin/ifconfig" ROUTE="/sbin/route" \
 		$(CONFIGURE) --prefix=/usr --bindir=/usr/sbin --libdir=/usr/lib \
 			--disable-debug --enable-management --disable-small \
-			--disable-selinux --disable-dco \
 			--enable-plugin-auth-pam \
 			ac_cv_lib_resolv_gethostbyname=no \
-			--enable-iproute2 \
-        )
+	)
 
 openvpn-clean:
 	[ ! -f openvpn/Makefile ] || $(MAKE) -C openvpn clean
@@ -7800,7 +8066,7 @@ openvpn-install:
 		chmod 0500 $(INSTALLDIR)/openvpn/usr/sbin/openvpn ; \
 		install -D openvpn/src/plugins/auth-pam/.libs/openvpn-plugin-auth-pam.so $(INSTALLDIR)/openvpn/usr/lib/openvpn-plugin-auth-pam.so ; \
 		$(STRIP) -s $(INSTALLDIR)/openvpn/usr/lib/openvpn-plugin-auth-pam.so ; \
-#		install -D openvpn/dh2048.pem $(INSTALLDIR)/openvpn/rom/dh2048.pem ; \
+		install -D openvpn/dh2048.pem $(INSTALLDIR)/openvpn/rom/dh2048.pem ; \
 	fi
 
 sdparm-1.02: sdparm-1.02/Makefile
@@ -7925,8 +8191,7 @@ else
 endif
 	@touch $@
 
-lighttpd-1.4.39: shared $(if $(BCM_502L07P2),ethctl_lib) nvram$(BCMEX)$(EX7) libpasswd libdisk samba-3.5.8 pcre-8.31 libxml2 sqlite libexif openssl curl $(if $(RTCONFIG_PERMISSION_MANAGEMENT),PMS_DBapis) $(if $(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7),libhostapi,) lighttpd-1.4.39/stamp-h1
-	$(MAKE) -C lighttpd-1.4.39 $(PARALLEL_BUILD)
+lighttpd-1.4.39: shared $(if $(BCM_502L07P2),ethctl_lib) nvram$(BCMEX)$(EX7) libpasswd libdisk samba-3.5.8 pcre-8.31 libxml2 sqlite libexif openssl curl $(if $(RTCONFIG_PERMISSION_MANAGEMENT),PMS_DBapis) $(if $(RTCONFIG_MXL_826XX),libhostapi) lighttpd-1.4.39/stamp-h1
 
 lighttpd-1.4.39-install:
 	if [ -f lighttpd-1.4.39/Makefile ] ; then \
@@ -8002,7 +8267,7 @@ pcre-8.12-clean:
 pcre-8.31/stamp-h1:
 	cd pcre-8.31 && \
 	CC=$(CC) CXX=$(CXX) AR=$(AR) RANLIB=$(RANLIB) LD=$(LD) CFLAGS="-Os -Wall $(EXTRACFLAGS)" LIBS="$(EXTRALDFLAGS)" \
-	./$(CONFIGURE) --prefix=/usr --disable-dependency-tracking
+	./$(CONFIGURE) --prefix=$(STAGEDIR)/usr --disable-dependency-tracking
 	touch $@
 	[ -d pcre-8.31/m4 ] || mkdir pcre-8.31/m4
 
@@ -8033,9 +8298,9 @@ libxml2/stamp-h1:
 	touch $@
 
 libxml2: libxml2/stamp-h1
-	$(MAKE) -C libxml2 all $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -j 8 -C libxml2 all && $(MAKE) $@-stage
 
-libxml2-install:
+libxml2-install: libxml2
 	@$(SEP)
 	install -D libxml2/.libs/libxml2.so.2 $(INSTALLDIR)/libxml2/usr/lib/libxml2.so.2
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) $(INSTALLDIR)/libxml2/usr/lib/libxml2.so.2)
@@ -8054,7 +8319,7 @@ libiconv-1.14/stamp-h1:
 libiconv-1.14:libiconv-1.14/stamp-h1
 	@$(MAKE) -C $@ CFLAGS="$(CFLAGS) $(if $(filter y,$(HND_ROUTER)),-DHND_ROUTER,)" && $(MAKE) $@-stage
 
-libiconv-1.14-install:
+libiconv-1.14-install: libiconv-1.14
 	@$(SEP)
 	install -D libiconv-1.14/lib/.libs/libiconv.so.2.5.1 $(INSTALLDIR)/libiconv-1.14/usr/lib/libiconv.so.2.5.1
 	$(STRIP) $(INSTALLDIR)/libiconv-1.14/usr/lib/libiconv.so.2.5.1
@@ -8072,7 +8337,7 @@ libiconv-1.14-clean:
 smartsync_api:
 	$(MAKE) -C smartsync_api all
 
-smartsync_api-install:
+smartsync_api-install: smartsync_api
 	@$(SEP)
 	install -D smartsync_api/libsmartsync_api.so $(INSTALLDIR)/smartsync_api/usr/lib/libsmartsync_api.so
 	$(STRIP) $(INSTALLDIR)/smartsync_api/usr/lib/libsmartsync_api.so
@@ -8086,13 +8351,13 @@ ftpclient/stamp-h1:
 
 ftpclient:ftpclient/stamp-h1 libiconv-1.14
 
-ftpclient-install:
+ftpclient-install: ftpclient
 	@$(SEP)
 	install -D ftpclient/ftpclient $(INSTALLDIR)/ftpclient/usr/sbin/ftpclient
 	$(STRIP) $(INSTALLDIR)/ftpclient/usr/sbin/ftpclient
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 else
 	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 endif
@@ -8110,13 +8375,13 @@ sambaclient/stamp-h1:
 sambaclient: sambaclient/stamp-h1 samba-3.5.8
 	@$(MAKE) -C sambaclient
 
-sambaclient-install:
+sambaclient-install: sambaclient
 	@$(SEP)
 	install -D sambaclient/sambaclient $(INSTALLDIR)/sambaclient/usr/sbin/sambaclient
 	$(STRIP) $(INSTALLDIR)/sambaclient/usr/sbin/sambaclient
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 else
 	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 endif
@@ -8135,13 +8400,13 @@ usbclient/stamp-h1:
 usbclient: usbclient/stamp-h1
 	@$(MAKE) -C usbclient
 
-usbclient-install:
+usbclient-install: usbclient
 	@$(SEP)
 	install -D usbclient/usbclient $(INSTALLDIR)/usbclient/usr/sbin/usbclient
 	$(STRIP) $(INSTALLDIR)/usbclient/usr/sbin/usbclient
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 else
 	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 endif
@@ -8174,15 +8439,28 @@ strongswan/Makefile: strongswan/configure
 	--with-ipsecdir=/usr/lib/ipsec \
 	--with-strongswan-conf=/etc/strongswan.conf \
 	--with-user=admin \
-	CFLAGS="-O0 -Wall -Wno-format -Wno-format-security -Wno-pointer-sign \
-		-I$(TOP)/openssl/include -I$(STAGEDIR)/usr/include $(EXTRACFLAGS) \
-		$(if $(filter y,$(HND_ROUTER)),$(if $(filter 4908 4912 6813 6756,$(BRCM_CHIP)),-DHND_ROUTER,),)" \
-	LDFLAGS="-L$(TOP)/openssl -L$(STAGEDIR)/usr/lib $(EXTRALDFLAGS)" \
+	CFLAGS="-O0 -Wall -Wno-format -Wno-format-security -Wno-pointer-sign -I$(STAGEDIR)/usr/include $(EXTRACFLAGS) \
+		$(if $(filter WIFI7_SDK_20250506,$(ASUSWRT_BRCM_SDK_VERSION)),$(if $(filter 6813 6765,$(BRCM_CHIP)),-DXFRM_FORCE_64BIT_LAYOUT,),)" \
+	LDFLAGS="-L$(STAGEDIR)/usr/lib $(EXTRALDFLAGS)" \
 	LIBS="-lssl -lcrypto -lpthread -ldl -lm"
 
 strongswan: openssl strongswan/Makefile
 	@$(SEP)
 	$(MAKE) -j 8 -C strongswan
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libipsec/.libs/libipsec.so
+	@-sed -i '/relink_command/d' strongswan/src/libipsec/libipsec.la
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libtls/.libs/libtls.so
+	@-sed -i '/relink_command/d' strongswan/src/libtls/libtls.la
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libcharon/.libs/libcharon.so
+	@-sed -i '/relink_command/d' strongswan/src/libcharon/libcharon.la
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libcharon/plugins/vici/.libs/libvici.so
+	@-sed -i '/relink_command/d' strongswan/src/libcharon/plugins/vici/libvici.la
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libcharon/plugins/eap_tls/.libs/libstrongswan-eap-tls.so
+	@-sed -i '/relink_command/d' strongswan/src/libcharon/plugins/eap_tls/libstrongswan-eap-tls.la
+	@-patchelf --force-rpath --set-rpath /usr/lib/ipsec strongswan/src/libcharon/plugins/eap_peap/.libs/libstrongswan-eap-peap.so
+	@-sed -i '/relink_command/d' strongswan/src/libcharon/plugins/eap_peap/libstrongswan-eap-peap.la
+endif
 
 strongswan-install: strongswan
 	mkdir -p $(INSTALLDIR)/strongswan/
@@ -8231,7 +8509,7 @@ neon/Makefile neon/config.h:
 neon: libxml2 openssl neon/Makefile neon/config.h
 	$(MAKE) -C neon && $(MAKE) $@-stage
 
-neon-install:
+neon-install: neon
 	@$(SEP)
 	install -D neon/src/.libs/libneon.so.27.3.2 $(INSTALLDIR)/neon/usr/lib/libneon.so.27.3.2
 	$(STRIP) $(INSTALLDIR)/neon/usr/lib/libneon.so.27.3.2
@@ -8319,12 +8597,13 @@ curl/Makefile: curl/configure
 		--enable-http --enable-ftp --enable-file \
 		--disable-ldap --disable-ldaps --disable-rtsp \
 		--disable-proxy --disable-dict --disable-telnet \
-		--disable-tftp  \
-		--disable-gopher \
+		--disable-tftp --disable-pop3 --disable-imap \
+		--disable-smb --disable-smtp --disable-gopher \
 		--disable-manual --disable-libcurl-option $(if $(RTCONFIG_IPV6),--enable-ipv6,--disable-ipv6) \
 		--disable-threaded-resolver --disable-ntlm-wb \
 		--disable-doh --disable-netrc --disable-dnsshuffle \
 		--without-libpsl \
+		--disable-progress-meter \
 		$(if $(RTCONFIG_TR069),--with-libssh2=$(STAGEDIR)/usr,--without-zlib) \
 		$(if $(OPENSSL),--with-ssl=$(STAGEDIR)/usr --with-ca-fallback,--without-ssl) \
 		$(if $(RTCONFIG_MBEDTLS),--with-mbedtls=$(STAGEDIR)/usr,--without-mbedtls) \
@@ -8336,7 +8615,7 @@ curl/Makefile: curl/configure
 		LDFLAGS="-Wl$(if $(RTCONFIG_TR069),$(comma)-rpath-link=$(STAGEDIR)/usr/lib,),--gc-sections \
 			   -Wl$(if $(RTCONFIG_TR069),$(comma)-rpath=$(STAGEDIR)/usr/lib,),--gc-sections \
 			   $(LDFLAGS) -L$(STAGEDIR)/usr/lib" \
-		LIBS="-ldl $(if $(RTCONFIG_OPENSSL11),-lssl -lcrypto -lpthread,) \
+		LIBS="-ldl $(if $(RTCONFIG_OPENSSL11),-lpthread,) \
 			   $(if $(RTCONFIG_MBEDTLS),-lmbedcrypto -lmbedx509 -lmbedtls,) \
 			   $(if $(RTCONFIG_WOLFSSL),-lwolfssl,)"
 
@@ -8344,7 +8623,7 @@ curl: $(if $(RTCONFIG_OPENSSL11)$(RTCONFIG_OPENSSL10),openssl,) $(if $(RTCONFIG_
 	@$(SEP)
 # temporary curl-7.21.7 path compatibility
 	[ "$(notdir $(realpath $curl-7.21.7))" = "$@" ] || (rm -f curl-7.21.7 && ln -s $@ curl-7.21.7)
-	$(MAKE) $(PARALLEL_BUILD) -C $@ && $(MAKE) $@-stage && sed 's|/usr/lib|$(STAGEDIR)/usr/lib|g' -i $(STAGEDIR)/usr/lib/libcurl.la
+	$(MAKE) -j 8 -C $@ && $(MAKE) $@-stage && sed 's|/usr/lib|$(STAGEDIR)/usr/lib|g' -i $(STAGEDIR)/usr/lib/libcurl.la
 
 curl-install:
 	@$(SEP)
@@ -8353,11 +8632,11 @@ curl-install:
 	cd $(INSTALLDIR)/curl/usr/lib && \
 		ln -sf libcurl.so.4.8.0 libcurl.so && \
 		ln -sf libcurl.so.4.8.0 libcurl.so.4
-#ifeq ($(or $(RTCONFIG_SPEEDTEST),$(RTCONFIG_LETSENCRYPT)),y)
+ifeq ($(or $(RTCONFIG_SPEEDTEST),$(RTCONFIG_LETSENCRYPT)),y)
 	# for speedtest
 	install -D curl/src/.libs/curl $(INSTALLDIR)/curl/usr/sbin/curl
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) $(INSTALLDIR)/curl/usr/sbin/curl)
-#endif
+endif
 
 curl-clean:
 	[ ! -f curl/Makefile ] || $(MAKE) -C curl distclean
@@ -8365,64 +8644,19 @@ curl-clean:
 # temporary curl-7.21.7 path compatibility
 	rm -f curl-7.21.7
 
-#snmp
+#snmp with asus mib and openssl 1.0.0
 net-snmp-5.7.2/stamp-h1:
-	cd $(TOP)/net-snmp-5.7.2 && $(CONFIGURE) --prefix=$(INSTALLDIR)/net-snmp-5.7.2/usr \
-		--disable-embedded-perl --with-perl-modules=no --disable-debugging --enable-mini-agent \
-		--with-transports=UDP --without-kmem-usage --disable-applications --disable-mib-loading \
-		--disable-scripts --disable-mibs --disable-manuals --with-openssl=$(TOP)/openssl \
-		--with-ldflags="-L$(TOP)/openssl $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib)" \
-		--with-libs="$(EXTRA_FLAG) -pthread $(if $(BCM_502L07P2),-lethctl)" \
-		--with-cflags="$(SNMPD_CFLAGS)" --with-default-snmp-version="3" \
-		--with-sys-location=Unknown --with-logfile=/var/log/snmpd.log \
-		--with-persistent-directory=/var/net-snmp --with-sys-contact=root@localhost \
-		--enable-static=no --with-mib-modules="\
-		agent/extend, \
-		host/hr_device,\
-		host/hr_disk,\
-		host/hr_filesys,\
-		host/hr_network,\
-		host/hr_partition,\
-		host/hr_proc,\
-		host/hr_storage,\
-		host/hr_system,\
-		if-mib/ifXTable,\
-		mibII/at,\
-		mibII/icmp,\
-		mibII/ifTable,\
-		mibII/ip,\
-		mibII/snmp_mib,\
-		mibII/sysORTable,\
-		mibII/system_mib,\
-		mibII/tcp,\
-		mibII/udp,\
-		mibII/vacm_context,\
-		mibII/vacm_vars,\
-		tunnel,\
-		ucd-snmp/disk,\
-		ucd-snmp/dlmod,\
-		ucd-snmp/extensible,\
-		ucd-snmp/loadave,\
-		ucd-snmp/memory,\
-		ucd-snmp/pass,\
-		ucd-snmp/proc,\
-		ucd-snmp/vmstat,\
-		ucd-snmp/pass_persist,\
-		util_funcs"
+	cd $(TOP)/net-snmp-5.7.2 && $(CONFIGURE) --prefix=/usr --disable-embedded-perl --with-perl-modules=no --disable-debugging --enable-mini-agent --with-transports=UDP --without-kmem-usage --disable-applications --disable-mib-loading --disable-scripts --disable-mibs --disable-manuals --with-openssl=$(TOP)/openssl --with-ldflags="-L$(TOP)/openssl -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -L$(TOP)/shared $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib) -L$(TOP)/libnmp" --with-libs="-lnvram -lshared $(if $(BCM_502L07P2),-lethctl) -lnmp $(EXTRA_FLAG)" --with-cflags="$(SNMPD_CFLAGS) -I$(TOP)/libnmp" --with-default-snmp-version="3" --with-sys-location=Unknown --with-logfile=/var/log/snmpd.log --with-persistent-directory=/var/net-snmp --with-sys-contact=root@localhost --enable-static=no --with-mib-modules="asus-mib/wireless,$(MIB_MODULE_PASSPOINT),asus-mib/lan,asus-mib/wan,asus-mib/ipv6,asus-mib/vpn,asus-mib/firewall,asus-mib/administration,asus-mib/systemLog,asus-mib/guestNetwork,asus-mib/trafficManager,asus-mib/parentalControl,asus-mib/quickInternetSetup"
 	@touch net-snmp-5.7.2/stamp-h1
 
 net-snmp-5.7.2: net-snmp-5.7.2/stamp-h1
-	@$(MAKE) -C net-snmp-5.7.2
 
 net-snmp-5.7.2-install:
 	@$(MAKE) -C net-snmp-5.7.2 install
-	rm -rf $(INSTALLDIR)/net-snmp-5.7.2/usr/lib/*.la
-	$(STRIP) $(INSTALLDIR)/net-snmp-5.7.2/usr/sbin/snmpd
-	$(STRIP) $(INSTALLDIR)/net-snmp-5.7.2/usr/lib/*.so*
 
 net-snmp-5.7.2-clean:
 	@[ ! -f net-snmp-5.7.2/Makefile ] || $(MAKE) -C net-snmp-5.7.2 clean
-	@rm -f net-snmp-5.7.2/Makefile net-snmp-5.7.2/stamp-h1
+	@rm -f net-snmp-5.7.2/stamp-h1
 
 asuswebstorage/stamp-h1:
 	touch $@
@@ -8430,7 +8664,7 @@ asuswebstorage/stamp-h1:
 asuswebstorage: asuswebstorage/stamp-h1
 	@$(MAKE) -C asuswebstorage
 
-asuswebstorage-install:
+asuswebstorage-install: asuswebstorage
 	@$(SEP)
 	install -D asuswebstorage/asuswebstorage $(INSTALLDIR)/asuswebstorage/usr/sbin/asuswebstorage
 	$(STRIP) $(INSTALLDIR)/asuswebstorage/usr/sbin/asuswebstorage
@@ -8446,7 +8680,7 @@ google_client/stamp-h1:
 google_client: google_client/stamp-h1
 	@$(MAKE) -C google_client
 
-google_client-install:
+google_client-install: google_client
 	@$(SEP)
 	install -D google_client/google_client $(INSTALLDIR)/google_client/usr/sbin/google_client
 	$(STRIP) $(INSTALLDIR)/google_client/usr/sbin/google_client
@@ -8462,7 +8696,7 @@ dropbox_client/stamp-h1:
 dropbox_client: dropbox_client/stamp-h1
 	@$(MAKE) -C dropbox_client
 
-dropbox_client-install:
+dropbox_client-install: dropbox_client
 	@$(SEP)
 	install -D dropbox_client/dropbox_client $(INSTALLDIR)/dropbox_client/usr/sbin/dropbox_client
 	$(STRIP) $(INSTALLDIR)/dropbox_client/usr/sbin/dropbox_client
@@ -8513,7 +8747,7 @@ libgpg-error-1.10: libgpg-error-1.10/stamp-h1
 	@$(SEP)
 	$(MAKE) -C libgpg-error-1.10
 
-libgpg-error-1.10-install:
+libgpg-error-1.10-install: libgpg-error-1.10
 	install -D libgpg-error-1.10/src/.libs/libgpg-error.so.0.8.0 $(INSTALLDIR)/libgpg-error-1.10/usr/lib/libgpg-error.so.0.8.0
 	$(STRIP) $(INSTALLDIR)/libgpg-error-1.10/usr/lib/libgpg-error.so.0.8.0
 	cd $(INSTALLDIR)/libgpg-error-1.10/usr/lib && ln -sf libgpg-error.so.0.8.0 libgpg-error.so.0
@@ -8533,7 +8767,7 @@ libgcrypt-1.5.1: libgcrypt-1.5.1/stamp-h1
 	@$(SEP)
 	@$(MAKE) -C libgcrypt-1.5.1
 
-libgcrypt-1.5.1-install:
+libgcrypt-1.5.1-install: libgcrypt-1.5.1
 	install -D libgcrypt-1.5.1/src/.libs/libgcrypt.so.11.8.0 $(INSTALLDIR)/libgcrypt-1.5.1/usr/lib/libgcrypt.so.11.8.0
 	$(STRIP) $(INSTALLDIR)/libgcrypt-1.5.1/usr/lib/libgcrypt.so.11.8.0
 	cd $(INSTALLDIR)/libgcrypt-1.5.1/usr/lib && ln -sf libgcrypt.so.11.8.0 libgcrypt.so.11
@@ -8574,9 +8808,9 @@ db-4.8.30/build_unix/stamp-h1:
 
 db-4.8.30: db-4.8.30/build_unix/stamp-h1
 	@$(SEP)
-	@$(MAKE) -C db-4.8.30/build_unix $(PARALLEL_BUILD)
+	@$(MAKE) -C db-4.8.30/build_unix
 
-db-4.8.30-install:
+db-4.8.30-install: db-4.8.30
 	install -D db-4.8.30/build_unix/.libs/libdb-4.8.so $(INSTALLDIR)/db-4.8.30/usr/lib/libdb-4.8.so
 	$(STRIP) $(INSTALLDIR)/db-4.8.30/usr/lib/libdb-4.8.so
 	cd $(INSTALLDIR)/db-4.8.30/usr/lib && ln -sf libdb-4.8.so libdb.so
@@ -8614,7 +8848,7 @@ netaconfig netatalk-3.0.5/stamp-h1:
 
 netatalk-3.0.5: netatalk-3.0.5/stamp-h1
 	@$(SEP)
-	@$(MAKE) -C netatalk-3.0.5 $(PARALLEL_BUILD)
+	@$(MAKE) -C netatalk-3.0.5
 
 netatalk-3.0.5-install:
 	if [ -f netatalk-3.0.5/Makefile ] ; then \
@@ -8668,10 +8902,10 @@ expat-2.0.1/stamp-h1:
 
 expat-2.0.1: expat-2.0.1/stamp-h1
 	@$(SEP)
-	@$(MAKE) -C expat-2.0.1 $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	@$(MAKE) -C expat-2.0.1 && $(MAKE) $@-stage
 	sed 's|/usr/lib|$(STAGEDIR)/usr/lib|g' -i $(STAGEDIR)/usr/lib/libexpat.la
 
-expat-2.0.1-install:
+expat-2.0.1-install: expat-2.0.1
 	install -D expat-2.0.1/.libs/libexpat.so.1.5.2 $(INSTALLDIR)/expat-2.0.1/usr/lib/libexpat.so.1.5.2
 	$(STRIP) $(INSTALLDIR)/expat-2.0.1/usr/lib/libexpat.so.1.5.2
 	cd $(INSTALLDIR)/expat-2.0.1/usr/lib && ln -sf libexpat.so.1.5.2 libexpat.so.1
@@ -8702,7 +8936,7 @@ avahi/Makefile: avahi/configure
 		--disable-doxygen-doc --disable-manpages --disable-xmltoman \
 		$(if $(findstring libevent,$(obj-y)),,--disable-libevent) \
 		--with-xml=expat \
-		--with-avahi-user="nobody" --with-avahi-group="nobody" \
+		--with-avahi-user="admin" --with-avahi-group="root" \
 		--disable-dependency-tracking \
 		--disable-stack-protector \
 		avahi_runtime_dir=/var/run \
@@ -8736,7 +8970,7 @@ avahi-clean:
 #avahi-0.6.31
 avahi-0.6.31: shared $(if $(BCM_502L07P2),ethctl_lib) nvram$(BCMEX)$(EX7) expat-2.0.1 libdaemon avahi-0.6.31/Makefile
 	@$(SEP)
-	@$(MAKE) -C avahi-0.6.31 $(PARALLEL_BUILD)
+	@$(MAKE) -j 8 -C avahi-0.6.31
 
 avahi-0.6.31/Makefile:
 	( cd avahi-0.6.31 ; $(CONFIGURE) LDFLAGS="$(LDFLAGS) -L$(STAGEDIR)/usr/lib -ldl -lpthread $(EXTRA_LDFLAGS)" \
@@ -8784,6 +9018,7 @@ tuxera-install:
 netstat-nat-clean:
 	-@$(MAKE) -C netstat-nat clean
 	@rm -f netstat-nat/Makefile
+	@rm -f netstat-nat/stamp-h1
 
 netstat-nat-install: netstat-nat
 	install -D netstat-nat/netstat-nat $(INSTALLDIR)/netstat-nat/usr/sbin/netstat-nat
@@ -8881,6 +9116,9 @@ ark-clean:
 
 ark-install: ark
 	cd ark && CC=$(CC) && $(MAKE) install
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126))
+	-install -D /opt/toolchains/crosstools-arm_hf-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41/arm-buildroot-linux-gnueabihf/sysroot/lib/ld-linux-armhf.so.3 $(INSTALLDIR)/lib/ld-linux-armhf.so.3
+endif
 
 traffic_limiter: sqlite
 	cd traffic_limiter && CC=$(CC) && $(MAKE)
@@ -8891,7 +9129,7 @@ traffic_limiter-clean:
 traffic_limiter-install: traffic_limiter
 
 coovachilli: coovachilli/Makefile
-	@$(MAKE) -C coovachilli
+	@$(MAKE) -j 8 -C coovachilli
 
 coovachilli/Makefile:
 	$(MAKE) coovachilli-configure
@@ -9003,14 +9241,14 @@ email-3.1.3/Makefile: openssl
 	cd $(TOP)/email-3.1.3 && \
 	$(CONFIGURE) --with-ssl --sysconfdir=/etc \
 		CFLAGS="-Os -Wall -I$(STAGEDIR)/usr/include -I$(TOP)/nt_center/lib -I$(TOP)/sqlite $(EMAIL_CFLAGS_EXT)" \
-		LDFLAGS="-L$(SRCBASE)/router/openssl -L$(TOP)/nt_center/lib -L$(TOP)/sqlite/.libs" \
+		LDFLAGS="-L$(STAGEDIR)/usr/lib -L$(TOP)/nt_center/lib -L$(TOP)/sqlite/.libs" \
 		LIBS="-lnt -lsqlite3 -lpthread -lcrypto -lssl $(if $(or $(RTCONFIG_QCA),$(RTCONFIG_RALINK_MT7622)),-ldl,)"
 else
 email-3.1.3/Makefile: openssl
 	cd $(TOP)/email-3.1.3 && \
 	$(CONFIGURE) --with-ssl --sysconfdir=/etc \
 		CFLAGS="-Os -Wall -I$(STAGEDIR)/usr/include $(EMAIL_CFLAGS_EXT)" \
-		LDFLAGS="-L$(SRCBASE)/router/openssl" \
+		LDFLAGS="-L$(STAGEDIR)/usr/lib" \
 		LIBS="-lcrypto -lssl $(if $(RTCONFIG_QCA),-ldl,) $(if $(RTCONFIG_OPENSSL11),-lpthread,)"
 endif
 
@@ -9104,24 +9342,21 @@ else
 endif
 
 wget/Makefile: wget/Makefile.in
-	cd wget && touch aclocal.m4 && touch configure && touch Makefile.in && touch src/Makefile.in && \
-		$(CONFIGURE) \
-		--with-ssl=openssl --prefix=/usr --sysconfdir=/etc \
-		--disable-opie --disable-ntlm --disable-debug --disable-nls --disable-rpath \
-		$(if $(RTCONFIG_IPV6),,--disable-ipv6) --disable-iri --without-included-regex  \
-		--disable-dependency-tracking \
-		OPENSSL_LIBS="-L$(TOP)/openssl -lcrypto -lssl" \
-		OPENSSL_CFLAGS="-I$(TOP)/openssl/include" \
-		ZLIB_CFLAGS="-I$(TOP)zlib" \
-		ZLIB_LIBS="-L$(TOP)/zlib -lz "\
-		CFLAGS="-Os -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections -I$(STAGEDIR)/usr/include $(if $(RTCONFIG_PIPEFW),-I$(TOP)/shared -DHAVE_PIPEFW) -std=gnu99 -DASUSWRT" \
+	cd wget && $(CONFIGURE) \
+		--prefix=/usr --sysconfdir=/etc --with-ssl=openssl --with-openssl \
+		--disable-opie --disable-ntlm --disable-debug --disable-nls --disable-xattr \
+		$(if $(RTCONFIG_IPV6),,--disable-ipv6) --disable-iri --disable-pcre --disable-pcre2 \
+		--disable-rpath --disable-dependency-tracking \
+		--without-libpsl --without-libiconv-prefix --without-libintl-prefix \
+		--without-included-regex --without-libuuid \
+		CFLAGS="-Os -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections -I$(STAGEDIR)/usr/include $(if $(RTCONFIG_PIPEFW),-I$(TOP)/shared -DHAVE_PIPEFW) -DASUSWRT" \
 		LDFLAGS="$(EXTRALDFLAGS) -Wl,--gc-sections -L$(STAGEDIR)/usr/lib -pthread"
 
 wget: openssl zlib wget/Makefile
 ifeq ($(AUTOMAKE_117),yes)
-	$(MAKE) -C $@  $(PARALLEL_BUILD)
+	$(MAKE) -C $@
 else
-	$(MAKE) -C $@  $(PARALLEL_BUILD) ACLOCAL=true \
+	$(MAKE) -C $@ ACLOCAL=true \
           AUTOMAKE=true \
           AUTOCONF=true \
           AUTOHEADER=true
@@ -9263,7 +9498,7 @@ i2c-tools-2013-12-15:
 	$(MAKE) -C $@
 
 i2c-tools-2013-12-15-clean:
-	-$(MAKE) -C i2c-tools-2013-12-15 clean
+	$(MAKE) -C i2c-tools-2013-12-15 clean
 
 i2c-tools-2013-12-15-install: i2c-tools-2013-12-15
 	install -D i2c-tools-2013-12-15/tools/i2cdump $(INSTALLDIR)/i2c-tools-2013-12-15/usr/bin/i2cdump
@@ -9599,7 +9834,7 @@ ncurses-6.1/Makefile: ncurses-6.1/configure
 		CFLAGS="-I$(STAGEDIR)/usr/local/include"\
 		LDFLAGS="-L$(STAGEDIR)/usr/local/lib -ldl -lpthread"
 
-ncurses-6.1: ncurses-6.1/progs/tic ncurses-6.1/Makefile
+ncurses-6.1: ncurses-6.1/Makefile
 	export TIC_PATH=$(SRCBASE)/router/../pre_tools/ncurses-6.1/progs/tic && $(MAKE) -C $@ && $(MAKE) $@-stage
 
 ncurses-6.1-clean:
@@ -9641,8 +9876,6 @@ ncurses-6.3/Makefile: ncurses-6.3/configure
 		--sysconfdir=/etc --datadir=/usr/share --localstatedir=/var --mandir=/usr/man\
 		--without-normal --with-debug --with-shared\
 		--without-tests --without-progs --without-manpages \
-		--disable-termcap --disable-database --with-fallbacks="xterm,vt100,vt200,linux,ansi,xterm-256color" \
-		--disable-home-terminfo \
 		CFLAGS="-I$(STAGEDIR)/usr/local/include"\
 		LDFLAGS="-L$(STAGEDIR)/usr/local/lib -ldl -lpthread"
 
@@ -9671,37 +9904,13 @@ ncurses-6.3-install: ncurses-6.3
 		ln -sf libpanel.so.6.3 libpanel.so.6 &&\
 		ln -sf libpanel.so.6.3 libpanel.so
 
-
 # Start merlin components
-nano/Makefile:
-	cd nano && \
-	autoreconf -i -f && $(CONFIGURE) --prefix=$(INSTALLDIR)/nano/usr --sysconfdir=/jffs/configs \
-		CFLAGS="$(EXTRACFLAGS) -Os -I$(TOP)/ncurses-6.3/include -ffunction-sections -fdata-sections" \
-		LDFLAGS="$(LDFLAGS) -L$(TOP)/ncurses-6.3/lib -ffunction-sections -fdata-sections -Wl,--gc-sections" \
-		PKG_CONFIG_LIBDIR="$(TOP)/ncurses-6.3/misc" PKG_CONFIG_PATH="$(TOP)/ncurses-6.3/misc" \
-		ac_cv_lib_ncursesw_get_wch=no \
-		--disable-speller --disable-extra --disable-tabcomp --enable-wrapping --disable-glibtest \
-		--disable-libmagic --disable-nls
-
-nano-clean:
-	-@$(MAKE) -C nano distclean
-	@rm -f nano/Makefile
-
-nano-install:
-	@$(MAKE) -C nano install-exec INSTALLDIR=$(INSTALLDIR)/nano/usr/bin/nano
-	$(STRIP) $(INSTALLDIR)/nano/usr/bin/nano
-
-nano: ncurses-6.3 nano/Makefile
-	@$(SEP)
-	$(MAKE) -C $@
-
 nettle/stamp-h1:
 	@cd nettle && \
 	CPPFLAGS="-I$(TOP)/gmp" \
 	CFLAGS="-O2 -Wall $(EXTRACFLAGS) -fPIC -ffunction-sections -fdata-sections" \
 	LDFLAGS="-L$(TOP)/gmp/.libs -ffunction-sections -fdata-sections -Wl,--gc-sections -fPIC" \
-	$(CONFIGURE) prefix=$(TOP)/nettle --enable-mini-gmp --disable-documentation --disable-shared \
-		--disable-fat --disable-openssl
+	$(CONFIGURE) prefix=$(TOP)/nettle --enable-mini-gmp --disable-documentation --disable-shared
 	@touch nettle/stamp-h1
 
 nettle: nettle/stamp-h1
@@ -9714,123 +9923,9 @@ nettle-clean:
 	@rm -f nettle/stamp-h1
 	@rm -rf nettle/include nettle/lib
 
-samba-3.6.x: libiconv-1.14
-	@$(MAKE) -C samba-3.6.x $(PARALLEL_BUILD)
-samba-3.5.8:
-	@$(MAKE) -C samba-3.5.8 $(PARALLEL_BUILD)
-
-ipset-6/stamp-h1: libmnl-1.0.4
-	cd $(TOP)/ipset-6 && CC=$(CC) STRIP=$(STRIP) \
-	autoreconf -i -f && \
-	CFLAGS="-Os -Wall $(EXTRACFLAGS) -ffunction-sections -fdata-sections -I$(TOP)/libmnl-1.0.4/include -I$(TOP)/libnfnetlink-1.0.1/include/" \
-	LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections" \
-	libmnl_CFLAGS="-L$(TOP)/libmnl-1.0.4/src/.libs" \
-	libmnl_LIBS="-lmnl" \
-	$(CONFIGURE) --prefix=/usr --with-kmod=no --with-kbuild=$(LINUXDIR)
-	touch ipset-6/stamp-h1
-
-ipset-6: ipset-6/stamp-h1
-	$(MAKE) -C ipset-6
-	$(MAKE) -C ipset-6 modules
-
-ipset-6-install:
-	install -D ipset-6/src/ipset $(INSTALLDIR)/ipset-6/usr/sbin/ipset
-	install -d $(INSTALLDIR)/ipset-6/usr/lib/
-	install ipset-6/lib/.libs/libipset.so.3.6.0 $(INSTALLDIR)/ipset-6/usr/lib/libipset.so.3.6.0
-	$(STRIP) $(INSTALLDIR)/ipset-6/usr/lib/libipset.so.3.6.0
-	$(STRIP) $(INSTALLDIR)/ipset-6/usr/sbin/ipset
-	cd $(INSTALLDIR)/ipset-6/usr/lib/ && \
-		ln -sf libipset.so.3.6.0 libipset.so.3 && \
-		ln -sf libipset.so.3.6.0 libipset.so
-
-ipset-6-clean:
-	-@$(MAKE) -C ipset-6 clean
-	-@$(MAKE) -C ipset-6 modules_clean
-	-@rm -rf ipset-6/Makefile ipset-6/stamp-h1
-
-nfs-utils/stamp-h1:
-	cd nfs-utils && CPPFLAGS="$(EXTRACFLAGS) -Os" knfsd_cv_bsd_signals=no \
-	CC_FOR_BUILD=$(CC) $(CONFIGURE) --enable-nfsv3 --disable-nfsv4 --disable-ipv6 \
-	--disable-uuid --disable-gss --disable-mount --without-tcp-wrappers
-	@touch $@
-
-nfs-utils: nfs-utils/stamp-h1
-	$(MAKE) -C $@ $(PARALLEL_BUILD)
-
-nfs-utils-clean:
-	-@$(MAKE) -C nfs-utils distclean
-	@rm -f nfs-utils/stamp-h1
-
-nfs-utils-install:
-	install -D nfs-utils/utils/nfsd/nfsd $(INSTALLDIR)/nfs-utils/usr/sbin/nfsd
-	install -D nfs-utils/utils/mountd/mountd $(INSTALLDIR)/nfs-utils/usr/sbin/mountd
-	install -D nfs-utils/utils/exportfs/exportfs $(INSTALLDIR)/nfs-utils/usr/sbin/exportfs
-	install -D nfs-utils/utils/showmount/showmount $(INSTALLDIR)/nfs-utils/usr/sbin/showmount
-	install -D nfs-utils/utils/statd/statd $(INSTALLDIR)/nfs-utils/usr/sbin/statd
-	install -D nfs-utils/support/lib/libnfs.so $(INSTALLDIR)/nfs-utils/usr/lib/libnfs.so
-	$(STRIP) $(INSTALLDIR)/nfs-utils/usr/sbin/* $(INSTALLDIR)/nfs-utils/usr/lib/libnfs.so
-
-nfs-utils-1.3.4/stamp-h1:
-	cd nfs-utils-1.3.4 && CPPFLAGS="$(EXTRACFLAGS) -Os" knfsd_cv_bsd_signals=no \
-	CC_FOR_BUILD=$(CC) $(CONFIGURE) --enable-nfsv3 --disable-nfsv4 --disable-nfsv41 \
-	--disable-ipv6 --disable-tirpc --disable-nfsdcltrack \
-	--disable-uuid --disable-gss --disable-mount --without-tcp-wrappers
-	@touch $@
-
-nfs-utils-1.3.4: nfs-utils-1.3.4/stamp-h1
-	$(MAKE) -C $@
-
-nfs-utils-1.3.4-clean:
-	-@$(MAKE) -C nfs-utils-1.3.4 distclean
-	@rm -f nfs-utils-1.3.4/stamp-h1
-
-nfs-utils-1.3.4-install:
-	install -D nfs-utils-1.3.4/utils/nfsd/nfsd $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/nfsd
-	install -D nfs-utils-1.3.4/utils/mountd/mountd $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/mountd
-	install -D nfs-utils-1.3.4/utils/exportfs/exportfs $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/exportfs
-	install -D nfs-utils-1.3.4/utils/showmount/showmount $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/showmount
-	install -D nfs-utils-1.3.4/utils/statd/statd $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/statd
-	$(STRIP) $(INSTALLDIR)/nfs-utils-1.3.4/usr/sbin/*
-
-portmap: portmap/Makefile
-	$(MAKE) -C $@  EXTRACFLAGS="$(EXTRACFLAGS) -Os" NO_TCP_WRAPPER=y RPCUSER=nobody
-
-portmap-install:
-	install -D portmap/portmap $(INSTALLDIR)/portmap/usr/sbin/portmap
-	$(STRIP) $(INSTALLDIR)/portmap/usr/sbin/portmap
-
-libovpn: shared nvram$(BCMEX)$(EX7)
-	@$(SEP)
-	$(MAKE) -C libovpn
-
-jitterentropy-rngd:
-	@$(SEP)
-	$(MAKE) CFLAGS+="-fPIC -O0 -I." -C $@
-
-jitterentropy-rngd-install:
-	install -D jitterentropy-rngd/jitterentropy-rngd $(INSTALLDIR)/jitterentropy-rngd/usr/sbin/jitterentropy-rngd
-	$(STRIP) $(INSTALLDIR)/jitterentropy-rngd/usr/sbin/jitterentropy-rngd
-
-haveged/Makefile:
-	cd haveged && autoreconf -fi && CFLAGS="-Wall -Os $(EXTRACFLAGS) -ffunction-sections -fdata-sections" \
-	LDFLAGS="-ffunction-sections -fdata-sections -Wl,--gc-sections" \
-	$(CONFIGURE) --prefix=/usr --enable-static --disable-shared --enable-daemon --disable-tune --disable-olt
-
-haveged: haveged/Makefile
-	@$(SEP)
-	$(MAKE) -C $@ $(PARALLEL_BUILD)
-
-haveged-install:
-	install -D haveged/src/haveged $(INSTALLDIR)/haveged/usr/sbin/haveged
-	$(STRIP) $(INSTALLDIR)/haveged/usr/sbin/haveged
-
-haveged-clean:
-	[ ! -f haveged/Makefile ] || $(MAKE) -C haveged clean
-	@rm -f haveged/Makefile
-
 wsdd2:
 	@$(SEP)
-	$(MAKE) CFLAGS+="-DASUSWRT -Os -std=gnu99" -C $@
+	$(MAKE) CFLAGS+="-DASUSWRT -Os" -C $@
 
 wsdd2-install:
 	install -D wsdd2/wsdd2 $(INSTALLDIR)/wsdd2/usr/sbin/wsdd2
@@ -9839,37 +9934,14 @@ wsdd2-install:
 wsdd2-clean:
 	$(MAKE) -C wsdd2 clean
 
-iproute2-5.11.0:
-	touch iproute2-5.11.0/iproute2-5.11.0/configure
-	$(MAKE) -C iproute2-5.11.0
-
-iproute2-5.11.0-install:
-	install -D iproute2-5.11.0/iproute2-5.11.0/tc/tc $(INSTALLDIR)/iproute2-5.11.0/usr/sbin/tc
-	install -D iproute2-5.11.0/iproute2-5.11.0/ip/ip $(INSTALLDIR)/iproute2-5.11.0/usr/sbin/ip
-	-$(STRIP) $(INSTALLDIR)/iproute2-5.11.0/usr/sbin/*
-
-iproute2-5.11.0-clean:
-	-@$(MAKE) -C iproute2-5.11.0 clean
-	-rm -f iproute2-5.11.0/iproute2-5.11.0/Config
-
-libnss-mdns/configure:
-	cd libnss-mdns &&  autoreconf --force --install
-
-libnss-mdns/Makefile: libnss-mdns/configure
-	cd libnss-mdns && $(CONFIGURE) LDFLAGS="$(LDFLAGS) -L$(STAGEDIR)/usr/lib -ldl -lpthread $(EXTRA_LDFLAGS)" \
-		CFLAGS="$(CFLAGS) -I$(STAGEDIR)/usr/include -I$(TOP)/shared -I$(SRCBASE)/include" \
-		--prefix=/usr --sysconfdir=/tmp localstatedir=/var --with-distro=none \
-		--disable-tests --disable-static --enable-shared
-
-libnss-mdns: libnss-mdns/Makefile
+# Start merlin components
+jitterentropy-rngd:
 	@$(SEP)
-	@$(MAKE) -C libnss-mdns
+	$(MAKE) CFLAGS+="-fPIC -O0 -I." -C $@
 
-libnss-mdns-install: libnss-mdns
-	install -D libnss-mdns/.libs/libnss_mdns4_minimal.so.2 $(INSTALLDIR)/libnss-mdns/usr/lib/libnss_mdns4_minimal.so.2
-	install -D libnss-mdns/.libs/libnss_mdns4.so.2 $(INSTALLDIR)/libnss-mdns/usr/lib/libnss_mdns4.so.2
-	$(STRIP) $(INSTALLDIR)/libnss-mdns/usr/lib/libnss_mdns4_minimal.so.2
-	$(STRIP) $(INSTALLDIR)/libnss-mdns/usr/lib/libnss_mdns4.so.2
+jitterentropy-rngd-install:
+	install -D jitterentropy-rngd/jitterentropy-rngd $(INSTALLDIR)/jitterentropy-rngd/usr/sbin/jitterentropy-rngd
+	$(STRIP) $(INSTALLDIR)/jitterentropy-rngd/usr/sbin/jitterentropy-rngd
 
 # End merlin components
 
@@ -10131,7 +10203,7 @@ aaews-install:
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) -s $(INSTALLDIR)/wb/usr/sbin/mastiff)
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/arm-buildroot-linux-gnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 else
 	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
 endif
@@ -10264,7 +10336,7 @@ endif
 json-c: json-c/stamp-h1
 	$(MAKE) -C $@ && $(MAKE) $@-stage
 
-json-c-install:
+json-c-install: json-c
 	install -D json-c/.libs/libjson-c.so.2.0.2 $(INSTALLDIR)/json-c/usr/lib/libjson-c.so.2.0.2
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) $(INSTALLDIR)/json-c/usr/lib/libjson-c.so.2.0.2)
 	cd $(INSTALLDIR)/json-c/usr/lib && \
@@ -10282,7 +10354,7 @@ ifeq ($(HND_ROUTER),y)
 		LDFLAGS="-L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -L$(TOP_PLATFORM)/wlcsm \
 			-L$(TOP)/shared $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib) \
 			$(if $(RTCONFIG_TRUSTZONE),-L$(TOP)/ateed/ -latee) \
-			$(if $(filter $(BUILD_NAME),RT-BE82M GS-BE18000 GS-BE12000 GS7_PRO GT7),-L$(TOP)/libhostapi -lhostapi,) \
+			$(if $(RTCONFIG_MXL_826XX),-L$(TOP)/libhostapi -lhostapi) \
 			$(if $(RTCONFIG_QTN),-L$(TOP)/libqcsapi_client) $(EXTRALDFLAGS)" \
 		LIBS="-lnvram -lwlcsm -lshared $(if $(BCM_502L07P2),-lethctl) $(if $(RTCONFIG_QTN),-lqcsapi_client)"
 	@touch $@
@@ -10297,7 +10369,7 @@ endif
 phddns: phddns/stamp-h1
 	$(MAKE) -C phddns
 
-phddns-install:
+phddns-install: phddns
 	install -D phddns/src/phddns $(INSTALLDIR)/phddns/usr/sbin/phddns
 	$(STRIP) $(INSTALLDIR)/phddns/usr/sbin/phddns
 
@@ -10435,9 +10507,9 @@ ifeq ($(wildcard $(QOSMGMT_DIR)/prebuilt/qosmgmtd),)
 	+$(MAKE) -C $(QOSMGMT_DIR) EXTRA_LDFLAGS=$(EXTRA_LDFLAGS) all
 endif
 qosmgmt-install: qosmgmt
-ifneq ($(wildcard $(QOSMGMT_DIR)/prebuilt/$(BUILD_NAME)/qosmgmtd),)
-	cp -f $(QOSMGMT_DIR)/prebuilt/$(BUILD_NAME)/qosmgmtd $(QOSMGMT_DIR)/
-	cp -f $(QOSMGMT_DIR)/prebuilt/$(BUILD_NAME)/qm_cli $(QOSMGMT_DIR)/
+ifneq ($(wildcard $(QOSMGMT_DIR)/prebuilt/qosmgmtd),)
+	cp -f $(QOSMGMT_DIR)/prebuilt/qosmgmtd $(QOSMGMT_DIR)/
+	cp -f $(QOSMGMT_DIR)/prebuilt/qm_cli $(QOSMGMT_DIR)/
 endif
 	+$(MAKE) -C $(QOSMGMT_DIR) INSTALLDIR=$(INSTALLDIR)/qosmgmt install
 qosmgmt-clean:
@@ -10467,8 +10539,8 @@ ifeq ($(wildcard $(ACSDV2_DIR)/prebuilt/acsd2),)
 endif
 acsdv2-install: acsdv2
 ifneq ($(wildcard $(ACSDV2_DIR)/prebuilt/acsd2),)
-	cp -f $(ACSDV2_DIR)/prebuilt/acsd2 $(ACSDV2_DIR)/acsd2
-	cp -f $(ACSDV2_DIR)/prebuilt/acs_cli2 $(ACSDV2_DIR)/acs_cli2
+	cp -f $(ACSDV2_DIR)/prebuilt/acsd2 $(ACSDV2_DIR)/
+	cp -f $(ACSDV2_DIR)/prebuilt/acs_cli2 $(ACSDV2_DIR)/
 endif
 	+$(MAKE) -C $(ACSDV2_DIR) INSTALLDIR=$(INSTALLDIR)/acsdv2 install
 acsdv2-clean:
@@ -10532,6 +10604,11 @@ ifneq ($(wildcard $(AFCDSOURCE_DIR)/prebuilt/afcd),)
 	cp -f $(AFCDSOURCE_DIR)/prebuilt/afc_cli $(AFCDSOURCE_DIR)/
 	cp -f $(AFCDSOURCE_DIR)/prebuilt/libafc.so $(AFCDSOURCE_DIR)/
 endif
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+	cp -f $(HND_SRC)/router-sysdep/ieee1905/usr/lib/libi5api.so_saved-$(PROFILE_KARCH) $(INSTALLDIR)/usr/lib/libi5api.so
+	cp -f $(HND_SRC)/router-sysdep/ieee1905/usr/lib/libieee1905.so_saved-$(PROFILE_KARCH) $(INSTALLDIR)/usr/lib/libieee1905.so
+	cp -f $(HND_SRC)/router-sysdep/wbd2/prebuilt/libwbdhld.so_saved-$(PROFILE_KARCH) $(INSTALLDIR)/usr/lib/libwbdhld.so
+endif
 	+$(MAKE) -C $(AFCDSOURCE_DIR) INSTALLDIR=$(INSTALLDIR) install
 
 afcd-clean:
@@ -10574,7 +10651,7 @@ wlan: wlcsm libxml2 json-c sqlite
 
 .PHONY : wlan
 
-websockets: openssl openssl-install
+websockets: openssl
 	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
 	$(MAKE) -C $(TOPX_DIR)
 
@@ -10628,7 +10705,9 @@ ifeq ($(HND_ROUTER_AX_6756),y)
 DTC_VER := -1.5.1
 else
 ifeq ($(HND_ROUTER_BE_4916),y)
-ifeq ($(ASUSWRT_BRCM_SDK_VERSION),$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126 WIFI7_SDK_20250122))
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+DTC_VER := -1.7.2
+else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20231126 WIFI7_SDK_20250122))
 DTC_VER := -1.7.0
 else ifeq ($(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20240103)
 DTC_VER := -1.7.0
@@ -10650,7 +10729,11 @@ endif
 	$(MAKE) -C $(TOPX_DIR)/dtc$(DTC_VER) EXTRA_CFLAGS="-I$(TOP)/libyaml/include" LDFLAGS="-L$(TOP)/libyaml/src/.libs"
 
 fdt-install: fdt
-	@true
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/fdt/dtc$(DTC_VER)) $(wildcard fdt/dtc$(DTC_VER))))
+	$(MAKE) -C $(TOPX_DIR) INSTALLDIR=$(INSTALLDIR)/fdt/dtc$(DTC_VER) install
+ifeq ($(HND_ROUTER_BE_4916),y)
+	rm -f ~/bin/dtc
+endif
 
 # .PHONY : fdt
 
@@ -10966,6 +11049,22 @@ stress:
 	$(MAKE) -C $(TOPX_DIR)
 
 .PHONY : stress
+
+ifeq ($(BUILD_MEMTESTER),y)
+memtester:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
+	$(MAKE) -C $(TOPX_DIR)
+
+.PHONY : memtester
+
+# The generic %-clean rule skips packages that only exist under
+# $(TOP_PLATFORM), so provide an explicit clean rule here.
+memtester-clean:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/memtester) $(wildcard memtester)))
+	-@[ ! -d "$(TOPX_DIR)" ] || $(MAKE) -C $(TOPX_DIR) clean
+
+.PHONY : memtester-clean
+endif
 
 vpmstats:
 	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
@@ -11309,6 +11408,32 @@ bp3-clean:
 
 .PHONY : bp3
 
+bcmnetdevctl:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
+	-$(MAKE) -C $(TOPX_DIR)
+
+bcmnetdevctl-install:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/bcmnetdevctl) $(wildcard bp3)))
+	-$(MAKE) -C $(TOPX_DIR) INSTALLDIR=$(INSTALLDIR)/bcmnetdevctl install
+
+bcmnetdevctl-clean:
+	-$(MAKE) -C $(TOP_PLATFORM)/bcmnetdevctl clean
+
+.PHONY : bcmnetdevctl
+
+bcm_tkcore_collect: lzo$(LZO_VER)
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
+	-$(MAKE) -C $(TOPX_DIR)
+
+bcm_tkcore_collect-install:
+	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/bcm_tkcore_collect) $(wildcard bp3)))
+	-$(MAKE) -C $(TOPX_DIR) INSTALLDIR=$(INSTALLDIR)/bcm_tkcore_collect install
+
+bcm_tkcore_collect-clean:
+	-$(MAKE) -C $(TOP_PLATFORM)/bcm_tkcore_collect clean
+
+.PHONY : bcm_tkcore_collect
+
 iqctl: iqctl_lib
 	@$(eval TOPX_DIR:=$(firstword $(wildcard $(TOP_PLATFORM)/$@) $(wildcard $@)))
 	$(MAKE) -C $(TOPX_DIR)
@@ -11638,6 +11763,16 @@ dhcpfwd-install:
 	install -D dhcpfwd/dhcpfwd $(INSTALLDIR)/dhcpfwd/usr/sbin/dhcpfwd
 	$(STRIP) $(INSTALLDIR)/dhcpfwd/usr/sbin/dhcpfwd
 
+#mod_snooper:
+#	$(MAKE) -C $@
+
+#mod_snooper-clean:
+#	$(MAKE) -C dhcpfwd clean
+
+#mod_snooper-install:
+#	install -D mod_snooper/mod_snooper $(INSTALLDIR)/mod_snooper/usr/sbin/mod_snooper
+#	$(STRIP) $(INSTALLDIR)/mod_snooper/usr/sbin/mod_snooper
+
 dns_ping: sqlite3 json-c $(if $(RTCONFIG_LIB_CODB),libcodb)
 	@$(SEP)
 	$(MAKE) -C $@
@@ -11725,7 +11860,7 @@ libimobiledevice-1.3.0/Makefile:
 	$(MAKE) libimobiledevice-1.3.0-configure
 
 libimobiledevice-1.3.0: libimobiledevice-1.3.0/Makefile
-	$(MAKE) -C $@ $(PARALLEL_BUILD) && $(MAKE) $@-stage
+	$(MAKE) -C $@ && $(MAKE) $@-stage
 
 libimobiledevice-1.3.0-install: libimobiledevice-1.3.0
 	install -D libimobiledevice-1.3.0/tools/idevicebackup $(INSTALLDIR)/libimobiledevice-1.3.0/usr/bin/idevicebackup
@@ -11804,7 +11939,6 @@ usbmuxd-1.1.1-clean:
 endif
 endif
 
-
 #
 # Generic rules
 #
@@ -11877,5 +12011,3 @@ $(obj-y) $(obj-n) $(obj-clean) $(obj-install): dummy
 .PHONY: all clean distclean mrproper install package image
 .PHONY: conf mconf oldconf kconf kmconf config menuconfig oldconfig
 .PHONY: dummy libnet libpcap
-
-

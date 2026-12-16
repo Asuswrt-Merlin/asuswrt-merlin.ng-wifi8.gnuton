@@ -1,17 +1,15 @@
 #include "6765.dtsi"
 
-/ {
-
-	memory_controller {
-		memcfg = <(BP_DDR_TYPE_DDR4       | \
-			BP_DDR_SPEED_1600_22_22_22    | \
-			BP_DDR_TOTAL_SIZE_2048MB      | \
-			BP_DDR_DEVICE_WIDTH_16        | \
-			BP_DDR_TOTAL_WIDTH_16BIT      | \
-			BP_DDR_6765_DEFAULT           | \
-			BP_DDR_CONFIG_DEBUG)>;
-	};
+&memory_controller {
+	memcfg = <(BP_DDR_TYPE_DDR4       | \
+		BP_DDR_SPEED_1600_22_22_22    | \
+		BP_DDR_TOTAL_SIZE_2048MB      | \
+		BP_DDR_DEVICE_WIDTH_16        | \
+		BP_DDR_TOTAL_WIDTH_16BIT      | \
+		BP_DDR_6765_DEFAULT)>;
+};
 	
+/ {
 	switch_sf2_ext:0 {
 	};
 };
@@ -73,7 +71,7 @@
 
 	compatible = "brcm,bcmbca-extsw";
 	extswsgmii_addr = <0x6>;
-	switch-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;
+	switch-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;
 
 	ports {
 		#address-cells = <1>;

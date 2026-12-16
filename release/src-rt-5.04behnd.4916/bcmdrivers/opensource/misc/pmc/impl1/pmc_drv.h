@@ -39,11 +39,6 @@ written consent.
 #ifndef PMC_DRV_H
 #define PMC_DRV_H
 
-#ifndef IS_BCMCHIP
-#define IS_BCMCHIP(num) (defined(_BCM9##num##_) || \
-		defined(CONFIG_BCM9##num) || defined(CONFIG_BCM##num))
-#endif
-
 #include <linux/module.h>
 #include <linux/delay.h>
 #include <linux/io.h>

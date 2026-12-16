@@ -1,0 +1,13 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+JIRA:BCAWLAN-289082 It takes long time to have slopecal converged and the UL thpt can be affected
+JIRA:BCAWLAN-286360 [WIFI8] Disable STBC capability
+JIRA:BCAWLAN-289184 PHY Security Vulnerability Fixes (ID-1911, 1912, 1913)

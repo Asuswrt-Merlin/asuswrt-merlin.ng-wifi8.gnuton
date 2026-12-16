@@ -85,6 +85,7 @@ int dgasp_hw_init(struct platform_device *pdev)
         reg_base = devm_ioremap_shared_resource(&pdev->dev, res1);
 #if DGASP_PERIPH_DBG        
         printk("%s: 0x%px<-->0x%px:0x%08x\n", DGASP_PERIPH_REG_RES, (void *)(uintptr_t)res1->start, (void *)reg_base, *(uint32_t*)reg_base);
+
 #endif        
 
         if (IS_ERR(reg_base)) 

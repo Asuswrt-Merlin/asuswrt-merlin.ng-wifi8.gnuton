@@ -37,6 +37,7 @@
 #include "bcm_bca_leds.h"
 #include "dt_access.h"
 
+int xrdp_leds_init(void *_leds_info);
 static void __iomem *xrdpled_base;
 
 static int xrdpled_probe(dt_device_t *pdev)

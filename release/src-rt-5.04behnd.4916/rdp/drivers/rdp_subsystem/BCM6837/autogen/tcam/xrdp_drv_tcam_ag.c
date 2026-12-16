@@ -49,10 +49,10 @@ bdmf_error_t ag_drv_tcam_counters_get(uint32_t *srch_short_key, uint32_t *hit_sh
     }
 #endif
 
-    RU_REG_READ(0, TCAM, COUNTERS_SRCH_SHORT_KEY, reg_counters_srch_short_key);
-    RU_REG_READ(0, TCAM, COUNTERS_HIT_SHORT_KEY, reg_counters_hit_short_key);
-    RU_REG_READ(0, TCAM, COUNTERS_SRCH_LONG_KEY, reg_counters_srch_long_key);
-    RU_REG_READ(0, TCAM, COUNTERS_HIT_LONG_KEY, reg_counters_hit_long_key);
+    RU_REG_READ_IN_PLACE(0, TCAM, COUNTERS_SRCH_SHORT_KEY, reg_counters_srch_short_key);
+    RU_REG_READ_IN_PLACE(0, TCAM, COUNTERS_HIT_SHORT_KEY, reg_counters_hit_short_key);
+    RU_REG_READ_IN_PLACE(0, TCAM, COUNTERS_SRCH_LONG_KEY, reg_counters_srch_long_key);
+    RU_REG_READ_IN_PLACE(0, TCAM, COUNTERS_HIT_LONG_KEY, reg_counters_hit_long_key);
 
     *srch_short_key = RU_FIELD_GET(0, TCAM, COUNTERS_SRCH_SHORT_KEY, CNT, reg_counters_srch_short_key);
     *hit_short_key = RU_FIELD_GET(0, TCAM, COUNTERS_HIT_SHORT_KEY, CNT, reg_counters_hit_short_key);
@@ -98,7 +98,7 @@ bdmf_error_t ag_drv_tcam_context_get(uint16_t ctx_idx, uint32_t *data)
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctx_idx, TCAM, CONTEXT_RAM_CONTEXT, reg_context_ram_context);
+    RU_REG_RAM_READ_IN_PLACE(0, ctx_idx, TCAM, CONTEXT_RAM_CONTEXT, reg_context_ram_context);
 
     *data = RU_FIELD_GET(0, TCAM, CONTEXT_RAM_CONTEXT, DATA, reg_context_ram_context);
 
@@ -131,7 +131,7 @@ bdmf_error_t ag_drv_tcam_bank_enable_get(uint16_t *value)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, CFG_BANK_EN, reg_cfg_bank_en);
+    RU_REG_READ_IN_PLACE(0, TCAM, CFG_BANK_EN, reg_cfg_bank_en);
 
     *value = RU_FIELD_GET(0, TCAM, CFG_BANK_EN, VALUE, reg_cfg_bank_en);
 
@@ -164,7 +164,7 @@ bdmf_error_t ag_drv_tcam_cfg_tm_tcam0_get(uint16_t *value)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, CFG_TM_TCAM0, reg_cfg_tm_tcam0);
+    RU_REG_READ_IN_PLACE(0, TCAM, CFG_TM_TCAM0, reg_cfg_tm_tcam0);
 
     *value = RU_FIELD_GET(0, TCAM, CFG_TM_TCAM0, VALUE, reg_cfg_tm_tcam0);
 
@@ -197,7 +197,7 @@ bdmf_error_t ag_drv_tcam_cfg_tm_tcam1_get(uint16_t *value)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, CFG_TM_TCAM1, reg_cfg_tm_tcam1);
+    RU_REG_READ_IN_PLACE(0, TCAM, CFG_TM_TCAM1, reg_cfg_tm_tcam1);
 
     *value = RU_FIELD_GET(0, TCAM, CFG_TM_TCAM1, VALUE, reg_cfg_tm_tcam1);
 
@@ -240,7 +240,7 @@ bdmf_error_t ag_drv_tcam_global_mask_get(uint8_t word_idx, uint32_t *value)
     }
 #endif
 
-    RU_REG_RAM_READ(0, word_idx, TCAM, CFG_GLOBAL_MASK, reg_cfg_global_mask);
+    RU_REG_RAM_READ_IN_PLACE(0, word_idx, TCAM, CFG_GLOBAL_MASK, reg_cfg_global_mask);
 
     *value = RU_FIELD_GET(0, TCAM, CFG_GLOBAL_MASK, VALUE, reg_cfg_global_mask);
 
@@ -278,7 +278,7 @@ bdmf_error_t ag_drv_tcam_op_get(uint8_t *cmd)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_OP, reg_indirect_op);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_OP, reg_indirect_op);
 
     *cmd = RU_FIELD_GET(0, TCAM, INDIRECT_OP, CMD, reg_indirect_op);
 
@@ -297,7 +297,7 @@ bdmf_error_t ag_drv_tcam_op_done_get(bdmf_boolean *done)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_OP_DONE, reg_indirect_op_done);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_OP_DONE, reg_indirect_op_done);
 
     *done = RU_FIELD_GET(0, TCAM, INDIRECT_OP_DONE, DONE, reg_indirect_op_done);
 
@@ -337,7 +337,7 @@ bdmf_error_t ag_drv_tcam_address_get(bdmf_boolean *key1_ind, uint16_t *entry_add
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_ADDR, reg_indirect_addr);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_ADDR, reg_indirect_addr);
 
     *key1_ind = RU_FIELD_GET(0, TCAM, INDIRECT_ADDR, KEY1_IND, reg_indirect_addr);
     *entry_addr = RU_FIELD_GET(0, TCAM, INDIRECT_ADDR, ENTRY_ADDR, reg_indirect_addr);
@@ -376,7 +376,7 @@ bdmf_error_t ag_drv_tcam_valid_in_get(bdmf_boolean *valid)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_VLID_IN, reg_indirect_vlid_in);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_VLID_IN, reg_indirect_vlid_in);
 
     *valid = RU_FIELD_GET(0, TCAM, INDIRECT_VLID_IN, VALID, reg_indirect_vlid_in);
 
@@ -414,7 +414,7 @@ bdmf_error_t ag_drv_tcam_valid_out_get(bdmf_boolean *valid)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_VLID_OUT, reg_indirect_vlid_out);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_VLID_OUT, reg_indirect_vlid_out);
 
     *valid = RU_FIELD_GET(0, TCAM, INDIRECT_VLID_OUT, VALID, reg_indirect_vlid_out);
 
@@ -433,7 +433,7 @@ bdmf_error_t ag_drv_tcam_result_get(bdmf_boolean *match, uint16_t *index)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, INDIRECT_RSLT, reg_indirect_rslt);
+    RU_REG_READ_IN_PLACE(0, TCAM, INDIRECT_RSLT, reg_indirect_rslt);
 
     *match = RU_FIELD_GET(0, TCAM, INDIRECT_RSLT, MATCH, reg_indirect_rslt);
     *index = RU_FIELD_GET(0, TCAM, INDIRECT_RSLT, INDEX, reg_indirect_rslt);
@@ -477,7 +477,7 @@ bdmf_error_t ag_drv_tcam_key_in_get(uint8_t word_idx, uint32_t *value)
     }
 #endif
 
-    RU_REG_RAM_READ(0, word_idx, TCAM, INDIRECT_KEY_IN, reg_indirect_key_in);
+    RU_REG_RAM_READ_IN_PLACE(0, word_idx, TCAM, INDIRECT_KEY_IN, reg_indirect_key_in);
 
     *value = RU_FIELD_GET(0, TCAM, INDIRECT_KEY_IN, VALUE, reg_indirect_key_in);
 
@@ -501,7 +501,7 @@ bdmf_error_t ag_drv_tcam_key_out_get(uint8_t word_idx, uint32_t *value)
     }
 #endif
 
-    RU_REG_RAM_READ(0, word_idx, TCAM, INDIRECT_KEY_OUT, reg_indirect_key_out);
+    RU_REG_RAM_READ_IN_PLACE(0, word_idx, TCAM, INDIRECT_KEY_OUT, reg_indirect_key_out);
 
     *value = RU_FIELD_GET(0, TCAM, INDIRECT_KEY_OUT, VALUE, reg_indirect_key_out);
 
@@ -539,7 +539,7 @@ bdmf_error_t ag_drv_tcam_tcam_debug_bus_select_get(uint8_t *select_module)
     }
 #endif
 
-    RU_REG_READ(0, TCAM, TCAM_DEBUG_BUS_SELECT, reg_tcam_debug_bus_select);
+    RU_REG_READ_IN_PLACE(0, TCAM, TCAM_DEBUG_BUS_SELECT, reg_tcam_debug_bus_select);
 
     *select_module = RU_FIELD_GET(0, TCAM, TCAM_DEBUG_BUS_SELECT, SELECT_MODULE, reg_tcam_debug_bus_select);
 
@@ -1431,7 +1431,7 @@ static int ag_drv_tcam_cli_address(bdmf_session_handle session, const bdmfmon_cm
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1439,9 +1439,9 @@ static int ag_drv_tcam_cli_address(bdmf_session_handle session, const bdmfmon_cm
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1454,11 +1454,11 @@ static int ag_drv_tcam_cli_address(bdmf_session_handle session, const bdmfmon_cm
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

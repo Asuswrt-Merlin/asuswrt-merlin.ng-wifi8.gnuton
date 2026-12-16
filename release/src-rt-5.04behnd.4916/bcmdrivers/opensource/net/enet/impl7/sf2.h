@@ -65,7 +65,7 @@ int ioctl_extsw_que_map(struct ethswctl_data *e);
 int ioctl_extsw_cosq_port_mapping(struct ethswctl_data *e);
 int ioctl_extsw_pcp_to_priority_mapping(struct ethswctl_data *e);
 int ioctl_extsw_pid_to_priority_mapping(struct ethswctl_data *e);
-int ioctl_extsw_set_multiport_address(int unit, uint8_t *addr);
+int ioctl_extsw_set_multiport_address(int unit, const uint8_t *addr);
 int ioctl_extsw_que_mon(struct ethswctl_data *e);
 int ioctl_extsw_maclmt(struct ethswctl_data *e);
 int ioctl_extsw_prio_control(struct ethswctl_data *e);

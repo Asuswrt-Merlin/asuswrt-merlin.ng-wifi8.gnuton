@@ -31,9 +31,14 @@ written consent.
 #define __GDX_RUNNER__H__
 
 #include "rdpa_api.h"
-#include "rdp_cpu_ring_defs.h"
 #include "rdp_mm.h"
 #include "rdp_cpu_ring.h"
+
+#if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
+#include "linux/bcm_log.h"
+#include "spdsvc_defs.h"
+#include "rdpa_spdtest_common_ex.h"
+#endif
 
 /** README **
  *  This file is split into 2 sets of function definitions.
@@ -103,22 +108,23 @@ typedef struct {
     wait_queue_head_t   rx_thread_wqh;
     struct task_struct  *rx_thread;
     spinlock_t          skb_idx_lock;                   /* protect skb_idx_info, CPU-TX queue, and driver RX stats */
-    gdx_skb_idx_info_t  skb_idx_info[GDX_MAX_DEV_GROUPS];
+    gdx_skb_idx_info_t  skb_idx_info;
     void                *hw_specific_data_p;
     gdx_queue_stats_t   queue_stats[GDX_NUM_QUEUES_PER_GDX_INST];
 } gdx_runner_priv_info_t;
 
-gdx_runner_priv_info_t gdx_hwacc_priv = {.initialized = 0};
+gdx_runner_priv_info_t gdx_hwacc_priv[GDX_MAX_DEV_GROUPS] = { 0 };
 
-#define GDX_GET_QUEUE_STAT(qid,stat_name)    gdx_hwacc_priv.queue_stats[qid].stat_name
-#define GDX_INCR_QUEUE_STATS(qid,stat_name)  gdx_hwacc_priv.queue_stats[qid].stat_name++
-#define GDX_GET_QUEUE_STATS_PTR(qid)         &gdx_hwacc_priv.queue_stats[qid]
-#define GDX_GET_QUEUE_MASK                   gdx_hwacc_priv.queue_mask
+#define GDX_GET_QUEUE_STAT(gid,qid,stat_name)    gdx_hwacc_priv[gid].queue_stats[qid].stat_name
+#define GDX_INCR_QUEUE_STATS(gid,qid,stat_name)  gdx_hwacc_priv[gid].queue_stats[qid].stat_name++
+#define GDX_GET_QUEUE_STATS_PTR(gid,qid)         &gdx_hwacc_priv[gid].queue_stats[qid]
+#define GDX_GET_QUEUE_MASK(gid)                  gdx_hwacc_priv[gid].queue_mask
 
-#define GDX_GET_SKB_IDX_INFO_PTR(gid)        &gdx_hwacc_priv.skb_idx_info[gid]
+#define GDX_GET_SKB_IDX_INFO_PTR(gid)        &gdx_hwacc_priv[gid].skb_idx_info
+#define GDX_GET_HW_SPECIFIC_DATA_PTR(gid)    gdx_hwacc_priv[gid].hw_specific_data_p
 
 #define GDX_WAKEUP_RXWORKER(group_idx) do { \
-            wake_up_interruptible(&gdx_hwacc_priv.rx_thread_wqh); \
+            wake_up_interruptible(&gdx_hwacc_priv[group_idx].rx_thread_wqh); \
           } while (0)
 
 
@@ -204,12 +210,13 @@ static inline int gdx_hwacc_pkt_recv(unsigned int groupidx, unsigned long qid, g
 
     if (rc == 0)
     {
-        info->data = rdpa_info.data;
+        info->data = (uint8_t *)rdpa_info.data;
         info->data_offset = rdpa_info.data_offset;
         info->gdx_pd_data = rdpa_info.gdx_pd_data;
         info->is_exception = rdpa_info.is_exception;
         info->size = rdpa_info.size;
         info->rx_csum_verified = rdpa_info.rx_csum_verified;
+        info->iq_prio = (rdpa_info.iq_prio == rdpa_iq_priority_high) ? 1: 0;
     }
     else if (rc == BDMF_ERR_NO_MORE) 
     {
@@ -325,10 +332,10 @@ static inline int _gdx_hwacc_get_max_q_idx(int group_idx)
     return GDX_NUM_QUEUES_PER_GDX_INST - 1;
 }
 
-void _gdx_hw_rx_notify(int qid, int group_idx)
+static void _gdx_hw_rx_notify(int qid, int group_idx)
 {
     /*Atomically set the queue bit on*/
-    set_bit(qid, &gdx_hwacc_priv.rx_work_avail);
+    set_bit(qid, &gdx_hwacc_priv[group_idx].rx_work_avail);
 
     /* Call the Hwaccelerator receiving packets handler (thread or tasklet) */
     GDX_WAKEUP_RXWORKER(group_idx);
@@ -404,9 +411,10 @@ static inline void _gdx_hwacc_free_hit_or_drop_skb_idx(gdx_dev_group_t *dev_grou
     struct list_head *cur, *tmp;
     gdx_skb_idx_node_t *skb_idx_node_p;
     struct list_head tmp_list;
-    
+    int group_idx = dev_group_p->group_idx;
+
     INIT_LIST_HEAD(&tmp_list);
-    spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     list_for_each_safe(cur, tmp, &skb_idx_info_p->alloc_list) {
         list_del_init(cur);
         skb_idx_node_p = list_entry(cur, gdx_skb_idx_node_t, lnode);
@@ -434,7 +442,7 @@ gdx_free_hit_or_drop_skb_idx_done:
     /* Add tmp_list to the tail of alloc_list */
     list_splice_tail(&tmp_list, &skb_idx_info_p->alloc_list);
     skb_idx_info_p->avail_skb_idx_count += freed_skb_count;
-    spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     GDX_PRINT_DBG("freed_skb_count<%d>", freed_skb_count);
 }
 
@@ -456,8 +464,9 @@ static inline int _gdx_hwacc_alloc_skb_idx_info(gdx_dev_group_t *dev_group_p,
     int skb_idx;
     gdx_skb_idx_info_t *skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(dev_group_p->group_idx);
     gdx_skb_idx_node_t *skb_idx_node_p;
+    int group_idx = dev_group_p->group_idx;
 
-    spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     INIT_LIST_HEAD(&skb_idx_info_p->alloc_list);
     INIT_LIST_HEAD(&skb_idx_info_p->free_list);
 
@@ -476,7 +485,7 @@ static inline int _gdx_hwacc_alloc_skb_idx_info(gdx_dev_group_t *dev_group_p,
     skb_idx_info_p->avail_skb_idx_count = skb_idx_count;
     skb_idx_info_p->max_skb_idx_count = skb_idx_count;
 
-    spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     return GDX_SUCCESS;
 }
 
@@ -496,8 +505,9 @@ static inline int _gdx_hwacc_free_skb_idx_alloc_list(gdx_dev_group_t *dev_group_
     gdx_skb_idx_node_t *skb_idx_node_p;
     gdx_skb_idx_info_t *skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(dev_group_p->group_idx);
     struct sk_buff *skb;
+    int group_idx = dev_group_p->group_idx;
 
-    spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     list_for_each_safe(cur, tmp, &skb_idx_info_p->alloc_list) {
         list_del_init(cur);
         skb_idx_node_p = list_entry(cur, gdx_skb_idx_node_t, lnode);
@@ -509,7 +519,7 @@ static inline int _gdx_hwacc_free_skb_idx_alloc_list(gdx_dev_group_t *dev_group_
             skb_idx_info_p->avail_skb_idx_count++;
         }
     }
-    spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
     return GDX_SUCCESS;
 }
@@ -603,6 +613,8 @@ static inline int _gdx_hwacc_rdpa_init(int group_idx, const char *gdx_dev_name)
     BDMF_MATTR_ALLOC(rdpa_port_attrs, rdpa_port_drv());
     gdx_skb_idx_info_t *skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(group_idx);
     gdx_dev_group_t *dev_group_p = &gdx_dev_groups[group_idx];
+    rdpa_filter_ctrl_t filter_ctrl;
+    uint8_t filter;
 
     if (!cpu_gdx_attrs || !rdpa_port_attrs)
     {
@@ -632,13 +644,6 @@ static inline int _gdx_hwacc_rdpa_init(int group_idx, const char *gdx_dev_name)
         goto gdx_rdpa_init_err_destroy_cpu_obj;
     }
 
-    if ((rc = rdpa_cpu_int_connect_set(rdpa_cpu_obj, true)) && rc != BDMF_ERR_ALREADY)
-    {
-        GDX_PRINT_ERROR("Failed to connect cpu interrupts rc(%d)", rc);
-        rc = GDX_FAILURE;
-        goto gdx_rdpa_init_err_destroy_cpu_obj;
-    }
-
     if ((rc = rdpa_port_name_set(rdpa_port_attrs, gdx_dev_name)))
      {
         GDX_PRINT_ERROR("Failed to set RDPA port name %s. rc=%d\n", gdx_dev_name, rc);
@@ -648,7 +653,7 @@ static inline int _gdx_hwacc_rdpa_init(int group_idx, const char *gdx_dev_name)
 
     if ((rc = rdpa_port_type_set(rdpa_port_attrs, rdpa_port_gdx)))
      {
-        GDX_PRINT_ERROR("Failed to set RDPA port type rdpa_port_cpu. rc=%d\n", rc);
+        GDX_PRINT_ERROR("Failed to set RDPA port type rdpa_port_gdx. rc=%d\n", rc);
         rc = GDX_FAILURE;
         goto clean_mattr_on_ret;
     }
@@ -660,7 +665,7 @@ static inline int _gdx_hwacc_rdpa_init(int group_idx, const char *gdx_dev_name)
         goto clean_mattr_on_ret;
     }
 
-    if ((rc = rdpa_port_handle_set(rdpa_port_attrs, RDPA_PORT_CPU_HANDLE)))
+    if ((rc = rdpa_port_handle_set(rdpa_port_attrs, PORT_HANDLE_SELECT(rdpa_port_gdx, group_idx)))) /* up 2 gdx_idx */
      {
         GDX_PRINT_ERROR("Failed to set RDPA handle. rc=%d\n", rc);
         rc = GDX_FAILURE;
@@ -697,8 +702,18 @@ static inline int _gdx_hwacc_rdpa_init(int group_idx, const char *gdx_dev_name)
         goto gdx_rdpa_init_err_destroy_port_obj;
     }
 
+    filter_ctrl.enabled = 1;
+    filter_ctrl.action = rdpa_forward_action_host;
+    filter = RDPA_FILTER_HDR_ERR;
+    rc = rdpa_port_ingress_filter_set(rdpa_port_obj, filter, &filter_ctrl);
+    if (rc < 0)
+    {
+        BDMF_TRACE_ERR("Failed to assign RDPA_FILTER_HDR_ERR to rdpa port object rc=%d\n", rc);
+        goto gdx_rdpa_init_err_destroy_port_obj;
+    }
+
     memcpy(dev_group_p->dev_name, gdx_dev_name, IFNAMSIZ);
-    gdx_hwacc_priv.hw_specific_data_p = rdpa_port_obj;
+    gdx_hwacc_priv[group_idx].hw_specific_data_p = rdpa_port_obj;
 
     goto clean_mattr_on_ret;
 
@@ -742,14 +757,14 @@ static inline void _gdx_hwacc_rdpa_uninit(int group_idx)
 {
     bdmf_object_handle rdpa_cpu_obj;
     gdx_skb_idx_info_t *skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(group_idx);
+    bdmf_object_handle rdpa_port_obj = GDX_GET_HW_SPECIFIC_DATA_PTR(group_idx);
 
     _gdx_hwacc_rdpa_free_hw_status_dma_mem(skb_idx_info_p);
 
-    if (gdx_hwacc_priv.hw_specific_data_p)
+    if (rdpa_port_obj)
     {
-        bdmf_put(gdx_hwacc_priv.hw_specific_data_p);
-        bdmf_destroy(gdx_hwacc_priv.hw_specific_data_p);
-        gdx_hwacc_priv.hw_specific_data_p = NULL;
+        bdmf_destroy(rdpa_port_obj);
+        gdx_hwacc_priv[group_idx].hw_specific_data_p = NULL;
     }
 
     if (!rdpa_cpu_get(rdpa_cpu_gdx + group_idx, &rdpa_cpu_obj))
@@ -995,6 +1010,47 @@ gdx_alloc_skb_idx_free_skb:
     return skb_idx;
 }
 
+inline int gdx_hwacc_spdtest_tx_start(struct sk_buff *skb)
+{
+    int ret = GDX_SUCCESS;
+#if (defined(CONFIG_BCM_SPDSVC) || defined(CONFIG_BCM_SPDSVC_MODULE))
+    rdpa_cpu_tx_info_t info = {};
+    uint32_t so_mark;
+    bdmf_boolean is_wan;
+
+    so_mark = skbuff_bcm_ext_spdt_get(skb, so_mark);
+
+    if ((so_mark & RDPA_UDPSPDTEST_SO_MARK_PREFIX_MASK) == RDPA_UDPSPDTEST_SO_MARK_PREFIX)
+    {
+        int rc;
+        int group_idx;
+        int dev_idx;
+
+        info.spdt_so_mark = so_mark;
+
+        if (!gdx_get_group_idx_and_dev_idx(skb->dev, &group_idx, &dev_idx) != GDX_SUCCESS)
+        {
+            rc = rdpa_port_is_wan_get(GDX_GET_HW_SPECIFIC_DATA_PTR(group_idx), &is_wan);
+            if (rc)
+            {
+                GDX_PRINT_ERROR("Failed to start UDP TX speed test (rc %d)", rc);
+                ret = GDX_FAILURE; 
+            }
+            else
+            {
+                rc = rdpa_udpspdtest_tx_start(&info, (int)is_wan, skb);
+                if (rc)
+                {
+                    GDX_PRINT_ERROR("Failed to start UDP TX speed test (rc %d)", rc);
+                    ret = GDX_FAILURE; 
+                }
+            }
+        }
+    }
+#endif
+    return ret;
+}
+
 /****************************************************************************/
 /** Name: _gdx_hwacc_runner_tx                                             **/
 /**                                                                        **/
@@ -1020,9 +1076,9 @@ inline int _gdx_hwacc_runner_tx(struct sk_buff *skb, bool l3_packet)
     if (gdx_get_group_idx_and_dev_idx(skb->dev, &group_idx, &dev_idx) != GDX_SUCCESS)
     {
         dev_group_p = &gdx_dev_groups[group_idx];
-        spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
         dev_group_p->dev_rx_no_dev++;
-        spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
         GDX_PRINT_ERROR("no matching GDX intf skb<0x%px> dev<%s>", skb, skb->dev->name);
         return GDX_FAILURE;
     }
@@ -1031,7 +1087,7 @@ inline int _gdx_hwacc_runner_tx(struct sk_buff *skb, bool l3_packet)
     dev_stats_p = &(gdx_gendev_info_pp[dev_idx]->dev_stats);
     skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(group_idx);
 
-    info.port_obj = gdx_hwacc_priv.hw_specific_data_p;
+    info.port_obj = GDX_GET_HW_SPECIFIC_DATA_PTR(group_idx);
     info.cpu_port = rdpa_cpu_gdx + group_idx;
     info.method = rdpa_cpu_tx_ingress;
     info.is_gdx_rx = 1;
@@ -1041,7 +1097,7 @@ inline int _gdx_hwacc_runner_tx(struct sk_buff *skb, bool l3_packet)
     info.l3_packet = l3_packet;
 
     /* Note: lock is protecting the dev_group stats, skb_idx allocation and the CPU-TX queue */
-    spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
     dev_group_p->dev_rx_total_pkts++;
     skb_idx = _gdx_hwacc_alloc_skb_idx(skb_idx_info_p, skb);
@@ -1051,11 +1107,11 @@ inline int _gdx_hwacc_runner_tx(struct sk_buff *skb, bool l3_packet)
 
         GDX_PRINT_INFO("skb/skb_idx allocation failure skb<0x%px> dev<%s>",
                 skb, skb->dev->name);
-        spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
         return GDX_FAILURE;
     }
     dev_group_p->dev_rx_pkts++;
-    spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+    spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
     info.rx_skb_idx = skb_idx;
     dev_stats_p->dev_rx_pkts++;
@@ -1069,10 +1125,10 @@ inline int _gdx_hwacc_runner_tx(struct sk_buff *skb, bool l3_packet)
 
     if (rc)
     {
-        spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
         _gdx_hwacc_free_rx_error_skb_idx_and_get_skb(skb_idx_info_p, skb_idx);
         dev_group_p->dev_rx_error++;
-        spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
         GDX_PRINT_DBG("CPU_TX: error<%d>", rc);
         dev_kfree_skb_thread(skb);
@@ -1098,12 +1154,13 @@ static inline int _gdx_hwacc_skb_idx_file_show_proc(struct seq_file *m, void *v)
     int skb_idx_node_print_count = 0;
     int max_print_count = 16; // TODO may need to be fixed
     gdx_dev_group_t *dev_group_p = &gdx_dev_groups[0]; // TODO needs to be fixed for multiple dev_group
+    int group_idx = dev_group_p->group_idx;
 
 	if (dev_group_p->is_valid)
     {
         gdx_skb_idx_info_t *skb_idx_info_p = GDX_GET_SKB_IDX_INFO_PTR(dev_group_p->group_idx);
 
-        spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
         seq_printf(m, "\nGDX skb idx info");
         seq_printf(m, "\nmax_skb_idx_count          = %u", skb_idx_info_p->max_skb_idx_count);
@@ -1134,7 +1191,7 @@ static inline int _gdx_hwacc_skb_idx_file_show_proc(struct seq_file *m, void *v)
      
         seq_printf(m, "\n===========\n");
 
-        spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
     }
 
     return 0;
@@ -1155,12 +1212,10 @@ static inline int _gdx_hwacc_netdev_to_rdpa_port_obj(struct net_device *dev,
 {
     int group_idx;
     int dev_idx;
-    gdx_dev_group_t *dev_group_p;
 
     if (gdx_get_group_idx_and_dev_idx(dev, &group_idx, &dev_idx) == GDX_SUCCESS)
     {
-        dev_group_p = &gdx_dev_groups[group_idx];
-        info_out->bcm_netdev_to_rdpa_port_obj.rdpa_port_obj = gdx_hwacc_priv.hw_specific_data_p;
+        info_out->bcm_netdev_to_rdpa_port_obj.rdpa_port_obj = GDX_GET_HW_SPECIFIC_DATA_PTR(group_idx);
         return 0;
     }
 
@@ -1190,10 +1245,12 @@ static inline void _gdx_hwacc_flush_cpu_rx_queue(gdx_dev_group_t *dev_group_p, u
 
         if (info->is_exception)
         {
+            int group_idx = dev_group_p->group_idx;
+
             dev_group_p->cpu_rxq_lpbk_pkts++;
-            spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+            spin_lock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
             skb = gdx_hwacc_get_lpbk_skb(dev_group_p, info);
-            spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+            spin_unlock_bh(&gdx_hwacc_priv[group_idx].skb_idx_lock);
 
             dev_kfree_skb_thread(skb);
             continue;
@@ -1235,14 +1292,14 @@ static inline int _gdx_instantiate_runner_hwacc(gdx_dev_group_t *dev_group_p, in
                 goto gdx_hwacc_config_rx_q_err;
             }
 
-            gdx_hwacc_priv.queue_mask |= (1 << qidx);
+            gdx_hwacc_priv[group_idx].queue_mask |= (1 << qidx);
         }
     }
     GDX_PRINT("\033[1m\033[34m GDX: group_idx %d"
             "min_q_id/max_q_id (%d/%d), status (%d) qmask 0x%x\033[0m",
             group_idx,
             gdx_hwacc_get_qid(min_q_idx), gdx_hwacc_get_qid(max_q_idx), rc,
-            gdx_hwacc_priv.queue_mask);
+            gdx_hwacc_priv[group_idx].queue_mask);
 
     return rc;
 
@@ -1253,7 +1310,7 @@ gdx_hwacc_config_rx_q_err:
         /* Deconfigure GDX CPU RX queue(s) */
         qid = gdx_hwacc_get_qid(qidx);
         _gdx_hwacc_config_rx_q(group_idx, qid, 0);
-        gdx_hwacc_priv.queue_mask &= ~(1 << qidx);
+        gdx_hwacc_priv[group_idx].queue_mask &= ~(1 << qidx);
         rdpa_cpu_int_disable(rdpa_cpu_gdx + group_idx, qid);
     }
     return rc;
@@ -1278,7 +1335,7 @@ static inline void _gdx_uninstantiate_runner_hwacc(gdx_dev_group_t *dev_group_p)
         /* Deconfigure GDX CPU RX queue(s) */
         qid = gdx_hwacc_get_qid(qidx);
         _gdx_hwacc_config_rx_q(dev_group_p->group_idx, qid, 0);
-        gdx_hwacc_priv.queue_mask &= ~(1 << qidx);
+        gdx_hwacc_priv[dev_group_p->group_idx].queue_mask &= ~(1 << qidx);
         rdpa_cpu_int_disable(rdpa_cpu_gdx + dev_group_p->group_idx, qid);
     }
 
@@ -1435,8 +1492,7 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
     FkBuff_t *fkb = NULL;
     pNBuff_t nbuff_p = NULL;
     gdx_gendev_info_t *gendev_info_p;
-    uint32_t prepend_size = 0;
-    bcmFun_t *gdx_prepend_fill_info_fn = bcmFun_get(BCM_FUN_ID_PREPEND_FILL_INFO_FROM_BUF);
+    int prepend_size = 0;
     int dev_idx;
     *rc = GDX_SUCCESS;
 
@@ -1455,9 +1511,9 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         dev_idx = gdx_hwacc_get_dev_idx_from_rx_info(dev_group_p, info);
         gendev_info_p = gdx_gendev_info_pp[dev_idx];
 
-        spin_lock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_lock_bh(&gdx_hwacc_priv[dev_group_p->group_idx].skb_idx_lock);
         skb = gdx_hwacc_get_lpbk_skb(dev_group_p, info);
-        spin_unlock_bh(&gdx_hwacc_priv.skb_idx_lock);
+        spin_unlock_bh(&gdx_hwacc_priv[dev_group_p->group_idx].skb_idx_lock);
 
         if ((dev_idx < 0) || (gendev_info_p == NULL))
         {
@@ -1469,7 +1525,7 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         gendev_info_p->dev_stats.cpu_rxq_lpbk_pkts++;
         if (unlikely(!skb))
         {
-            GDX_INCR_QUEUE_STATS(qid, cpu_rxq_no_skbs);
+            GDX_INCR_QUEUE_STATS(dev_group_p->group_idx, qid, cpu_rxq_no_skbs);
             goto gdx_single_packet_read_and_handle_err;
         }
 
@@ -1508,13 +1564,13 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         *rc = GDX_ERR_INV_DEV;
         goto gdx_single_packet_read_and_handle_err;
     }
-
+    g_fill_info.prep_info.bcmmark = 0;
     GDX_PRINT_INFO("TX DEV:%s",bcm_get_netdev_name_by_id(info.gdx_pd_data));
-    if (gdx_prepend_fill_info_fn != NULL)
+    if (likely(gdx_prepend_fill_info_fn != NULL))
     {
         g_fill_info.prepend_data = info->data + info->data_offset;
         prepend_size = gdx_prepend_fill_info_fn(&g_fill_info);
-        if (prepend_size == (uint32_t)-1)
+        if (prepend_size == -1)
             goto gdx_single_packet_read_and_handle_err;
     }
     else
@@ -1522,7 +1578,14 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         GDX_PRINT_ERROR("gdx_prepend_fill_info_fn NULL\n");
         goto gdx_single_packet_read_and_handle_err;
     }
-    GDX_PRINT_INFO("prepend_size:%d\n",prepend_size);
+    GDX_PRINT_INFO("prepend_size:%d\n", prepend_size);
+
+    if ((info->data_offset + prepend_size) < 0)
+    {
+        GDX_PRINT_ERROR("Can't restore BCM_PKT_HEADROOM data_offset %d, "
+                        "prepend_size %d\n", info->data_offset, prepend_size);
+        goto gdx_single_packet_read_and_handle_err;
+    }
 
     if (is_netdev_accel_tx_fkb(info->tx_dev))
     {
@@ -1530,6 +1593,10 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         if (unlikely(!fkb))
             goto gdx_single_packet_read_and_handle_err_no_mem;
         nbuff_p = FKBUFF_2_PNBUFF(fkb);
+        /* Restore mark and bcmmark values from prep_info */
+        fkb->mark = g_fill_info.prep_info.mark;
+        fkb->bcmmark = g_fill_info.prep_info.bcmmark;
+        fkb_bcmmark_clear_sq_en_mark(fkb);
     }
     else
     {
@@ -1537,14 +1604,17 @@ static inline pNBuff_t gdx_single_packet_read_and_handle(gdx_dev_group_t *dev_gr
         if (unlikely(!skb))
             goto gdx_single_packet_read_and_handle_err_no_mem;
         nbuff_p = SKBUFF_2_PNBUFF(skb);
+        /* Restore mark and bcmmark values from prep_info */
+        skb->mark = g_fill_info.prep_info.mark;
+        skb->bcmmark = g_fill_info.prep_info.bcmmark;
+        skb_bcmmark_clear_sq_en_mark(skb);
     }
 
     GDX_PRINT_INFO("mark %08x priority %d", g_fill_info.prep_info.mark, g_fill_info.prep_info.priority);
-    nbuff_set_mark(nbuff_p, SKBMARK_CLEAR_SQ_MARK(g_fill_info.prep_info.mark));
     nbuff_set_priority(nbuff_p, g_fill_info.prep_info.priority);
     return nbuff_p;
 gdx_single_packet_read_and_handle_err_no_mem:
-    GDX_INCR_QUEUE_STATS(qid, cpu_rxq_no_skbs);
+    GDX_INCR_QUEUE_STATS(dev_group_p->group_idx, qid, cpu_rxq_no_skbs);
     *rc = GDX_ERR_NOMEM;
     if (likely(skb))
         dev_kfree_skb_thread(skb);
@@ -1624,8 +1694,8 @@ static int gdx_thread_handler(void *context)
 
     while (1)
     {
-        wait_event_interruptible_timeout(gdx_hwacc_priv.rx_thread_wqh,
-                     gdx_hwacc_priv.rx_work_avail || _gdx_hwacc_free_work_pending(dev_group_p) ||
+        wait_event_interruptible_timeout(gdx_hwacc_priv[group_idx].rx_thread_wqh,
+                     gdx_hwacc_priv[group_idx].rx_work_avail || _gdx_hwacc_free_work_pending(dev_group_p) ||
                      kthread_should_stop(), timeout_jiffies);
 
         if (kthread_should_stop())
@@ -1634,7 +1704,7 @@ static int gdx_thread_handler(void *context)
             break;
         }
 
-        qMask = gdx_hwacc_priv.rx_work_avail;
+        qMask = gdx_hwacc_priv[group_idx].rx_work_avail;
         if (qMask)
         {
             /* Read from High priority queues first if it's bit is on
@@ -1647,7 +1717,9 @@ static int gdx_thread_handler(void *context)
             while (qMask)
             {
                 qid = gdx_hwacc_get_qid(qidx);
-                queue_stats_p = GDX_GET_QUEUE_STATS_PTR(qid);
+                if (qid >= GDX_NUM_QUEUES_PER_GDX_INST)
+                    break;
+                queue_stats_p = GDX_GET_QUEUE_STATS_PTR(group_idx, qid);
 
                 /* Note: keep gdx_num_pkts_to_read <= GDX_NUM_PKTS_TO_READ_MAX */
                 rx_pktcnt = gdx_bulk_nbuff_get(qid, gdx_num_pkts_to_read, dev_group_p);
@@ -1676,7 +1748,7 @@ static int gdx_thread_handler(void *context)
                     /* Queue is empty: no more packets,
                      * clear bit atomically and enable interrupts
                      */
-                    clear_bit(qidx, &gdx_hwacc_priv.rx_work_avail);
+                    clear_bit(qidx, &gdx_hwacc_priv[group_idx].rx_work_avail);
                     gdx_hwacc_int_enable(dev_group_p->group_idx, qid);
                 }
 
@@ -1721,10 +1793,10 @@ static inline int gdx_hwacc_dev_group_init(gdx_dev_group_t *dev_group_p,
         return GDX_FAILURE;
     }
 
-    if (gdx_hwacc_priv.initialized == 0)
+    if (gdx_hwacc_priv[group_idx].initialized == 0)
     {
         /* Initialize GDX HWACC Priv structure */
-        memset(&gdx_hwacc_priv, 0, sizeof(gdx_hwacc_priv));
+        memset(&gdx_hwacc_priv[group_idx], 0, sizeof(gdx_hwacc_priv[group_idx]));
 
         if ((rc = _gdx_instantiate_runner_hwacc(dev_group_p, group_idx, gdx_dev_name)) != GDX_SUCCESS)
         {
@@ -1740,13 +1812,13 @@ static inline int gdx_hwacc_dev_group_init(gdx_dev_group_t *dev_group_p,
         GDX_PRINT("\033[1m\033[34m GDX: gdx_skb_idx_used_thresh<0x%px>=%d\033[0m",
                 &gdx_skb_idx_used_thresh, gdx_skb_idx_used_thresh);
 
-        spin_lock_init(&gdx_hwacc_priv.skb_idx_lock);
+        spin_lock_init(&gdx_hwacc_priv[group_idx].skb_idx_lock);
         spin_lock_init(&dev_group_p->group_lock);
-        gdx_hwacc_priv.rx_work_avail  = 0;
+        gdx_hwacc_priv[group_idx].rx_work_avail  = 0;
         sprintf(threadname,"gdx%d-thrd", group_idx);
 
         /* Create GDX Thread */
-        init_waitqueue_head(&gdx_hwacc_priv.rx_thread_wqh);
+        init_waitqueue_head(&gdx_hwacc_priv[group_idx].rx_thread_wqh);
         tmp_group_idx = group_idx;
         rx_thread = kthread_create(gdx_thread_handler, (void *)tmp_group_idx, threadname);
         if (IS_ERR(rx_thread)) 
@@ -1754,8 +1826,8 @@ static inline int gdx_hwacc_dev_group_init(gdx_dev_group_t *dev_group_p,
             goto gdx_hwacc_err_rx_thread;
         }
 
-        gdx_hwacc_priv.rx_thread = rx_thread;
-        wake_up_process(gdx_hwacc_priv.rx_thread);
+        gdx_hwacc_priv[group_idx].rx_thread = rx_thread;
+        wake_up_process(gdx_hwacc_priv[group_idx].rx_thread);
             
         /* Enable Interrupts for all queues in the group */
         gdx_hwacc_group_int_enable(group_idx);
@@ -1769,14 +1841,14 @@ static inline int gdx_hwacc_dev_group_init(gdx_dev_group_t *dev_group_p,
                 group_idx,
                 threadname);
 
-        gdx_hwacc_priv.initialized = 1;
+        gdx_hwacc_priv[group_idx].initialized = 1;
     }
 
     return GDX_SUCCESS;
 
 gdx_hwacc_err_rx_thread:
-    if (gdx_hwacc_priv.rx_thread)
-        kthread_stop(gdx_hwacc_priv.rx_thread);
+    if (gdx_hwacc_priv[group_idx].rx_thread)
+        kthread_stop(gdx_hwacc_priv[group_idx].rx_thread);
 
     _gdx_uninstantiate_runner_hwacc(dev_group_p);
     memset(dev_group_p, 0, sizeof(gdx_dev_group_t));
@@ -1796,14 +1868,20 @@ gdx_hwacc_alloc_skb_idx_info_err:
 /****************************************************************************/
 static inline void gdx_hwacc_dev_group_uninit(gdx_dev_group_t *dev_group_p)
 {
-    /* rx_thread should be stopped before deleting the queues */
-    if (gdx_hwacc_priv.rx_thread)
-        kthread_stop(gdx_hwacc_priv.rx_thread);
-    
-    if (gdx_hwacc_flush_queues(dev_group_p->group_idx) == GDX_FAILURE)
-        return;
+    int group_idx = dev_group_p->group_idx;
 
-    _gdx_uninstantiate_runner_hwacc(dev_group_p);
+    if (dev_group_p->is_valid && gdx_hwacc_priv[group_idx].initialized)
+    {
+        /* rx_thread should be stopped before deleting the queues */
+        if (gdx_hwacc_priv[group_idx].rx_thread)
+            kthread_stop(gdx_hwacc_priv[group_idx].rx_thread);
+
+        if (gdx_hwacc_flush_queues(dev_group_p->group_idx) == GDX_FAILURE)
+            return;
+
+        _gdx_uninstantiate_runner_hwacc(dev_group_p);
+    }
+    gdx_hwacc_priv[group_idx].initialized = 0;
 }
 
 /****************************************************************************/
@@ -1817,7 +1895,7 @@ static inline void gdx_hwacc_dev_group_uninit(gdx_dev_group_t *dev_group_p)
 /**                                                                        **/
 /** Output:                                                                **/
 /****************************************************************************/
-int gdx_hwacc_tx(struct sk_buff *skb, bool l3_packet)
+static int gdx_hwacc_tx(struct sk_buff *skb, bool l3_packet)
 {
     gdx_pkt_dump("gdx_accelerator_tx: ", SKBUFF_2_PNBUFF(skb));
     return _gdx_hwacc_runner_tx(skb, l3_packet);
@@ -1865,7 +1943,7 @@ static inline void gdx_hwacc_proc_uninit(struct proc_dir_entry *dir)
 /**                                                                        **/
 /** Output: info_out - Pointer to returned information                     **/
 /****************************************************************************/
-int gdx_hwacc_priv_info_get(struct net_device *dev, 
+static int gdx_hwacc_priv_info_get(struct net_device *dev, 
                             bcm_netdev_priv_info_type_t info_type, 
                             bcm_netdev_priv_info_out_t *info_out)
 {

@@ -59,7 +59,7 @@ typedef struct
     uint8_t fec_type;        /* AkivaS for NGPON2 */
     uint8_t delimiter[DELIMITER_MAX_LENGTH];
     uint8_t preamble_len;
-    uint8_t preamble_repeat_counter ;
+    uint16_t preamble_repeat_counter ;
     uint8_t preamble[PREAMBLE_MAX_LENGTH];
     uint8_t pon_tag[PON_TAG_SIZE];
 #ifdef G989_3_AMD2
@@ -68,9 +68,72 @@ typedef struct
 #endif
     uint8_t specific_line_rate;
 }
-XGPON_BURST_PROFILE_INFO;
+__attribute__((packed)) XGPON_BURST_PROFILE_INFO;
+
+
+
+typedef struct
+{
+    bdmf_boolean profile_enable;
+    uint8_t profile_index;
+    uint8_t profile_version;
+    uint8_t fec_ind;
+    uint8_t n_psbu_seg;
+    uint8_t psbu_seg_id;
+    uint8_t cross;
+    uint8_t delimiter_len;
+    uint8_t fec_type;
+    uint8_t delimiter[DELIMITER_MAX_LENGTH];
+    uint8_t preamble_len;
+    uint8_t prmbl_type;
+    uint8_t prbs_type;
+    uint8_t prmbl_align;
+    uint8_t prmbl_pad_len;
+    uint16_t preamble_repeat_counter ;
+    uint8_t preamble[PREAMBLE_MAX_LENGTH];
+    uint8_t pon_tag[PON_TAG_SIZE];
+    uint8_t specific_line_rate;
+    
+    /* 25GS-PON specific fields */
+    uint8_t gs25_us_rate;           /* For 25GS: 0=10G(9.95328), 1=25G(24.8832) */
+    uint8_t onu_rssi_min;           /* Used by HSP and 25GS */
+    uint8_t onu_rssi_max;           /* Used by HSP and 25GS */
+}
+__attribute__((packed)) HSP_BURST_PROFILE_INFO;
 
 /** Underlying type for burst profile aggregate */
-typedef XGPON_BURST_PROFILE_INFO rdpa_gpon_burst_prof_t;
+typedef struct
+{
+    /* Exact match with XGPON_BURST_PROFILE_INFO up to pon_tag */
+    bdmf_boolean profile_enable;
+    uint8_t profile_index;
+    uint8_t profile_version;
+    uint8_t fec_ind;
+    uint8_t delimiter_len;
+    uint8_t fec_type;    /* AkivaS for NGPON2 */
+    uint8_t delimiter[DELIMITER_MAX_LENGTH];
+    uint8_t preamble_len;
+    uint16_t preamble_repeat_counter;
+    uint8_t preamble[PREAMBLE_MAX_LENGTH];
+    uint8_t pon_tag[PON_TAG_SIZE];
+
+#ifdef G989_3_AMD2
+    uint32_t downstream_pon_id; /* aligned, host order */
+#endif
+
+    /* cross is now always present */
+    uint8_t cross;
+
+    /* === HSP-only fields appended after XGPON layout === */
+    uint8_t n_psbu_seg;
+    uint8_t psbu_seg_id;
+    uint8_t prmbl_type;
+    uint8_t prbs_type;
+    uint8_t prmbl_align;
+    uint8_t prmbl_pad_len;
+
+    uint8_t specific_line_rate;
+}
+__attribute__((packed)) rdpa_gpon_burst_prof_t;
 
 #endif /* _RDPA_GPON_CFG_H_ */

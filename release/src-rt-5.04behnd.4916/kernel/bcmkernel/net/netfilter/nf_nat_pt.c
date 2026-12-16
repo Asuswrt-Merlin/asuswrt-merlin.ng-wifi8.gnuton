@@ -31,20 +31,32 @@ written consent.
 #include <linux/module.h>
 #include <linux/moduleparam.h>
 #include <linux/proc_fs.h>
+#include <linux/seq_file.h>
 #include <linux/ip.h>
 #include <linux/ctype.h>
+#include <linux/hashtable.h>
+#include <linux/jhash.h>
+#include <linux/hash.h>
+#include <linux/spinlock.h>
+#include <linux/rcupdate.h>
 #include <net/checksum.h>
 #include <net/udp.h>
 #include <net/tcp.h>
-
 #include <net/netfilter/nf_conntrack_core.h>
 #include <net/netfilter/nf_conntrack_helper.h>
 #include <net/netfilter/nf_nat_helper.h>
+#include <linux/string.h> // For strscpy
 #include <linux/netfilter/nf_conntrack_pt.h>
 
 #define PT_PROTO_TCP    1
 #define PT_PROTO_UDP    2
 #define PT_PROTO_ALL    (PT_PROTO_TCP|PT_PROTO_UDP)
+
+/* Port range limits to prevent memory exhaustion */
+#define PT_MAX_RANGE_SIZE  50  /* Max ports per range to prevent DoS */
+
+/* Hash table bits for fast port lookup */
+#define PT_HASH_BITS    8  /* 256 buckets */
 
 /* 
 // add/del entry 
@@ -59,45 +71,101 @@ idx: trigger port(protocol,start,end) : open port(protocol,start,end)  intf
   0:                1  100  200               2  300  400  eth0.1
   1:                1 6000 6000               3 8000 8001  ppp0
 total_outport_cnt=102, total_inport_cnt=103, max_idx_used=2
-
-// data structure
-     outport={1,100,200,2,6000,6000, ...} 
-     inport={2,300,400,3,8000,8001, ...}
-     iface={eth0.1,ppp0, ...}
 */
-static unsigned short outport[PT_MAX_ENTRIES*3];
-static unsigned short inport[PT_MAX_ENTRIES*3];
-static char *iface[PT_MAX_ENTRIES];
 
-// sum of the outports of all configuration entries <= PT_MAX_PORTS
-// sum of the inports of one configuration entry <= PT_MAX_EXPECTED
-static int total_inport_cnt;
-static int total_outport_cnt;
-static int max_idx_used;    // max entry index is currently used
+/* Improved data structure: Array of Structures for better cache locality */
+struct pt_entry {
+    struct hlist_node hnode;    /* Hash table linkage */
+    struct rcu_head rcu;        /* RCU callback */
+    
+    /* Trigger port configuration */
+    unsigned short trigger_proto;
+    unsigned short trigger_start;
+    unsigned short trigger_end;
+    
+    /* Open port configuration */
+    unsigned short open_proto;
+    unsigned short open_start;
+    unsigned short open_end;
+    
+    /* Interface filtering */
+    int ifindex;                /* Interface index (0 = any) */
+    char ifname[IFNAMSIZ];      /* Interface name (for display) */
+    
+    /* Helper management - NOTE: helpers are now SHARED across entries with same trigger */
+    struct nf_conntrack_helper *helpers;  /* Only set on first entry for this trigger */
+    int helper_count;
+    bool owns_helpers;          /* True if this entry owns the helpers */
+    
+    /* Entry management */
+    int idx;
+    atomic_t refcnt;
+};
 
-static void trigger_ports(struct nf_conn *ct, int dir, int idx)
+/* Hash table for O(1) port lookup instead of O(n) linear search */
+static DEFINE_HASHTABLE(pt_hash_table, PT_HASH_BITS);
+
+/* RCU-protected list of all entries for iteration */
+static LIST_HEAD(pt_entry_list);
+
+/* Spinlock protects modifications to hash table and entry list */
+static DEFINE_SPINLOCK(pt_lock);
+
+/* Statistics */
+static atomic_t total_inport_cnt = ATOMIC_INIT(0);
+static atomic_t total_outport_cnt = ATOMIC_INIT(0);
+static atomic_t entry_count = ATOMIC_INIT(0);
+
+/* Hash function for port lookup */
+static inline u32 pt_hash_port(unsigned short port, unsigned short proto)
+{
+    u32 hash = jhash_2words(port, proto, 0);
+    return hash_32(hash, PT_HASH_BITS);  /* Ensure hash fits in table size */
+}
+
+/* Find matching PT entry for given port/proto/ifindex - RCU protected */
+static void trigger_ports(struct nf_conn *ct, int dir, struct pt_entry *entry)
 {
     __be16 port;
     unsigned short iport, iproto;
     struct nf_conntrack_expect *exp;
     struct nf_conntrack_expect *exp2;
+    int expect_count = 0;
+    int max_expects = entry->open_end - entry->open_start + 1;
+    
+    pr_debug("nf_nat_pt: trigger_ports called for entry %d: %hu-%hu -> %hu-%hu\n",
+            entry->idx, entry->trigger_start, entry->trigger_end,
+            entry->open_start, entry->open_end);
+    
+    /* Limit expectations to prevent resource exhaustion */
+    if (max_expects > PT_MAX_EXPECTED) {
+        pr_warn("nf_nat_pt: too many expectations requested (%d), limiting to %d\n",
+                max_expects, PT_MAX_EXPECTED);
+        max_expects = PT_MAX_EXPECTED;
+    }
 
     /* Setup expectations */
-    for (iport = inport[idx*3+1]; iport <= inport[idx*3+2]; iport++) {
+    for (iport = entry->open_start; 
+         iport <= entry->open_end && expect_count < max_expects; 
+         iport++) {
         port = htons(iport);
+        
+        pr_debug("nf_nat_pt: creating expectation for port %hu\n", iport);
+        
         if ((exp = nf_ct_expect_alloc(ct)) == NULL) {
             pr_debug("nf_nat_pt: nf_ct_expect_alloc() error\n");
             return;
         }
-        if (inport[idx*3] == PT_PROTO_TCP)
+        
+        if (entry->open_proto == PT_PROTO_TCP)
             iproto = IPPROTO_TCP;
-        else if (inport[idx*3] == PT_PROTO_UDP)
+        else if (entry->open_proto == PT_PROTO_UDP)
             iproto = IPPROTO_UDP;
         else {
+            /* PT_PROTO_ALL: create expectations for both protocols */
             if ((exp2 = nf_ct_expect_alloc(ct)) == NULL) {
                 nf_ct_expect_put(exp);
-                pr_debug("nf_nat_pt: "
-                "nf_ct_expect_alloc() error\n");
+                pr_debug("nf_nat_pt: nf_ct_expect_alloc() error\n");
                 return;
             }   
             iproto = IPPROTO_TCP;
@@ -109,16 +177,14 @@ static void trigger_ports(struct nf_conn *ct, int dir, int idx)
             exp2->flags = NF_CT_EXPECT_PERMANENT;
             exp2->saved_proto.all = port;
             exp2->dir = !dir;
-            if(NF_CT_EXPECT_RELATED(exp2) == 0) {
-                pr_debug("nf_nat_pt: expect incoming "
-                     "connection to %pI4:%hu %s\n",
-                     &exp2->tuple.dst.u3.ip, iport,
-                     iproto == IPPROTO_TCP? "tcp" : "udp");
+            
+            if (NF_CT_EXPECT_RELATED(exp2) == 0) {
+                expect_count++;
+                pr_debug("nf_nat_pt: expect incoming connection to %pI4:%hu tcp\n",
+                     &exp2->tuple.dst.u3.ip, iport);
              } else {
-                pr_debug("nf_nat_pt: failed to expect incoming "
-                     "connection to %pI4:%hu %s\n",
-                     &exp2->tuple.dst.u3.ip, iport,
-                     iproto == IPPROTO_TCP? "tcp" : "udp");
+                pr_debug("nf_nat_pt: failed to expect incoming connection to %pI4:%hu tcp\n",
+                     &exp2->tuple.dst.u3.ip, iport);
              }
              nf_ct_expect_put(exp2);
             
@@ -133,18 +199,18 @@ static void trigger_ports(struct nf_conn *ct, int dir, int idx)
         exp->flags = NF_CT_EXPECT_PERMANENT;
         exp->saved_proto.all = port;
         exp->dir = !dir;
-        if(NF_CT_EXPECT_RELATED(exp) == 0) {
-            pr_debug("nf_nat_pt: expect incoming connection to "
-                     "%pI4:%hu %s\n", &exp->tuple.dst.u3.ip, iport,
-                     iproto == IPPROTO_TCP? "tcp" : "udp");
-        } else {
-            pr_debug("nf_nat_pt: failed to expect incoming "
-                 "connection to %pI4:%hu %s\n",
+        
+        if (NF_CT_EXPECT_RELATED(exp) == 0) {
+            expect_count++;
+            pr_debug("nf_nat_pt: expect incoming connection to %pI4:%hu %s\n",
                      &exp->tuple.dst.u3.ip, iport,
-                     iproto == IPPROTO_TCP? "tcp" : "udp");
+                     iproto == IPPROTO_TCP ? "tcp" : "udp");
+        } else {
+            pr_debug("nf_nat_pt: failed to expect incoming connection to %pI4:%hu %s\n",
+                     &exp->tuple.dst.u3.ip, iport,
+                     iproto == IPPROTO_TCP ? "tcp" : "udp");
         }
         nf_ct_expect_put(exp);
-
     }
 }
 
@@ -154,41 +220,98 @@ static int help(struct sk_buff *skb, unsigned int protoff,
 {
     int dir = CTINFO2DIR(ctinfo);
     unsigned short oport, oproto;
-    int i;
+    struct net_device *dev;
+    int ifindex = 0;
+
+    pr_debug("nf_nat_pt: help() called, ct=%p ctinfo=%d dir=%d status=0x%lx\n", 
+            ct, ctinfo, dir, ct->status);
+
+    /* Check if helper structure exists */
+    if (!nfct_help(ct)) {
+        pr_err("nf_nat_pt: ERROR - nfct_help(ct) returned NULL!\n");
+        return NF_ACCEPT;
+    }
 
     if ((nfct_help(ct))->expecting[NF_CT_EXPECT_CLASS_DEFAULT]) {
         /* Already triggered */
+        pr_debug("nf_nat_pt: already triggered\n");
         return NF_ACCEPT;
     }
 
-    /* We care only NATed outgoing packets */
-    if (!(ct->status & IPS_SRC_NAT))
+    /* Check if this is a NATed connection */
+    if (!(ct->status & (IPS_SRC_NAT | IPS_DST_NAT))) {
+        pr_debug("nf_nat_pt: NOT a NAT connection (status=0x%lx)\n", ct->status);
         return NF_ACCEPT;
+    }
     
-    /* Get out protocol and port */
+    pr_debug("nf_nat_pt: This IS a NAT connection, proceeding...\n");
+    
+    /* Get out protocol and port - ALWAYS check ORIGINAL direction */
     if (nf_ct_protonum(ct) == IPPROTO_TCP) {
-        /* Don't do anything until TCP connection is established */
-        if (ctinfo != IP_CT_ESTABLISHED &&
-            ctinfo != IP_CT_ESTABLISHED + IP_CT_IS_REPLY)
-                return NF_ACCEPT;
+        /* For TCP, wait until at least SYN-ACK seen (RELATED or ESTABLISHED) */
+        if (ctinfo != IP_CT_NEW && 
+            ctinfo != IP_CT_RELATED &&
+            ctinfo != IP_CT_ESTABLISHED &&
+            ctinfo != IP_CT_ESTABLISHED + IP_CT_IS_REPLY) {
+            pr_debug("nf_nat_pt: TCP in unexpected state (ctinfo=%d)\n", ctinfo);
+            return NF_ACCEPT;
+        }
         oproto = PT_PROTO_TCP;
-        oport = ntohs(ct->tuplehash[dir].tuple.dst.u.tcp.port);
-    } else if(ct->tuplehash[dir].tuple.dst.protonum == IPPROTO_UDP) {
+        /* Always check ORIGINAL direction (dir=0) for trigger port */
+        oport = ntohs(ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.u.tcp.port);
+    } else if (ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.protonum == IPPROTO_UDP) {
         oproto = PT_PROTO_UDP;
-        oport = ntohs(ct->tuplehash[dir].tuple.dst.u.udp.port);
-    } else /* Care only TCP and UDP */
+        /* Always check ORIGINAL direction (dir=0) for trigger port */
+        oport = ntohs(ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.u.udp.port);
+    } else {
+        pr_debug("nf_nat_pt: Not TCP/UDP protocol=%d\n", 
+                ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.protonum);
         return NF_ACCEPT;
-    for (i = 0; i < max_idx_used; i++) {
-        /* Look for matched port range */
-        if (!(oproto & outport[i*3]) || (oport < outport[i*3+1]) ||
-            (oport > outport[i*3+2]))
-                continue;
-
-        /* If interface specified, they must match */
-        if (iface[i] && strcmp(iface[i], skb_dst(skb)->dev->name))
-            continue;
-        trigger_ports(ct, dir, i);
     }
+    
+    pr_debug("nf_nat_pt: Checking ORIGINAL direction port=%hu, proto=%d (current dir=%d)\n", 
+            oport, oproto, dir);
+    
+    /* Get interface index for fast comparison */
+    dev = skb_dst(skb)->dev;
+    if (dev) {
+        ifindex = dev->ifindex;
+        pr_debug("nf_nat_pt: Interface: %s (ifindex=%d)\n", dev->name, ifindex);
+    } else {
+        pr_debug("nf_nat_pt: No interface in skb\n");
+    }
+    
+    /* Hash-based lookup - TRIGGER ALL MATCHING ENTRIES */
+    /* This allows multiple open port ranges for the same trigger port */
+    /* NOTE: Since entries with port ranges are stored by their START port,
+     * we need to iterate through ALL hash table entries to find matches.
+     * A faster approach would be to hash each port individually, but that
+     * uses more memory for large ranges. */
+    rcu_read_lock();
+    {
+        struct pt_entry *entry;
+        int match_count = 0;
+        int i;
+        
+        /* Iterate through entire hash table to find matching entries */
+        hash_for_each_rcu(pt_hash_table, i, entry, hnode) {
+            if ((entry->trigger_proto & oproto) &&
+                oport >= entry->trigger_start &&
+                oport <= entry->trigger_end &&
+                (entry->ifindex == 0 || entry->ifindex == ifindex)) {
+                
+                match_count++;
+                pr_debug("nf_nat_pt: MATCH #%d - Triggering entry %d for port=%hu -> open %hu-%hu\n", 
+                        match_count, entry->idx, oport, entry->open_start, entry->open_end);
+                /* Always use ORIGINAL direction for trigger */
+                trigger_ports(ct, IP_CT_DIR_ORIGINAL, entry);
+            }
+        }
+        
+        pr_debug("nf_nat_pt: Lookup complete - matched %d entries for port=%hu\n", 
+                 match_count, oport);
+    }
+    rcu_read_unlock();
 
     return NF_ACCEPT;
 }
@@ -207,16 +330,43 @@ static int help(struct sk_buff *skb, unsigned int protoff,
 */
 static int check_port(unsigned short port, unsigned short proto)
 {
-    if(proto & PT_PROTO_TCP) {
+    if (proto & PT_PROTO_TCP) {
         if (port == 21 || port == 6667 || port == 1720 ||
             port == 1723 || port == 80)
             return 1;
     }
     
-    if(proto & PT_PROTO_UDP) {
+    if (proto & PT_PROTO_UDP) {
         if (port == 69 || port == 161 || port == 162 || port == 517 ||
             port == 518 || port == 5060)
             return 1;
+    }
+
+    return 0;
+}
+
+/* Validate port range to prevent resource exhaustion */
+static int validate_port_range(unsigned short start, unsigned short end,
+                                 unsigned short proto, const char *desc)
+{
+    int range_size;
+    
+    if (start > end) {
+        pr_err("nf_nat_pt: %s invalid range %hu-%hu (start > end)\n",
+               desc, start, end);
+        return -EINVAL;
+    }
+    
+    if (start == 0 || end == 0) {
+        pr_err("nf_nat_pt: %s invalid port 0\n", desc);
+        return -EINVAL;
+    }
+    
+    range_size = end - start + 1;
+    if (range_size > PT_MAX_RANGE_SIZE) {
+        pr_err("nf_nat_pt: %s range too large (%d ports, max %d)\n",
+               desc, range_size, PT_MAX_RANGE_SIZE);
+        return -EINVAL;
     }
 
     return 0;
@@ -227,323 +377,650 @@ static struct nf_conntrack_expect_policy pt_exp_policy = {
     .timeout    = PT_TIMEOUT,
 };
 
+/* Free entry callback for RCU */
+static void pt_entry_free_rcu(struct rcu_head *head)
+{
+    struct pt_entry *entry = container_of(head, struct pt_entry, rcu);
+    /* Only free helpers if this entry owns them */
+    if (entry->owns_helpers) {
+        kfree(entry->helpers);
+    }
+    kfree(entry);
+}
 
-static struct nf_conntrack_helper *helper_ptr[PT_MAX_ENTRIES]; // each entry may have up to range*2(tcp/udp) helper structures
-static int helper_cnt[PT_MAX_ENTRIES];
-static int nat_pt_helper_register(int idx)
+/* Check if helpers already exist for this trigger port range */
+static struct pt_entry *find_existing_helper_owner(unsigned short trigger_proto,
+                                                     unsigned short trigger_start,
+                                                     unsigned short trigger_end,
+                                                     int ifindex)
+{
+    struct pt_entry *entry;
+    int i;
+    
+    /* Search for an existing entry with same trigger that owns helpers */
+    hash_for_each(pt_hash_table, i, entry, hnode) {
+        if (entry->owns_helpers &&
+            entry->trigger_proto == trigger_proto &&
+            entry->trigger_start == trigger_start &&
+            entry->trigger_end == trigger_end &&
+            entry->ifindex == ifindex) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+/* Helper registration for a PT entry */
+static int nat_pt_helper_register(struct pt_entry *entry)
 {
     struct nf_conntrack_helper *h;
-    int port, helper_num=0;
-    int ret=0;
+    struct pt_entry *owner;
+    int port, helper_num = 0, registered = 0;
+    int ret = 0;
 
-    if(helper_cnt[idx] > 0) {
-        printk("nf_nat_pt: entry %d is occupied\n", idx);
-        return 1;
+    if (entry->helpers) {
+        pr_err("nf_nat_pt: entry %d already has helpers\n", entry->idx);
+        return -EEXIST;
     }
 
-    helper_cnt[idx] = 0;
-    // calculate how many helper structures need for this entry
-    for (port = outport[idx*3+1]; port <= outport[idx*3+2]; port++ ) {
+    /* Check if helpers already exist for this trigger port */
+    owner = find_existing_helper_owner(entry->trigger_proto, entry->trigger_start,
+                                        entry->trigger_end, entry->ifindex);
+    if (owner) {
+        pr_debug("nf_nat_pt: Reusing existing helpers from entry %d for trigger %d:%hu-%hu\n",
+                owner->idx, entry->trigger_proto, entry->trigger_start, entry->trigger_end);
+        entry->helpers = owner->helpers;
+        entry->helper_count = owner->helper_count;
+        entry->owns_helpers = false;  /* This entry doesn't own the helpers */
+        return 0;  /* Success - using shared helpers */
+    }
+
+    /* No existing helpers - register new ones */
+    pr_debug("nf_nat_pt: Registering NEW helpers for trigger %d:%hu-%hu\n",
+            entry->trigger_proto, entry->trigger_start, entry->trigger_end);
+
+    /* Calculate how many helper structures needed for this entry */
+    for (port = entry->trigger_start; port <= entry->trigger_end; port++) {
         /* Don't register known ports */
-        if (check_port(port, outport[idx*3])) {
-           printk("nf_nat_pt: cannot register port %hu "
-                  "(already registered by other module)\n",
+        if (check_port(port, entry->trigger_proto)) {
+            pr_debug("nf_nat_pt: skipping port %hu (already registered by other module)\n",
                   port);
            continue;
         }
-        if(outport[idx*3] == PT_PROTO_TCP || outport[idx*3] == PT_PROTO_UDP)
+        
+        if (entry->trigger_proto == PT_PROTO_TCP || 
+            entry->trigger_proto == PT_PROTO_UDP)
             helper_num++;
-        else if (outport[idx*3] == PT_PROTO_ALL) {
-            helper_num+=2;
-        }
+        else if (entry->trigger_proto == PT_PROTO_ALL)
+            helper_num += 2;
         else {
-            printk("nf_nat_pt: unkown protocol !\n");
-            return 1;
+            pr_err("nf_nat_pt: unknown protocol %d\n", entry->trigger_proto);
+            return -EINVAL;
         }
     }
+    
+    if (helper_num == 0) {
+        pr_warn("nf_nat_pt: no helpers to register (all ports in use)\n");
+        return -EBUSY;
+    }
 
-    if ((h = kzalloc(helper_num*sizeof(*h), GFP_KERNEL)) == NULL) {
-        printk("nf_nat_pt: OOM\n");
+    h = kzalloc(helper_num * sizeof(*h), GFP_KERNEL);
+    if (!h) {
+        pr_err("nf_nat_pt: OOM allocating %d helpers\n", helper_num);
         return -ENOMEM;
     }
-    helper_ptr[idx] = h;
-    helper_cnt[idx] = helper_num;
 
-    for (port = outport[idx*3+1]; port <= outport[idx*3+2]; port++ ) {
+    entry->helpers = h;
+    entry->helper_count = 0;  /* Track actually registered helpers */
 
-        if (check_port(port, outport[idx*3])) 
+    for (port = entry->trigger_start; port <= entry->trigger_end; port++) {
+        if (check_port(port, entry->trigger_proto))
            continue;
 		   
-        snprintf(h->name, NF_CT_HELPER_NAME_LEN, "pt-%d-%d", port, inport[idx*3+1]);
         h->me = THIS_MODULE;
         h->expect_policy = &pt_exp_policy;
         h->expect_class_max = 1;
-        if (outport[idx*3] == PT_PROTO_TCP) {
+        h->help = help;
+        h->tuple.src.l3num = AF_INET;
+        h->tuple.src.u.all = htons(port);
+        
+        if (entry->trigger_proto == PT_PROTO_TCP) {
             h->tuple.dst.protonum = IPPROTO_TCP;
-        } else if (outport[idx*3] == PT_PROTO_UDP) {
+            snprintf(h->name, NF_CT_HELPER_NAME_LEN, "tcp-%d", port);
+        } else if (entry->trigger_proto == PT_PROTO_UDP) {
             h->tuple.dst.protonum = IPPROTO_UDP;
-        } else if (outport[idx*3] == PT_PROTO_ALL) {
+            snprintf(h->name, NF_CT_HELPER_NAME_LEN, "udp-%d", port);
+        } else if (entry->trigger_proto == PT_PROTO_ALL) {
+            /* Register TCP helper */
             h->tuple.dst.protonum = IPPROTO_TCP;
-            h->tuple.src.u.all = htons(port);
-            h->tuple.src.l3num = AF_INET;
-            h->help = help;
-
-            if ((ret = nf_conntrack_helper_register(h)) < 0) {
-                printk("nf_nat_pt: register helper error\n");
-                return ret;
+            snprintf(h->name, NF_CT_HELPER_NAME_LEN, "tcp-%d", port);
+            
+            ret = nf_conntrack_helper_register(h);
+            if (ret < 0) {
+                pr_err("nf_nat_pt: register helper tcp-%d failed: %d\n", port, ret);
+                goto err_cleanup;
             }
-            total_outport_cnt++;
+            atomic_inc(&total_outport_cnt);
+            registered++;
+            entry->helper_count++;
             h++;
-
-            snprintf(h->name, NF_CT_HELPER_NAME_LEN, "pt-%d-%d", port, inport[idx*3+1]);    
+            
+            /* Register UDP helper */
             h->me = THIS_MODULE;
             h->expect_policy = &pt_exp_policy;
             h->expect_class_max = 1;
+            h->help = help;
+            h->tuple.src.l3num = AF_INET;
+            h->tuple.src.u.all = htons(port);
             h->tuple.dst.protonum = IPPROTO_UDP;
-        }
-        h->tuple.src.u.all = htons(port);
-        h->tuple.src.l3num = AF_INET;
-        h->help = help;
-        if ((ret = nf_conntrack_helper_register(h)) < 0) {
-            pr_debug("nf_nat_pt: register helper error\n");
-            return ret;
-        }
-        total_outport_cnt++;
-        h++;
-    }           
-    return 0;
-}
-
-static int nat_pt_helper_unregister(int idx)
-{
-    int i, cnt;
-    struct nf_conntrack_helper *h;
-
-    if(helper_cnt[idx] == 0) {
-        printk("nf_nat_pt: entry %d is not valid \n", idx);
-        return 1;
-    }
-
-    cnt = helper_cnt[idx];
-    for (i = 0, h = helper_ptr[idx] ; i < cnt; i++, h++) {
-        if (hlist_unhashed(&h->hnode))  /* Not registered */
-            continue;
-        nf_conntrack_helper_unregister(h);
-        total_outport_cnt--;
-    }
-    kfree(helper_ptr[idx]);
-    helper_cnt[idx] = 0;
-    return 0;
-}
-
-ssize_t nat_pt_read_proc(struct file *file, char __user *buf, size_t size, loff_t *offset)
-{
-    int i;
-    char *p, *np;
-    char str1[256] = "";
-
-    if(*offset !=0)
-    {
-        return 0;
-    }
-
-    p = np = buf;
-    np += sprintf(str1, "idx: trigger port(protocol,start,end) : open port(protocol,start,end)        intf\n");
-    if (copy_to_user(p, str1, sizeof(str1)))
-        pr_err("Data Send : Err!\n");
-
-    p = np;
-
-    for (i = 0; i < max_idx_used; i++) {
-        if( (outport[i*3] & (PT_PROTO_TCP|PT_PROTO_UDP)) != 0)
-        {
-            np += sprintf(str1, "%3d:             %2d %6d %6d              %2d %6d %6d                %s\n", 
-                 i, outport[i*3], outport[i*3+1], outport[i*3+2], inport[i*3], inport[i*3+1], inport[i*3+2], iface[i]);
-
-            if (copy_to_user(p, str1, sizeof(str1)))
-                pr_err("Data Send : Err!\n");
-        }
-        p = np;        
-    }
-
-    np += sprintf(str1, "total_outport_cnt=%d, total_inport_cnt=%d\n", total_outport_cnt, total_inport_cnt);
- 
-    if (copy_to_user(p, str1, sizeof(str1)) )
-        pr_err("Data Send : Err!\n");
-
-    *offset = (np -buf);
-
-    return (np - buf);
-}
-
-static ssize_t nat_pt_write_proc(struct file *f, const char *buf, size_t cnt, loff_t *pos)
-{
-    char input[64], intf[16], op;
-    int argc, idx;
-    int trigger[3], open[3];
-
-    if (copy_from_user(input, buf, cnt) != 0)
-        return -EFAULT;
-
-    argc = sscanf(input, "%c %d %d %d %d %d %d %s\n", &op, (int *)&trigger[0], (int *)&trigger[1], (int *)&trigger[2], (int *)&open[0], (int *)&open[1], (int *)&open[2], intf);
-    if( argc < 7) {
-        printk("nf_nat_pt: wrong number of argument !\n");
-        printk("Format : echo op trigger_protocol trigger_start_port trigger_end_port open_protocol open_start_port open_end_port [interface_name] > /proc/net/nf_nat_pt\n");
-        printk("         --op a(add), d(del)        --protocol TCP=1, UDP=2, Both=3\n");
-        return cnt;
-    }
-
-    if((op != 'a') && (op != 'd')) {
-        printk("nf_nat_pt: Unknown op=%c --op a(add) or d(del)\n", op);
-        return cnt;
-    }
-
-    if((trigger[0] > PT_PROTO_ALL) || trigger[0] <= 0) {
-        printk("nf_nat_pt: Unknown protocol : TCP=1, UDP=2, Both=3\n");
-        return cnt;
-    }
-
-    if((trigger[1] > trigger[2]) || (open[1] > open[2]) ) {
-        printk("nf_nat_pt: Error (end-start) < 0  \n");
-        return cnt;
-    }
-
-    // add entry
-    if(op == 'a') {
-        for(idx = 0; idx < max_idx_used; idx++) {
-            // find available entry index
-            if(outport[idx*3] == 0) {
-                break;
-            }
+            snprintf(h->name, NF_CT_HELPER_NAME_LEN, "udp-%d", port);
         }
         
-        if(idx >= PT_MAX_ENTRIES) {
-            printk("nf_nat_pt: index = %d, should be 0~99 !\n", idx);
-            return cnt;
+        ret = nf_conntrack_helper_register(h);
+        if (ret < 0) {
+            pr_err("nf_nat_pt: register helper %s failed: %d\n", h->name, ret);
+            goto err_cleanup;
         }
+        atomic_inc(&total_outport_cnt);
+        registered++;
+        entry->helper_count++;
+        h++;
+    }           
+    
+    entry->owns_helpers = true;  /* This entry owns the helpers */
+    pr_debug("nf_nat_pt: Successfully registered %d helpers, entry OWNS them\n", registered);
+    
+    return 0;
 
-        // sum of the outports of all configuration entries <= PT_MAX_PORTS
-        if ((total_outport_cnt + (trigger[2] - trigger[1] + 1)) > PT_MAX_PORTS) {
-            printk("nf_nat_pt: outport range is greater than maximum number total %d. Total inport used = %d.\n", 
-                    PT_MAX_PORTS, total_outport_cnt);
-            return cnt;
+err_cleanup:
+    /* Unregister only the helpers that were successfully registered */
+    h = entry->helpers;
+    while (registered > 0) {
+        if (!hlist_unhashed(&h->hnode)) {
+            nf_conntrack_helper_unregister(h);
+            atomic_dec(&total_outport_cnt);
+            registered--;
         }
+        h++;
+    }
+    kfree(entry->helpers);
+    entry->helpers = NULL;
+    entry->helper_count = 0;
+    entry->owns_helpers = false;
+    return ret;
+}
 
-        // sum of the inports <= PT_MAX_EXPECTED
-        if(total_inport_cnt + (open[2] - open[1] + 1) > PT_MAX_EXPECTED) 
-        {
-            printk("nf_nat_pt: inport range is greater than maximum number total %d. Total inport used = %d.\n", 
-                    PT_MAX_EXPECTED, total_inport_cnt);
-        return cnt;
+/* Helper unregistration for a PT entry */
+static void nat_pt_helper_unregister(struct pt_entry *entry)
+{
+    struct nf_conntrack_helper *h;
+    struct pt_entry *other;
+    int i, j;
+    bool still_in_use = false;
+
+    if (!entry->helpers || entry->helper_count == 0)
+        return;
+
+    /* If this entry doesn't own the helpers, just clear the pointer */
+    if (!entry->owns_helpers) {
+        pr_debug("nf_nat_pt: Entry %d shares helpers, not unregistering\n", entry->idx);
+        entry->helpers = NULL;  /* Clear pointer but don't free */
+        entry->helper_count = 0;
+        return;
+    }
+
+    /* This entry owns the helpers - check if any OTHER entries still reference them */
+    hash_for_each(pt_hash_table, j, other, hnode) {
+        if (other != entry && other->helpers == entry->helpers) {
+            still_in_use = true;
+            pr_debug("nf_nat_pt: Entry %d still uses helpers from entry %d, not unregistering\n",
+                    other->idx, entry->idx);
+            break;
         }
-        total_inport_cnt += (open[2] - open[1] + 1);
+    }
 
-        outport[idx*3] = trigger[0];
-        outport[idx*3+1] = trigger[1];
-        outport[idx*3+2] = trigger[2];
-        inport[idx*3] = open[0];
-        inport[idx*3+1] = open[1];
-        inport[idx*3+2] = open[2];
-
-        if(argc == 8) {
-            if ((iface[idx] = kzalloc(sizeof(intf), GFP_KERNEL)) == NULL) {
-                printk("nf_nat_pt: allocate ifname buf error\n");
-                return -ENOMEM;
-            }
-            strcpy(iface[idx], intf);
-        } else {
-            iface[idx] = NULL;
-        }
-
-        nat_pt_helper_register(idx);
-
-        if(idx == max_idx_used)
-            max_idx_used++;
-
-        pr_debug("nf_nat_pt: op=%c idx=%d trigger=%4d %4d %4d  open=%4d %4d %4d   %s\n", 
-                    op, idx, trigger[0], trigger[1], trigger[2], open[0], open[1], open[2], iface[idx]);
-
-    } else if(op =='d') {
-        // remove matched entry
-        for(idx=0; idx < max_idx_used; idx++) {
-
-           if((trigger[0] == outport[idx*3]) && (trigger[1] == outport[idx*3+1]) && (trigger[2] == outport[idx*3+2]) &&
-               (open[0] == inport[idx*3]) && (open[1] == inport[idx*3+1]) && (open[2] == inport[idx*3+2])) {
-
-                pr_debug("nf_nat_pt: delete index=%d\n", idx);
-                total_inport_cnt -= (inport[idx*3+2] - inport[idx*3+1] + 1);
-
-                outport[idx*3] = 0; outport[idx*3+1] = 0; outport[idx*3+2] = 0;
-                inport[idx*3] = 0;  inport[idx*3+1] = 0;  inport[idx*3+2] = 0;
-                kfree(iface[idx]);
-                iface[idx] = NULL;
-
-                nat_pt_helper_unregister(idx);
+    if (still_in_use) {
+        /* Transfer ownership to another entry that's using these helpers */
+        hash_for_each(pt_hash_table, j, other, hnode) {
+            if (other != entry && other->helpers == entry->helpers && !other->owns_helpers) {
+                other->owns_helpers = true;
+                pr_debug("nf_nat_pt: Transferring helper ownership from entry %d to entry %d\n",
+                        entry->idx, other->idx);
                 break;
             }
         }
-        if(idx == max_idx_used) {
-            printk("nf_nat_pt: delete fail - op=%c trigger=%d %d %d open=%d %d %d is not found\n", 
-                    op, trigger[0], trigger[1], trigger[2], open[0], open[1], open[2]);
-        }
-        else if(idx == (max_idx_used-1)) {
-            max_idx_used--; 
-            while(max_idx_used > 0) {
-                if(outport[(max_idx_used-1)*3] != 0)
-                    break;
-                max_idx_used--;
-            }
+        /* Clear this entry's ownership flag and pointer */
+        entry->owns_helpers = false;
+        entry->helpers = NULL;
+        entry->helper_count = 0;
+        return;
+    }
+
+    /* No other entries using these helpers - safe to unregister */
+    pr_debug("nf_nat_pt: Entry %d OWNS helpers, no other entries using them, unregistering\n", 
+            entry->idx);
+
+    for (i = 0, h = entry->helpers; i < entry->helper_count; i++, h++) {
+        if (!hlist_unhashed(&h->hnode)) {
+            nf_conntrack_helper_unregister(h);
+            atomic_dec(&total_outport_cnt);
         }
     }
+    
+    kfree(entry->helpers);
+    entry->helpers = NULL;
+    entry->helper_count = 0;
+    entry->owns_helpers = false;
+}
+
+/* seq_file iterator for /proc entry - uses RCU for lock-free reads */
+static void *pt_seq_start(struct seq_file *s, loff_t *pos)
+{
+    rcu_read_lock();
+    
+    /* We use a single "iteration" to show all entries */
+    if (*pos == 0)
+        return (void *)1;  /* Non-NULL to trigger show() */
+    
+    return NULL;  /* End of iteration */
+}
+
+static void *pt_seq_next(struct seq_file *s, void *v, loff_t *pos)
+{
+    (*pos)++;
+    return NULL;  /* Only one iteration needed */
+}
+
+static void pt_seq_stop(struct seq_file *s, void *v)
+{
+    rcu_read_unlock();
+}
+
+static int pt_seq_show(struct seq_file *s, void *v)
+{
+    struct pt_entry *entry;
+    int i;
+    
+    /* Print header */
+    seq_printf(s, "idx: trigger port(protocol,start,end) : "
+                  "open port(protocol,start,end)        intf\n");
+    
+    /* Show all entries - use RCU-safe iteration */
+    hash_for_each_rcu(pt_hash_table, i, entry, hnode) {
+        seq_printf(s, "%3d:             %2d %6d %6d              %2d %6d %6d                %s\n",
+                   entry->idx,
+                   entry->trigger_proto, entry->trigger_start, entry->trigger_end,
+                   entry->open_proto, entry->open_start, entry->open_end,
+                   entry->ifname[0] ? entry->ifname : "any");
+    }
+    
+    /* Print summary */
+    seq_printf(s, "Registered helper count = %d, total entry count = %d\n",
+               atomic_read(&total_outport_cnt), atomic_read(&entry_count));
+    
+    return 0;
+}
+
+static const struct seq_operations pt_seq_ops = {
+    .start = pt_seq_start,
+    .next  = pt_seq_next,
+    .stop  = pt_seq_stop,
+    .show  = pt_seq_show,
+};
+
+static int pt_proc_open(struct inode *inode, struct file *file)
+{
+    return seq_open(file, &pt_seq_ops);
+}
+
+/* Add a new PT entry to hash table */
+static int pt_add_entry(int trigger_proto, int trigger_start, int trigger_end,
+                        int open_proto, int open_start, int open_end,
+                        const char *ifname)
+{
+    struct pt_entry *entry;
+    struct net_device *dev = NULL;
+    int ifindex = 0;
+    int ret;
+    u32 hash;
+    int range_size;
+    
+    /* Validate port ranges */
+    ret = validate_port_range(trigger_start, trigger_end, trigger_proto, "trigger");
+    if (ret < 0)
+        return ret;
+        
+    ret = validate_port_range(open_start, open_end, open_proto, "open");
+    if (ret < 0)
+        return ret;
+    
+    /* Check total port count limits */
+    range_size = trigger_end - trigger_start + 1;
+    if (trigger_proto == PT_PROTO_ALL)
+        range_size *= 2;
+        
+    if (atomic_read(&total_outport_cnt) + range_size > PT_MAX_PORTS) {
+        pr_err("nf_nat_pt: would exceed max ports (%d), current=%d\n",
+               PT_MAX_PORTS, atomic_read(&total_outport_cnt));
+        return -ENOSPC;
+    }
+    
+    range_size = open_end - open_start + 1;
+    if (atomic_read(&total_inport_cnt) + range_size > PT_MAX_EXPECTED) {
+        pr_err("nf_nat_pt: would exceed max expected (%d), current=%d\n",
+               PT_MAX_EXPECTED, atomic_read(&total_inport_cnt));
+        return -ENOSPC;
+    }
+    
+    /* Check entry count limit */
+    if (atomic_read(&entry_count) >= PT_MAX_ENTRIES) {
+        pr_err("nf_nat_pt: max entries (%d) reached\n", PT_MAX_ENTRIES);
+        return -ENOSPC;
+    }
+    
+    /* Resolve interface name to index if provided */
+    if (ifname && ifname[0]) {
+        dev = dev_get_by_name(&init_net, ifname);
+        if (!dev) {
+            pr_warn("nf_nat_pt: interface %s not found, using any interface\n", ifname);
+            ifindex = 0;
+        } else {
+            ifindex = dev->ifindex;
+            dev_put(dev);
+        }
+    }
+    
+    /* Allocate new entry */
+    entry = kzalloc(sizeof(*entry), GFP_KERNEL);
+    if (!entry)
+        return -ENOMEM;
+    
+    /* Initialize entry */
+    entry->trigger_proto = trigger_proto;
+    entry->trigger_start = trigger_start;
+    entry->trigger_end = trigger_end;
+    entry->open_proto = open_proto;
+    entry->open_start = open_start;
+    entry->open_end = open_end;
+    entry->ifindex = ifindex;
+    entry->idx = atomic_read(&entry_count);
+    atomic_set(&entry->refcnt, 1);
+    INIT_HLIST_NODE(&entry->hnode);
+    entry->owns_helpers = false;  /* Will be set by helper registration */
+    
+    if (ifname && ifname[0])
+        strscpy(entry->ifname, ifname, IFNAMSIZ);
+    else
+        entry->ifname[0] = '\0';
+    
+    /* Register helpers BEFORE adding to hash table */
+    ret = nat_pt_helper_register(entry);
+    if (ret < 0) {
+        pr_err("nf_nat_pt: failed to register helpers: %d\n", ret);
+        kfree(entry);
+        return ret;
+    }
+    
+    /* Add to hash table under lock - use hash_add_rcu for DEFINE_HASHTABLE */
+    spin_lock_bh(&pt_lock);
+    
+    /* For port ranges, we add the entry to the hash bucket of the START port */
+    /* The lookup will iterate through buckets and check ranges */
+    if (trigger_proto & PT_PROTO_TCP) {
+        hash = pt_hash_port(trigger_start, PT_PROTO_TCP);
+        hash_add_rcu(pt_hash_table, &entry->hnode, hash);
+    } else if (trigger_proto & PT_PROTO_UDP) {
+        hash = pt_hash_port(trigger_start, PT_PROTO_UDP);
+        hash_add_rcu(pt_hash_table, &entry->hnode, hash);
+    } else {
+        pr_err("nf_nat_pt: unknown protocol\n");
+        kfree(entry);
+        spin_unlock_bh(&pt_lock);
+        return ret;
+    }
+    
+    atomic_inc(&entry_count);
+    atomic_add(open_end - open_start + 1, &total_inport_cnt);
+    
+    spin_unlock_bh(&pt_lock);
+    
+    pr_debug("nf_nat_pt: added entry %d: trigger %d:%hu-%hu open %d:%hu-%hu if=%s\n",
+            entry->idx, trigger_proto, trigger_start, trigger_end,
+            open_proto, open_start, open_end,
+            entry->ifname[0] ? entry->ifname : "any");
+    
+    return 0;
+}
+
+/* Delete a PT entry from hash table */
+static int pt_del_entry(int trigger_proto, int trigger_start, int trigger_end,
+                        int open_proto, int open_start, int open_end)
+{
+    struct pt_entry *entry;
+    int i;
+    bool found = false;
+    int entry_idx = -1;
+    
+    spin_lock_bh(&pt_lock);
+    
+    /* Find matching entry */
+    hash_for_each(pt_hash_table, i, entry, hnode) {
+        if (entry->trigger_proto == trigger_proto &&
+            entry->trigger_start == trigger_start &&
+            entry->trigger_end == trigger_end &&
+            entry->open_proto == open_proto &&
+            entry->open_start == open_start &&
+            entry->open_end == open_end) {
+            
+            /* Save index for logging outside spinlock */
+            entry_idx = entry->idx;
+            
+            /* Remove from hash table */
+            hash_del_rcu(&entry->hnode);
+            found = true;
+            
+            atomic_dec(&entry_count);
+            atomic_sub(open_end - open_start + 1, &total_inport_cnt);
+            
+            break;
+        }
+    }
+    
+    spin_unlock_bh(&pt_lock);
+    
+    if (!found) {
+        pr_err("nf_nat_pt: entry not found for deletion\n");
+        return -ENOENT;
+    }
+    
+    /* Log outside spinlock */
+    pr_debug("nf_nat_pt: deleted entry %d\n", entry_idx);
+    
+    /* Unregister helpers */
+    nat_pt_helper_unregister(entry);
+    
+    /* Free entry after RCU grace period */
+    call_rcu(&entry->rcu, pt_entry_free_rcu);
+    
+    return 0;
+}
+
+static ssize_t nat_pt_write_proc(struct file *f, const char __user *buf, 
+                                  size_t cnt, loff_t *pos)
+{
+    char input[64], intf[IFNAMSIZ];
+    char op;
+    int argc;
+    int trigger[3], open[3];
+    int ret;
+
+    /* Ensure cnt is within the bounds of the input buffer */
+    if (cnt >= sizeof(input)) {
+        pr_err("nf_nat_pt: input too long (%zu bytes, max %zu)\n", 
+               cnt, sizeof(input) - 1);
+        return -EINVAL;
+    }
+
+    /* Copy data from user space to kernel space */
+    if (copy_from_user(input, buf, cnt))
+        return -EFAULT;
+
+    /* Null-terminate the input buffer */
+    input[cnt] = '\0';
+
+    /* Initialize intf to empty string */
+    intf[0] = '\0';
+
+    /* Parse the input string */
+    argc = sscanf(input, "%c %d %d %d %d %d %d %15s\n", 
+                  &op, &trigger[0], &trigger[1], &trigger[2], 
+                  &open[0], &open[1], &open[2], intf);
+    
+    if (argc < 2) {
+        pr_err("nf_nat_pt: invalid input\n");
+        goto usage;
+    }
+
+    /* Validate operation */
+    if (op != 'a' && op != 'd' && op != 'c') {
+        pr_err("nf_nat_pt: unknown op=%c (use a=add, d=del, c=count)\n", op);
+        return -EINVAL;
+    }
+    
+    if (op == 'c') {
+        /* Count operation - show helper count for a port */
+        struct pt_entry *entry;
+        int count = 0;
+        int i;
+        
+        if (argc < 3) {
+            pr_err("nf_nat_pt: count requires protocol and port\n");
+            goto usage;
+        }
+        
+        rcu_read_lock();
+        hash_for_each_rcu(pt_hash_table, i, entry, hnode) {
+            if ((trigger[0] == entry->trigger_proto || 
+                 entry->trigger_proto == PT_PROTO_ALL) &&
+                trigger[1] >= entry->trigger_start &&
+                trigger[1] <= entry->trigger_end) {
+                count++;
+            }
+        }
+        rcu_read_unlock();
+        
+        printk(KERN_DEBUG "nf_nat_pt: ct helper %s-%d count=%d\n",
+                trigger[0] == 1 ? "tcp" : "udp", trigger[1], count);
+        return cnt;
+    }
+
+    /* Add/delete operations need full parameters */
+    if (argc < 7) {
+        pr_err("nf_nat_pt: %s requires 7 parameters\n", 
+               op == 'a' ? "add" : "delete");
+        goto usage;
+    }
+    
+    /* Validate protocol */
+    if (trigger[0] <= 0 || trigger[0] > PT_PROTO_ALL ||
+        open[0] <= 0 || open[0] > PT_PROTO_ALL) {
+        pr_err("nf_nat_pt: invalid protocol (use 1=TCP, 2=UDP, 3=BOTH)\n");
+        return -EINVAL;
+    }
+
+    /* Add entry */
+    if (op == 'a') {
+        ret = pt_add_entry(trigger[0], trigger[1], trigger[2],
+                          open[0], open[1], open[2],
+                          argc == 8 ? intf : NULL);
+        if (ret < 0)
+            return ret;
+            
+    } else if (op == 'd') {
+        /* Delete entry */
+        ret = pt_del_entry(trigger[0], trigger[1], trigger[2],
+                          open[0], open[1], open[2]);
+        if (ret < 0)
+            return ret;
+    }
+
     return cnt;
+
+usage:
+    pr_info("nf_nat_pt: Usage:\n");
+    pr_info("  Add:    echo a proto start end proto start end [iface] > /proc/net/nf_nat_pt\n");
+    pr_info("  Delete: echo d proto start end proto start end > /proc/net/nf_nat_pt\n");
+    pr_info("  Count:  echo c proto port > /proc/net/nf_nat_pt\n");
+    pr_info("  Protocol: 1=TCP, 2=UDP, 3=BOTH\n");
+    return -EINVAL;
 }
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0))
 static struct proc_ops proc_fops = {
-	 .proc_read    = nat_pt_read_proc,
-	 .proc_write   = nat_pt_write_proc,
+    .proc_open    = pt_proc_open,
+    .proc_read    = seq_read,
+    .proc_write   = nat_pt_write_proc,
+    .proc_lseek   = seq_lseek,
+    .proc_release = seq_release,
 };
 #else
 static struct file_operations proc_fops = {
     .owner      = THIS_MODULE,
-    .read       = nat_pt_read_proc,
+    .open       = pt_proc_open,
+    .read       = seq_read,
     .write      = nat_pt_write_proc,
+    .llseek     = seq_lseek,
+    .release    = seq_release,
 };
 #endif
 
-/* register the proc file */
 static void nat_pt_init_proc(void)
 {
     struct proc_dir_entry *p;
 
     p = proc_create("nf_nat_pt", 0644, init_net.proc_net, &proc_fops);
-    if (p == NULL)
-        printk("nf_nat_pt: create proc - nf_nat_ptfail !\n");
-
-    return;  
+    if (!p)
+        pr_err("nf_nat_pt: failed to create /proc/net/nf_nat_pt\n");
 }
+
 static void nat_pt_cleanup_proc(void)
 {
     remove_proc_entry("nf_nat_pt", init_net.proc_net);
 }
 
-
 static void fini(void)
 {
+    struct pt_entry *entry;
+    struct hlist_node *tmp;
     int i;
 
-    for(i=0; i < max_idx_used; i++) {
-        nat_pt_helper_unregister(i);
+    /* Remove all entries */
+    spin_lock_bh(&pt_lock);
+    hash_for_each_safe(pt_hash_table, i, tmp, entry, hnode) {
+        hash_del_rcu(&entry->hnode);
+        nat_pt_helper_unregister(entry);
+        call_rcu(&entry->rcu, pt_entry_free_rcu);
     }
+    spin_unlock_bh(&pt_lock);
+    
+    /* Wait for RCU grace period */
+    rcu_barrier();
+    
     nat_pt_cleanup_proc();
+    
+    pr_debug("nf_nat_pt: module unloaded\n");
 }
 
 static int __init init(void)
 {
-    /* init proc file */
+    /* Initialize hash table */
+    hash_init(pt_hash_table);
+    
+    /* Init proc file */
     nat_pt_init_proc();
-    total_inport_cnt = 0;
-    total_outport_cnt = 0;
+    
+    pr_debug("nf_nat_pt: module loaded\n");
+    
     return 0;
 }
 
@@ -553,3 +1030,5 @@ MODULE_LICENSE("GPL");
 
 module_init(init);
 module_exit(fini);
+
+

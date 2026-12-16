@@ -53,6 +53,7 @@ extern void _cfe_flushcache ( int, uint8_t *, uint8_t * );
     } while (0)
 #elif defined(__UBOOT__)
 #include "linux/delay.h"
+#include <linux/dma-mapping.h>
 #include "string.h"
 #include "stdio.h"
 

@@ -60,7 +60,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_lvl_0_reg_l0_get(uint32_t *da
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_LVL_0_REG_L0, reg_fpmini_block_fpmini_lvl_0_reg_l0);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_LVL_0_REG_L0, reg_fpmini_block_fpmini_lvl_0_reg_l0);
 
     *data = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_LVL_0_REG_L0, DATA, reg_fpmini_block_fpmini_lvl_0_reg_l0);
 
@@ -98,7 +98,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_cfg0_l2_init_get(bdmf_boolean
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_L2_INIT, reg_fpmini_block_fpmini_cfg0_l2_init);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_L2_INIT, reg_fpmini_block_fpmini_cfg0_l2_init);
 
     *init = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_L2_INIT, INIT, reg_fpmini_block_fpmini_cfg0_l2_init);
 
@@ -136,7 +136,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_cfg0_allc_fast_ack_get(bdmf_b
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK, reg_fpmini_block_fpmini_cfg0_allc_fast_ack);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK, reg_fpmini_block_fpmini_cfg0_allc_fast_ack);
 
     *en = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_CFG0_ALLC_FAST_ACK, EN, reg_fpmini_block_fpmini_cfg0_allc_fast_ack);
 
@@ -155,7 +155,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns_get
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns);
 
     *val = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS, VAL, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns);
 
@@ -188,7 +188,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns_low
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns_low_wm);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns_low_wm);
 
     *val = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_NUM_AVAIL_TKNS_LOW_WM, VAL, reg_fpmini_block_fpmini_prfm_cntrs_num_avail_tkns_low_wm);
 
@@ -207,7 +207,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_prfm_cntrs_free_err_get(uint3
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR, reg_fpmini_block_fpmini_prfm_cntrs_free_err);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR, reg_fpmini_block_fpmini_prfm_cntrs_free_err);
 
     *val = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_FREE_ERR, VAL, reg_fpmini_block_fpmini_prfm_cntrs_free_err);
 
@@ -258,7 +258,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_prfm_cntrs_gen_cfg_get(dqm_fp
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG, reg_fpmini_block_fpmini_prfm_cntrs_gen_cfg);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG, reg_fpmini_block_fpmini_prfm_cntrs_gen_cfg);
 
     fpmini_block_fpmini_prfm_cntrs_gen_cfg->rd_clr = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG, RD_CLR, reg_fpmini_block_fpmini_prfm_cntrs_gen_cfg);
     fpmini_block_fpmini_prfm_cntrs_gen_cfg->wrap = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_PRFM_CNTRS_GEN_CFG, WRAP, reg_fpmini_block_fpmini_prfm_cntrs_gen_cfg);
@@ -300,7 +300,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_debug_dbgsel_get(uint8_t *vs)
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL, reg_fpmini_block_fpmini_debug_dbgsel);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL, reg_fpmini_block_fpmini_debug_dbgsel);
 
     *vs = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGSEL, VS, reg_fpmini_block_fpmini_debug_dbgsel);
 
@@ -319,7 +319,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmini_debug_dbgbus_get(uint32_t *vb
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS, reg_fpmini_block_fpmini_debug_dbgbus);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS, reg_fpmini_block_fpmini_debug_dbgbus);
 
     *vb = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMINI_DEBUG_DBGBUS, VB, reg_fpmini_block_fpmini_debug_dbgbus);
 
@@ -357,7 +357,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_cfg0_mc_init_get(bdmf_boolea
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT, reg_fpmini_block_fpmcast_cfg0_mc_init);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT, reg_fpmini_block_fpmcast_cfg0_mc_init);
 
     *init = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_MC_INIT, INIT, reg_fpmini_block_fpmcast_cfg0_mc_init);
 
@@ -395,7 +395,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_cfg0_free_bp_mc_get(bdmf_boo
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC, reg_fpmini_block_fpmcast_cfg0_free_bp_mc);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC, reg_fpmini_block_fpmcast_cfg0_free_bp_mc);
 
     *en = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_CFG0_FREE_BP_MC, EN, reg_fpmini_block_fpmcast_cfg0_free_bp_mc);
 
@@ -414,7 +414,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_prfm_cntrs_mc_inc_err_get(ui
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR, reg_fpmini_block_fpmcast_prfm_cntrs_mc_inc_err);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR, reg_fpmini_block_fpmcast_prfm_cntrs_mc_inc_err);
 
     *val = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_INC_ERR, VAL, reg_fpmini_block_fpmcast_prfm_cntrs_mc_inc_err);
 
@@ -433,7 +433,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_prfm_cntrs_mc_dec_err_get(ui
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR, reg_fpmini_block_fpmcast_prfm_cntrs_mc_dec_err);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR, reg_fpmini_block_fpmcast_prfm_cntrs_mc_dec_err);
 
     *val = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_PRFM_CNTRS_MC_DEC_ERR, VAL, reg_fpmini_block_fpmcast_prfm_cntrs_mc_dec_err);
 
@@ -471,7 +471,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_debug_dbgsel_get(uint8_t *vs
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL, reg_fpmini_block_fpmcast_debug_dbgsel);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL, reg_fpmini_block_fpmcast_debug_dbgsel);
 
     *vs = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGSEL, VS, reg_fpmini_block_fpmcast_debug_dbgsel);
 
@@ -490,7 +490,7 @@ bdmf_error_t ag_drv_dqm_fpmini_fpmini_block_fpmcast_debug_dbgbus_get(uint32_t *v
     }
 #endif
 
-    RU_REG_READ(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS, reg_fpmini_block_fpmcast_debug_dbgbus);
+    RU_REG_READ_IN_PLACE(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS, reg_fpmini_block_fpmcast_debug_dbgbus);
 
     *vb = RU_FIELD_GET(0, DQM_FPMINI, FPMINI_BLOCK_FPMCAST_DEBUG_DBGBUS, VB, reg_fpmini_block_fpmcast_debug_dbgbus);
 
@@ -1075,7 +1075,7 @@ static int ag_drv_dqm_fpmini_cli_address(bdmf_session_handle session, const bdmf
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1083,9 +1083,9 @@ static int ag_drv_dqm_fpmini_cli_address(bdmf_session_handle session, const bdmf
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1098,11 +1098,11 @@ static int ag_drv_dqm_fpmini_cli_address(bdmf_session_handle session, const bdmf
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

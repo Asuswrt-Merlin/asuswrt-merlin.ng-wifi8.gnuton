@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_xtmflow_drv);
  * order to create a xtmflow object.
  * \return xtmflow type handle
  */
+bdmf_type_handle rdpa_xtmflow_drv(void);
 bdmf_type_handle rdpa_xtmflow_drv(void)
 {
    if (!f_rdpa_xtmflow_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_xtmflow_get);
  * \param[out] xtmflow_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_xtmflow_get(bdmf_number index_, bdmf_object_handle *xtmflow_obj);
 int rdpa_xtmflow_get(bdmf_number index_, bdmf_object_handle *xtmflow_obj)
 {
    if (!f_rdpa_xtmflow_get)

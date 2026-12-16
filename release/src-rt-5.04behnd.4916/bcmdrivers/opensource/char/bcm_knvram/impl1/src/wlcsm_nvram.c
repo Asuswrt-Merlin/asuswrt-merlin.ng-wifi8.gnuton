@@ -38,8 +38,10 @@ written consent.
 #include <linux/if_vlan.h>
 #include <linux/rbtree.h>
 #include <wlcsm_linux.h>
-#include <wlcsm_nvram.h>
+#include "wlcsm_nvram.h"
 #include <linux/mutex.h>
+
+static void _wlcsm_nvram_tuple_del(char *name);
 
 #ifdef WLCSM_DEBUG
 //unsigned int g_WLCSM_TRACE_LEVEL=WLCSM_TRACE_DBG|WLCSM_TRACE_PKT;           /**< Debug time trace level setting value */
@@ -444,6 +446,7 @@ static char *large_nvram_list[] = {
 	"subnet_rl",
 	"httpd_nonce_list",
 	"app_cnonce_list",
+	"wlc_profile_list",
 	NULL
 };
 

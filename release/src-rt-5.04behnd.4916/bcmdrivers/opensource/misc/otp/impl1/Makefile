@@ -1,7 +1,7 @@
 obj-$(CONFIG_BCM_OTP_DRV) += bcm_otp_drv.o otp_ioctl.o
-EXTRA_CFLAGS += -Werror -Wfatal-errors
-EXTRA_CFLAGS += -I. 
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/misc/otp/impl$(CONFIG_BCM_OTP_DRV_IMPL)/$(BRCM_CHIP)
+ccflags-y += -Werror -Wfatal-errors
+ccflags-y += -I. 
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/misc/otp/impl$(CONFIG_BCM_OTP_DRV_IMPL)/$(BRCM_CHIP)
 
 
 bcm_headers_install:

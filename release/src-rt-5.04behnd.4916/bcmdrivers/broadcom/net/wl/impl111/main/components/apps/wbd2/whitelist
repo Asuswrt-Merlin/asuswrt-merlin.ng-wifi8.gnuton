@@ -1,0 +1,19 @@
+# whitelist in place for this component / branch / twig
+#
+# PLEASE ADD NEW ITEMS AT THE BOTTOM
+#
+# Gain approval from your manager before editing this file.
+#
+# format:
+# JIRA:BCAWLAN-xxxxxx <description>
+# Example: JIRA:BCAWLAN-223535 Adding DTPC capability annoucement into sta_info (driver part)
+#
+
+JIRA:BCAWLAN-290311 SVT:AP:Feature:SmartMesh/Airties : Aget is reporting the Country Code as Q1 in CAC Capabilities TLV of AP Capability Report instead of US as mentioned in spec
+JIRA:BCAWLAN-290333 WBD2: TLV size validatio and security vulnerability fix DPP underflow ID-2004
+JIRA:BCAWLAN-290188 SVT:AP:SmartMesh: 4916REF3_BCM96718MCH2S-A0_ BCM96718MCH5S-A0: wbd_slave is taited in RootAP during Wi-Fi onboarding when BH on 2g+5g and FH on all Bands
+JIRA:BCAWLAN-290511 CLONE - [SmartMesh]: Fix RootAP to accept WLC_E_AP_CHAN_CHANGE VER_2 evets to fix 2G channel oscillation and MLO STA disconnects
+JIRA:BCAWLAN-290285 SVT:AP:Feature:SmartMesh/Airties TH:4916REF2_BCM96711MC2_BCM96726MCH5-B1_BCM967263MCH6-B1 : Aget is not honoring channel scan request - Status: Radio too busy to perform scan (0x03)/Status: Request too soon after last scan (0x02)
+JIRA:BCAWLAN-288949 SVT:AP:Feature:SmartMesh:4916+3*6718:Repater fails to form Tri-lik with rootap after sequential dsps down/up in rootap.
+JIRA:BCAWLAN-290595 WBD2: Reset mic_fail_couter when new PTK is generated
+JIRA:BCAWLAN-290647 WBD2: Security Vulerability: NULL Pointer Dereference in PLC Utility. ID-2729

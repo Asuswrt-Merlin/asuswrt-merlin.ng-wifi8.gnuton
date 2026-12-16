@@ -40,6 +40,7 @@ written consent.
 #include <linux/bug.h>
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/of_irq.h>
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,20,0))
 #include <linux/dma-map-ops.h>
 #endif
@@ -66,6 +67,9 @@ struct bcm_bca_xhci_data {
 
 extern bool usb_enable;
 extern bool usb3_enable;
+
+int __init bcmbca_usb_xhci_drv_reg(void);
+void bcmbca_usb_xhci_drv_unreg(void);
 
 static void erdy_nump_bypass(void __iomem *base_addr)
 {
@@ -111,8 +115,8 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
     int ret;
     struct bcm_bca_xhci_data *bca_pdata = NULL;
     struct resource *res;
-    bool coherency_enable = false;
     void __iomem *xhci_ecira_base = NULL;
+    struct device_node *dn = pdev->dev.of_node;
 
     static const struct property_entry properties[] = {
         PROPERTY_ENTRY_BOOL("usb3-lpm-capable"),
@@ -128,10 +132,32 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
     if (!usb_enable)
         return 0;
 
+#if (LINUX_VERSION_CODE > KERNEL_VERSION(5, 19, 0))
+    /*
+     * new kernel drop the static setup of IRQ resource for the platform dev
+     * see this change:
+     * https://github.com/torvalds/linux/commit/a1a2b7125e1079cfcc13a116aa3af3df2f9e002b
+     * Hack here to add interrupt resource back before we can make this driver into
+     * a kernel standard xhci host controller driver
+     */
+    res = krealloc(pdev->resource, (pdev->num_resources + 1)*sizeof(struct resource),
+           GFP_KERNEL | __GFP_ZERO);
+    if (!res)
+        return -ENOMEM;
+    pdev->resource = res;
+
+    res = pdev->resource + pdev->num_resources;
+    if (!of_irq_to_resource_table(dn, res, 1)) {
+        dev_err(&pdev->dev, "Failed to add irq resource\n");
+        return -EINVAL;
+    }
+    pdev->num_resources++;
+#endif
+
     /* when EHCI & OHCI companion controllers are present and usb3 is disabled
      * no need to register xhci
      */ 
-    if(!of_property_read_bool(pdev->dev.of_node, "xhci-no-companion") && !usb3_enable)
+    if(!of_property_read_bool(dn, "xhci-no-companion") && !usb3_enable)
         return 0;
 
     bca_pdata = devm_kzalloc(&pdev->dev, sizeof(*bca_pdata), GFP_KERNEL);
@@ -189,7 +215,7 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
 
     platform_device_add_resources(bca_pdata->xhci, pdev->resource, pdev->num_resources);
     
-    if(of_property_read_bool(pdev->dev.of_node, "usb3-lpm-capable"))
+    if(of_property_read_bool(dn, "usb3-lpm-capable"))
     {
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 20, 0))
         platform_device_add_properties(bca_pdata->xhci, properties);
@@ -198,11 +224,6 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
 #endif
     }
 
-#if defined(CONFIG_BCM_GLB_COHERENCY) 
-    if (of_property_read_bool(pdev->dev.of_node, "coherency_enable"))
-        coherency_enable = true;
-#endif
-    arch_setup_dma_ops(&bca_pdata->xhci->dev, 0,0, NULL, coherency_enable);
     dma_coerce_mask_and_coherent(&bca_pdata->xhci->dev, DMA_BIT_MASK(32));
 
     bca_pdata->xhci->dev.parent = &pdev->dev;
@@ -217,7 +238,7 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
 
 	/* xchi-no-companion is set for new XHCI controllers with
 	 * integrated EHCI/OHCI support */
-	if(!of_property_read_bool(pdev->dev.of_node, "xhci-no-companion"))
+	if(!of_property_read_bool(dn, "xhci-no-companion"))
 	{
 		xhci_ecira_base = ioremap(res->start +0xf90, 0x14);
 		if (IS_ERR(xhci_ecira_base)) 
@@ -227,7 +248,7 @@ static int bcm_bca_usb_xhci_probe(struct platform_device *pdev)
 			goto error;
 		}
 
-		if (!of_property_read_bool(pdev->dev.of_node, "skip_erdy_nump_bypass"))
+		if (!of_property_read_bool(dn, "skip_erdy_nump_bypass"))
 			erdy_nump_bypass(xhci_ecira_base);
 
 #if defined(CONFIG_USB_UAS) || defined(CONFIG_USB_UAS_MODULE)
@@ -256,7 +277,11 @@ error:
     return ret;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int bcm_bca_usb_xhci_remove(struct platform_device *pdev)
+#else
+static void bcm_bca_usb_xhci_remove(struct platform_device *pdev)
+#endif
 {
     struct bcm_bca_xhci_data *bca_pdata = platform_get_drvdata(pdev);
 
@@ -267,7 +292,11 @@ static int bcm_bca_usb_xhci_remove(struct platform_device *pdev)
         devm_kfree(&pdev->dev, bca_pdata);
     }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
     return 0;
+#else
+    return;
+#endif
 }
 
 static struct platform_driver bcm_bca_usb_xhci_driver = {

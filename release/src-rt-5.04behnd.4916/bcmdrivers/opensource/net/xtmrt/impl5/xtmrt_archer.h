@@ -142,7 +142,7 @@ static inline FkBuff_t *bcmxapi_fkb_qinit(UINT8 *pBuf, UINT8 *pData,
    /* Unused parameters: len, rxdma */
    /* Fkb already initialized. Just update
       pData, len and the recycle fields */
-   FkBuff_t *pFkb = PDATA_TO_PFKBUFF(pBuf, BCM_PKT_HEADROOM); 
+   FkBuff_t *pFkb = BCM_PDATA_TO_PFKBUFF(pBuf);
       
    pFkb->data = pData;
    pFkb->len = len;
@@ -178,21 +178,6 @@ static inline void bcmxapi_free_xmit_packets(PBCMXTMRT_DEV_CONTEXT pDevCtx)
 {
     return;
 }
-
-/*---------------------------------------------------------------------------
- * UINT32 bcmxapi_xmit_available(void *txdma, UINT32 skbMark)
- * Description:
- *    Determine if there are free resources for the xmit.
- * Returns:
- *    0 - resource is not available
- *    1 - resource is available 
- *---------------------------------------------------------------------------
- */
-static inline UINT32 bcmxapi_xmit_available(void *txdma, UINT32 skbMark)
-{
-    return 1;
-}
-
 
 /* No pre or post Rx processing needed on Archer platforms */
 #define bcmxapi_preRxProcessing(param) 
@@ -237,7 +222,7 @@ static inline void bcmxapi_clear_xtmrxint(UINT32 mask)
 int bcmxapi_queue_packet(PTXQINFO pTqi, UINT32 isAtmCell);
 int bcmxapi_xmit_packet(pNBuff_t *ppNBuf, UINT8 **ppData, UINT32 *pLen,
                         BcmPktDma_XtmTxDma *txdma, UINT32 txdmaIdx,
-                        UINT16 bufStatus, UINT32 skbMark, int is_spdsvc_setup_packet,
+                        UINT16 bufStatus, int is_spdsvc_setup_packet,
                         void *pTcpSpdTstInfo);
 
 #endif /* _XTMRT_ARCHER_H_ */

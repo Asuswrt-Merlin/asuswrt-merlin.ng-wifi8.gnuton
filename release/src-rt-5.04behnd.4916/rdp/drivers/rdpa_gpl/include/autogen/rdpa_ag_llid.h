@@ -47,16 +47,18 @@ bdmf_type_handle rdpa_llid_drv(void);
 /* llid: Attribute types */
 typedef enum {
     rdpa_llid_attr_index = 0, /* index : KRI : number : LLID index */
-    rdpa_llid_attr_egress_tm = 2, /* egress_tm : RW : object : US data scheduler object */
-    rdpa_llid_attr_control_egress_tm = 3, /* control_egress_tm : RW : object : US control scheduler object */
-    rdpa_llid_attr_control_enable = 4, /* control_enable : RW : bool : Enable LLID control channel */
-    rdpa_llid_attr_data_enable = 5, /* data_enable : RW : bool : Enable LLID data channels */
-    rdpa_llid_attr_ds_def_flow = 7, /* ds_def_flow : RW : aggregate classification_result(rdpa_ic_result_t ) : downstream default flow configuration */
-    rdpa_llid_attr_fec_overhead = 9, /* fec_overhead : RW : bool : FEC overhead for ghost reporting */
-    rdpa_llid_attr_sci_overhead = 10, /* sci_overhead : RW : bool : sci overhead for ghost reporting */
-    rdpa_llid_attr_q_802_1ae = 11, /* q_802_1ae : RW : bool : 802.1AE overhead for ghost reporting */
-    rdpa_llid_attr_is_empty = 12, /* is_empty : R : bool : check if LLID is empty  */
-    rdpa_llid_attr_pbit_to_queue = 13, /* pbit_to_queue : R : object : Handle to linked pbit to queue object */
+    rdpa_llid_attr_control_enable = 1, /* control_enable : RW : bool : Enable LLID control channel */
+    rdpa_llid_attr_data_enable = 2, /* data_enable : RW : bool : Enable LLID data channels */
+    rdpa_llid_attr_channel = 3, /* channel : RW : number : number of channels */
+    rdpa_llid_attr_egress_tm = 4, /* egress_tm : RW : object : US data scheduler object */
+    rdpa_llid_attr_ds_def_flow = 5, /* ds_def_flow : RW : aggregate classification_result(rdpa_ic_result_t ) : downstream default flow configuration */
+    rdpa_llid_attr_fec_overhead = 7, /* fec_overhead : RW : bool : FEC overhead for ghost reporting */
+    rdpa_llid_attr_sci_overhead = 8, /* sci_overhead : RW : bool : sci overhead for ghost reporting */
+    rdpa_llid_attr_q_802_1ae = 9, /* q_802_1ae : RW : bool : 802.1AE overhead for ghost reporting */
+    rdpa_llid_attr_is_empty = 10, /* is_empty : R : bool : check if LLID is empty  */
+    rdpa_llid_attr_pbit_to_queue = 11, /* pbit_to_queue : R : object : Handle to linked pbit to queue object */
+    rdpa_llid_attr_link_index = 12, /* link_index : RW : number : link index */
+    rdpa_llid_attr_type = 13, /* type : RW : enum : llid type */
 } rdpa_llid_attr_types;
 
 extern int (*f_rdpa_llid_get)(bdmf_number index_, bdmf_object_handle *pmo);
@@ -99,70 +101,6 @@ static inline int rdpa_llid_index_get(bdmf_object_handle mo_, bdmf_number *index
 static inline int rdpa_llid_index_set(bdmf_object_handle mo_, bdmf_number index_)
 {
     return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_index, index_);
-}
-
-
-/** Get llid/egress_tm attribute.
- *
- * Get US data scheduler object.
- * \param[in]   mo_ llid object handle or mattr transaction handle
- * \param[out]  egress_tm_ Attribute value
- * \return 0 or error code < 0
- * The function can be called in task context only.
- */
-static inline int rdpa_llid_egress_tm_get(bdmf_object_handle mo_, bdmf_object_handle *egress_tm_)
-{
-    bdmf_number _nn_;
-    int _rc_;
-    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_egress_tm, &_nn_);
-    *egress_tm_ = (bdmf_object_handle)(long)_nn_;
-    return _rc_;
-}
-
-
-/** Set llid/egress_tm attribute.
- *
- * Set US data scheduler object.
- * \param[in]   mo_ llid object handle or mattr transaction handle
- * \param[in]   egress_tm_ Attribute value
- * \return 0 or error code < 0
- * The function can be called in task context only.
- */
-static inline int rdpa_llid_egress_tm_set(bdmf_object_handle mo_, bdmf_object_handle egress_tm_)
-{
-    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_egress_tm, (long)egress_tm_);
-}
-
-
-/** Get llid/control_egress_tm attribute.
- *
- * Get US control scheduler object.
- * \param[in]   mo_ llid object handle or mattr transaction handle
- * \param[out]  control_egress_tm_ Attribute value
- * \return 0 or error code < 0
- * The function can be called in task context only.
- */
-static inline int rdpa_llid_control_egress_tm_get(bdmf_object_handle mo_, bdmf_object_handle *control_egress_tm_)
-{
-    bdmf_number _nn_;
-    int _rc_;
-    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_control_egress_tm, &_nn_);
-    *control_egress_tm_ = (bdmf_object_handle)(long)_nn_;
-    return _rc_;
-}
-
-
-/** Set llid/control_egress_tm attribute.
- *
- * Set US control scheduler object.
- * \param[in]   mo_ llid object handle or mattr transaction handle
- * \param[in]   control_egress_tm_ Attribute value
- * \return 0 or error code < 0
- * The function can be called in task context only.
- */
-static inline int rdpa_llid_control_egress_tm_set(bdmf_object_handle mo_, bdmf_object_handle control_egress_tm_)
-{
-    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_control_egress_tm, (long)control_egress_tm_);
 }
 
 
@@ -227,6 +165,70 @@ static inline int rdpa_llid_data_enable_get(bdmf_object_handle mo_, bdmf_boolean
 static inline int rdpa_llid_data_enable_set(bdmf_object_handle mo_, bdmf_boolean data_enable_)
 {
     return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_data_enable, data_enable_);
+}
+
+
+/** Get llid/channel attribute.
+ *
+ * Get number of channels.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[out]  channel_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_channel_get(bdmf_object_handle mo_, bdmf_number *channel_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_channel, &_nn_);
+    *channel_ = (bdmf_number)_nn_;
+    return _rc_;
+}
+
+
+/** Set llid/channel attribute.
+ *
+ * Set number of channels.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[in]   channel_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_channel_set(bdmf_object_handle mo_, bdmf_number channel_)
+{
+    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_channel, channel_);
+}
+
+
+/** Get llid/egress_tm attribute.
+ *
+ * Get US data scheduler object.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[out]  egress_tm_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_egress_tm_get(bdmf_object_handle mo_, bdmf_object_handle *egress_tm_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_egress_tm, &_nn_);
+    *egress_tm_ = (bdmf_object_handle)(bdmf_long_t)_nn_;
+    return _rc_;
+}
+
+
+/** Set llid/egress_tm attribute.
+ *
+ * Set US data scheduler object.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[in]   egress_tm_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_egress_tm_set(bdmf_object_handle mo_, bdmf_object_handle egress_tm_)
+{
+    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_egress_tm, (bdmf_long_t)egress_tm_);
 }
 
 
@@ -385,8 +387,72 @@ static inline int rdpa_llid_pbit_to_queue_get(bdmf_object_handle mo_, bdmf_objec
     bdmf_number _nn_;
     int _rc_;
     _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_pbit_to_queue, &_nn_);
-    *pbit_to_queue_ = (bdmf_object_handle)(long)_nn_;
+    *pbit_to_queue_ = (bdmf_object_handle)(bdmf_long_t)_nn_;
     return _rc_;
+}
+
+
+/** Get llid/link_index attribute.
+ *
+ * Get link index.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[out]  link_index_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_link_index_get(bdmf_object_handle mo_, bdmf_number *link_index_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_link_index, &_nn_);
+    *link_index_ = (bdmf_number)_nn_;
+    return _rc_;
+}
+
+
+/** Set llid/link_index attribute.
+ *
+ * Set link index.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[in]   link_index_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_link_index_set(bdmf_object_handle mo_, bdmf_number link_index_)
+{
+    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_link_index, link_index_);
+}
+
+
+/** Get llid/type attribute.
+ *
+ * Get llid type.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[out]  type_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_type_get(bdmf_object_handle mo_, rdpa_llid_type *type_)
+{
+    bdmf_number _nn_;
+    int _rc_;
+    _rc_ = bdmf_attr_get_as_num(mo_, rdpa_llid_attr_type, &_nn_);
+    *type_ = (rdpa_llid_type)_nn_;
+    return _rc_;
+}
+
+
+/** Set llid/type attribute.
+ *
+ * Set llid type.
+ * \param[in]   mo_ llid object handle or mattr transaction handle
+ * \param[in]   type_ Attribute value
+ * \return 0 or error code < 0
+ * The function can be called in task context only.
+ */
+static inline int rdpa_llid_type_set(bdmf_object_handle mo_, rdpa_llid_type type_)
+{
+    return bdmf_attr_set_as_num(mo_, rdpa_llid_attr_type, type_);
 }
 
 /** @} end of llid Doxygen group */

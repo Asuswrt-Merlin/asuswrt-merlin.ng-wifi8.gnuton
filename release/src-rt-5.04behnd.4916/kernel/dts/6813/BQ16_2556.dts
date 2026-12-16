@@ -29,47 +29,23 @@
 #define PCIE1_REG_GPIO    75    /* SLEEP_1 for vreg_pcie1 node */
 #define PCIE2_REG_GPIO    78    /* SLEEP_2 for vreg_pcie2 node */
 #define PCIE3_REG_GPIO    76    /* SLEEP_3 for vreg_pcie2 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
+#define PCIE2_REG_POLARITY GPIO_ACTIVE_HIGH
+#define PCIE3_REG_POLARITY GPIO_ACTIVE_HIGH
 
 #include "../bcm_wlan_regulator.dtsi"
-
-/delete-node/ &pcie1;
-/delete-node/ &pcie3;
-
-/ {
-	/* pcie core 1 */
-	pcie1_reorder: reorder_pcie@1 {
-		#define PCIE_ID			1
-		#define PCIE_SPI		69
-		#define PCIE_ADDR		0x80090000
-		#define PCIE_SIZE		0x0000B000
-		#define PCIE_RANGE_ADDR		0xD0000000
-		#define PCIE_RANGE_SIZE		0x10000000
-		#include "../ip/bcm_pcie_core.dtsi"
-	};
-	/* pcie core 3 */
-	pcie3_reorder: reorder_pcie@3 {
-		#define PCIE_ID				3
-		#define PCIE_SPI			71
-		#define PCIE_ADDR			0x800B0000
-		#define PCIE_SIZE			0x0000B000
-		#define PCIE_RANGE_ADDR		0xA0000000
-		#define PCIE_RANGE_SIZE		0x20000000
-		#include "../ip/bcm_pcie_core.dtsi"
-	};
-};
 
 &pcie0 {
 	status = "okay";
 };
-&pcie1_reorder {
-	brcm,supply-names = "vreg-pcie1";
+&pcie1 {
 	status = "okay";
 };
 &pcie2 {
 	status = "okay";
 };
-&pcie3_reorder {
-	brcm,supply-names = "vreg-pcie3";
+&pcie3 {
 	status = "okay";
 };
 #endif //defined(CONFIG_REGULATOR) && defined(CONFIG_REGULATOR_FIXED_VOLTAGE)

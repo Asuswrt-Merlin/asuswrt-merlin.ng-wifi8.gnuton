@@ -37,6 +37,8 @@ enum spu2_cipher_type {
 	SPU2_CIPHER_TYPE_AES256 = 0x3,
 	SPU2_CIPHER_TYPE_DES = 0x4,
 	SPU2_CIPHER_TYPE_3DES = 0x5,
+	SPU2_CIPHER_TYPE_RSVD = 0x6, // reserved (ARC4 earlier)
+	SPU2_CIPHER_TYPE_CHACHA = 0x7,
 	SPU2_CIPHER_TYPE_LAST
 };
 
@@ -49,6 +51,8 @@ enum spu2_cipher_mode {
 	SPU2_CIPHER_MODE_XTS = 0x5,
 	SPU2_CIPHER_MODE_CCM = 0x6,
 	SPU2_CIPHER_MODE_GCM = 0x7,
+	SPU2_CIPHER_MODE_NULL = 0x8,
+	SPU2_CIPHER_MODE_CHACHA = 0x9,
 	SPU2_CIPHER_MODE_LAST
 };
 
@@ -57,6 +61,7 @@ enum spu2_hash_type {
 	SPU2_HASH_TYPE_AES128 = 0x1,
 	SPU2_HASH_TYPE_AES192 = 0x2,
 	SPU2_HASH_TYPE_AES256 = 0x3,
+
 	SPU2_HASH_TYPE_MD5 = 0x6,
 	SPU2_HASH_TYPE_SHA1 = 0x7,
 	SPU2_HASH_TYPE_SHA224 = 0x8,
@@ -69,6 +74,16 @@ enum spu2_hash_type {
 	SPU2_HASH_TYPE_SHA3_256 = 0xf,
 	SPU2_HASH_TYPE_SHA3_384 = 0x10,
 	SPU2_HASH_TYPE_SHA3_512 = 0x11,
+	SPU2_HASH_TYPE_CRC_16T = 0x12, // T10 DIF guard tag, used in NVMEe and SCSI
+	SPU2_HASH_TYPE_CRC_32 = 0x13, // Ethernet CRC: gZIP
+
+	// Castagnoli CRC, used in XP9 Header, XP10 data32, user prefix
+	SPU2_HASH_TYPE_CRC_32C = 0x14,
+
+	SPU2_HASH_TYPE_ADLER32 = 0x15, // Adler32 checksum: zlib
+	SPU2_HASH_TYPE_CRC_64 = 0x16, // Microsoft: XP10
+	SPU2_HASH_TYPE_CRC_64E = 0x17, // ECMA-182 CRC-64
+	SPU2_HASH_TYPE_POLY1305 = 0x18,
 	SPU2_HASH_TYPE_LAST
 };
 
@@ -80,7 +95,8 @@ enum spu2_hash_mode {
 	SPU2_HASH_MODE_RABIN = 0x4,
 	SPU2_HASH_MODE_CCM = 0x5,
 	SPU2_HASH_MODE_GCM = 0x6,
-	SPU2_HASH_MODE_RESERVED = 0x7,
+	SPU2_HASH_MODE_NULL = 0x7,
+	SPU2_HASH_MODE_POLY1305 = 0x8,
 	SPU2_HASH_MODE_LAST
 };
 
@@ -136,6 +152,15 @@ struct SPU2_FMD {
 #define SPU2_CIPH_PAD_EN     0x100000000000 /* 1: Add pad to end of payload for
 					     *    enc
 					     */
+#define SPU2_CIPH_PAD_CTL    0xE00000000000 /* available in newer SPU2 blocks, 3 bit padCtl *
+					       meta_ctrl0[47:45] = ciphPadCtl[1:0]
+					       000  Legacy, Default to inherint way, based on Cipher Mode/Type.
+					       001  modulo  4 padding
+					       010  modulo  8 padding
+					       011  modulo 16 padding */
+#define SPU2_CIPH_MODULO_4_PADDING        1
+#define SPU2_CIPH_PAD_CTL_SHIFT          45
+
 #define SPU2_CIPH_PAD      0xFF000000000000 /* cipher pad value */
 #define SPU2_CIPH_PAD_SHIFT              48
 
@@ -245,6 +270,7 @@ u32 spu2_wordalign_padlen(u32 data_size);
 #if defined(CONFIG_BCM_SPU2_TEST_VEC)
 void spu2_test_raw_perf(long long test_size);
 int spu2_test_get_vectors(struct spu_test_vector_t **test_vectors_ptr);
+int spu2_output_test_construct(void);
 #endif
 
 #endif

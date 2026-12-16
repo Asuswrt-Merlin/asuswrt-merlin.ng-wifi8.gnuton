@@ -58,15 +58,18 @@
 	chosen: chosen {
 		stdout-path = "serial0:115200n8";
 		/* increase coherent_pool size */
-		bootargs = "coherent_pool=4M cpuidle_sysfs_switch pci=pcie_bus_safe console=ttyAMA0,115200 earlyprintk  rootwait rng_core.default_quality=1024";
+		bootargs = "coherent_pool=4M pci=pcie_bus_safe console=ttyAMA0,115200 earlycon rootwait rng_core.default_quality=1024";
 	};
 
-	misc_io {
+	misc_io: misc_io {
 		compatible = "brcm,misc-io";
-		misc-periph-chip-id-rev = <0x0 0xff800000 0x0 0x4>;
+
 		misc-periph-chip-id-mask = <0xfffff000>;
 		misc-periph-chip-id-shift = <12>;
 		misc-periph-chip-rev-mask = <0xfff>;
+
+		reg-names = "misc-periph-chip-id-rev";
+		reg = <0x0 0xff800000 0x0 0x4>;
 	};
 
 	/* PMC */
@@ -104,8 +107,9 @@
 	pcie0: pcie@0 {
 		#define PCIE_ID				0
 		#define PCIE_SPI			60
-		#define PCIE_ADDR			0x80040000
-		#define PCIE_SIZE			0x0000A000
+		#define PCIE_ADDR			0x0 0x80040000
+		#define PCIE_SIZE			0x0 0x0000A000
+		#define CPU_RANGE_ADDR		0x0 0xC0000000
 		#define PCIE_RANGE_ADDR		0xC0000000
 		#define PCIE_RANGE_SIZE		0x10000000
 		#include "../ip/bcm_pcie_core.dtsi" 
@@ -116,8 +120,9 @@
 	pcie1: pcie@1 {
 		#define PCIE_ID				1
 		#define PCIE_SPI			61
-		#define PCIE_ADDR			0x80050000
-		#define PCIE_SIZE			0x0000A000
+		#define PCIE_ADDR			0x0 0x80050000
+		#define PCIE_SIZE			0x0 0x0000A000
+		#define CPU_RANGE_ADDR		0x0 0xD0000000
 		#define PCIE_RANGE_ADDR		0xD0000000
 		#define PCIE_RANGE_SIZE		0x10000000
 		#include "../ip/bcm_pcie_core.dtsi"
@@ -127,8 +132,9 @@
 	pcie2: pcie@2 {
 		#define PCIE_ID				2
 		#define PCIE_SPI			62
-		#define PCIE_ADDR			0x80060000
-		#define PCIE_SIZE			0x0000A000
+		#define PCIE_ADDR			0x0 0x80060000
+		#define PCIE_SIZE			0x0 0x0000A000
+		#define CPU_RANGE_ADDR		0x0 0xE0000000
 		#define PCIE_RANGE_ADDR		0xE0000000
 		#define PCIE_RANGE_SIZE		0x10000000
 		#include "../ip/bcm_pcie_core.dtsi"
@@ -139,8 +145,9 @@
 	pcie3: pcie@3 {
 		#define PCIE_ID				3
 		#define PCIE_SPI			63
-		#define PCIE_ADDR			0x80070000
-		#define PCIE_SIZE			0x0000B000
+		#define PCIE_ADDR			0x0 0x80070000
+		#define PCIE_SIZE			0x0 0x0000B000
+		#define CPU_RANGE_ADDR		0x0 0xB0000000
 		#define PCIE_RANGE_ADDR		0xB0000000
 		#define PCIE_RANGE_SIZE		0x10000000
 		#include "../ip/bcm_pcie_core.dtsi"
@@ -172,6 +179,8 @@
 		#define USB_SIZE		0x0 0x1000
 		#define USB_IRQ			123
 		#include "../ip/bcm_usb_xhci.dtsi"
+
+		dma-coherent;
 
 		xhci_port: port@1{
 			reg = <1>;
@@ -446,7 +455,7 @@
 		};
 
 	   	/* EMMC */
-		sdhci: sdhci {
+		sdhci: mmc {
 			pinctrl-0 = <&emmc_ctrl_pins>;
 			pinctrl-names="default";	
 #if (CONFIG_BRCM_CHIP_REV!=0x63158A0)
@@ -470,6 +479,7 @@
 #endif				
 			#define SDIO_EMMC_SPI			95
 			#include "../ip/bcm_sdhci.dtsi"
+			dma-coherent;
 		};
 
 #if defined (CONFIG_MMC_OOPS) || (CONFIG_MMC_OOPS_MODULE)
@@ -536,6 +546,7 @@
 			#define UART_SIZE			0x0 0x1E0
 #endif			
 			#define UART_SPI 			34
+			#define UART_CLK_LABEL			refclk50mhz
 			#include "../ip/bcm_hs_uart.dtsi"
 		};
 
@@ -560,7 +571,7 @@
 				#define SPINOR_MAX_FREQ	50000000
 				#include "../ip/bcm_spinor.dtsi"
 			};
-			voice7 {
+			voice@7 {
 				pinctrl-0 = <&pcm_sdin_pin_42 &pcm_sdout_pin_43 &pcm_clk_pin_44 &pcm_fs_pin_45>;
 				pinctrl-names = "default";
 				compatible = "bcm-spi-voice";
@@ -576,11 +587,18 @@
 			interrupts = <GIC_SPI 78 IRQ_TYPE_LEVEL_HIGH>;
 		};		
 
+		/* RNG */
+#if defined (CONFIG_BCM_RNG_SHIM)
+		rng_shim: rngshim {
+			#include "../ip/bcm_rng_shim.dtsi"
+		};
+#else
 		rng: rng {
 			#define RNG200_OFFSET			0x0 0x00000b80
 			#define RNG200_SIZE			0x0 0x28
 			#include "../ip/bcm_rng200.dtsi"
 		};
+#endif
 
 		i2c0: i2c@0 {
 			#define I2C_OFFSET			0x0 0x2100
@@ -595,6 +613,17 @@
 			#include "../ip/bcm_i2c_bus.dtsi"
 		};
 
+		i2s: bcm63xx-i2s {
+			pinctrl-0 = <&i2s_rx_sdata_pin_14 &i2s_mclk_pin_28 &i2s_lrck_pin_29 &i2s_sclk_pin_30 &i2s_tx_sdata_pin_31>;
+			pinctrl-names = "default";
+			compatible = "brcm,bcm63xx-i2s";
+			reg = <0 0x2080 0 0x7f>;
+			interrupts = <GIC_SPI 84 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&i2sclk>, <&osc>;
+			clock-names = "i2sclk","i2sosc";
+			status = "disabled";
+		};
+
 		/* periph timers */
 		timers: timers {
 			#define TIMERS_OFFSET		0x0 0x400
@@ -607,12 +636,25 @@
 		};
 
 		/* watchdog */
-		wdt: watchdog {
+		wdt: watchdog@480 {
 			#define WATCHDOG_OFFSET			0x0 0x480
 			#define WATCHDOG_SIZE			0x0 0x10
 			#define WATCHDOG_TIMEOUT		80
+			#define WATCHDOG_CLK_LABEL		refclk50mhz
 			#include "../ip/bcm_wdt.dtsi"
 			interrupts = <GIC_SPI 16 IRQ_TYPE_LEVEL_HIGH>;
+		};
+
+		wdt2: watchdog@4c0 {
+			#define WATCHDOG_OFFSET			0x0 0x4C0
+			#define WATCHDOG_SIZE			0x0 0x10
+			#define WATCHDOG_TIMEOUT		80
+			#define WATCHDOG_CLK_LABEL		refclk50mhz
+			#include "../ip/bcm_wdt.dtsi"
+			interrupts = <GIC_SPI 15 IRQ_TYPE_LEVEL_HIGH>;
+#if defined (CONFIG_ARM_SDE_INTERFACE)
+			wdt-irq-sdei-bind;
+#endif /* CONFIG_ARM_SDE_INTERFACE */
 		};
 
 		/* watchdog reboot */
@@ -653,6 +695,19 @@
 			#define GPIO_DATA_OFFSET     0x0 0x520
 			#define GPIO_DATA_SIZE       0x0 0x20
 			#define NUM_OF_GPIOS         126
+#if !defined(CONFIG_BCM_BCA_EXTINTR)
+			#define EXTINTR_OFFSET       0x0 0x4
+			#define EXTINTR_SIZE         0x0 0x48
+			#define MAX_EXT_INTR         8
+			interrupts = <GIC_SPI 176 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 177 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 178 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 179 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 180 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 181 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 182 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI 183 IRQ_TYPE_LEVEL_HIGH>;
+#endif
 			#include "../ip/bcm_bca_gpio.dtsi"
 		};
 
@@ -663,6 +718,9 @@
 			#define MAX_EXT_INTR         8
 			#include "../ip/bcm_bca_extintr.dtsi"
 			external_interrupts = <176 177 178 179 180 181 182 183>;
+#if !defined(CONFIG_BCM_BCA_EXTINTR)
+			status = "disabled";
+#endif
 		};
 
 		/* Led Controller */
@@ -1230,6 +1288,11 @@
 &wdt {
 	status = "okay";
 };
+#if defined (CONFIG_ARM_SDE_INTERFACE)
+&wdt2 {
+	status = "okay";
+};
+#endif /* CONFIG_ARM_SDE_INTERFACE */
 &i2c0 {
 	status = "okay";
 };
@@ -1252,9 +1315,11 @@
     (defined(CONFIG_BCM_SPU) || defined(CONFIG_BCM_SPU_MODULE))
 &spu_pdc {
 	status = "okay";
+	dma-coherent;
 };
 &spu_crypto {
 	status = "okay";
+	dma-coherent;
 };
 &sar {
    status = "okay";

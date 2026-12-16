@@ -45,7 +45,14 @@ struct entry {
     char states[STATES_SIZE][STR_SIZE];
 };
 
-static DEFINE_HASHTABLE(tracker_hash, 15); // 32K
+#define HASH_ORDER 11 // 4K
+
+#define TOTAL_ENTRIES (2 << HASH_ORDER)
+
+static struct entry _all_entries[TOTAL_ENTRIES];
+static int _cur_entry;
+
+static DEFINE_HASHTABLE(tracker_hash, HASH_ORDER);
 static DEFINE_SPINLOCK(tracker_lock);
 
 void track_printf(void *ptr_any, const char *fmt, ...) {
@@ -61,8 +68,10 @@ void track_printf(void *ptr_any, const char *fmt, ...) {
         if (en->ptr == ptr)
             goto out_good;
     }
-    en = kzalloc(sizeof(*en), GFP_ATOMIC);
-    if (!en)
+
+    if (_cur_entry < TOTAL_ENTRIES)
+        en = &_all_entries[_cur_entry++];
+    else
         goto out_bad;
 
     en->ptr = ptr;
@@ -85,11 +94,11 @@ static int tracker_info_show(struct seq_file *m, void *v) {
 
     spin_lock_bh(&tracker_lock);
     hash_for_each(tracker_hash, i, en, hn) {
-        seq_printf(m, "%lx %d ", en->ptr, en->cur_idx);
+        seq_printf(m, "%lx %d", en->ptr, en->cur_idx);
         for (j = 0, k = en->cur_idx - 1; j < STATES_SIZE; j++, k--) {
             const char *st = en->states[k & STATES_MASK];
             if (st)
-                seq_printf(m, " %s", st);
+                seq_printf(m, "|%s", st);
         }
         seq_printf(m, "\n");
     }
@@ -102,11 +111,11 @@ static int tracker_info_open(struct inode *inode, struct file *file)
     return single_open(file, tracker_info_show, NULL);
 }
 
-static const struct file_operations tracker_info_ops = {
-    .open    = tracker_info_open,
-    .read    = seq_read,
-    .llseek  = seq_lseek,
-    .release = single_release,
+static const struct proc_ops tracker_info_ops = {
+    .proc_open    = tracker_info_open,
+    .proc_read    = seq_read,
+    .proc_lseek  = seq_lseek,
+    .proc_release = single_release,
 };
 
 void track_init(void) {

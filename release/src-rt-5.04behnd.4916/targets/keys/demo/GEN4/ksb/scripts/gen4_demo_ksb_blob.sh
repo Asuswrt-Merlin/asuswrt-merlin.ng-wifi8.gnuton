@@ -26,7 +26,8 @@ if [[ $# != 2 ]]; then
 	echo "        | properties                  |"
 	echo "        | permissions                 |"
 	echo "        | secret                      |"
-	echo "        | reserved[2]                 |"
+	echo "        | size (auto-calculated)      |"
+	echo "        | reserved                    |"
 	echo "        | [                           |"
 	echo "        |      key's materials        |"
 	echo "        | ]                           |"
@@ -42,7 +43,8 @@ if [[ $# != 2 ]]; then
 	echo "        | properties                  |"
 	echo "        | permissions                 |"
 	echo "        | secret                      |"
-	echo "        | reserved[2]                 |"
+	echo "        | size (auto-calculated)      |"
+	echo "        | reserved                    |"
 	echo "        | [                           |"
 	echo "        |      key's materials        |"
 	echo "        | ]                           |"
@@ -76,6 +78,7 @@ KEYS_TYPE["TYPE_AES_128"]="BIT0"
 KEYS_TYPE["TYPE_AES_256"]="BIT1"
 KEYS_TYPE["TYPE_RSA_2048"]="BIT2"
 KEYS_TYPE["TYPE_RSA_4096"]="BIT3"
+KEYS_TYPE["TYPE_SECRET"]="BIT4"
 
 declare -A KEYS_PROP
 KEYS_PROP["PROP_OTP"]="BIT0"
@@ -146,8 +149,21 @@ function ks_entry_padding() {
 		clean_up
 	fi
 	padcount=$((maxsize - filesize))
-	dd if=/dev/random ibs=1 count="$padcount" >> $1
+	dd if=/dev/urandom ibs=1 count="$padcount" >> $1 2>/dev/null
 	if [ $? -ne 0 ]; then
+		clean_up
+	fi
+}
+
+# Function to calculate material file size and return as hex
+# $1 - material file path
+function get_material_size() {
+	local material_file="$1"
+	if [ -f "$material_file" ]; then
+		local size=$(stat -c "%s" "$material_file")
+		printf "0x%08x" "$size"
+	else
+		echo "Error: Material file '$material_file' not found" >&2
 		clean_up
 	fi
 }
@@ -155,6 +171,7 @@ function ks_entry_padding() {
 # $1 - parameter line
 # $2 - expected param
 # $3 - ks file
+# $4 - material file path (for size calculation)
 function param_validate_and_store() {
 	if [[ $1 == *=* ]]; then
 		param=$(echo $1 | cut -d= -f1)
@@ -162,8 +179,20 @@ function param_validate_and_store() {
 		if [ "$param" == "$2" ]; then
 			if [ "$param" == "materials" ]; then
 				cat $value >> $3
+			elif [ "$param" == "size" ]; then
+				# Auto-calculate size from materials file
+				if [ -n "$4" ]; then
+					value=$(get_material_size "$4")
+					echo "Auto-calculated size: $value for material: $4"
+				else
+					echo "Error: No material file specified for size calculation" >&2
+					clean_up
+				fi
+				echo -n $value | fold -w2 | tac | tr -d "\n" | xxd -r -p >> $3
 			else
 				if [ "$param" == "id" ]; then
+					value="0x$(echo -n "$value" | xxd -ps -c 8 | tr -d '\n')"
+				elif [ "$param" == "paired_id" ] && [ "$value" != "0x00000000" ]; then
 					value="0x$(echo -n "$value" | xxd -ps -c 8 | tr -d '\n')"
 				elif [ "$param" == "type" ]; then
 					value=$(get_bitmask $value "KEYS_TYPE")
@@ -191,24 +220,40 @@ while read line; do
 	fi
 	echo "ksbcfg: $line"
 	if [[ $line == \[*\] ]]; then
-		read line && param_validate_and_store $line "id" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "paired_id" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "type" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "properties" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "permissions" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "secret" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "reserved" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "reserved" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
-		read line && param_validate_and_store $line "materials" $KS_ENTRY_TEMP
-		echo "ksbcfg: $line"
+		# Read all lines for this key entry first to get materials path
+		read id_line
+		read paired_id_line
+		read type_line
+		read properties_line
+		read permissions_line
+		read secret_line
+		read size_line
+		read reserved_line
+		read materials_line
+
+		# Extract material file path for size calculation
+		material_file=$(echo $materials_line | cut -d= -f2)
+
+		# Process all parameters
+		param_validate_and_store "$id_line" "id" $KS_ENTRY_TEMP
+		echo "ksbcfg: $id_line"
+		param_validate_and_store "$paired_id_line" "paired_id" $KS_ENTRY_TEMP
+		echo "ksbcfg: $paired_id_line"
+		param_validate_and_store "$type_line" "type" $KS_ENTRY_TEMP
+		echo "ksbcfg: $type_line"
+		param_validate_and_store "$properties_line" "properties" $KS_ENTRY_TEMP
+		echo "ksbcfg: $properties_line"
+		param_validate_and_store "$permissions_line" "permissions" $KS_ENTRY_TEMP
+		echo "ksbcfg: $permissions_line"
+		param_validate_and_store "$secret_line" "secret" $KS_ENTRY_TEMP
+		echo "ksbcfg: $secret_line"
+		param_validate_and_store "$size_line" "size" $KS_ENTRY_TEMP "$material_file"
+		echo "ksbcfg: $size_line"
+		param_validate_and_store "$reserved_line" "reserved" $KS_ENTRY_TEMP
+		echo "ksbcfg: $reserved_line"
+		param_validate_and_store "$materials_line" "materials" $KS_ENTRY_TEMP
+		echo "ksbcfg: $materials_line"
+
 		ks_entry_padding $KS_ENTRY_TEMP
 		cat $KS_ENTRY_TEMP >> $blob_file
 		rm $KS_ENTRY_TEMP

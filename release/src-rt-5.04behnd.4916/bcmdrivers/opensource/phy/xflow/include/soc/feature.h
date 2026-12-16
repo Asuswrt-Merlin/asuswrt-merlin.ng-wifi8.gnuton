@@ -567,6 +567,7 @@ SHR_G_ENTRY(xy_tcam),         /* Non data/mask type TCAM               */ \
 SHR_G_ENTRY(xy_tcam_direct),  /* Non data/mask type TCAM with h/w translation bypass */ \
 SHR_G_ENTRY(xy_tcam_28nm),    /* Non data/mask type TCAM               */ \
 SHR_G_ENTRY(xy_tcam_lpt),     /* Non data/mask type TCAM with LPT encoding */ \
+SHR_G_ENTRY(xy_tcam_8nm),     /* Non data/mask type TCAM               */ \
 SHR_G_ENTRY(bucket_update_freeze), /* Disable refresh when updating bucket */ \
 SHR_G_ENTRY(hg_trunk_16_members), /* Higig trunk has fixed size of 16  */ \
 SHR_G_ENTRY(vlan_vp),         /* VLAN virtual port switching           */ \

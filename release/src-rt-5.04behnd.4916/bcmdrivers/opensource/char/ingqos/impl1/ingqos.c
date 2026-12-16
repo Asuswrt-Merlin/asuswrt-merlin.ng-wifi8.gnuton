@@ -36,6 +36,7 @@ written consent.
  *******************************************************************************
  */
 
+#include <linux/version.h>
 #include <linux/fs.h>
 #include <asm/uaccess.h>
 #include <linux/module.h>
@@ -127,6 +128,15 @@ atomic_t hash_entry_cnt;
 atomic_t static_hash_entry_cnt;
 iq_hw_info_t g_hw_info;
 static iq_db_t iq_db;
+
+int iq_add_keymask(iqos_param_t *param);
+int iq_delete_keymask(iqos_param_t *param);
+int iq_add_key(iqos_param_t *param);
+int iq_delete_key(iqos_param_t *param);
+int iq_get_key(iqos_param_t *param);
+int iq_get_status(void);
+int __init iq_init(void);
+void iq_exit(void);
 
 int bcm_iq_add_keymask(uint32_t new_key_mask, iq_key_option_t *key_opt,
 		       uint8_t prio)
@@ -316,6 +326,9 @@ static int iq_key_gen_field(iq_key_field_t key_type, iq_key_option_t *key_opt,
 		return 2;
 	case IQ_KEY_FIELD_L3_PROTO:
 		memcpy(target_ptr, &key_data->l3_proto, 2);
+		return 2;
+	case IQ_KEY_FIELD_PPP_PROTO:
+		memcpy(target_ptr, &key_data->ppp_proto, 2);
 		return 2;
 	case IQ_KEY_FIELD_IP_PROTO:
 		*target_ptr = key_data->ip_proto;
@@ -507,6 +520,9 @@ static int iq_key_gen_field_blog(iq_key_field_t key_type,
 		// FIXME! TBD
 		return 2;
 	case IQ_KEY_FIELD_L3_PROTO:
+		// FIXME! TBD
+		return 2;
+	case IQ_KEY_FIELD_PPP_PROTO:
 		// FIXME! TBD
 		return 2;
 	case IQ_KEY_FIELD_IP_PROTO:
@@ -998,6 +1014,9 @@ static uint32_t iqos_keymask_convert(uint32_t iqos_field_mask)
 			case IQOS_FIELD_L3_PROTO:
 				keymask |= IQ_KEY_MASK_L3_PROTO;
 				break;
+			case IQOS_FIELD_PPP_PROTO:
+				keymask |= IQ_KEY_MASK_PPP_PROTO;
+				break;
 			case IQOS_FIELD_IP_PROTO:
 				keymask |= IQ_KEY_MASK_IP_PROTO;
 				break;
@@ -1163,6 +1182,10 @@ static uint32_t iqos_key_convert(iqos_param_t *param, iq_key_option_t *key_opt,
 			case IQOS_FIELD_L3_PROTO:
 				keymask |= IQ_KEY_MASK_L3_PROTO;
 				key_data->l3_proto = param->data.l3_proto;
+				break;
+			case IQOS_FIELD_PPP_PROTO:
+				keymask |= IQ_KEY_MASK_PPP_PROTO;
+				key_data->ppp_proto = param->data.ppp_proto;
 				break;
 			case IQOS_FIELD_IP_PROTO:
 				keymask |= IQ_KEY_MASK_IP_PROTO;
@@ -1407,6 +1430,9 @@ static void iq_dump_tbl_field(iq_hash_entry_t *p_iq_hash, iq_key_field_t field)
 		return;
 	case IQ_KEY_FIELD_L3_PROTO:
 		printk("\t\tL3 Proto = 0x%04x\n", key_data->l3_proto);
+		return;
+	case IQ_KEY_FIELD_PPP_PROTO:
+		printk("\t\tPPP Proto = 0x%04x\n", key_data->ppp_proto);
 		return;
 	case IQ_KEY_FIELD_IP_PROTO:
 		printk("\t\tIP PROTO = 0x%02x\n", key_data->ip_proto);
@@ -1756,6 +1782,9 @@ static uint32_t iq_drv_iqctl_keymask_convert(uint32_t iqctl_field_mask)
 			case IQCTL_KEY_FIELD_L3_PROTO:
 				keymask |= IQ_KEY_MASK_L3_PROTO;
 				break;
+			case IQCTL_KEY_FIELD_PPP_PROTO:
+				keymask |= IQ_KEY_MASK_PPP_PROTO;
+				break;
 			case IQCTL_KEY_FIELD_IP_PROTO:
 				keymask |= IQ_KEY_MASK_IP_PROTO;
 				break;
@@ -1830,6 +1859,9 @@ static uint32_t iq_drv_iqctl_keymask_convert_back(uint32_t bcm_iq_keymask)
 				break;
 			case IQ_KEY_FIELD_L3_PROTO:
 				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_L3_PROTO;
+				break;
+			case IQ_KEY_FIELD_PPP_PROTO:
+				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_PPP_PROTO;
 				break;
 			case IQ_KEY_FIELD_IP_PROTO:
 				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_IP_PROTO;
@@ -1975,6 +2007,10 @@ static uint32_t iq_drv_iqctl_key_convert(iqctl_data_t *iq_p,
 				keymask |= IQ_KEY_MASK_L3_PROTO;
 				key_data->l3_proto = iq_p->key_data.l3_proto;
 				break;
+			case IQCTL_KEY_FIELD_PPP_PROTO:
+				keymask |= IQ_KEY_MASK_PPP_PROTO;
+				key_data->ppp_proto = iq_p->key_data.ppp_proto;
+				break;
 			case IQCTL_KEY_FIELD_IP_PROTO:
 				keymask |= IQ_KEY_MASK_IP_PROTO;
 				key_data->ip_proto = iq_p->key_data.ip_proto;
@@ -2089,6 +2125,11 @@ static void iq_drv_iqctl_key_convert_back(iqctl_data_t *p_iq,
 				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_L3_PROTO;
 				p_iq->key_data.l3_proto =
 					p_iq_hash->key_data.l3_proto;
+				break;
+			case IQ_KEY_FIELD_PPP_PROTO:
+				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_PPP_PROTO;
+				p_iq->key_data.ppp_proto =
+					p_iq_hash->key_data.ppp_proto;
 				break;
 			case IQ_KEY_FIELD_IP_PROTO:
 				iqctl_field_mask |= 0x1 << IQCTL_KEY_FIELD_IP_PROTO;
@@ -2452,7 +2493,11 @@ static int iq_drv_construct(void)
 	iq_db.major = MAJOR(dev);
 
 	/* create device and class */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+	iq_db.class = class_create(IQ_DRV_NAME);
+#else
 	iq_db.class = class_create(THIS_MODULE, IQ_DRV_NAME);
+#endif
 	if (IS_ERR(iq_db.class)) {
 		rc = PTR_ERR(iq_db.class);
 		pr_err("%s:Fail to create class %s, rc = %d\n", __func__,
@@ -2615,8 +2660,13 @@ static int __init iq_default_entry_init(void)
 	bcm_iq_add_keymask(IQ_KEY_MASK_ETHER_TYPE, &key_option,
 		       IQ_PROTO_ETHTYPE_PRIO);
 #define IQ_PROTO_ETHTYPE_L3PROTO_PRIO   14  /* FIXME! Temporarily define here */
+#if IS_ENABLED(CONFIG_BCM_ARCHER) 
+        bcm_iq_add_keymask(IQ_KEY_MASK_ETHER_TYPE + IQ_KEY_MASK_PPP_PROTO, &key_option,
+                       IQ_PROTO_ETHTYPE_L3PROTO_PRIO);
+#else
         bcm_iq_add_keymask(IQ_KEY_MASK_ETHER_TYPE + IQ_KEY_MASK_L3_PROTO, &key_option,
                        IQ_PROTO_ETHTYPE_L3PROTO_PRIO);
+#endif
 
 	/* NOTE: SIP and RTSP ports will be added in their modules, but
 	 *       they rely on the same IP_PROTO+DST_PORT mask */
@@ -2649,7 +2699,7 @@ static int __init iq_default_entry_init(void)
 			  &key_option, &key_data, &action);
 	BCM_LOG_DEBUG(BCM_LOG_ID_IQ, "default DNS TCP+SRC Port Entry  rc<%d>", rc);
 
-        key_data.l4_src_port = 0;
+    key_data.l4_src_port = 0;
 	key_data.l4_dst_port = 53;
 	key_data.ip_proto = IPPROTO_UDP;
 	rc = bcm_iq_add_entry(IQ_KEY_MASK_IP_PROTO + IQ_KEY_MASK_DST_PORT,
@@ -2671,9 +2721,15 @@ static int __init iq_default_entry_init(void)
 
 	/* init for PPP_SES_LCP high priority static, Note PPP_SES_DATA not included */
 	key_data.eth_type = ETH_P_PPP_SES;
-        key_data.l3_proto = 0;
+#if IS_ENABLED(CONFIG_BCM_ARCHER) 
+	key_data.ppp_proto = 0xc021;    /* archer configure LCP 0xc021 */
+	rc = bcm_iq_add_entry(IQ_KEY_MASK_ETHER_TYPE + IQ_KEY_MASK_PPP_PROTO,
+                              &key_option, &key_data, &action);
+#else
+	key_data.l3_proto = 0;        /* Runner configure non-IP l3_proto=0 */
 	rc = bcm_iq_add_entry(IQ_KEY_MASK_ETHER_TYPE + IQ_KEY_MASK_L3_PROTO,
                               &key_option, &key_data, &action);
+#endif
 	BCM_LOG_DEBUG(BCM_LOG_ID_IQ, "default PPP_SES LCP high prio. rc<%d>", rc);
 
 	/* init for ARP high priority static */

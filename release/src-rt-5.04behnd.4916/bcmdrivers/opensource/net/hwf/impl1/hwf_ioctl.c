@@ -125,6 +125,7 @@ static int hwf_ioctl_process_hosts(hwfctl_data_t *hwfctl)
 	if (hwfctl->op == hwfctl_op_set) {
 		if (hwfctl->info.hosts_default_ct_max || hwfctl->info.hosts_default_ct_rate
 				|| hwfctl->info.hosts_default_ct_burst || hwfctl->info.valid.allow_dynamic_hosts
+				|| hwfctl->info.valid.limit_subnets || hwfctl->info.valid.add_allowed_subnet || hwfctl->info.valid.delete_allowed_subnet
 				|| hwfctl->info.valid.nohost_pkt_rate || hwfctl->info.valid.after_max_ct_rate)
 			ret = bcm_hwf_limit_hosts_cfg_set(hwfctl);
 		else
@@ -288,7 +289,6 @@ static long hwf_ioctl(struct file *filep, unsigned int command,
 			break;
 		case hwfctl_subsys_flow:
 			break;
-
 		default:
 			BCM_LOG_ERROR(BCM_LOG_ID_HWF, "Invalid subsys[%u]",
 				      hwfctl_p->subsys);
@@ -377,7 +377,11 @@ int hwf_cdev_init(void)
 	hwf_cdev_g.major = MAJOR(dev);
 
 	/* create device and class */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+	hwf_cdev_g.class = class_create( HWF_DEV_NAME);
+#else
 	hwf_cdev_g.class = class_create(THIS_MODULE, HWF_DEV_NAME);
+#endif
 	if (IS_ERR(hwf_cdev_g.class)) {
 		rc = PTR_ERR(hwf_cdev_g.class);
 		pr_err("%s:Fail to create class %s, rc = %d\n", __func__,

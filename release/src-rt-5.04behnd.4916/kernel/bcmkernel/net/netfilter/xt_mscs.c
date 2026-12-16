@@ -94,11 +94,37 @@ mscs_mt(const struct sk_buff *skb, struct xt_action_param *par)
         if (ct_mscs->dir==CTINFO2DIR(ctinfo)) { // global-DS: do mirroring
             struct sk_buff *s = (struct sk_buff*)skb;
             SET_WLAN_PRIORITY_OVRD(s, 1);
-            s->mark = SKBMARK_SET_Q_PRIO(skb->mark, ct_mscs->priority);
+            skb_bcmmark_set_q_prio(s, ct_mscs->priority);
 
             DEBUG_MSCS("gd>> ct=%8p skb=%8p pri=%x mark=%x mscs.dir=%x\n", ct, skb, skb->priority, skb->mark, ct_mscs->dir);
-        } else {    // global-US: update priority if necessary
-            uint32_t priority = GET_WLAN_PRIORITY(skb->priority);
+        }
+    } else {
+		// per-rule-US: matching
+       	uint32_t priority = GET_WLAN_PRIORITY(skb->priority);
+
+	if (!CT_MSCS_INITED(ct)) {
+		if (!(info->up_bitmap & (1<<priority)))
+            		return false;
+
+		priority = (priority < info->up_limit) ? priority : info->up_limit;            
+		ct_mscs->dir = (CTINFO2DIR(ctinfo) != IP_CT_DIR_ORIGINAL) ? IP_CT_DIR_ORIGINAL : IP_CT_DIR_REPLY;  // direction to apply mirrored priority is reversed
+		ct_mscs->priority = priority;
+		ct_mscs->up_limit = info->up_limit;
+		ct_mscs->up_bitmap = info->up_bitmap;
+
+		spin_lock_bh(&data->lock);
+		if (!ct_mscs->lock) {    // add to rule linked list if not yet
+			INIT_LIST_HEAD(&ct_mscs->entry);
+			ct_mscs->lock = &data->lock;
+			list_add_tail(&ct_mscs->entry, &data->head);
+		}
+		spin_unlock_bh(&data->lock);
+
+		mscs_flow_flush(ct);
+		DEBUG_MSCS("iu<< add ct=%8p skb=%8p pri=%x mark=%x up_limit=%d mscs.dir=%x pri=%x\n", ct, skb,
+		skb->priority, skb->mark, info->up_limit, ct_mscs->dir, ct_mscs->priority);
+
+	} else { // MSCS was init-ed but priority may have changed
 
             if (!(ct_mscs->up_bitmap & (1<<priority)))
                 return true;
@@ -110,29 +136,8 @@ mscs_mt(const struct sk_buff *skb, struct xt_action_param *par)
                 DEBUG_MSCS("gu>> ct=%8p skb=%8p update pri=%d\n", ct, skb, ct_mscs->priority);
             }
         }
-    } else if (!CT_MSCS_INITED(ct)) {  // per-rule-US: matching
-        uint32_t priority = GET_WLAN_PRIORITY(skb->priority);
-        
-        if (!(info->up_bitmap & (1<<priority)))
-            return false;
-
-        priority = (priority < info->up_limit) ? priority : info->up_limit;            
-        ct_mscs->dir = (CTINFO2DIR(ctinfo) != IP_CT_DIR_ORIGINAL) ? IP_CT_DIR_ORIGINAL : IP_CT_DIR_REPLY;  // direction to apply mirrored priority is reversed
-        ct_mscs->priority = priority;
-        ct_mscs->up_limit = info->up_limit;
-        ct_mscs->up_bitmap = info->up_bitmap;
-        ct_mscs->entry.next = ct_mscs->entry.prev = &ct_mscs->entry;
-
-        spin_lock_bh(&data->lock);
-        ct_mscs->lock = &data->lock;
-        list_add_tail(&ct_mscs->entry, &data->head);
-        spin_unlock_bh(&data->lock);
-        
-        mscs_flow_flush(ct);
-        DEBUG_MSCS("iu<< add ct=%8p skb=%8p pri=%x mark=%x up_limit=%d mscs.dir=%x pri=%x\n", ct, skb,
-            skb->priority, skb->mark, info->up_limit, ct_mscs->dir, ct_mscs->priority);
     }
-    
+
     return true;
 }
 
@@ -149,7 +154,7 @@ static int mscs_mt_check(const struct xt_mtchk_param *par)
     data = kmalloc(sizeof(*data), GFP_KERNEL);
     info->data = data;
     if (data) {
-        data->head.next = data->head.prev = &data->head;
+        INIT_LIST_HEAD(&data->head);
         spin_lock_init(&data->lock);
     }
     

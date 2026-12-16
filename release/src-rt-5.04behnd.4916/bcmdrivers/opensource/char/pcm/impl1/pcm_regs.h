@@ -51,8 +51,8 @@ struct pcm_ctrl_regs
 #define  PCM_FS_TRIG_SHIFT       25
 #define  PCM_DATA_OFF            0x01000000     // PCM data offset from FS (1 - one clock from FS, 0 - no offset)
 #define  PCM_DATA_OFF_SHIFT      24
-#define  PCM_DATA_16_8           0x00800000     // PCM data word length (1 - 16 bits, 0 - 8 bits)
-#define  PCM_DATA_16_8_SHIFT     23
+#define  PCM_DATA_16_8           0x00c00000     // PCM data word length (1 - 16 bits, 0 - 8 bits)
+#define  PCM_DATA_16_8_SHIFT     22
 #define  PCM_CLOCK_SEL           0x00700000     // PCM SCLK freq select
 #define  PCM_CLOCK_SEL_SHIFT     20
                                                   // 000 - 8192 Khz
@@ -104,10 +104,11 @@ struct pcm_ctrl_regs
 #define  PCM_RX_IRQ              0x00000008     // IUDMA interrupts
 #define  PCM_TX_IRQ              0x00000010
 
-#if defined(CONFIG_BCM963138) || defined(CONFIG_BCM963148) || defined(CONFIG_BCM_PON) || defined(CONFIG_BCM94908) || \
-    defined(CONFIG_BCM963158) || defined(CONFIG_BCM96846) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || \
-    defined(CONFIG_BCM96878)  || defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96756) || \
-    defined(CONFIG_BCM96855)  || defined(CONFIG_BCM96888)  || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) || defined(CONFIG_BCM96765)/* IMPL1 */
+#if defined(CONFIG_BCM_PON) || \
+    defined(CONFIG_BCM963158) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) || \
+    defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912)  || defined(CONFIG_BCM96756)  || \
+    defined(CONFIG_BCM96855)  || defined(CONFIG_BCM96888)  || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) || \
+    defined(CONFIG_BCM96765)  || defined(CONFIG_BCM96766)  || defined(CONFIG_BCM968375)
     uint32        reg_pcm_clk_cntl_0;             // (0x210) PCM Clock Control 0 (NCO_FCW_MISC)
     uint32        reg_pcm_clk_cntl_1;             // (0x214) PCM Clock Control 1 (NCO_SCALE)
     uint32        reg_pcm_clk_cntl_2;             // (0x218) PCM Clock Control 2
@@ -120,29 +121,43 @@ struct pcm_ctrl_regs
     uint32        pcm_zds_intf;                    // ZSI Config register ( New in 63138 )
     uint32        pcm_msif_intf;                   // ISI Config register ( New in 63138 )
     uint32        pcm_ntr_div_clk_ctrl;            // NTR feedback clock divider ( New in 63138 )
-#if defined(CONFIG_BCM96888) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) || defined(CONFIG_BCM96765)
+#if defined(CONFIG_BCM96888) || defined(CONFIG_BCM968880) || defined(CONFIG_BCM96837) || defined(CONFIG_BCM96765) || \
+    defined(CONFIG_BCM96766) || defined(CONFIG_BCM968375)
+
     uint32        pcm_pcm_misc; /* 2c, fix the time slot shift issue */
+#if defined(CONFIG_BCM968375)    
+#define   PCM_TIME_SLOT_SHIFT_FIX_2_DIS_BYP     0x00000004 //Reset value is 0x0
+#endif 
 #define   PCM_TIME_SLOT_SHIFT_FIX_2_EN          0x00000002 //Reset value is 0x1
 #define   PCM_TIME_SLOT_SHIFT_FIX_1_EN          0x00000001 //Reset value is 0x0
     uint32        pcm_tx_idle_pat_0;
     uint32        pcm_tx_idle_pat_1;
     uint32        pcm_tx_rx_fifo_thresh;
+#define   PCM_RX_LOSTFRAMECNT_MASK              0x0000FFFF
+#define   PCM_TX_LOSTFRAMECNT_MASK              0xFFFF0000 
     uint32        pcm_tx_rx_lostFrameCnt;      /* 3c*/
 #else
     uint32 ignore[5];
 #endif // !(defined(CONFIG_BCM94912) || defined(CONFIG_BCM963146) || defined(CONFIG_BCM96756))
 
-#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96846) || defined(CONFIG_BCM963158) \
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM963158) \
     || defined(CONFIG_BCM96856) || defined(CONFIG_BCM963178) || defined(CONFIG_BCM947622) \
-    || defined(CONFIG_BCM96878) || defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) \
+    || defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) \
     || defined(CONFIG_BCM96756) || defined(CONFIG_BCM96855)  || defined(CONFIG_BCM96888) \
-    || defined(CONFIG_BCM968880)|| defined(CONFIG_BCM96837)  || defined(CONFIG_BCM96765)
+    || defined(CONFIG_BCM968880)|| defined(CONFIG_BCM96837)  || defined(CONFIG_BCM96765) \
+    || defined(CONFIG_BCM96766) || defined(CONFIG_BCM968375)
   #define PCM_MAX_TIMESLOT_REGS   4
 #else
   #define PCM_MAX_TIMESLOT_REGS   16
 #endif
     uint32 pcm_slot_alloc_tbl[PCM_MAX_TIMESLOT_REGS];
 #define  PCM_TS_VALID            0x8            // valid marker for TS alloc ram entry
+#if defined(CONFIG_BCM968375)    
+    uint32 pcm_dma_phase;
+#define  PCM_U64_IN_FRAME_SEL    0x80000000
+#define  PCM_AUTO_PHASE_ADJ_EN   0x40000000
+#define  PCM_U64_IN_FRAME_HW     0x00003f80
+#endif    
 
 #else /* IMPL2 */
     uint32 pcm_pll_ctrl1;                       // 10

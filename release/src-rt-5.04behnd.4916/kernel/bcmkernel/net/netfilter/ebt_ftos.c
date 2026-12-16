@@ -42,6 +42,7 @@ Boston, MA 02111-1307, USA.
 #include <linux/netfilter_bridge/ebt_ftos_t.h>
 
 #include <net/dsfield.h>
+#include <linux/bcm_skb_defines.h>
 
 #define PPPOE_HLEN   6
 #define PPP_TYPE_IPV4   0x0021  /* IPv4 in PPP */
@@ -94,7 +95,7 @@ static unsigned int ebt_ftos_tg(struct sk_buff *skb, const struct xt_action_para
 	} else if (ftosinfo->ftos_set & FTOS_WMMFTOS) {
 	    //printk("ebt_target_ftos:FTOS_WMMFTOS .....0x%08x\n", (*pskb)->mark & 0xf);
       diffs[0] = htons(iph->tos) ^ 0xFFFF;
-      iph->tos |= ((skb->mark >> PRIO_LOC_NFMARK) & PRIO_LOC_NFMASK) << DSCP_MASK_SHIFT;
+      iph->tos |= skb_bcmmark_get_q_prio(skb) << DSCP_MASK_SHIFT;
       diffs[1] = htons(iph->tos);
       iph->check = csum_fold(csum_partial((char *)diffs,
 		                                    sizeof(diffs),
@@ -138,7 +139,7 @@ static unsigned int ebt_ftos_tg(struct sk_buff *skb, const struct xt_action_para
       else if (ftosinfo->ftos_set & FTOS_WMMFTOS) 
       {
          //printk("ebt_target_ftos:FTOS_WMMFTOS .....0x%08x\n", 
-	     tos |= ((skb->mark >> PRIO_LOC_NFMARK) & PRIO_LOC_NFMASK) << DSCP_MASK_SHIFT;
+	     tos |= skb_bcmmark_get_q_prio(skb) << DSCP_MASK_SHIFT;
          ipv6_change_dsfield((struct ipv6hdr *)(ipv6h), 0, tos);
       } 
       else if ((ftosinfo->ftos_set & FTOS_8021QFTOS) && 

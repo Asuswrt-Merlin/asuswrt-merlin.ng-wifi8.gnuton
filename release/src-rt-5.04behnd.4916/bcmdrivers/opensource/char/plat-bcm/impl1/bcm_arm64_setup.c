@@ -35,10 +35,7 @@ Boston, MA 02111-1307, USA.
 #include <board.h>
 #include <bcm_rsvmem.h>
 #include "pmc_core_api.h"
-#if !defined(CONFIG_BCM94908)
 #include <bcm_ubus4.h>
-#endif
-#include <bcm_pinmux.h>
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
 #include <linux/panic_notifier.h>
@@ -99,11 +96,21 @@ static int panic_handler(struct notifier_block *this, unsigned long event, void 
      * 1, Do not overwrite the BCM_BOOT_REASON_ACTIVATE reason.
      * 2, Do not set BCM_BOOT_REASON_PANIC before phase BCM_BOOT_PHASE_LINUX_RUN.
      *    This is for uboot auto fall back feature.
+     * 3, Do not set BCM_BOOT_REASON_PANIC if triggered by watchdog pretimeout_panic.
+     *    This will keep the boot reason of BCM_BOOT_REASON_WATCHDOG
      */
     if(((previous & BCM_BOOT_REASON_ACTIVATE) == 0) &&
-        ((previous & BCM_BOOT_PHASE_MASK) == BCM_BOOT_PHASE_LINUX_RUN))
+        ((previous & BCM_BOOT_PHASE_MASK) == BCM_BOOT_PHASE_LINUX_RUN) &&
+        (strstr((char *)ptr, "watchdog pretimeout") == NULL))
     {
-        bcmbca_set_boot_reason(BCM_BOOT_REASON_PANIC);
+#if defined(CONFIG_BCM96XXX_WDT)
+        /* If wdt is about to timeout, then this means the panic has been manually
+         * triggered by the WDT driver. In this case we want to keep the original
+         * reset reason of WDT timeout, so we dont overwrite it with PANIC reason
+         */
+        if(!bcmbca_wd_timeout_pending())
+#endif
+            bcmbca_set_boot_reason(BCM_BOOT_REASON_PANIC);
     }
     return NOTIFY_DONE;
 }
@@ -143,7 +150,6 @@ static int __init bcm_arch_early_init(void)
     /* 68360 arch should be modified after PMC support!!! */
 #if !defined(CONFIG_BRCM_IKOS)
     kerSysEarlyFlashInit();
-    kerSysFlashInit();
 
 #endif
 

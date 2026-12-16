@@ -26,6 +26,8 @@ Boston, MA 02111-1307, USA.
 
 #include <linux/scatterlist.h>
 
+#include "bcmspumsg.h"
+
 #define PDC_SUCCESS  0
 
 #define reg_read32(a)  __raw_readl((void __iomem *)(a))
@@ -164,4 +166,7 @@ struct pdc_global {
 	volatile unsigned long work_avail;
 };
 
+int pdc_send_data(int chan, struct bcmspu_message *msg);
+int pdc_select_channel(void);
+int pdc_get_max_channel(void);
 #endif /* PDC_H */

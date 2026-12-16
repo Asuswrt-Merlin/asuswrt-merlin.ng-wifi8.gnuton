@@ -754,9 +754,9 @@ int bcm_xlif_xrdp0_cli_get(bdmf_session_handle session, const bdmfmon_cmd_parm_t
     }
     case cli_xlif_xrdp0_channel_xlif_rx_if_err_flag:
     {
-        bdmf_boolean err;
-        ag_err = ag_drv_xlif_xrdp0_channel_xlif_rx_if_err_flag_get(parm[1].value.unumber, &err);
-        bdmf_session_print(session, "err = %u = 0x%x\n", err, err);
+        bdmf_boolean err_val;
+        ag_err = ag_drv_xlif_xrdp0_channel_xlif_rx_if_err_flag_get(parm[1].value.unumber, &err_val);
+        bdmf_session_print(session, "err = %u = 0x%x\n", err_val, err_val);
         break;
     }
     case cli_xlif_xrdp0_channel_xlif_rx_flow_control_cosmap_en:

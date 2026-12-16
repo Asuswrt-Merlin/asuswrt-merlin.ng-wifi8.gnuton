@@ -48,12 +48,16 @@ extern void __init bl_xparms_setup(const unsigned char* blparms, unsigned int si
 extern const void *__init of_get_flat_dt_prop(unsigned long node, const char *name,
                                        int *size);
 
+int __init dt_get_memory_prop(unsigned long node, uint64_t* base, uint64_t* size);
+int __init bcm_get_root_propdata( const char * prop_name, char * data, int prop_size );
+int __init bcm_get_root_propdata_raw( const char * prop_name, char ** data, int *prop_size );
+int __init bcm_early_scan_dt(unsigned long node, const char *uname, int depth, void *data);
+
 static int __init dt_get_memory_total_size(unsigned long node, uint64_t* size)
 {
     const __be32 *endp;
     const __be32 *reg;
     int regsize;
-    uint64_t base;
 
     *size = 0x0;
     reg = of_get_flat_dt_prop(node, "reg", &regsize);
@@ -61,7 +65,7 @@ static int __init dt_get_memory_total_size(unsigned long node, uint64_t* size)
         return -1;
     endp = reg + (regsize / sizeof(__be32));
     while ((endp - reg) >= (dt_root_addr_cells + dt_root_size_cells)) {
-        base = dt_mem_next_cell(dt_root_addr_cells, &reg);
+        dt_mem_next_cell(dt_root_addr_cells, &reg);
         *size += dt_mem_next_cell(dt_root_size_cells, &reg);
     }
 

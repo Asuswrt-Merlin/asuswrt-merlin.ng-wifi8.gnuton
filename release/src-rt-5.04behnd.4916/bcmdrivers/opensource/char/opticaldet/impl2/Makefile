@@ -8,7 +8,7 @@ opticaldet-objs += detect_dev_trx_data.o
 opticaldet-objs += detect_dev_legacy.o
 opticaldet-objs += trx_activation.o
 
-EXTRA_CFLAGS +=  -Werror -Wall
+ccflags-y +=  -Werror -Wall
 
 -include $(TOPDIR)/Rules.make
 

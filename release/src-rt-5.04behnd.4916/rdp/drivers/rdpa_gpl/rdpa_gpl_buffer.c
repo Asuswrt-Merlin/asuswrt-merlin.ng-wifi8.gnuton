@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_buffer_drv);
  * order to create a buffer object.
  * \return buffer type handle
  */
+bdmf_type_handle rdpa_buffer_drv(void);
 bdmf_type_handle rdpa_buffer_drv(void)
 {
    if (!f_rdpa_buffer_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_buffer_get);
  * \param[out] buffer_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_buffer_get(bdmf_number index_, bdmf_object_handle *buffer_obj);
 int rdpa_buffer_get(bdmf_number index_, bdmf_object_handle *buffer_obj)
 {
    if (!f_rdpa_buffer_get)

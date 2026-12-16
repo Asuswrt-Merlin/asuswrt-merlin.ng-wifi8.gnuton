@@ -74,7 +74,7 @@ extern void cfe_usleep(int);
 
 #if defined(CONFIG_BCM_GLB_COHERENCY)
 #include <board.h>
-#include "bcm_misc_hw_init.h"
+
 #define DECODE_WIN0 0
 #define DECODE_WIN1 1
 #define CACHE_BIT_OFF 0
@@ -94,7 +94,6 @@ queue_to_rnr_t g_lan_queue_to_rnr[1] = { {RNR0, RNR0} };
 pd_fifo_size_t g_lan_pd_fifo_size[1] = { {BBH_TX_DS_PD_FIFO_SIZE_0, BBH_TX_DS_PD_FIFO_SIZE_1} };
 pd_wkup_threshold_t g_lan_pd_wkup_threshold[2] = { {0, 0}, {0, 0} };
 pd_bytes_threshold_t g_lan_pd_bytes_threshold[1] = { {0, 0} };
-dma_id_e g_dma_source[] = {BB_ID_DMA0, BB_ID_DMA1, BB_ID_SDMA0, BB_ID_SDMA1};
 
 #define XFI_EMAC_PORT 0
 
@@ -774,6 +773,7 @@ static int dispatcher_reorder_init(void)
     rc = rc ? rc : drv_dis_reor_tasks_to_rg_init();
     rc = rc ? rc : drv_dis_reor_free_linked_list_init();
     rc = rc ? rc : drv_dis_reor_cfg(&cfg);
+    rc = rc ? rc : ag_drv_dsptchr_load_balancing_lb_cfg_set(1, 2); /*set strict task priority mode in dispatcher*/
     return rc;
 }
 

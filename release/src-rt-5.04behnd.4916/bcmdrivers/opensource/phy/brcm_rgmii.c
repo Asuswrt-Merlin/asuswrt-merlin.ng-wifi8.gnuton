@@ -32,6 +32,7 @@
 #include "brcm_rgmii.h"
 
 #include <linux/of_platform.h>
+#include <linux/platform_device.h>
 #include <linux/io.h>
 #include <linux/module.h>
 #include "memory_access.h"
@@ -139,7 +140,9 @@ int rgmii_attach(rgmii_params *params)
         return -1;
 
     if (rgmii_ver == RGMII_VER2)
+    {
         pmc_rgmii_clk_en();
+    }
 
     READ_32(RGMII_CTRL_REG, val);
     val |= (1 << 0); /* RGMII_MODE_EN=1 */

@@ -118,6 +118,40 @@ static int lport_proc_cmd_init(int argc, char *argv[])
     return 0;
 }
 
+static int lport_proc_cmd_ipg(int argc, char *argv[])
+{
+    int port;
+    lport_port_cfg_s port_conf;
+    uint8_t ipg;
+    char *lport_ipg_usage = "Usage: ipg <port id (0-6)> [8-127]";
+
+    if ((port = lport_port_validate(argc, argv, lport_ipg_usage, 0, 6)) == -1)
+        return 0;
+
+    lport_get_port_configuration(port, &port_conf);
+
+    if (argc == 2)
+    {
+        pr_info("Port %d ipg: %d\n", port, port_conf.average_igp);
+        return 0;
+    }
+    if (argc < 3)
+    {
+        pr_info("Wrong number of params\n%s\n", lport_ipg_usage);
+        return 0;
+    }
+    if (kstrtou8(argv[2], 10, &ipg) || (ipg < 8) || (ipg > 127))
+    {
+        pr_info("Wrong param\n%s\n", lport_ipg_usage);
+        return 0;
+    }
+
+    port_conf.average_igp = ipg;
+    lport_set_port_configuration(port, &port_conf);
+
+    return 0;
+}
+
 static int lport_proc_cmd_rxtx_enable(int argc, char *argv[])
 {
     char *usage = "Usage: rxtx_enable <port id (0-6)> [<rx_enable 0|1> <tx_enable 0|1>]";
@@ -268,6 +302,7 @@ static int lport_proc_cmd_stats(int argc, char *argv[])
 
 static struct proc_cmd_ops command_entries[] = {
     { .name = "init", .do_command	= lport_proc_cmd_init},
+    { .name = "ipg", .do_command	= lport_proc_cmd_ipg},
     {. name = "rxtx_enable", .do_command = lport_proc_cmd_rxtx_enable},
     {. name = "reset", .do_command = lport_proc_cmd_reset},
     { .name = "rate", .do_command	= lport_proc_cmd_rate},
@@ -294,7 +329,7 @@ static void lport_proc_exit(void)
     }	
 }
 
-int __init lport_proc_init(void)
+static int __init lport_proc_init(void)
 {
     int status = 0;
 

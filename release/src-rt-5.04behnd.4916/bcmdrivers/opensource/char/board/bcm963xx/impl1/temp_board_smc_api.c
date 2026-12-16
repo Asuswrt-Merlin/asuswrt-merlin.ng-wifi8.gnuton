@@ -29,6 +29,7 @@
 
 #include <linux/module.h>
 #if defined(CONFIG_BRCM_SMC_BOOT)
+int ubus_decode_pcie_wnd_cfg(u32 base, u32 size, u32 core);
 
 int ubus_decode_pcie_wnd_cfg(u32 base, u32 size, u32 core)
 {

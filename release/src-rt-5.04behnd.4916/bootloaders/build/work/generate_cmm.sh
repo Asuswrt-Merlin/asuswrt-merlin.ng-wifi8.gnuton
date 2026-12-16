@@ -15,6 +15,12 @@ if [ ! "x$4" = "x" ]; then
 spl_path=$4
 fi
 
+to_little_endian() {
+  local value=$1
+  # Print 4 bytes in little endian order
+  printf %02x $(( (value >> 0)  & 0xFF )) $(( (value >> 8)  & 0xFF )) $(( (value >> 16) & 0xFF )) $(( (value >> 24) & 0xFF ))
+}
+
 
 echo "Generating spl jtag ddr init cmm files"
 cmm_out=${objdir}/cmm/${BRCM_CHIP}
@@ -49,7 +55,7 @@ do
 	cp ${objdir}/$i/arch/arm/mach-bcmbca/${ddr_mode}/bcm_ddr.bin  ${cmm_out}/${i}_bcm_ddr.bin
 	#build/work/generate_hashes generates all the jtag*${BRCM_CHIP}*${i}* in the following format
 	#mcb selector (4byts) + padding (4 bytes) + MCB binary associated with the mcb selector
-	for j in `ls ${objdir}/binaries/jtag*${i}* 2> /dev/null`;
+	for j in `ls ${objdir}/binaries/jtag*_${i}* 2> /dev/null`;
 	do
 		mcb_sel=`od -A n -t x -N 4 ${j}|sed -e 's/^ //'`;
 
@@ -100,9 +106,42 @@ do
 			if [ "${BRCM_CHIP}" == "6766" -o "${BRCM_CHIP}" == "6764" ]; then
 				DPFE_CHIP="6765"
 			fi
+			# mhs_info file format, we have to look for the "${i}" DDR type and covert the rest to binary structure
+			# DDR4                  1024                   4096                  8             3740000                 0
+			# printf "%08x%08x%08x%08x" 1024 4096 8 3740000 0 |sed -e 's/\(..\)/\1 /g'|xxd -r -p2	
+			INPUT_FILE=build/work/dpfe/${DPFE_CHIP}/mhs_info.txt
+			while read -r f1 f2 f3 f4 f5 f6; do
+				if [ "${i}" == "${f1}" ]; then
+					hex_value=$((16#${f5}))
+					#printf %08x ${f2} ${f3} ${f4} ${hex_value} ${f6}|sed -e 's/\(..\)/\1 /g'|xxd  -r -e -g 4 -p2 > ${cmm_out}/${i}_mhs_info.bin
+					to_little_endian ${f2} > ${cmm_out}/${i}_mhs_info.txt
+					to_little_endian ${f3} >> ${cmm_out}/${i}_mhs_info.txt
+					to_little_endian ${f4} >> ${cmm_out}/${i}_mhs_info.txt
+					to_little_endian ${hex_value} >> ${cmm_out}/${i}_mhs_info.txt
+					to_little_endian ${f6} >> ${cmm_out}/${i}_mhs_info.txt
+					cat ${cmm_out}/${i}_mhs_info.txt |xxd  -r -e -g 4 -p2 > ${cmm_out}/${i}_mhs_info.bin
+					break	
+				fi	
+			done < ${INPUT_FILE}
+			echo break load_dpfe_mhs_info_stub >> ${dpfe_cmm}
+			echo go >> ${dpfe_cmm}
+			echo "wait !run()" >> ${dpfe_cmm}
+			echo "step" >> ${dpfe_cmm}
+			echo "step" >> ${dpfe_cmm}
+			echo "&mhs_buf=var.value(param->mhs_buf)" >> ${dpfe_cmm}
+			echo "var.set param->mhs_size = 20" >> ${dpfe_cmm}
+			echo "d.load.binary ${i}_mhs_info.bin &mhs_buf /noclear" >> ${dpfe_cmm}
 
+			echo break load_dpfe_mhs_info_stub >> ${dpfe_gdb}
+			echo c >> ${dpfe_gdb}
+			echo si >> ${dpfe_gdb}
+			echo si >> ${dpfe_gdb}
+			echo "set \$mhs_buf=param->mhs_buf" >> ${dpfe_gdb}
+			echo "set param->mhs_size = 20" >> ${dpfe_gdb}
+			echo "restore ${i}_mhs_info.bin binary  \$mhs_buf" >> ${dpfe_gdb}
 
-			for file in `ls build/work/dpfe/${DPFE_CHIP}/dpfe_${DPFE_CHIP}_* |grep -i ${i} 2> /dev/null` 
+			#when the t32 stops at load_dpfe_segment_stub, load the next dpfe stage
+			for file in `ls build/work/dpfe/${DPFE_CHIP}/dpfe_${DPFE_CHIP}_* |grep -i _${i}_ 2> /dev/null` 
 			do
 				chmod +w ${cmm_out}/${file##*/}	2> /dev/null
 				#copy over the dpfe stage file to cmm folder

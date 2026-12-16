@@ -45,8 +45,7 @@ static int rtnl_fill_bcm_ext(struct sk_buff *skb, struct net_device *dev)
 	if (!nest_parms)
 		goto nla_put_failure;
 
-	if (nla_put_u32(skb, IFLA_BCM_EXT_FLAGS,
-			(u32)dev->bcm_nd_ext.iff_flags))
+	if (nla_put_u32(skb, IFLA_BCM_EXT_FLAGS, dev->bcm_nd_ext.iff_flags))
 		goto nla_put_failure;
 
 	nla_nest_end(skb, nest_parms);

@@ -136,7 +136,7 @@
 	reg-names ="systemport-serdes-cntrl";
 	reg = <0x804110a8 0x8>;
 	extswsgmii_addr = <0x6>;
-	switch-reset = <&gpioc 10 GPIO_ACTIVE_LOW>;
+	switch-reset-gpio = <&gpioc 10 GPIO_ACTIVE_LOW>;
 
 	ports {
 		#address-cells = <1>;

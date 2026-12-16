@@ -31,9 +31,12 @@ written consent.
 
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/platform_device.h>
 
 static void __iomem *memc_int_clear_reg = NULL;
 static void __iomem *memc_int_mask_clear_reg = NULL;
+
+int bcm_memc_irq_init(struct platform_device *pdev);
 
 static irqreturn_t memc_isr(int irq, void *dev_id)
 {

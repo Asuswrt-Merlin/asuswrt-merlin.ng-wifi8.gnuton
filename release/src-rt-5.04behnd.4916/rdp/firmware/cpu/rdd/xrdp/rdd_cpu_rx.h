@@ -55,8 +55,11 @@ typedef enum
     TX_MCORE_RING_ID,        /* INTR: No */
     TX_RCYCLE_MCORE_RING_ID, /* INTR: Yes */
 #endif
+#if defined(SCORE_SUPPORT)
+    SCORE_RING_ID,    /* INTR: Yes. for SCORE to host communication. */
+#endif
     TR471_RING_ID,    /* INTR: Yes. for TR471 to notify host TX completion. */
-    RING_ID_LAST = TR471_RING_ID,     /* Note: TR471_RING_ID = 29, RING_ID 30 used for TCP speedtest (hard coded in tcp_engine.c) */
+    RING_ID_LAST = TR471_RING_ID,     /* Note: TR471_RING_ID = 29, intr_id 30 used for TCP speedtest (hard coded in tcp_engine.c) */
     RING_ID_NUM_OF
 } ring_id_t;
 
@@ -252,14 +255,19 @@ static inline int rdd_cpu_inc_read_idx(uint32_t ring_id, uint8_t type, uint16_t 
     return BDMF_ERR_OK;
 }
 
+void rdd_cpu_if_init(void);
 void rdd_cpu_rx_init(void);
 uint16_t total_feed_reservation(uint32_t number_of_entries);
 int rdd_ring_init(uint32_t ring_id, uint8_t type, bdmf_phys_addr_t ring_address, uint32_t  number_of_entries,
     uint32_t size_of_entry, uint32_t irq, uint32_t write_idx_init_val, bdmf_phys_addr_t phys_ring_index_addr, uint8_t high_prio_tc_thr);
-int rdd_ring_destroy(uint32_t ring_id);
 int rdd_cpu_rx_interrupt_coalescing_config(uint32_t ring_id, uint32_t timeout_us, uint32_t max_packet_count);
+#if !defined(CPU_METER_BY_POLICER)
 int rdd_cpu_rx_meter_drop_counter_get(int cpu_meter, uint32_t *drop_counter);
 int rdd_cpu_rx_meter_config(int cpu_meter, uint32_t average_rate, uint32_t burst_size);
+#else
+void rdd_cpu_meter_to_policer(uint32_t meter, int32_t policer_idx);
+#endif
+int rdd_cpu_reason_per_port_set(rdpa_port_meter_t meter_type, rdd_cpu_rx_meter meter, rdd_vport_id_t vport);
 int rdd_cpu_rx_queue_discard_get(uint32_t ring_id, uint16_t *num_of_packets);
 void rdd_cpu_tc_to_rxq_set(rdpa_cpu_port port, uint8_t tc, uint8_t rxq);
 void rdd_cpu_exc_tc_to_rxq_set(rdpa_cpu_port port, uint8_t tc, uint8_t rxq);
@@ -267,7 +275,6 @@ void rdd_cpu_vport_cpu_obj_set(rdd_vport_id_t vport, uint8_t cpu_obj_idx);
 void rdd_cpu_tc_to_rqx_init(uint8_t def_rxq_idx);
 void rdd_cpu_vport_cpu_obj_init(uint8_t def_cpu_obj_idx);
 int rdd_cpu_rx_ring_low_prio_set(uint32_t ring_id, uint8_t type, uint16_t threshold);
-int rdd_cpu_reason_per_port_set(rdpa_port_meter_t meter_type, rdd_cpu_rx_meter meter, rdd_vport_id_t vport);
 int rdd_cpu_reason_to_cpu_rx_meter(rdpa_cpu_reason reason, rdd_cpu_rx_meter meter);
 void rdd_cpu_rx_meters_init(void);
 void rdd_cpu_rx_meter_clean_stat(bdmf_index index);

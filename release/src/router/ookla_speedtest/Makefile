@@ -2,9 +2,10 @@ include ../common.mak
 
 #OOKLA_VER = 36521# updated in 2019.12.31
 #OOKLA_VER = 371237# updated in 2021.10.19
-#OOKLA_VER = 38000# updated in 2022.08.16
-OOKLA_VER = 38056# from GPL 388_24353
+OOKLA_VER = 38000# updated in 2022.08.16
 OOKLA_PATH = OOKLA-$(OOKLA_VER)
+OOKLA_VER2 = 39027# updated in 2026.6.17
+OOKLA_PATH2 = OOKLA-$(OOKLA_VER2)
 
 prebuild:
 	-@mkdir prebuild
@@ -23,7 +24,9 @@ endif
 
 # BRCM
 ifeq ($(RTCONFIG_BCMARM),y)
-ifeq ($(RTCONFIG_HND_ROUTER),y)
+ifneq (,$(and $(RTCONFIG_HND_ROUTER_BE_4916),$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804)))
+	-cp -f $(OOKLA_PATH2)/ookla-BCM4916-WIFI8 prebuild/ookla # BCM4916 WIFI8 SDK
+else ifeq ($(RTCONFIG_HND_ROUTER),y)
 	-cp -f $(OOKLA_PATH)/ookla-AXHND-A7 prebuild/ookla     # AXHND-A7
 else
 	-cp -f $(OOKLA_PATH)/ookla-BCM7.x-6.x prebuild/ookla   # BCM6 / BCM7

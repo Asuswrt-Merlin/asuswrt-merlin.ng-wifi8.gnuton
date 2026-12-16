@@ -192,7 +192,7 @@ int drv_bbh_rx_config_clock_autogate(bdmf_boolean auto_gate, uint8_t timer_val)
      bbh_rx_general_configuration_clk_gate_cntrl bbh_rx_ctrl;
      uint8_t block_id = 0;
 
-     for (block_id = 0; block_id < RU_BLK(BBH_RX).addr_count; block_id++)
+     for (block_id = 0; block_id < RU_BLK(BBH_RX).addr_count[0]; block_id++)
      {
          ag_drv_bbh_rx_general_configuration_clk_gate_cntrl_get(block_id, &bbh_rx_ctrl);
          bbh_rx_ctrl.bypass_clk_gate = auto_gate ? 0 : 1;

@@ -32,7 +32,6 @@ Author: kosta.sopov@broadcom.com
 */
 
 #include "rdpa_api.h"
-#include "rdp_cpu_ring_defs.h"
 #include "rdp_mm.h"
 #include "bcm_prefetch.h"
 #include "rdp_cpu_ring.h"
@@ -92,6 +91,11 @@ typedef union {
 
 static struct proc_dir_entry *proc_wfd_rx_fastpath;   /* /proc/wfd/wlan_rx_fastpath */
 
+#if defined(WFD_TC_INGRESS_CONFIG)
+const rdpa_filter default_lan_ingress_filters[] = {
+        RDPA_FILTER_HDR_ERR,
+};
+#else
 const rdpa_filter default_lan_ingress_filters[] = {
         RDPA_FILTER_DHCP,
         RDPA_FILTER_IGMP,
@@ -103,6 +107,7 @@ const rdpa_filter default_lan_ingress_filters[] = {
         RDPA_FILTER_MCAST,
         RDPA_FILTER_IP_MCAST_CONTROL,
 };
+#endif
 
 #define WFD_PLATFORM_PROC
 #define WFD_PATH_DELAY_MEASURE
@@ -114,7 +119,8 @@ static int wfd_runner_tx(struct sk_buff *skb);
 static int wfd_runner_nbuff_tx(pNBuff_t pNBuff, struct net_device * dev);
 
 #if defined(BCM_PKTFWD)
-static inline void wfd_pktfwd_xfer(pktlist_context_t *wfd_pktlist_context, const NBuffPtrType_t NBuffPtrType);
+static inline void wfd_pktfwd_xfer(pktlist_context_t *wfd_pktlist_context,
+    const NBuffPtrType_t NBuffPtrType, int rc);
 #ifdef CONFIG_BCM_WFD_RATE_LIMITER
 static int wfd_pktfwd_key_2_ssid(uint16_t key_v16)
 {
@@ -127,8 +133,8 @@ static int wfd_pktfwd_key_2_ssid(uint16_t key_v16)
         return -1;
     }
 }
-#endif
-#endif
+#endif /* CONFIG_BCM_WFD_RATE_LIMITER */
+#endif /* BCM_PKTFWD */
 
 static inline void map_ssid_vector_to_ssid_index(uint16_t *bridge_port_ssid_vector, uint32_t *wifi_drv_ssid_index)
 {
@@ -227,6 +233,7 @@ static inline int wfd_config_rx_queue(int wfd_idx, int qid, uint32_t qsize,
     bdmf_object_handle rdpa_cpu_obj;
     uint32_t *ring_base = NULL;
     int rc = 0;
+    wfd_rx_isr_context_t *isr_ctx = NULL;
 
     if (rdpa_cpu_get(rdpa_cpu_wlan0 + wfd_objects[wfd_idx].wl_radio_idx, &rdpa_cpu_obj))
         return -1;
@@ -248,7 +255,7 @@ static inline int wfd_config_rx_queue(int wfd_idx, int qid, uint32_t qsize,
     }
     else
     {
-        kfree((wfd_rx_isr_context_t *)rxq_cfg.isr_priv);
+        isr_ctx = (wfd_rx_isr_context_t *)rxq_cfg.isr_priv;
         rxq_cfg.isr_priv = 0;
     }
 
@@ -270,6 +277,8 @@ static inline int wfd_config_rx_queue(int wfd_idx, int qid, uint32_t qsize,
 
     if (qsize)
         wfd_config_tc_to_queue(wfd_idx, qid);
+    else
+        kfree(isr_ctx);
 
 unlock_exit:
     bdmf_put(rdpa_cpu_obj);
@@ -367,8 +376,8 @@ static struct sk_buff *__skb_alloc(rdpa_cpu_rx_info_t *info)
     skb = skb_header_alloc();
     if (likely(skb)) {
         skb_headerinit(BCM_PKT_HEADROOM + info->data_offset,
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-            SKB_DATA_ALIGN(info->size + BCM_SKB_TAILROOM + info->data_offset),
+#if defined(CC_VARIABLE_LENGTH_PKTBUF)
+            SKB_DATA_ALIGN(info->size + BCM_SKB_TAILROOM),
 #else
             BCM_MAX_PKT_LEN - info->data_offset,
 #endif
@@ -428,10 +437,6 @@ static struct sk_buff *skb_alloc(rdpa_cpu_rx_info_t *info, wfd_object_t *wfd_p)
 
     if (likely(skb))
     {
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-        skb_shinfo((struct sk_buff *)(skb))->dirty_p =
-            skb->data + BCM_DCACHE_LINE_LEN;
-#endif
 
 #if defined(CONFIG_BCM_CSO)
         skb->ip_summed = info->rx_csum_verified;  /* rx_csum_verified is 1/CHECKSUM_UNNECESSARY */
@@ -446,7 +451,7 @@ static struct sk_buff *skb_alloc(rdpa_cpu_rx_info_t *info, wfd_object_t *wfd_p)
 static inline int exception_packet_handle(struct sk_buff *skb, rdpa_cpu_rx_info_t *info, wfd_object_t *wfd_p)
 {
 #if defined(CONFIG_BCM_NIC_WLAN_TID_SUPPORT)
-    uint8 prio;
+    uint8_t prio;
 #endif
 #if defined(CONFIG_BLOG)
     BlogAction_t blog_action;
@@ -457,12 +462,14 @@ static inline int exception_packet_handle(struct sk_buff *skb, rdpa_cpu_rx_info_
     spin_lock(&(wfd_p->wfd_dev_lock[info->dest_ssid]));
     if (!wfd_p->wl_if_dev[info->dest_ssid])
     {
+        kfree_skb(skb);
         spin_unlock(&(wfd_p->wfd_dev_lock[info->dest_ssid]));
         return BDMF_ERR_NODEV;
     }
 
     SKB_BPM_TAINTED(skb);
 
+    skbuff_bcm_ext_iq_prio_set(skb, info->iq_prio);
     skb->dev = ndev = wfd_p->wl_if_dev[info->dest_ssid];
     dev_hold(ndev);
     spin_unlock(&(wfd_p->wfd_dev_lock[info->dest_ssid]));
@@ -498,9 +505,9 @@ static inline int exception_packet_handle(struct sk_buff *skb, rdpa_cpu_rx_info_
 #endif
 
     skb->protocol = eth_type_trans(skb, skb->dev);
-	/* leave dirty_p as NULL for packets to Linux stack,
-	** so that _rdpa_cpu_sysb_flush can perform full flush.
-	*/
+    /* leave dirty_p as NULL for packets to Linux stack,
+    ** so that _rdpa_cpu_sysb_flush can perform full flush.
+    */
     skb_shinfo(skb)->dirty_p = NULL;
 
 #if defined(CONFIG_BCM_NIC_WLAN_TID_SUPPORT)
@@ -508,12 +515,15 @@ static inline int exception_packet_handle(struct sk_buff *skb, rdpa_cpu_rx_info_
     prio = (info->wl_metadata >> RDPA_CPU_RX_INFO_WL_METADATA_TID_SHIFT);
     prio &= RDPA_CPU_RX_INFO_WL_METADATA_TID_MASK;
     skb->wl.ucast.nic.wl_prio = prio;
+    skb_bcmmark_set_q_prio(skb, prio);
 #endif
 
     local_bh_disable();
     netif_receive_skb(skb);
     local_bh_enable();
+#if defined(CONFIG_BLOG)
 done:
+#endif /* CONFIG_BLOG */
     spin_unlock(&(wfd_p->wfd_dev_lock[info->dest_ssid]));
 
     return BDMF_ERR_OK;
@@ -565,9 +575,6 @@ _wfd_bulk_fkb_get(uint32_t qid, uint32_t budget, wfd_object_t *wfd_p, void **uca
                 info.size);
 
         // bcm_prefetch(data); /* 1 BCM_DCACHE_LINE_LEN of data in cache */
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-        // fkb->dirty_p = _to_dptr_from_kptr_(info.data + BCM_DCACHE_LINE_LEN);
-#endif
         fkb->recycle_hook = bdmf_sysb_recycle;
         fkb->recycle_context = 0;
 
@@ -599,8 +606,17 @@ _wfd_bulk_fkb_get(uint32_t qid, uint32_t budget, wfd_object_t *wfd_p, void **uca
                 continue;
             }
 #ifdef CONFIG_BCM_WFD_RATE_LIMITER
-            ssid = wfd_pktfwd_key_2_ssid(pktfwd_key);
-            if ((ssid != -1) && rl_should_drop(wfd_p->wfd_idx, ssid, RL_DIR_TX, info.size))
+            if (wfd_rl_enabled)
+            {
+                ssid = wfd_pktfwd_key_2_ssid(pktfwd_key);
+                if ((ssid != -1) && rl_should_drop(wfd_p->wfd_idx, ssid, RL_DIR_TX, info.size))
+                {
+                    PKTLIST_PKT_FREE(FKBUFF_2_PNBUFF(fkb));
+                    return BDMF_ERR_TOO_MANY;
+                }
+            }
+            
+            if (wfd_sta_rl_enabled && rl_sta_tx_should_drop(wfd_p->wfd_idx, pktfwd_key, info.size)) 
             {
                 PKTLIST_PKT_FREE(FKBUFF_2_PNBUFF(fkb));
                 return BDMF_ERR_TOO_MANY;
@@ -646,7 +662,6 @@ _wfd_bulk_fkb_get(uint32_t qid, uint32_t budget, wfd_object_t *wfd_p, void **uca
 #if defined(BCM_PKTFWD_FLCTL)
         if (wfd_pktlist_context->fctable != PKTLIST_FCTABLE_NULL)
         {
-            /* Decreament avail credits for pktlist */
             __pktlist_fctable_dec_credits(wfd_pktlist_context,
                 pktlist_prio, pktlist_dest);
         }
@@ -680,8 +695,8 @@ wfd_bulk_fkb_get(unsigned long qid, unsigned long budget, void *priv)
 
 #if defined(BCM_PKTFWD)
         wfd_p->count_rx_queue_packets += (ucast_count + mcast_count);
-        wfd_pktfwd_xfer(wfd_p->pktlist_context_p, FKBUFF_PTR);
-#else
+        wfd_pktfwd_xfer(wfd_p->pktlist_context_p, FKBUFF_PTR, rc);
+#else /* ! BCM_PKTFWD */
     if (mcast_count)
         wfd_mcast_forward(mcast_packets, mcast_count, wfd_p, 1);
 
@@ -691,7 +706,7 @@ wfd_bulk_fkb_get(unsigned long qid, unsigned long budget, void *priv)
     (void) wfd_p->wfd_fwdHook(ucast_count, (unsigned long)ucast_packets, wfd_p->wl_radio_idx, 0);
     wfd_p->wl_chained_packets += ucast_count;
     wfd_p->count_rx_queue_packets += ucast_count;
-#endif
+#endif /* ! BCM_PKTFWD */
 
     return ucast_count + mcast_count;
 }
@@ -713,21 +728,25 @@ typedef struct {
 
 #ifdef WFD_FLCTL
 /* FlowControl over-subscription */
-static inline bool ucast_should_drop_skb(wfd_ctx_t *wfd_ctx, uint16_t pkt_prio, uint16_t pkt_dest)
+static inline bool ucast_should_drop_pkt(wfd_ctx_t *wfd_ctx, uint16_t pkt_prio,
+    uint16_t pkt_dest, NBuffPtrType_t NBuffPtrType)
 {
     /* valid prio not set */
     if (unlikely(wfd_ctx->wfd_p->pkt_prio_favor == 0xFFFF))
         return false;
 
 #if (defined(CONFIG_BCM_BPM) || defined(CONFIG_BCM_BPM_MODULE))
-    if (wfd_ctx->avail_skb <= wfd_ctx->wfd_p->skb_exhaustion_hi)
-        return true; /* drop ALL */
-    if ((wfd_ctx->avail_skb <= wfd_ctx->wfd_p->skb_exhaustion_lo) &&
-        (pkt_prio < wfd_ctx->wfd_p->pkt_prio_favor))
-    {
-        return true; /* drop low prio */
+    if (NBuffPtrType == SKBUFF_PTR) {
+        if (wfd_ctx->avail_skb <= wfd_ctx->wfd_p->skb_exhaustion_hi)
+            return true; /* drop ALL */
+
+        if ((wfd_ctx->avail_skb <= wfd_ctx->wfd_p->skb_exhaustion_lo) &&
+            (pkt_prio < wfd_ctx->wfd_p->pkt_prio_favor))
+        {
+            return true; /* drop low prio */
+        }
     }
-#endif
+#endif /* CONFIG_BCM_BPM */
 
 #if defined(BCM_PKTFWD_FLCTL)
     if (likely(wfd_ctx->wfd_p->pktlist_context_p->fctable != PKTLIST_FCTABLE_NULL) &&
@@ -755,10 +774,19 @@ static inline struct sk_buff *single_packet_read_and_handle(wfd_ctx_t *wfd_ctx, 
 
     wl_nic.word = info.wl_metadata;
 #ifdef CONFIG_BCM_WFD_RATE_LIMITER
-    if (wfd_rl_enabled && !info.is_exception && info.is_ucast)
+    if (!info.is_exception && info.is_ucast)
     {
-        int ssid = wfd_pktfwd_key_2_ssid(wl_nic.chain_id);
-        if ((ssid != -1) && rl_should_drop(wfd_ctx->wfd_p->wfd_idx, ssid, RL_DIR_TX, info.size))
+        if (wfd_rl_enabled)
+        {    
+            int ssid = wfd_pktfwd_key_2_ssid(wl_nic.chain_id);
+            if ((ssid != -1) && rl_should_drop(wfd_ctx->wfd_p->wfd_idx, ssid, RL_DIR_TX, info.size))
+            {
+                *rc = BDMF_ERR_TOO_MANY;
+                goto err;
+            }
+        }
+
+        if (wfd_sta_rl_enabled && rl_sta_tx_should_drop(wfd_ctx->wfd_p->wfd_idx, wl_nic.chain_id, info.size)) 
         {
             *rc = BDMF_ERR_TOO_MANY;
             goto err;
@@ -786,7 +814,8 @@ static inline struct sk_buff *single_packet_read_and_handle(wfd_ctx_t *wfd_ctx, 
         *tx_prio = wl_nic.tx_prio;                  /* No IQPRIO */
         *tx_dest = PKTLIST_DEST(wl_nic.chain_id);
 #ifdef WFD_FLCTL
-       if (wfd_enable_flctl && ucast_should_drop_skb(wfd_ctx, wl_nic.tx_prio, *tx_dest))
+       if (wfd_enable_flctl && ucast_should_drop_pkt(wfd_ctx, wl_nic.tx_prio,
+                *tx_dest, SKBUFF_PTR))
        {
            if (++wfd_ctx->drop_credits >= WFD_FLCTL_DROP_CREDITS)
                --wfd_ctx->budget;
@@ -814,14 +843,17 @@ static inline struct sk_buff *single_packet_read_and_handle(wfd_ctx_t *wfd_ctx, 
     {
         skb->wl.ucast.nic.wl_chainidx = wl_nic.chain_id;
         encode_val = wl_nic.word >> WFD_NIC_WLAN_PRIORITY_START_IN_WORD;
-        DECODE_WLAN_PRIORITY_MARK(encode_val, skb->mark);
+        skb_bcmmark_set_wlan_priority(skb, encode_val);
         wfd_ctx->ucast_count++;
+
+        if (info.wlan_pkt_tlm)
+            skb_data_set_qstat_telemetry(skb);
     }
     else
     {
         skb->wl.mcast.ssid_vector = wl_nic.ssid_vector;
         // this parameter always 0 - in MCAST  update priority
-        DECODE_WLAN_PRIORITY_MARK(info.mcast_tx_prio, skb->mark);
+        skb_bcmmark_set_wlan_priority(skb, info.mcast_tx_prio);
         wfd_ctx->mcast_count++;
     }
 
@@ -835,7 +867,7 @@ err:
 /* Dispatch all pending pktlists to peer's pktlist_context, and wake peer */
 static inline void
 wfd_pktfwd_xfer(pktlist_context_t *wfd_pktlist_context,
-                const NBuffPtrType_t NBuffPtrType)
+                const NBuffPtrType_t NBuffPtrType, int rc)
 {
     int prio;
     pktlist_context_t *wl_pktlist_context = wfd_pktlist_context->peer;
@@ -851,12 +883,35 @@ wfd_pktfwd_xfer(pktlist_context_t *wfd_pktlist_context,
     /* Dispatch active ucast pktlists from wfd to wl - by priority */
     for (prio = 0; prio < PKTLIST_PRIO_MAX; ++prio)
     {
+#if defined(BCM_PKTFWD_SPC)
+        if (wfd_pktlist_context->spc_capable)
+        {
+            if (rc == BDMF_ERR_NO_MORE)
+            {
+                __pktlist_commit_spc_pkts(wfd_pktlist_context,
+                        &wfd_pktlist_context->ucast[prio], NBuffPtrType);
+            }
+            else
+            {
+                __pktlist_save_spc_pkts(wfd_pktlist_context,
+                        &wfd_pktlist_context->ucast[prio], NBuffPtrType);
+            }
+        }
+#endif /* BCM_PKTFWD_SPC */
+
         /* Process non empty ucast[] worklists in wfd pktlist context */
         __pktlist_xfer_work(wfd_pktlist_context, wl_pktlist_context,
                             &wfd_pktlist_context->ucast[prio],
                             &wl_pktlist_context->ucast[prio], "UCAST",
                             NBuffPtrType);
     }
+
+#if defined(BCM_PKTFWD_SPC)
+    if (wfd_pktlist_context->spc_capable && (rc != BDMF_ERR_NO_MORE))
+    {
+        __pktlist_restore_spc_pkts(wfd_pktlist_context, NBuffPtrType);
+    }
+#endif /* BCM_PKTFWD_SPC */
 
     /* Release peer's pktlist context */
     PKTLIST_UNLK(wl_pktlist_context);
@@ -951,6 +1006,7 @@ static void xrdp_wfd_path_delay_calc(struct sk_buff *head, int len, int sub_path
 
 static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *priv)
 {
+    int rc = BDMF_ERR_OK;
     wfd_ctx_t ctx = {
         .wfd_p = (wfd_object_t *)priv,
         .qid = qid,
@@ -972,7 +1028,6 @@ static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *
     {
         struct sk_buff *skb;
         uint16_t pktlist_prio, pktlist_dest;
-        int rc;
 
         ctx.budget--;
         if (!(skb = single_packet_read_and_handle(&ctx, &pktlist_prio, &pktlist_dest, &rc)))
@@ -985,7 +1040,7 @@ static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *
         skb->tstamp = cur_ts_ns;
 #endif
 
-        PKTFWD_ASSERT(pktlist_prio == LINUX_GET_PRIO_MARK(skb->mark));
+        PKTFWD_ASSERT(pktlist_prio == skb_bcmmark_get_q_prio(skb));
         PKTFWD_ASSERT(pktlist_dest <= PKTLIST_MCAST_ELEM);
         PKTFWD_ASSERT(pktlist_prio <  PKTLIST_PRIO_MAX);
 
@@ -996,14 +1051,13 @@ static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *
 #if defined(BCM_PKTFWD_FLCTL)
         if (wfd_enable_flctl && likely(ctx.wfd_p->pktlist_context_p->fctable != PKTLIST_FCTABLE_NULL))
         {
-            /* Decreament avail credits for pktlist */
             __pktlist_fctable_dec_credits(ctx.wfd_p->pktlist_context_p,
                 pktlist_prio, pktlist_dest);
         }
 #endif /* BCM_PKTFWD_FLCTL */
     }
 
-    wfd_pktfwd_xfer(ctx.wfd_p->pktlist_context_p, SKBUFF_PTR);
+    wfd_pktfwd_xfer(ctx.wfd_p->pktlist_context_p, SKBUFF_PTR, rc);
 
     ctx.wfd_p->wl_chained_packets += ctx.ucast_count;
     ctx.wfd_p->wl_mcast_packets += ctx.mcast_count;
@@ -1012,7 +1066,287 @@ static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *
     return ctx.ucast_count + ctx.mcast_count;
 }
 
-#else /* BCM_PKTFWD */
+#if defined(BCM_WKB)
+/**
+ * -----------------------------------------------------------------------------
+ *  wfd_bulk_wkb_get:
+ *  - Prepares SPC and WKB for the data buffers received in Runner to CPU rings
+ *  - Bins WKBs to PKTFWD pktlists and handoff pktlists to WLAN
+ * -----------------------------------------------------------------------------
+ */
+
+#if defined(BCM_PKTFWD_SPC)
+/* Check and append databuffer to the Leader WKB (SPC) */
+static inline int
+__wfd_spc_append_data(wfd_object_t *wfd_p, rdpa_cpu_rx_info_t *info,
+        uint16_t pktfwd_key, uint16_t pktlist_prio, uint16_t pktlist_dest)
+{
+    void *pHead = BCM_PDATA_TO_PHEAD(info->data);
+    uint32_t phead_to_data_offset = BCM_PKT_HEADROOM + info->data_offset;
+
+    return __pktlist_append_data(wfd_p->pktlist_context_p,
+                    pktlist_prio, pktlist_dest, pktfwd_key,
+                    pHead, info->size, phead_to_data_offset,
+                    WKBUFF_PTR, info->wlan_pkt_tlm);
+}   /* __wfd_spc_append_data() */
+#endif /* BCM_PKTFWD_SPC */
+
+/* Prepares SPC and WKB for the data buffer from Runner to CPU rings */
+static inline wkbuff_t *
+__wfd_bulk_wkb_get(wfd_ctx_t *wfd_ctx,
+    uint16_t *pkt_prio, uint16_t *pkt_dest, uint16_t *pktfwd_key_p, int *rc)
+{
+    wfd_object_t        *wfd_p = wfd_ctx->wfd_p;
+    pktlist_context_t   *wfd_pktlist_context = wfd_p->pktlist_context_p;
+    pktlist_context_t   *peer_pktlist_context = wfd_pktlist_context->peer;
+    wkbuff_t            *wkb;
+    void                *pStart;
+    rdpa_cpu_rx_info_t  info = {};
+    wlFlowInf_t         wlFlowInf = { .u32 = 0};
+    wl_metadata_nic_t   wl_nic;
+    wl_metadata_dongle_t wl_dongle;
+    uint16_t            flowring_idx;
+    wkb_db_pool_t       db_pool;
+    uint8_t             prio = 0;
+
+    *pktfwd_key_p = 0;
+    *rc = rdpa_cpu_packet_get(rdpa_cpu_wlan0 + wfd_p->wl_radio_idx,
+                                wfd_ctx->qid, &info);
+
+    if (unlikely(*rc))
+    {
+        return NULL;
+    }
+
+    /* Exception works only with SKB */
+    if (info.is_exception)
+    {
+        struct sk_buff *skb = __skb_alloc(&info);
+        if (unlikely(!skb)) /* skb: kmem */
+        {
+            gs_count_no_skbs[wfd_get_qidx(wfd_p->wfd_idx, wfd_ctx->qid)]++;
+            goto err;
+        }
+
+        if (exception_packet_handle(skb, &info, wfd_p) == BDMF_ERR_NODEV)
+        {
+            gs_count_rx_no_wifi_interface[wfd_get_qidx(wfd_p->wfd_idx, wfd_ctx->qid)]++;
+        }
+
+        return NULL;
+    }
+
+    /* Prepare PKTWFD key based on oper mode (DHD | NIC) */
+    if (wfd_pktlist_context->wlan_oper_mode == PKTLIST_CONTEXT_WLAN_OPER_MODE_NIC)
+    {
+        wl_nic.word     = info.wl_metadata;
+        prio            = wl_nic.tx_prio;       /* No IQPRIO */
+        *pktfwd_key_p   = wl_nic.chain_id;
+    }
+    else
+    {
+        wl_dongle.word  = info.wl_metadata;
+        flowring_idx    = wl_dongle.flowring_idx;
+        prio            = wl_dongle.tx_prio;        /* No IQPRIO */
+        ASSERT(peer_pktlist_context->keymap_fn);
+
+        /* Get PKTFWD from flowring index */
+        if ((peer_pktlist_context->keymap_fn)(wfd_p->wl_radio_idx, pktfwd_key_p,
+            &flowring_idx, prio, PKTFWD_KEYMAP_F2K))
+        {
+            /* Stale packets */
+            gs_count_rx_error[wfd_get_qidx(wfd_p->wfd_idx, wfd_ctx->qid)]++;
+            goto err;
+        }
+    }
+
+#ifdef CONFIG_BCM_WFD_RATE_LIMITER
+    /* Not supported with WKB */
+    WKB_ASSERT(0);
+#endif /* CONFIG_BCM_WFD_RATE_LIMITER */
+
+    if (unlikely(wfd_dump_rx))
+    {
+        rdpa_cpu_rx_dump_packet("wfd", (rdpa_cpu_wlan0 + wfd_p->wl_radio_idx),
+            wfd_ctx->qid, &info, 0);
+    }
+
+    if (info.is_ucast)
+    {
+        *pkt_dest = PKTLIST_DEST(*pktfwd_key_p);
+        *pkt_prio = prio;                               /* No IQPRIO */
+
+#if defined(BCM_PKTFWD_SPC)
+        /* Prepare SPC */
+        if (wfd_p->pktlist_context_p->spc_capable &&
+            __wfd_spc_append_data(wfd_p, &info, *pktfwd_key_p, *pkt_prio, *pkt_dest))
+        {
+            wfd_ctx->ucast_count++;
+            return NULL;
+        }
+#endif /* BCM_PKTFWD_SPC */
+
+#ifdef WFD_FLCTL
+        /* Drop if credits are not available for the flow */
+        if (wfd_enable_flctl &&
+            ucast_should_drop_pkt(wfd_ctx, *pkt_prio, *pkt_dest, WKBUFF_PTR))
+        {
+            if (++wfd_ctx->drop_credits >= WFD_FLCTL_DROP_CREDITS)
+                --wfd_ctx->budget;
+
+            gs_count_flctl_pkts[wfd_get_qidx(wfd_p->wfd_idx, wfd_ctx->qid)]++;
+            *rc = BDMF_ERR_NORES;
+            goto err;
+        }
+#endif /* WFD_FLCTL */
+
+        wfd_ctx->ucast_count++;
+    }
+    else
+    {
+        *pkt_dest = PKTLIST_MCAST_ELEM; /* last col in 2d pktlist */
+        *pkt_prio = (wfd_pktlist_context->wlan_oper_mode == PKTLIST_CONTEXT_WLAN_OPER_MODE_NIC) ?
+            GET_WLAN_PRIORITY(info.mcast_tx_prio) : info.mcast_tx_prio;
+        wfd_ctx->mcast_count++;
+    }
+
+    /* Prepare WLAN metadata (wlFlowInf_t) based on oper mode (DHD | NIC) */
+    if (wfd_pktlist_context->wlan_oper_mode == PKTLIST_CONTEXT_WLAN_OPER_MODE_NIC)
+    {
+        if (info.is_ucast)
+        {
+            wlFlowInf.ucast.nic.is_ucast = info.is_ucast;
+            wlFlowInf.ucast.nic.wl_chainidx = wl_nic.chain_id;
+        }
+        else
+        {
+            wlFlowInf.mcast.ssid_vector = wl_nic.ssid_vector;
+        }
+    }
+    else
+    {
+        if (info.is_ucast)
+        {
+            wlFlowInf.ucast.dhd.is_ucast        = info.is_ucast;
+            wlFlowInf.ucast.dhd.ssid            = info.dest_ssid;
+            wlFlowInf.ucast.dhd.wl_prio         = prio;
+            wlFlowInf.ucast.dhd.flowring_idx    = flowring_idx;
+        }
+        else
+        {
+            wlFlowInf.mcast.ssid_vector = wl_dongle.ssid_vector;
+#if defined(CONFIG_BCM_DSL_XRDP)
+            /* DSL XRDP platforms do not fill in prio for multicast.
+             * Setting this value to zero makes WLAN driver determine the
+             * priority based on DSCP. More correct solution should be used
+             * in future releases to avoid WLAN overhead.
+             */
+            wlFlowInf.mcast.wl_prio = 0;
+#else /* ! CONFIG_BCM_DSL_XRDP */
+            /* This parameter is always 0.
+             * priority is updated in dhd_wfd_mcasthandler()
+             */
+            wlFlowInf.mcast.wl_prio = info.mcast_tx_prio;
+#endif /* ! CONFIG_BCM_DSL_XRDP */
+        }
+    }
+
+    pStart = BCM_PDATA_TO_PSTART(info.data);
+    db_pool = wkb_get_db_pool_by_addr(pStart);
+
+    wkb = wkb_init(pStart, info.data + info.data_offset, info.size,
+                    prio, db_pool, WKB_SE_NP, true);
+    WKB_ASSERT(wkb != NULL);
+
+    wkb->wl = wlFlowInf;
+
+#if defined(CONFIG_BCM_PKT_TLM)
+    /* Set Telemetry for WKB */
+    if (info.wlan_pkt_tlm) {
+        wkb_frag_set_telemetry(wkb, 0);
+    }
+#endif /* CONFIG_BCM_PKT_TLM */
+
+    WKB_PTRACE("WKB " WKB_ADDR_FMT " len %d prio %d wl %x\n",
+        WKB_ADDR_VAL(wkb), wkb_len(wkb), wkb_prio(wkb), wkb->wl.u32);
+
+    return wkb;
+
+err:
+    /* Free data buffer in case of failure to allocate skb or flow control decision */
+    bdmf_sysb_databuf_free((uint8_t *)info.data, 0);
+    return NULL;
+}   /* __wfd_bulk_wkb_get */
+
+
+/* Process all (bounded) data buffer received in Runner to CPU rings */
+static uint32_t
+wfd_bulk_wkb_get(unsigned long qid, unsigned long budget, void *priv)
+{
+    wkbuff_t    *wkb = NULL;
+    int         rc;
+    wfd_ctx_t   ctx = {
+        .wfd_p = (wfd_object_t *)priv,
+        .qid = qid,
+        .budget = budget,
+        .ucast_count = 0,
+        .mcast_count = 0,
+#ifdef WFD_FLCTL
+        .drop_credits = 0,
+        .avail_skb = 0,
+#endif /* WFD_CTL */
+    };
+
+    while (ctx.budget > 0)
+    {
+        uint16_t pktlist_prio, pktlist_dest;
+        uint16_t pktfwd_key;
+
+        ctx.budget--;
+
+        wkb = __wfd_bulk_wkb_get(&ctx, &pktlist_prio, &pktlist_dest,
+                &pktfwd_key, &rc);
+
+        if (wkb == NULL)
+        {
+            if (BDMF_ERR_NO_MORE == rc)
+                break;
+            /* Data Buffer is either
+             * - consumed by exception handler (i.e. host bound/originated traffic)
+             * - or appended to an existing wkb (SPC)
+             */
+            continue;
+        }
+
+        PKTFWD_ASSERT(pktlist_prio == wkb_prio(wkb));
+        PKTFWD_ASSERT(pktlist_dest <= PKTLIST_MCAST_ELEM);
+        PKTFWD_ASSERT(pktlist_prio <  PKTLIST_PRIO_MAX);
+
+        __pktlist_add_pkt(ctx.wfd_p->pktlist_context_p, /* add to local pktlist */
+                pktlist_prio, pktlist_dest, pktfwd_key,
+               WKBUFF_2_PNBUFF(wkb), WKBUFF_PTR); /* mcast chain_id audit? */
+
+#if defined(BCM_PKTFWD_FLCTL)
+        if (ctx.wfd_p->pktlist_context_p->fctable != PKTLIST_FCTABLE_NULL)
+        {
+            WKB_ASSERT(wfd_enable_flctl);
+            __pktlist_fctable_dec_credits(ctx.wfd_p->pktlist_context_p,
+                pktlist_prio, pktlist_dest);
+        }
+#endif /* BCM_PKTFWD_FLCTL */
+    }
+
+    wfd_pktfwd_xfer(ctx.wfd_p->pktlist_context_p, WKBUFF_PTR, rc);
+
+    ctx.wfd_p->wl_chained_packets += ctx.ucast_count;
+    ctx.wfd_p->wl_mcast_packets += ctx.mcast_count;
+    ctx.wfd_p->count_rx_queue_packets += ctx.ucast_count + ctx.mcast_count;
+
+    return ctx.ucast_count + ctx.mcast_count;
+}   /* wfd_bulk_wkb_get() */
+#endif /* BCM_WKB */
+
+#else /* ! BCM_PKTFWD */
 
 static inline struct sk_buff *single_packet_read_and_handle(wfd_object_t *wfd_p, unsigned long qid, int *rc)
 {
@@ -1060,13 +1394,13 @@ static inline struct sk_buff *single_packet_read_and_handle(wfd_object_t *wfd_p,
     {
         skb->wl.ucast.nic.wl_chainidx = wl_nic.chain_id;
         encode_val = wl_nic.word >> WFD_NIC_WLAN_PRIORITY_START_IN_WORD;
-        DECODE_WLAN_PRIORITY_MARK(encode_val, skb->mark);
+        skb_bcmmark_set_wlan_priority(skb, encode_val);
     }
     else
     {
         skb->wl.mcast.ssid_vector = wl_nic.ssid_vector;
         // this parameter always 0 - in MCAST  update priority
-        DECODE_WLAN_PRIORITY_MARK(info.mcast_tx_prio, skb->mark);
+        skb_bcmmark_set_wlan_priority(skb, info.mcast_tx_prio);
     }
     return skb;
 err:
@@ -1116,7 +1450,7 @@ static uint32_t wfd_bulk_skb_get(unsigned long qid, unsigned long budget, void *
 
     return ucast_count + mcast_count;
 }
-#endif /* BCM_PKTFWD */
+#endif /* ! BCM_PKTFWD */
 
 static int wfd_accelerator_init(void)
 {
@@ -1157,13 +1491,6 @@ static int wfd_rdpa_init(int wl_radio_idx)
     if ((rc = bdmf_new_and_set(rdpa_cpu_drv(), NULL, cpu_wlan_attrs, &rdpa_cpu_obj)))
     {
         printk("%s:%s Failed to create cpu wlan%d object rc(%d)\n", __FILE__, __FUNCTION__, rdpa_cpu_wlan0 + wl_radio_idx, rc);
-        rc = -1;
-        goto exit;
-    }
-
-    if ((rc = rdpa_cpu_int_connect_set(rdpa_cpu_obj, true)) && rc != BDMF_ERR_ALREADY)
-    {
-        printk("%s:%s Failed to connect cpu interrupts rc(%d)\n", __FILE__, __FUNCTION__, rc);
         rc = -1;
         goto exit;
     }
@@ -1258,17 +1585,32 @@ static inline void *wfd_acc_info_get(int wl_radio_idx)
     return rdpa_cpu_data_get(rdpa_cpu_wlan0 + wl_radio_idx);
 }
 
+static int inject_bypass_ifidx = -1;
+
 static int wfd_runner_nbuff_tx(pNBuff_t pNBuff, struct net_device * dev)
 {
     rdpa_cpu_tx_info_t info = {};
     uint32_t hw_port, radio;
+
+    if (unlikely(dev->ifindex == inject_bypass_ifidx))
+    {
+        return BDMF_ERR_NOT_SUPPORTED;
+    }
+
+#if defined(BCM_WKB)
+    /* Runner doesn't support WKBs */
+    WKB_ASSERT(!IS_WKBUFF_PTR(pNBuff));
+#endif /* BCM_WKB */
 
     hw_port = netdev_path_get_hw_port(dev);
     radio = WLAN_RADIO_GET(hw_port);
     info.ssid = WLAN_SSID_GET(hw_port);
 
 #ifdef CONFIG_BCM_WFD_RATE_LIMITER
-    if (rl_chain_check_and_drop(wfd_objects[radio].wfd_idx, info.ssid, RL_DIR_RX, pNBuff))
+    if (wfd_rl_enabled && rl_chain_check_and_drop(wfd_objects[radio].wfd_idx, info.ssid, RL_DIR_RX, pNBuff))
+        return 0;
+
+    if (wfd_sta_rl_enabled && rl_sta_rx_should_drop(wfd_objects[radio].wfd_idx, pNBuff))
         return 0;
 #endif
 
@@ -1277,7 +1619,10 @@ static int wfd_runner_nbuff_tx(pNBuff_t pNBuff, struct net_device * dev)
     info.method = rdpa_cpu_tx_ingress;
 
     gs_count_tx_packets[radio]++;
-    return rdpa_cpu_send_sysb(pNBuff, &info);
+    rdpa_cpu_send_sysb(pNBuff, &info);
+    /* Above API takes care of freeing the buffer even in error case so
+     * returning success here */
+    return 0;
 }
 
 static int wfd_runner_tx(struct sk_buff *skb)
@@ -1286,6 +1631,8 @@ static int wfd_runner_tx(struct sk_buff *skb)
 }
 
 #ifdef WFD_PATH_DELAY_MEASURE
+#if defined(BCM_PKTFWD)
+void wfd_path_delay_dump(wfd_path_delay_stats_t *stat);
 void wfd_path_delay_dump(wfd_path_delay_stats_t *stat)
 {
     uint32_t i = 0, delay_avg_time = 0;
@@ -1309,16 +1656,19 @@ void wfd_path_delay_dump(wfd_path_delay_stats_t *stat)
     } 
     printk("extra %d(%d\%%)\n", stat->extra_hist, (stat->extra_hist*100)/stat->count);
 }
+#endif /* BCM_PKTFWD */
 
 static ssize_t wfd_path_delay_read_proc(struct file *file, char *buff, size_t len, loff_t *offset)
 {
     if (*offset)
         return 0;
 
+#if defined(BCM_PKTFWD)
     printk("\nWFD->PKTWFD path delay summary (packet based)\n");
     wfd_path_delay_dump(&wfd_delay_stats.wfd_pktfwd);
     printk("\nPKTWFD->WLAN path delay summary (batch based)\n");
     wfd_path_delay_dump(&wfd_delay_stats.pktfwd_wlan);
+#endif /* BCM_PKTFWD */
 
     return *offset;
 }
@@ -1343,6 +1693,7 @@ static ssize_t wfd_path_delay_write_proc(struct file *file, const char *buff, si
             wfd_path_delay_calc = NULL;
             printk("Path delay stats disabled\n");
             break;
+#if defined(BCM_PKTFWD)
         case 1:
             wfd_path_delay_calc = xrdp_wfd_path_delay_calc;
             printk("Path delay stats enabled\n");
@@ -1351,6 +1702,7 @@ static ssize_t wfd_path_delay_write_proc(struct file *file, const char *buff, si
             memset(&wfd_delay_stats, 0, sizeof(wfd_delay_stats));
             printk("Path delay stats cleared\n");
             break;
+#endif /* BCM_PKTFWD */
         default:
             break;
     }
@@ -1375,24 +1727,43 @@ static const struct proc_ops path_delay_fops = {
 
 static ssize_t wfd_rx_fastpath_read_proc(struct file *file, char *buff, size_t len, loff_t *offset)
 {
+    char outbuf[64];
+    int sz = sizeof(outbuf);
+
     if (*offset)
         return 0;
 
-    *offset += sprintf(buff + *offset, "%u\n", inject_to_fastpath);
+    *offset = snprintf(outbuf, sz, "%u\n", inject_to_fastpath);
+    if (copy_to_user(buff, outbuf, *offset))
+        return -EFAULT;
 
     return *offset;
 }
 
 static ssize_t wfd_rx_fastpath_write_proc(struct file *file, const char *buff, size_t len, loff_t *offset)
 {
-    char input[2];
+    char input[64];
     uint32_t allow;
+    char ifname[32];
+    struct net_device * dev;
+    int rc = 0;
 
     if (copy_from_user(input, buff, sizeof(input)) != 0)
         return -EFAULT;
 
-    if (sscanf(input, "%u", &allow) < 1)
-        return EFAULT;
+    if ((rc = sscanf(input, "%u %s", &allow, ifname)) < 1)
+        return -EFAULT;
+    
+    inject_bypass_ifidx = -1;
+    if (rc == 2)
+    {
+        dev = dev_get_by_name(&init_net, ifname);
+        if (dev)
+        {
+            inject_bypass_ifidx = dev->ifindex;
+            dev_put(dev);
+        }
+    }
 
     inject_to_fastpath_set(allow);
 
@@ -1429,8 +1800,9 @@ static int wfd_plat_proc_init(void)
 static void wfd_plat_proc_uninit(struct proc_dir_entry *dir)
 {
     remove_proc_entry("wlan_rx_fastpath", dir);
+
 #ifdef WFD_PATH_DELAY_MEASURE
     remove_proc_entry("path_delay_stats", dir);
-#endif
+#endif  
 }
 #endif /* __XRDP_WFD_INLINE_H_INCLUDED__ */

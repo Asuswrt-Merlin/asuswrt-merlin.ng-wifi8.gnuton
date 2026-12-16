@@ -47,7 +47,8 @@ written consent.
 typedef enum {
     WFD_WL_FWD_HOOKTYPE_INVALID,
     WFD_WL_FWD_HOOKTYPE_SKB,
-    WFD_WL_FWD_HOOKTYPE_FKB
+    WFD_WL_FWD_HOOKTYPE_FKB,
+    WFD_WL_FWD_HOOKTYPE_WKB
 } enumWFD_WlFwdHookType;
 
 struct pktlist_context; /* fwd declaration for BCM_PKTFWD library */
@@ -81,5 +82,8 @@ static inline void wfd_do_rx_work(int wfd_idx) {
 static inline void wfd_set_rx_wait_queue(int wfd_idx, wait_queue_head_t *wqh) {
 }
 #endif /* CONFIG_BCM_WFD_WL_UNION */
+
+extern int wfd_priv_info_get(struct net_device *dev, bcm_netdev_priv_info_type_t info_type,
+    bcm_netdev_priv_info_out_t *info_out);
 
 #endif /* __WFD_DEV_H_INCLUDED__ */

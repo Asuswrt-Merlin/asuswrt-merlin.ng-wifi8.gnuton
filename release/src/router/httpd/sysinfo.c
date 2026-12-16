@@ -529,7 +529,7 @@ int ej_show_sysinfo(int eid, webs_t wp, int argc, char_t ** argv)
 					snprintf(buf, sizeof buf, "vpn_client%d_rip", instance);
 					snprintf(buf2, sizeof buf2, "vpn_client%d_rgw", instance);
 
-					if (nvram_get_int(buf2) == OVPN_RGW_NONE) {
+					if (nvram_get_int(buf2) == 0) {
 						nvram_set(buf, "no Internet traffic");
 					} else if (is_valid_ip(nvram_safe_get(buf)) == -1) {
 						sprintf(buf, "%d", instance);

@@ -41,7 +41,7 @@
 #include <linux/bcm_log.h>
 #include "bcm_ext_timer.h"
 #include "bcm_timer.h"
-#if defined(CONFIG_BCM_CROSSBOW)
+#if IS_ENABLED(CONFIG_BCM_CROSSBOW)
 #include "crossbow_gpl.h"
 #if defined(CC_CROSSBOW_TIMER)
 #define CC_HW_TIMER_CROSSBOW

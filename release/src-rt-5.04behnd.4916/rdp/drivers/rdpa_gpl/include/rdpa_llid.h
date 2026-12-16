@@ -31,39 +31,37 @@
 #ifndef _RDPA_LLID_H_
 #define _RDPA_LLID_H_
 
-/**
- * \defgroup llid LLID Management
- * \ingroup eponmanagement
- * Objects and functions in this group are used for LLID configuration
- * - Associating L1 channels with LLID group
- * - LLID-level operations
- * @{
- */
-
-#if defined(XRDP) && !defined(BCM6846) && !defined(BCM6878)
-#define RDPA_EPON_MAX_LLID      32
-#else
-#define RDPA_EPON_MAX_LLID      8
-#endif
-
 /** Max number of L1 data queues per LLID, excluding the management queue */
-#define RDPA_EPON_LLID_QUEUES   8
+#define RDPA_EPON_LLID_QUEUES       8
+
+/** Max number of PHY LLIDs */
+#define RDPA_EPON_MAX_LLID          32
+#define RDPA_EPON_MAX_PHY_LLID      RDPA_EPON_MAX_LLID
+
+#define RDPA_EPON_CONTROL_QUEUE_ID  121
+#define RDPA_EPON_CTRL_CH_INDEX     0
+
+typedef enum
+{
+    rdpa_llid_control_only,                 
+    rdpa_llid_data_only,            
+    rdpa_llid_mix           
+} rdpa_llid_type;
 
 /* llid object private data */
 typedef struct {
     bdmf_index index;                           /* LLID index */
     bdmf_boolean control_enable;                /* enable control channel */
     bdmf_boolean data_enable;                   /* enable control channel */
-    int16_t num_channels;                       /* number of data channels */
-    int16_t channels[RDPA_EPON_LLID_QUEUES+1];  /* channels assigned to LLID: [0]-control, [1-N]-data */
-    bdmf_object_handle data_egress_tm;          /* egress_tm object handle */
-    bdmf_object_handle control_egress_tm;       /* egress_tm object handle */
+    int16_t channel;                            /* channel index */
+    bdmf_object_handle egress_tm;               /* egress_tm object handle */
     bdmf_index ds_def_flow;                     /* llid downstream default flow configuration index*/
-    bdmf_boolean fec_overhead;                  /* fec overhead for ghost reporting (XRDP only) */
-    bdmf_boolean sci_overhead;                  /* sci overhead for ghost reporting (XRDP only) */
-    bdmf_boolean q_802_1ae;                     /* 802.1AE overhead for ghost reporting (XRDP only) */
-    int16_t deleted_channels[RDPA_EPON_LLID_QUEUES+1];  /* Check if channels were already deleted*/ 
+    bdmf_boolean fec_overhead;                  /* fec overhead for ghost reporting */
+    bdmf_boolean sci_overhead;                  /* sci overhead for ghost reporting */
+    bdmf_boolean q_802_1ae;                     /* 802.1AE overhead for ghost reporting */
     bdmf_object_handle pbit_to_q;               /* linked pbit to queue table */
+    int8_t link_index;                          /* link index */
+    rdpa_llid_type type;                        /* llid type */
 } llid_drv_priv_t;
 
 /** @} end of llid Doxygen group */

@@ -65,6 +65,8 @@
 #define __debug(fmt, arg...)
 #endif
 
+#define SPDSVC_BATCH_MODE_BUDGET  5
+
 typedef struct {
     spdsvc_ioctl_command_t spdsvc_ioctl_command;
 } spdsvc_gpl_t;
@@ -110,16 +112,32 @@ int spdsvc_event_register(eSpdSvc_tr471_evt_type etype, int event_fd)
 
 static inline int spdsvc_event_send(eSpdSvc_tr471_evt_type etype, uint64_t increment)
 {
+    int ret = 0;
+
     if(unlikely(!spdsvc_event_ctx_g[etype]))
     {
         __logError("Event not registered %d\n",etype);
 
-        return -1;
+        ret = -1;
+        goto _Exit;
     }
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
+    if ((ret = eventfd_signal(spdsvc_event_ctx_g[etype], increment)) != increment)
+        __logError("SpdSvc-Event signalled partial %d\n", etype);
+#else
+    /**
+    * In Linux Mainline, eventfd_signal() returns void instead of __u64.
+    * The function always succeeds - it increments the counter (possibly
+    * by less than requested if overflow would occur, but this is handled
+    * internally by the kernel). Since we can no longer detect partial
+    * increments via return value, we simply call the function and assume
+    * success.
+    */
+    eventfd_signal(spdsvc_event_ctx_g[etype]);
+#endif /* #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6,18,0)) */
 
-    eventfd_signal(spdsvc_event_ctx_g[etype], increment);
-
-    return 0;
+_Exit:
+    return (ret);
 }
 
 int spdsvc_event_unregister(eSpdSvc_tr471_evt_type etype)
@@ -160,6 +178,17 @@ int spdsvc_event_unregister_all(void)
 
 static spdsvc_tr471_rx_queue_t *spdsvc_tr471_rx_queue_p = NULL;
 
+void spdsvc_tr471_rx_queue_stats(uint32_t *pPending, uint32_t *pTotal, uint32_t *pWrites, uint32_t *pReads, uint32_t *pDiscards)
+{
+    bcm_async_queue_t *queue_p = &spdsvc_tr471_rx_queue_p->async_queue;
+
+    *pPending      += queue_p->depth - bcm_async_queue_free_entries(queue_p);
+    *pTotal        += queue_p->depth;
+    *pWrites       += queue_p->stats.writes;
+    *pReads        += queue_p->stats.reads;
+    *pDiscards     += queue_p->stats.discards;
+}
+
 void spdsvc_tr471_rx_queue_init(void)
 {
     bcm_async_queue_t *queue_p = &spdsvc_tr471_rx_queue_p->async_queue;
@@ -190,8 +219,15 @@ static int spdsvc_tr471_rx_queue_construct(void)
     return 0;
 }
 
-int spdsvc_tr471_rx_queue_write(spdsvc_tr471_rx_queue_if_entry_t *entry_p)
+inline int spdsvc_tr471_rx_queue_write_event(void)
 {
+    return (spdsvc_event_send(SPDSVC_TR471_EVT_RX_QUEUE, 1));
+}
+
+// returns 0 or -1 depending on success/failure.
+int spdsvc_tr471_rx_queue_write(spdsvc_tr471_rx_queue_if_entry_t *entry_p, int event_mode )
+{
+    int ret = 0;
     bcm_async_queue_t *queue_p = &spdsvc_tr471_rx_queue_p->async_queue;
 
     if(bcm_async_queue_not_full(queue_p))
@@ -207,24 +243,28 @@ int spdsvc_tr471_rx_queue_write(spdsvc_tr471_rx_queue_if_entry_t *entry_p)
 
         queue_p->stats.writes++;
 
-        spdsvc_event_send(SPDSVC_TR471_EVT_RX_QUEUE, 1);
-
-        return 1;
+        if (event_mode == SPDSVC_EVENT_SIGNAL_BATCH_MODE) {
+            if (bcm_async_queue_avail_entries(queue_p) > SPDSVC_BATCH_MODE_BUDGET) {
+                ret = spdsvc_tr471_rx_queue_write_event();
+            }
+        }
+        else
+           ret = spdsvc_tr471_rx_queue_write_event();
     }
     else
     {
         queue_p->stats.discards++;
-
-        spdsvc_event_send(SPDSVC_TR471_EVT_RX_QUEUE, 1);
-
-        return 0;
+        spdsvc_tr471_rx_queue_write_event();
+        ret = -1;
     }
+
+    return (ret);
 }
-int spdsvc_tr471_burst_cmpl_event(void)
+
+int spdsvc_tr471_burst_cmpl_event(uint16_t rx_max_pktlen)
 {
-    spdsvc_event_send(SPDSVC_TR471_EVT_BURST_CMPL, 1);
-    return 0;
-}
+    return (spdsvc_event_send(SPDSVC_TR471_EVT_BURST_CMPL, (uint64_t) rx_max_pktlen));
+ }
 /*******************************************************************************
  *
  * Speed Service GPL Binding
@@ -285,7 +325,7 @@ static int spdsvc_mmap(struct file *filp, struct vm_area_struct *vma)
         goto out;  
     } 
    
-    page = virt_to_page((unsigned long)spdsvc_tr471_rx_queue_p + (vma->vm_pgoff << PAGE_SHIFT)); 
+    page = virt_to_page((void*)((unsigned long)spdsvc_tr471_rx_queue_p + (vma->vm_pgoff << PAGE_SHIFT))); 
 
     ret = remap_pfn_range(vma, vma->vm_start, page_to_pfn(page), size, vma->vm_page_prot);
     if(ret != 0)
@@ -367,7 +407,12 @@ static int __init spdsvc_gpl_construct(void)
         return ret;
     }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+    class = class_create( CLASS_NAME);
+#else
     class = class_create(THIS_MODULE, CLASS_NAME);
+#endif
+
     if(IS_ERR(class))
     { 
         __logError("Could not class_create");
@@ -417,7 +462,9 @@ EXPORT_SYMBOL(spdsvc_event_unregister);
 EXPORT_SYMBOL(spdsvc_event_unregister_all);
 EXPORT_SYMBOL(spdsvc_tr471_rx_queue_write);
 EXPORT_SYMBOL(spdsvc_tr471_rx_queue_init);
+EXPORT_SYMBOL(spdsvc_tr471_rx_queue_stats);
 EXPORT_SYMBOL(spdsvc_tr471_burst_cmpl_event);
+EXPORT_SYMBOL(spdsvc_tr471_rx_queue_write_event);
 EXPORT_SYMBOL(spdsvc_gpl_bind);
 
 MODULE_DESCRIPTION(SPDSVC_MODNAME " GPL");

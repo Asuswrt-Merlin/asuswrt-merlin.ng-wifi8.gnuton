@@ -305,6 +305,7 @@ time_t login_timestamp=0; // the timestamp of the logined ip
 time_t login_timestamp_tmp=0; // the timestamp of the current session.
 unsigned int login_ip_tmp = 0; // IPv6 compat: the ip of the current session.
 uaddr login_uip_tmp = {0}; // the ip of the current session.
+uaddr app_login_uip = {0}; // the app log ip
 usockaddr login_usa_tmp = {0};
 //Add by Andy for handle the login block mechanism by LAN/WAN
 time_t login_timestamp_tmp_wan=0; // the timestamp of the current session.
@@ -1450,6 +1451,7 @@ handle_request(void)
 	char id_local[32],prouduct_id[32];
 #endif
 	char inviteCode[512];
+	char uip_tmp[128] = {0}, *temp_ip_str = NULL;
 
 	/* Initialize the request variables. */
 	auth_result = 1;
@@ -1644,6 +1646,8 @@ handle_request(void)
 	}
 
 	slowloris_check();
+
+	temp_ip_str = safe_uaddr_ntop(&login_uip_tmp, uip_tmp, sizeof(uip_tmp));
 
 	if ( strcasecmp( method, "get" ) != 0 && strcasecmp(method, "post") != 0 && strcasecmp(method, "head") != 0 ) {
 		send_error( 501, "Not Implemented", (char*) 0, "That method is not implemented." );
@@ -2125,6 +2129,11 @@ char *uaddr_ntop(const uaddr *uip, char *dst, size_t cnt)
 	return (char *)inet_ntop(uip->family, &uip->in, dst, cnt);
 }
 
+char *safe_uaddr_ntop(const uaddr *uip, char *dst, size_t cnt)
+{
+	return ((char *)inet_ntop(uip->family, &uip->in, dst, cnt))?:"";
+}
+
 /* IPv6 compat */
 unsigned int uaddr_addr(uaddr *uip)
 {
@@ -2237,6 +2246,7 @@ void app_http_login(uaddr *uip)
 		return;
 
 	app_login_ip = uaddr_addr(uip); /* IPv6 compat */
+	app_login_uip = *uip;
 
 	snprintf(tmp, sizeof(tmp), "%lu", uptime());
 	nvram_set("app_login_timestamp", tmp);
@@ -2776,13 +2786,17 @@ void check_alive()
 		check_alive_count = 0;
 	}
 	else if(check_alive_count > 20){
-		struct in_addr ip_addr, temp_ip_addr, app_temp_ip_addr;
-		ip_addr.s_addr = login_ip;
-		app_temp_ip_addr.s_addr = app_login_ip;
-		temp_ip_addr.s_addr = login_ip_tmp;
+
+		char tmp1[128] = {0}, *login_ip_str = NULL;
+		char tmp2[128] = {0}, *temp_ip_str = NULL;
+		char tmp3[128] = {0}, *app_ip_str = NULL;
+
+		login_ip_str = safe_uaddr_ntop(&login_uip, tmp1, sizeof(tmp1));
+		app_ip_str = safe_uaddr_ntop(&app_login_uip, tmp2, sizeof(tmp2));
+		temp_ip_str = safe_uaddr_ntop(&login_uip_tmp, tmp3, sizeof(tmp3));
 		//dbg("slow_post_read_count(%d) > 3\n", slow_post_read_count);
-		HTTPD_FB_DEBUG("login_ip = %s(%lu), app_login_ip = %s(%lu)\n", inet_ntoa(ip_addr), login_ip, inet_ntoa(app_temp_ip_addr), app_login_ip);
-		HTTPD_FB_DEBUG("login_ip_tmp = %s(%lu), url = %s\n", inet_ntoa(temp_ip_addr), login_ip_tmp, url);
+		HTTPD_FB_DEBUG("login_ip = %s(%lu), app_login_ip = %s(%lu)\n", login_ip_str, login_ip, app_ip_str, app_login_ip);
+		HTTPD_FB_DEBUG("login_ip_tmp = %s(%lu), url = %s\n", temp_ip_str, login_ip_tmp, url);
 		logmessage("HTTPD", "waitting 10 minitues and restart\n");
 		check_lock_state();
 		notify_rc("restart_httpd");

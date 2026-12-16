@@ -66,8 +66,7 @@ enum vfbio_func_idx {
     VFBIO_FUNC_LVM_DEFRAGMENT_INFO,
     VFBIO_FUNC_LVM_DEVICE_INFO,
     VFBIO_FUNC_EMMC_STANDARD_INFO,
-    VFBIO_FUNC_EMMC_PROPRIETARY_INFO,
-    VFBIO_FUNC_GET_ATTRIBUTES,
+    VFBIO_FUNC_GET_ATTRIBUTES = VFBIO_FUNC_EMMC_STANDARD_INFO + 2,
     VFBIO_FUNC_SET_ATTRIBUTES,
     VFBIO_FUNC_RPMB_WRITE_KEY,
     VFBIO_FUNC_RPMB_READ_CNT,
@@ -420,21 +419,53 @@ static inline void vfbio_msg_set_tag(rpc_msg *msg, u32 v)
  * P-EOL:        Pre EOL Life Time Estimation Values
  *
  */
-static inline bool vfbio_msg_get_dh_end(rpc_msg *msg)
+static inline bool vfbio_msg_get_end(rpc_msg *msg)
 {
     return (msg->data[0]) & 0x1;
 }
-static inline bool vfbio_msg_get_dh_pre_eol(rpc_msg *msg)
+static inline u8 vfbio_msg_get_dh_pre_eol(rpc_msg *msg)
 {
     return (msg->data[1]) & 0xFF;
 }
-static inline bool vfbio_msg_get_dh_est_a(rpc_msg *msg)
+static inline u8 vfbio_msg_get_dh_est_a(rpc_msg *msg)
 {
     return (msg->data[1] >> 8) & 0xFF;
 }
-static inline bool vfbio_msg_get_dh_est_b(rpc_msg *msg)
+static inline u8 vfbio_msg_get_dh_est_b(rpc_msg *msg)
 {
     return (msg->data[1] >> 16) & 0xFF;
+}
+
+/*
+ * vfbio_emmc_standard_info
+ * message encoding
+ * W1: | 31..1 |   0   |
+ *     | RSVD  | Begin |
+ *
+ * W2: |      31..0      |
+ *     | DMA ADDR[31..0] |
+ *
+ * W3: | 31..24 | 23..8 |       7..0     |
+ *     |  RSVD  | size  | DMA ADDR[7..0] |
+ *
+ * RSVD:		Reserved
+ * DMA ADDR[7..0]:	Upper 8 bits of 40-bit DMA address
+ * BEGIN:			Flag to specific as start of the request
+ * DMA ADDR[31..0]:	Lower 32 bits of 40-bit DMA address
+ */
+static inline void vfbio_msg_set_emmc_info_addr(rpc_msg *msg, u64 v)
+{
+	msg->data[1] = (u32)(v & 0xffffffff);
+	msg->data[2] = (msg->data[2] & ~0xff) |
+		(u32)((v >> 32) & 0xff);
+}
+static inline void vfbio_msg_set_emmc_info_size(rpc_msg *msg, u16 v)
+{
+	msg->data[2] = (msg->data[2] & ~(0xffff << 8)) | (v << 8);
+}
+static inline u16 vfbio_msg_get_emmc_info_len(rpc_msg *msg)
+{
+	return (msg->data[2] >> 8) & 0xFFFF;
 }
 
 /*

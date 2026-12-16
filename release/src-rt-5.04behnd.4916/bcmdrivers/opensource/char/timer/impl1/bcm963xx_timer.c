@@ -41,6 +41,7 @@
 #include <linux/spinlock.h>
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/platform_device.h>
 #include <linux/of_irq.h>
 #include <linux/module.h>
 #include <bcm_intr.h>
@@ -48,13 +49,13 @@
 #if defined(CONFIG_BCM_TIMER)
 #include <bcm_timer.h>
 #endif
+#include <shared_utils.h>
 
-#if !defined(CONFIG_BCM963138) && !defined(CONFIG_BCM963148) && !defined(CONFIG_BCM94908)
 #define TIMER_64BIT 1
-#endif
 
 #define __error(fmt, arg...) printk("%s,%u: " fmt, __FUNCTION__, __LINE__, ##arg)
 
+irqreturn_t ext_timer_isr(int irq, void *param);
 void __iomem *timers_reg;
 
 #ifdef TIMER_64BIT
@@ -119,6 +120,11 @@ typedef struct Timer {
 #else
 #define TIMER_FREQ_MHZ          50 /* MHz */
 #define TIMER_CNT_MAX           ((0x1 << 30) - 1)
+#endif
+
+
+#if defined(CONFIG_BCM96766)
+int ext_timer_early_init(struct device_node *np);
 #endif
 
 typedef struct
@@ -209,18 +215,30 @@ int ext_timer_alloc(EXT_TIMER_NUMBER timer_num, unsigned long timer_period, ExtT
     timers[timer_num].callback = timer_callback;
     timers[timer_num].callback_arg = param;
 
-    timer_count = TIMER_FREQ_MHZ * timer_period - 1;
-    if (timer_count > TIMER_CNT_MAX) {
-        __error("timer count %lld(%ld) exceed max hw counter\n", timer_count, timer_period);
-        spin_unlock_irqrestore(&timer_spinlock, flags); 
-        return -1;
-    }
+    if (timer_period)
+    {
+        timer_count = TIMER_FREQ_MHZ * timer_period - 1;
+        if (timer_count > TIMER_CNT_MAX) {
+            __error("timer count %lld(%ld) exceed max hw counter\n", timer_count, timer_period);
+            spin_unlock_irqrestore(&timer_spinlock, flags); 
+            return -1;
+        }
 
 #ifdef TIMER_64BIT
-    *(timers[timer_num].timer_ctrl_reg) = (uint64_t)timer_count;
+        *(timers[timer_num].timer_ctrl_reg) = (uint64_t)timer_count;
 #else
-    *(timers[timer_num].timer_ctrl_reg) = (uint32_t)timer_count;
+        *(timers[timer_num].timer_ctrl_reg) = (uint32_t)timer_count;
 #endif
+    }
+    else
+    {
+#ifdef TIMER_64BIT
+        *(timers[timer_num].timer_ctrl_reg) = (uint64_t)TIMER_CNT_MAX;
+#else
+        *(timers[timer_num].timer_ctrl_reg) = (uint32_t)TIMER_CNT_MAX;
+#endif
+        *(timers[timer_num].timer_ctrl_reg) &= ~(RSTCNTCLR);
+    }
     TIMER->TimerMask |= (TIMER0EN << timer_num);
     *(timers[timer_num].timer_ctrl_reg) |= TIMERENABLE ;
     timers[timer_num].allocated = 1;
@@ -382,6 +400,22 @@ int  ext_timer_read_count(EXT_TIMER_NUMBER timer_num, uint64_t* count)
     return 0;
 }
 EXPORT_SYMBOL(ext_timer_read_count);
+
+/***************************************************************************/
+/*     allows to access count register of the allocated timer              */
+/***************************************************************************/
+uint32_t  ext_timer_read_32b_ms(EXT_TIMER_NUMBER timer_num)
+{
+    if( (timer_num >= EXT_TIMER_NUM) || (timer_num < 0) )
+        return 0;
+
+
+    if (!timers[timer_num].allocated)
+        return 0;
+
+    return (uint32_t)(div_u64(*timers[timer_num].timer_cnt_reg & TIMER_COUNT_MASK, TIMER_FREQ_MHZ*1000/*usec to msec*/));
+}
+EXPORT_SYMBOL(ext_timer_read_32b_ms);
 
 /***************************************************************************/
 /*     set up the new timercount on the timer                              */ 
@@ -595,8 +629,10 @@ MODULE_DEVICE_TABLE(of, bcm_timer_match);
 static int bcm_timer_probe(struct platform_device *pdev)
 {
     int i, ret = 0;
-    struct resource *reg_base, *res_irq;
+    struct resource *reg_base;
+    int res_irq;
     const struct of_device_id *match;
+    struct device_node *np = pdev->dev.of_node;
 
     if(initialized)
         return 0;
@@ -632,20 +668,21 @@ static int bcm_timer_probe(struct platform_device *pdev)
     {
         timers[i].allocated = 0;
 
-        res_irq = platform_get_resource(pdev, IORESOURCE_IRQ, i);
-        if (!res_irq)
-        {
-            return -ENODEV;
+        res_irq = irq_of_parse_and_map(np, i);
+        if (!res_irq) {
+            pr_err("%s: Missing interrupt description in Device Tree\n",  __func__);
+            return -EINVAL;
         }
-        if((ret = map_hw_timer_interrupt(res_irq->start)))
+
+        if((ret = map_hw_timer_interrupt(res_irq)))
         {
             return ret;
         }
         if (i==0)
-            timer_base_irq = res_irq->start;
+            timer_base_irq = res_irq;
     }
 
-    timer_max_irq = res_irq->start;
+    timer_max_irq = res_irq;
 
     timers[0].timer_ctrl_reg = &(TIMER->TimerCtl0);
     timers[1].timer_ctrl_reg = &(TIMER->TimerCtl1);

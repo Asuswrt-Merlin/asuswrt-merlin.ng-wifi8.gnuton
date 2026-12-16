@@ -43,6 +43,7 @@ bdmf_error_t rdd_ghost_reporting_mapping_queue_to_wan_channel(uint8_t queue_id, 
 void rdd_ghost_reporting_mac_type_init(uint8_t mac_type);
 void rdd_ghost_reporting_last_queue_init(uint8_t last_queue);
 void rdd_ghost_reporting_set_disable(bdmf_boolean disable);
+void pi2_pon_stash_flush(uint16_t queue_index, uint16_t stash_index);
 
 /* RDD debug function */
 /* API to read accumulated report per wan_channel */

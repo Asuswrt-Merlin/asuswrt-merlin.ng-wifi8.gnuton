@@ -116,8 +116,8 @@ sub gen_dpfe_hashes {
 
                     #pad to 4K boundary
                     my $new_size = (length($mhs_info) + 12 + 4095) & ~4095;
-                    my $zero_pad = "\x00" x ($new_size - length($mhs_info) - 12);
-                    print DPFES $zero_pad;
+                    my $pad = "\xFF" x ($new_size - length($mhs_info) - 12);
+                    print DPFES $pad;
                     last;
                 }
             }
@@ -153,8 +153,8 @@ sub gen_dpfe_hashes {
 
                 #pad to 4K boundary
                 my $new_size = (length($p) + 12 + 4095) & ~4095;
-                my $zero_pad = "\x00" x ($new_size - length($p) - 12);
-                print DPFES $zero_pad;
+                my $pad = "\xFF" x ($new_size - length($p) - 12);
+                print DPFES $pad;
             }
         }
         close(F);
@@ -214,7 +214,7 @@ if( $mcbout ) {
         $mcb_chip = "47622";
     }
 
-    if( $mcb_chip eq "6766" || $mcb_chip eq "6764" ) {
+    if( $mcb_chip eq "6766" ) {
         $mcb_chip = "6765";
     }
 

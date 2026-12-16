@@ -12,6 +12,7 @@
         "SI32280_ISI_CB",               \
         "SI32281_ISI_CB",               \
         "SI32284_ISI_CB",               \
+        "SI32284_ISI_CB_WB",            \
         "SI32267"
 
 #define SLICSLAC_LIST_ZSI_NOFXO         \
@@ -44,6 +45,7 @@
         "SI32184_CB",                   \
         "SI32286_CB",                   \
         "SI32287_CB_8FXS",              \
+        "SI32260_FB_8FXS",              \
         "SI32287_16FXS",                \
         "SI32260",                      \
         "Si32260_LCUB",                 \

@@ -75,6 +75,8 @@ static unsigned int board_poll(struct file *filp, struct poll_table_struct *wait
 static int board_release(struct inode *inode, struct file *filp);
 
 static int board_driver_init(void);
+void brcm_board_cleanup( void );
+
 
 /* brcmboard device driver related variables */
 static struct cdev brcmboard_cdev;
@@ -98,12 +100,6 @@ static struct file_operations board_fops =
 
 uint32 board_init_success = -1;
 
-int BpGetBoardId( char *pszBoardId)
-{
-    return (envram_get_locked(NVRAM_SZBOARDID, pszBoardId, NVRAM_BOARD_ID_STRING_LEN) <= 0) ? -1 : 0;
-}
-EXPORT_SYMBOL(BpGetBoardId);
-
 #if defined(MODULE)
 int init_module(void)
 {
@@ -123,10 +119,18 @@ static int board_driver_init(void)
 {
     int ret = 0;
   
-    alloc_chrdev_region(&brcmboard_devId, 0, 2, "brcmboard");
-    
+    ret = alloc_chrdev_region(&brcmboard_devId, 0, 2, "brcmboard");
+    if (ret < 0) {
+        printk(KERN_ERR "Error %s char device. Error code %d\n", "brcmboard", ret);
+        return -ENODEV;
+    }
+ 
     /* Create class and device ( /sys entries ) */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+    brcmboard_cl = class_create("brcmboard");
+#else
     brcmboard_cl = class_create(THIS_MODULE, "brcmboard");
+#endif
     if(brcmboard_cl == NULL)
     {
        printk(KERN_ERR "Error creating device class\n");
@@ -282,10 +286,10 @@ EXPORT_SYMBOL(kerSysFsFileGet);
 EXPORT_SYMBOL(kerSysFsFileSet);
 EXPORT_SYMBOL(kerSysGetSdramSize);
 EXPORT_SYMBOL(kerSysGetDslPhyEnable);
-EXPORT_SYMBOL(kerSysSetOpticalPowerValues);
-EXPORT_SYMBOL(kerSysGetOpticalPowerValues);
+#ifndef CONFIG_BCM_QEMU_SIM
 #if !defined(CONFIG_BCM_BCA_LEGACY_LED_API)
 EXPORT_SYMBOL(kerSysLedCtrl);
+#endif
 #endif
 EXPORT_SYMBOL(kerSysSendtoMonitorTask);
 EXPORT_SYMBOL(kerSysGetAfeId);

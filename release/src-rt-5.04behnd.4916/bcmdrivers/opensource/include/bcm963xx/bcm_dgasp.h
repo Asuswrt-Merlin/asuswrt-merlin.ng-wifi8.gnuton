@@ -54,6 +54,7 @@ typedef enum {
     DGASP_EVT_SENDMSG,	// send the dying gasp message
 } DGASP_EVENT;
 
+extern void kerSysStartDyingGasp(void);
 extern void kerSysDisableDyingGaspInterrupt(void);
 extern void kerSysEnableDyingGaspInterrupt(void);
 extern void kerSysRegisterDyingGaspHandler(char *devname, void *cbfn, void *context);

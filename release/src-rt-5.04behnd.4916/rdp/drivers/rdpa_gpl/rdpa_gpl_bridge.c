@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_bridge_drv);
  * order to create a bridge object.
  * \return bridge type handle
  */
+bdmf_type_handle rdpa_bridge_drv(void);
 bdmf_type_handle rdpa_bridge_drv(void)
 {
    if (!f_rdpa_bridge_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_bridge_get);
  * \param[out] bridge_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_bridge_get(bdmf_number index_, bdmf_object_handle *bridge_obj);
 int rdpa_bridge_get(bdmf_number index_, bdmf_object_handle *bridge_obj)
 {
    if (!f_rdpa_bridge_get)

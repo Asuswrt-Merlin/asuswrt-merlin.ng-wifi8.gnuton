@@ -70,50 +70,6 @@ bcm_mcast_ctrl *mcast_ctrl;
    part of the buffer is not sufficient to process the packet this packet is 
    returned to Linux without processing */
 
-/* Find the first lower vlan device for each path starting from dev_p and
-   store the results in the vlandev_list array. This function assumes
-   the vlandev_list data structure passed in is initialized to zeroes by
-   the caller */
-void bcm_mcast_find_vlan_devs(struct net_device *dev_p,
-                                   bcm_mcast_vlandev_list_t *vlandev_list)
-{
-    struct net_device *next_dev;
-    struct list_head *iter;
-
-    __logDebug("ENTER dev_p %s", dev_p->name);
-
-    if ( !dev_p )
-    {
-        /* Leaf node reached. Return */
-        __logDebug("Leaf node reached. Return");
-        return;
-    }
-
-    if (netif_is_bond_master(dev_p))
-    {
-        /* We do not expect any vlan devices below a bond device
-           Hence return */
-        __logDebug("Bond master %s detected", dev_p->name);
-        return;
-    }
-
-#ifdef CONFIG_BCM_ENET_TC_OFFLOAD
-    if ( is_netdev_vfrwd(dev_p) )
-#else /* CONFIG_BCM_ENET_TC_OFFLOAD */
-    if ( is_netdev_vlan(dev_p) )
-#endif /* CONFIG_BCM_ENET_TC_OFFLOAD */
-    {
-        vlandev_list->vlandev[vlandev_list->vlandev_count++] = dev_p;
-        __logDebug("vlan_dev found %s count %d", dev_p->name, vlandev_list->vlandev_count);
-        return;
-    }
-
-    netdev_for_each_lower_dev(dev_p, next_dev, iter)
-    {
-        bcm_mcast_find_vlan_devs(next_dev, vlandev_list);
-    }
-}
-
 struct net_device * bcm_mcast_find_root_dev(struct net_device *dev_p)
 {
    struct net_device *root_dev = NULL;
@@ -185,8 +141,11 @@ EXPORT_SYMBOL(bcm_mcast_control_filter);
 #if defined(CONFIG_BLOG) && (defined(CONFIG_BCM_WLAN) || defined(CONFIG_BCM_WLAN_MODULE))
 int bcm_mcast_wlan_client_disconnect_notifier(struct net_device *dev, char *mac)
 {
-   return bcm_mcast_if_wlan_client_disconnect(dev, mac
-);
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
+   return bcm_mcast_if_wlan_client_disconnect(dev, mac);
+#else
+   return 0;
+#endif
 }
 EXPORT_SYMBOL(bcm_mcast_wlan_client_disconnect_notifier);
 #endif
@@ -208,13 +167,15 @@ static int bcm_mcast_fill_pkt_info(bcm_mcast_ifdata *pif,
    pinfo->data_len = len;
    pinfo->lanppp = flags & BCM_MCAST_FLAG_PPP ? 1 : 0;
 
-#if defined(CONFIG_BCM_VLAN) || defined(CONFIG_BCM_VLAN_MODULE)
    if (skbuff_bcm_ext_vlan_get(skb, vlan_count))
    {
       pinfo->tci = skbuff_bcm_ext_vlan_get(skb, vlan_header)[0] >> 16;
    }
+   else if (skb_vlan_tag_present(skb))
+   {
+      pinfo->tci = skb_vlan_tag_get_id(skb); 
+   }
    else
-#endif /* CONFIG_BCM_VLAN */
    {
       pinfo->tci = 0;
    }
@@ -808,6 +769,7 @@ static int bcm_mcast_receive(int ifindex, struct sk_buff *skb, int is_routed)
 
       if ( !skbuff_bcm_ext_indev_get(skb) ) 
       {
+          rcu_read_unlock();
           __logError("skb->in_dev NULL quit processing, skb->dev %s", skb->dev->name);
           return rv;
       }
@@ -940,7 +902,7 @@ static int bcm_mcast_receive(int ifindex, struct sk_buff *skb, int is_routed)
 }
 
 /* must be called with rcu lock */
-int bcm_mcast_should_deliver(int ifindex, const struct sk_buff *skb, struct net_device *dst_dev, bool dst_mrouter)
+static int bcm_mcast_should_deliver(int ifindex, const struct sk_buff *skb, struct net_device *dst_dev, bool dst_mrouter)
 {
    unsigned int      is_multicast;
    unsigned int      iph_offset = 0;
@@ -1102,6 +1064,7 @@ int bcm_mcast_should_deliver(int ifindex, const struct sk_buff *skb, struct net_
 #endif
       } while (0 );
 
+#if defined(CONFIG_BLOG)
       if (rv && skb->blog_p && BLOG_RX_MCAST(skb->blog_p))
       {
           /* The bridge calls should_deliver() prior to cloning the skb/blog. So shared_info will
@@ -1110,12 +1073,15 @@ int bcm_mcast_should_deliver(int ifindex, const struct sk_buff *skb, struct net_
           blog_alloc_shared_info_if_null(skb);
           blog_inc_client_count(skb);
       }
+#endif
    }
 
    rcu_read_unlock();
+#if defined(CONFIG_BLOG)
    __logDebug("source device %s, dst device %s should_deliver %d client_cnt %d", 
               src_dev->name, dst_dev->name, rv, 
               (skb->blog_p && skb->blog_p->shared_info_p)?atomic_read(&skb->blog_p->shared_info_p->client_count):-1);
+#endif
    return rv;
 }
 
@@ -1154,7 +1120,7 @@ void bcm_mcast_set_admission(int proto, int enable)
 #endif
 }
 
-#if defined(CONFIG_BLOG)
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
 void bcm_mcast_process_blog_enable(int enable)
 {
    if ( mcast_ctrl->blog_enable != enable )
@@ -1166,7 +1132,7 @@ void bcm_mcast_process_blog_enable(int enable)
 #endif
 #endif
 
-void bcm_mcast_exit(void)
+static void bcm_mcast_exit(void)
 {
    br_bcm_mcast_bind(NULL, NULL);
 
@@ -1198,7 +1164,9 @@ void bcm_mcast_exit(void)
       kmem_cache_destroy(mcast_ctrl->ipv6_rep_cache);
    }
 #endif
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
    bcm_mcast_fc_exit();
+#endif
    kfree(mcast_ctrl);
 
    return;
@@ -1206,7 +1174,7 @@ void bcm_mcast_exit(void)
 
 extern int bcm_mcast_prv_init(void);
 
-__init int bcm_mcast_init (void)
+static __init int bcm_mcast_init (void)
 {
    int err;
    
@@ -1221,7 +1189,7 @@ __init int bcm_mcast_init (void)
    mcast_ctrl->mcastPriQueue = -1;
    get_random_bytes(&mcast_ctrl->ipv6_hash_salt, sizeof(mcast_ctrl->ipv6_hash_salt));
    get_random_bytes(&mcast_ctrl->ipv4_hash_salt, sizeof(mcast_ctrl->ipv4_hash_salt));
-#if defined(CONFIG_BLOG)
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
    mcast_ctrl->blog_enable = 1;
 #endif
    
@@ -1303,16 +1271,8 @@ __init int bcm_mcast_init (void)
 
 #endif
    /* PRV init must be done first to set the correct operation mode PRV/FlowCache */
-#if defined(CONFIG_BCM_PLATFORM_RDP_PRV) && !defined(CONFIG_BCM_55153_DPU)
-   err = bcm_mcast_prv_init();
-   if ( err )
-   {
-      printk("bcm_mcast_init: bcm_mcast_prv_init error\n");
-      bcm_mcast_exit();
-      return err;
-   }   
-#endif
 
+#if IS_ENABLED(CONFIG_BCM_PKTFLOW)
    err = bcm_mcast_fc_init();
    if ( err )
    {
@@ -1320,19 +1280,16 @@ __init int bcm_mcast_init (void)
       bcm_mcast_exit();
       return err;
    }   
+#endif
 
 #if defined(CC_MCAST_WHITELIST_SUPPORT)
-   /* No Whitelist needed for prv mode */
-   if ( !bcm_mcast_mode_prv )
+   err = bcm_mcast_whitelist_init();
+   if ( err )
    {
-       err = bcm_mcast_whitelist_init();
-       if ( err )
-       {
-          printk("bcm_mcast_init: bcm_mcast_whitelist_init error\n");
-          bcm_mcast_exit();
-          return err;
-       }  
-   }
+      printk("bcm_mcast_init: bcm_mcast_whitelist_init error\n");
+      bcm_mcast_exit();
+      return err;
+   }  
 #endif
 
    err = bcm_mcast_netlink_init();

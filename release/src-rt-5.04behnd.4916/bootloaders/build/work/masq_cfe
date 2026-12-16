@@ -24,9 +24,14 @@ $ENV{HOSTTOOLS_DIR} = '../hostTools';
 my $ubootobjdir = "obj/uboot";
 my $payload     = "obj/binaries/bootstrap_image_128.bin";
 my $out         = "obj/bootfs/cferam.000";
+my $secout      = "obj/bootfs/secram.000";
 my $chip        = '63138';
 my $blocksize   = 128;
 my $btrm = 0;
+my $secure = 0;
+my $seccmd = "../hostTools/SecureBootUtils/build_sbi.pl --sec_arch GEN3 --build_top .. "
+	."--sec_mode FLD --cred_dir ../targets/keys/demo/GEN3 --byteorder little "
+	."--sec_opt \"encrypt noheader\"";
 
 GetOptions(
     "pureubi", sub { $mode = 'pureubi'; },
@@ -35,7 +40,8 @@ GetOptions(
     "chip=s",        \$chip,
     'blocksize=i',   \$blocksize,
     "format=s",      \$format,
-    'btrm=i',        \$btrm
+    'btrm=i',        \$btrm,
+    'secure=i',      \$secure
 );
 
 my $elf = "$ubootobjdir/u-boot";
@@ -66,6 +72,12 @@ open( FO, ">$out" );
 print FO pack( 'V*', $start, $load, $sz ) or die("Error\n");
 print FO $cferam;
 close(FO);
+
+if ($secure) {
+    $seccmd = $seccmd." --chip ".$chip." --in ".$out." --out ".$secout;
+    printf ("%s\n", $seccmd);
+    system($seccmd);
+}
 
 my $pl = glob($payload);
 open( F, "dd if=$pl bs=1M count=2|" );

@@ -58,7 +58,7 @@ typedef enum
     ? WANBIT << RDD_LOG2_NUM_OF_WAN_FLOWS | port \
     : LANBIT << RDD_LOG2_NUM_OF_WAN_FLOWS | port)
 
-#define RUNNER_CORE_CONTEXT_ADDRESS(rnr_idx)    DEVICE_ADDRESS(RU_BLK(RNR_CNTXT).addr[rnr_idx] + RU_REG_OFFSET(RNR_CNTXT, MEM_ENTRY))
+#define RUNNER_CORE_CONTEXT_ADDRESS(rnr_idx)    DEVICE_ADDRESS(RU_BLK(RNR_CNTXT).addr[0][rnr_idx] + RU_REG_OFFSET(RNR_CNTXT, MEM_ENTRY))
 #define PACKET_BUFFER_PD_PTR(base_addr, task_number) (base_addr + (task_number * sizeof(PACKET_BUFFER_STRUCT)))
 
 #define LAYER2_HEADER_COPY_ROUTINE_ARRAY(var, image, prefix) \

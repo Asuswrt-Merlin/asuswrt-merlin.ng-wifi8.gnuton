@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -126,62 +126,6 @@ int rdd_ag_pktgen_tx_pktgen_curr_sbpm_hdr_ptr_get_core(uint32_t _entry, uint16_t
           return BDMF_ERR_PARM;
 
     RDD_BYTES_2_BITS_READ_CORE(*bits, RDD_PKTGEN_CURR_SBPM_HDR_PTR_ADDRESS_ARR, _entry, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_set(uint32_t bits)
-{
-    RDD_BYTES_4_BITS_WRITE_G(bits, RDD_PKTGEN_MAX_UT_PKTS_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_set_core(uint32_t bits, int core_id)
-{
-    RDD_BYTES_4_BITS_WRITE_CORE(bits, RDD_PKTGEN_MAX_UT_PKTS_ADDRESS_ARR, 0, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_get(uint32_t *bits)
-{
-    RDD_BYTES_4_BITS_READ_G(*bits, RDD_PKTGEN_MAX_UT_PKTS_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_max_ut_pkts_get_core(uint32_t *bits, int core_id)
-{
-    RDD_BYTES_4_BITS_READ_CORE(*bits, RDD_PKTGEN_MAX_UT_PKTS_ADDRESS_ARR, 0, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_set(uint32_t bits)
-{
-    RDD_BYTES_4_BITS_WRITE_G(bits, RDD_PKTGEN_NO_SBPM_HDRS_CNTR_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_set_core(uint32_t bits, int core_id)
-{
-    RDD_BYTES_4_BITS_WRITE_CORE(bits, RDD_PKTGEN_NO_SBPM_HDRS_CNTR_ADDRESS_ARR, 0, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_get(uint32_t *bits)
-{
-    RDD_BYTES_4_BITS_READ_G(*bits, RDD_PKTGEN_NO_SBPM_HDRS_CNTR_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_no_sbpm_hdrs_cntr_get_core(uint32_t *bits, int core_id)
-{
-    RDD_BYTES_4_BITS_READ_CORE(*bits, RDD_PKTGEN_NO_SBPM_HDRS_CNTR_ADDRESS_ARR, 0, core_id);
 
     return BDMF_ERR_OK;
 }
@@ -412,34 +356,6 @@ int rdd_ag_pktgen_tx_pktgen_session_data_get_core(uint32_t *bbmsg_sbpm_mcast_inc
     RDD_PKTGEN_TX_PARAMS_REF_PD_3_READ_CORE(*ref_pd_3, RDD_PKTGEN_SESSION_DATA_ADDRESS_ARR, 0, core_id);
     RDD_PKTGEN_TX_PARAMS_TASK_NUM_READ_CORE(*task_num, RDD_PKTGEN_SESSION_DATA_ADDRESS_ARR, 0, core_id);
     RDD_PKTGEN_TX_PARAMS_BAD_TX_NUM_OF_BNS_READ_CORE(*bad_tx_num_of_bns, RDD_PKTGEN_SESSION_DATA_ADDRESS_ARR, 0, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_set(uint32_t bits)
-{
-    RDD_BYTES_4_BITS_WRITE_G(bits, RDD_PKTGEN_UT_TRIGGER_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_set_core(uint32_t bits, int core_id)
-{
-    RDD_BYTES_4_BITS_WRITE_CORE(bits, RDD_PKTGEN_UT_TRIGGER_ADDRESS_ARR, 0, core_id);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_get(uint32_t *bits)
-{
-    RDD_BYTES_4_BITS_READ_G(*bits, RDD_PKTGEN_UT_TRIGGER_ADDRESS_ARR, 0);
-
-    return BDMF_ERR_OK;
-}
-
-int rdd_ag_pktgen_tx_pktgen_ut_trigger_get_core(uint32_t *bits, int core_id)
-{
-    RDD_BYTES_4_BITS_READ_CORE(*bits, RDD_PKTGEN_UT_TRIGGER_ADDRESS_ARR, 0, core_id);
 
     return BDMF_ERR_OK;
 }

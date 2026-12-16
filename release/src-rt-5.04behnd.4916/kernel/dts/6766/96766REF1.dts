@@ -1,17 +1,16 @@
 #include "6766.dtsi"
 #include "../bcm_voice.dtsi"
 
-/ {
-	memory_controller {
-		memcfg = <(BP_DDR_TYPE_DDR4       | \
-			BP_DDR_SPEED_1600_22_22_22    | \
-			BP_DDR_TOTAL_SIZE_2048MB      | \
-			BP_DDR_DEVICE_WIDTH_16        | \
-			BP_DDR_TOTAL_WIDTH_16BIT      | \
-			BP_DDR_6766_DEFAULT           | \
-			BP_DDR_CONFIG_DEBUG)>;
-	};
+&memory_controller {
+	memcfg = <(BP_DDR_TYPE_DDR4       | \
+		BP_DDR_SPEED_1600_22_22_22    | \
+		BP_DDR_TOTAL_SIZE_2048MB      | \
+		BP_DDR_DEVICE_WIDTH_16        | \
+		BP_DDR_TOTAL_WIDTH_16BIT      | \
+		BP_DDR_6766_DEFAULT)>;
+};
 
+/ {
 	buttons {
 		compatible = "brcm,buttons";
 
@@ -159,7 +158,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@5 {
 		pinctrl-0 = <&spim_ss5_b_pin_29>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";
@@ -169,7 +168,7 @@
 		spi-index = <0>;/* voice header index */
 	};
 
-	bcmgps_spi: bcmgps_spi {
+	bcmgps_spi: bcmgps_spi@3 {
 		pinctrl-names = "default"; 
 		pinctrl-0 = <&a_spim_ss3_b_pin_16>;
 		status = "okay";
@@ -181,7 +180,7 @@
 
 &nand {
 	pinctrl-0 = <&nand_data_pins &nand_ctrl_pins &nand_wp_b_pin_59>;
-	write-protect = <1>;
+	/delete-property/ brcm,wp-not-connected;
 	status = "okay";
 };
 
@@ -215,10 +214,12 @@
                                                                            ##3- port_ext_gphy3 <--> phy_ext_gphy3
 		 */
 	phy_gphy {
+		wake-on-lan;
 		status = "okay";
 	};
 
 	phy_serdes0 {
+		wake-on-lan;
 		phy-extswitch;
 		config-xfi="2500Base-X";
 		phy-xfi-tx-polarity-inverse;
@@ -229,6 +230,7 @@
 		status = "okay";
 	};
 	phy_serdes1 {
+		wake-on-lan;
 		phy-handle = <&phy_cascade1>;
 		phy-xfi-tx-polarity-inverse;
 		phy-xfi-rx-polarity-inverse;
@@ -268,7 +270,7 @@
 
 	compatible = "brcm,bcmbca-extsw";
 	extswsgmii_addr = <0x6>;
-	switch-reset = <&gpioc 27 GPIO_ACTIVE_LOW>;
+	switch-reset-gpio = <&gpioc 27 GPIO_ACTIVE_LOW>;
 
 	ports {
 		#address-cells = <1>;
@@ -346,9 +348,11 @@
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
 #define PCIE0_REG_GPIO    15   /* PCIE0_PWR_CTRL for vreg_pcie0 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 #define PCIE1_REG_GPIO    6    /* PCIE1_PWR_CTRL for vreg_pcie1 node */
+#define PCIE1_REG_POLARITY GPIO_ACTIVE_HIGH
 
-#include "../bcm_wlan_regulator.dtsi"
+#include "../bcm_pcie_regulator.dtsi"
 
 /**********************************************************************/
 /* Shared: Add brcm,supply-names = "vreg-pcieX" for shared PCIe nodes */

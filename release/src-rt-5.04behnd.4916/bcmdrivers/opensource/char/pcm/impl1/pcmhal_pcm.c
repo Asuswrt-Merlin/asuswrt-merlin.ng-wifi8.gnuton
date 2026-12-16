@@ -27,6 +27,7 @@ written consent.
 :>
 */
 /***************************************************************************/
+#include <linux/version.h>
 #include <linux/module.h>  /* Specifically, a module */
 #include <linux/kthread.h> /* For kthread_run */
 #include <linux/delay.h>
@@ -35,8 +36,13 @@ written consent.
 #include <linux/sort.h>
 #include <linux/semaphore.h>
 #include <linux/circ_buf.h> /* For CIRC_CNT */
-#include <linux/dma-mapping.h>
-#if defined(CONFIG_PMC_PCM_V1)
+#include <linux/dma-map-ops.h> /* For arch_setup_dma_ops */
+#include <linux/irqreturn.h> /* For irqreturn_t */
+#include <linux/interrupt.h> /* For request_irq */
+#include <linux/random.h> /* For get_random_bytes */
+#include <linux/platform_device.h>
+
+#if defined(CONFIG_PMC_PCM_V1) | defined(CONFIG_BCM968375)
 #include <pmc/pmc_pcm.h>
 #endif
 #include <pcm_regs.h>
@@ -58,11 +64,17 @@ written consent.
    * Case 3: fix2_dis, pcm_dis , fix2_en, pcm_en
    * Case 4: pcm_dis,  fix2_dis, pcm_en,  fix2_en 
       */
-/* Non or only one of these can be set to 1 */
+/* None or only one of these can be set to 1 */
+#define CM_IUDMA_FREEZE_TEST02    0
+#define CM_IUDMA_FREEZE_TEST01    0
 #define FIX2DIS_PCMDIS_PCMEN_FIX2EN 0
 #define PCMDIS_FIX2DIS_FIX2EN_PCMEN 0
 #define FIX2DIS_PCMDIS_FIX2EN_PCMEN 0
 #define PCMDIS_FIX2DIS_PCMEN_FIX2EN 0
+
+#if !(defined(CONFIG_BRCM_SMC_BOOT))
+static void pcm_set_endianness(void);
+#endif
 
 /****************************************************************************
 * Local function declarations needed in initialization
@@ -74,10 +86,10 @@ static void pcm_dma_write_cb(unsigned int chan, char *bufp, size_t size,
 /****************************************************************************
 * Variables
 ****************************************************************************/
-int               iudma_get_irq_number=0;
-static   int      initialized = 0;
+int               iudma_get_irq_number;
+static   int      initialized;
 void __iomem      *apm_reg;
-unsigned int loglevel=7; /* Value should be between 0 and 7 */
+uint32_t loglevel=7; /* Value should be between 0 and 7 */
 /* Place holder for stats in case is needed in the future */
 struct debug_stats debug_stats = {};
 struct iudma_chan_config
@@ -218,20 +230,22 @@ struct dma_ts_cfg
 };
 static struct dma_ts_cfg ts_cfg_txrx = {};
 VIRTUAL_BOARDPARAM virt_bp[BP_MAX_VOICE_CHAN];
-static volatile int pcm_lpbcktype=0;
-static volatile int pcm_disturb=0;
-static volatile int pcm_loopback=0;
-static volatile int pcm_shift_detected=0;
-static volatile int pcm_startCompare=0;
-static volatile int pcm_enable_disable=0;
-
+static volatile int pcm_lpbcktype;
+static volatile int pcm_disturb;
+static volatile int pcm_dist_spinlock;
+static volatile int pcm_loopback;
+static volatile int pcm_shift_detected;
+static volatile int pcm_startCompare;
+static volatile int pcm_enable_disable;
+static struct task_struct *pcm_distrub_task;
 static struct task_struct *pcm_task;
 static struct dentry *pcmhal_dir;
-static unsigned int pcm_enabled=0;
-static unsigned int gbl_int_mask_cache=0;
+static unsigned int pcm_enabled;
+static unsigned int gbl_int_mask_cache;
 static int majorNumber;
 #define DEVICE_NAME "pcmhal"
-#define TASK_NAME "kptsk" // Kernel PCM task
+#define TASK_NAME "pcm_kptsk"
+#define TASK_NAME_SPIN "pcm_spintsk"
 #define PROCFS_BUF_MAX_SIZE 64
 
 #define CREATE_DEBUGFS_FILE(x,y) do { \
@@ -314,7 +328,7 @@ struct pcm_dma pcm_dma_cfg[NUM_PCM_DMA_CHAN] = {
       .chan_id     = PCM_DMA_CHANNEL_RX,
       .data_cb     = pcm_dma_read_cb,
       .direction   = DMA_FROM_DEVICE,
-      .burst_size  = 1,
+      .burst_size  = 4,
       .interrupt_ch = PCM_DMA_CHANNEL_RX,
       .tick        = PCM_MS_PER_TICK,
       .buffer      = { 0 },
@@ -325,7 +339,7 @@ struct pcm_dma pcm_dma_cfg[NUM_PCM_DMA_CHAN] = {
       .chan_id     = PCM_DMA_CHANNEL_TX,
       .data_cb     = pcm_dma_write_cb,
       .direction   = DMA_TO_DEVICE,
-      .burst_size  = 1,
+      .burst_size  = 4,
       .interrupt_ch = PCM_DMA_CHANNEL_RX,
       .tick        = 0,
       .buffer      = { 0 },
@@ -351,7 +365,7 @@ typedef enum
 
 struct semaphore tsk_sched_sem;  /* Task scheduling semaphore */
 
-
+unsigned int clock_rate_usec;
 static const short chan_pattern[] = {
    0x1111, 0x2222, 0x3333, 0x4444, 0x5555, 0x6666, 0x7777, 0x8888
 };
@@ -368,6 +382,7 @@ static int         iudma_release_chan(unsigned int chan);
 
 static loff_t      pcm_debug_llseek(struct file *filp, loff_t offset, int origin);
 static int         pcm_taskMain(void *unused);
+static int         pcm_disturbMain(void *unused);
 static void        term_taskMain(void);
 static int         pcm_init(void);
 static int         pcm_deinit(void);
@@ -397,6 +412,9 @@ static void        dh_copy_egress(struct phchancfg *cfg, char *buf, size_t size)
 static void        dh_copy_ingress(struct phchancfg *cfg, char *buf, size_t size);
 static int         parse_chancfg(char* input, int count);
 static int         validate_cfg(char* in, int count);
+static void        iudma_debug_desc(int chan, int i);
+static inline unsigned long read_cpu_counter(void);
+static void        get_clock_rate_usec(void);
 /****************************************************************************
 * Function implementation
 ****************************************************************************/
@@ -433,12 +451,12 @@ int iudma_request_chan(unsigned int chan, int count, size_t size,
    /* Allocate descriptor ring */
    memset(&iudma_chan_cfg[chan], 0, sizeof(iudma_chan_cfg[0]));
    iudma_chan_cfg[chan].desc_size     = count * sizeof(struct iudma_descr);
-   iudma_chan_cfg[chan].desc_addr.cpu = dma_zalloc_coherent(dhdev.device,
+   iudma_chan_cfg[chan].desc_addr.cpu = dma_alloc_coherent(dhdev.device,
          iudma_chan_cfg[chan].desc_size, &iudma_chan_cfg[chan].desc_addr.dma, GFP_ATOMIC | GFP_DMA);
    if(!iudma_chan_cfg[chan].desc_addr.cpu)
    {
       spin_unlock_irqrestore(&iudma_lock, flags);
-      PHLOG_ERR("%s:dma_zalloc_coherent failed for iudma channel %u \n", __func__, chan);
+      PHLOG_ERR("%s:dma_alloc_coherent failed for iudma channel %u \n", __func__, chan);
       return -ENOMEM;
    }
 
@@ -448,10 +466,9 @@ int iudma_request_chan(unsigned int chan, int count, size_t size,
    iudma_chan_cfg[chan].buf_size     = size;
 
    spin_unlock_irqrestore(&iudma_lock, flags);
-
-   PHLOG_DEBUG("%s: iudma channel %u desc area 0x%p [0x%p], stram 0x%p\n",
+   PHLOG_DEBUG("%s: iudma channel %u desc area physical=0x%p [Virtual=0x%p val=%llX], stram addr=0x%p val=0x%x\n",
                __func__, chan, iudma_chan_cfg[chan].desc_addr.cpu,
-               (void*)iudma_chan_cfg[chan].desc_addr.dma, &IUDMA->stram[chan]);
+               (void*)iudma_chan_cfg[chan].desc_addr.dma, iudma_chan_cfg[chan].desc_addr.dma, &IUDMA->stram[chan], IUDMA->stram[chan].base_desc_pointer);
 
    return 0;
 }
@@ -614,13 +631,12 @@ static int iudma_reset_chan(unsigned int chan)
 *****************************************************************************/
 static irqreturn_t iudma_isr(int irq, void *dev_id)
 {
-   unsigned long flags = 0, status = 0, pend = 0;
+   unsigned long pend, flags;
    (void)irq;
    (void)dev_id;
 
    debug_stats.isr_counts++;
    spin_lock_irqsave(&iudma_lock, flags);
-   status = readl(&IUDMA->regs.gbl_int_stat);
 //=============================
    pend = readl(&IUDMA->ctrl[PCM_DMA_CHANNEL_RX].int_status);
    if (pend & IUDMA_INTSTAT_BDONE)
@@ -629,11 +645,12 @@ static irqreturn_t iudma_isr(int irq, void *dev_id)
       debug_stats.pdone[0]++;
    if (pend & IUDMA_INTSTAT_NOTVLD)
       debug_stats.notvld[0]++;
+   if ((pend & IUDMA_INTSTAT_NOTVLD) && !(pend & IUDMA_INTSTAT_BDONE))
+      debug_stats.notvldNoBdone[0]++;
    if (pend & IUDMA_INTSTAT_RXDMAERROR)
       debug_stats.rxdma_error[0]++;
    if (pend & IUDMA_INTSTAT_REPIN_ERROR)
       debug_stats.repin_error[0]++;
-
 
    pend = readl(&IUDMA->ctrl[PCM_DMA_CHANNEL_TX].int_status);
    if (pend & IUDMA_INTSTAT_BDONE)
@@ -642,6 +659,8 @@ static irqreturn_t iudma_isr(int irq, void *dev_id)
       debug_stats.pdone[1]++;
    if (pend & IUDMA_INTSTAT_NOTVLD)
       debug_stats.notvld[1]++;
+   if ((pend & IUDMA_INTSTAT_NOTVLD) && !(pend & IUDMA_INTSTAT_BDONE))
+      debug_stats.notvldNoBdone[1]++;
    if (pend & IUDMA_INTSTAT_RXDMAERROR)
       debug_stats.rxdma_error[1]++;
    if (pend & IUDMA_INTSTAT_REPIN_ERROR)
@@ -650,7 +669,7 @@ static irqreturn_t iudma_isr(int irq, void *dev_id)
    pend = readl(&PCM->pcm_int_pending); 
    if (pend & (PCM_TX_UNDERFLOW | PCM_RX_OVERFLOW))
    {
-      writel(readl(&PCM->pcm_int_pending), &PCM->pcm_int_pending);
+      writel(pend, &PCM->pcm_int_pending);
       if (pend & PCM_TX_UNDERFLOW) 
          debug_stats.tx_underflow_counter++;
       if (pend & PCM_RX_OVERFLOW ) 
@@ -659,8 +678,17 @@ static irqreturn_t iudma_isr(int irq, void *dev_id)
    iudma_channel_interrupt(RX_CHAN_ID);
 
    spin_unlock_irqrestore(&iudma_lock, flags);
-   up(&tsk_sched_sem);
 
+  /* If the pcm_dist_spinlock is set, start the disturbing task right after the
+   * iudmai_isr exists. If the disturbance is less than 5ms there should be no effect 
+   * on the PCM underflow/overflow. 
+   * Set the pcm_dist_spinlock to 0 to run the disturbance task only once.
+   */
+  if (pcm_dist_spinlock > 0)
+  {
+     up(&tsk_sched_sem);
+     pcm_dist_spinlock=0;
+  }
    return IRQ_HANDLED;
 }
 /*****************************************************************************
@@ -679,7 +707,9 @@ static void iudma_channel_interrupt(unsigned int chan)
 {
    int item_idx;
    struct iudma_descr *desc;
-
+#if defined(CONFIG_BCM968375)
+   uint32_t desc_flags;
+#endif
    /* If DMA is not configured, skip processing this channel */
    if(!iudma_chan_cfg[chan].buffer_count)
       return;
@@ -691,12 +721,22 @@ static void iudma_channel_interrupt(unsigned int chan)
     * mismatch between us and the DMA. Try another buffer. If the second buffer
     * is also not working, reset the DMA.*/
    desc = &(((struct iudma_descr*)iudma_chan_cfg[chan].desc_addr.cpu)[item_idx]);
+#if defined(CONFIG_BCM968375)
+   desc_flags = __builtin_bswap32(desc->flags);
+   if(desc_flags & IUDMA_STATUS_OWN)
+#else
    if(desc->flags & IUDMA_STATUS_OWN)
+#endif
    {
       debug_stats.secondDescUsed++;
       item_idx = (item_idx + 1) % iudma_chan_cfg[chan].buffer_count;
       desc = &(((struct iudma_descr*)iudma_chan_cfg[chan].desc_addr.cpu)[item_idx]);
+#if defined(CONFIG_BCM968375)
+      desc_flags = __builtin_bswap32(desc->flags);
+      if(desc_flags & IUDMA_STATUS_OWN)
+#else
       if(desc->flags & IUDMA_STATUS_OWN)
+#endif
       {
          iudma_handle_dma_owned(chan, item_idx);
          goto ack_channel;
@@ -718,7 +758,12 @@ static void iudma_channel_interrupt(unsigned int chan)
       iudma_chan_cfg[chan].cur_buf_idx = 0;
 
    /* Set the ownership bits on the buffers */
+#if defined(CONFIG_BCM968375)
+   desc_flags  |= IUDMA_STATUS_OWN;
+   desc->flags = __builtin_bswap32(desc_flags);
+#else
    desc->flags |= IUDMA_STATUS_OWN;
+#endif
    wmb();
 
 ack_channel:
@@ -780,6 +825,10 @@ static void iudma_prep_bufs(unsigned int chan)
       desc->flags &= ~IUDMA_FLAGS_STATUS_MASK | ~IUDMA_FLAGS_LENGTH_MASK;
       desc->flags |= flags;
       desc->addr   = iudma_chan_cfg[chan].buf_addr.dma + (i * iudma_chan_cfg[chan].buf_size);
+#if defined(CONFIG_BCM968375)
+      desc->addr  = __builtin_bswap32(desc->addr);
+      desc->flags = __builtin_bswap32(desc->flags);
+#endif
       wmb();
    }
 
@@ -892,12 +941,14 @@ int iudma_start(void)
    debug_stats.repin_error[0]=0;
    debug_stats.rxdma_error[0]=0;
    debug_stats.notvld[0]=0;
+   debug_stats.notvldNoBdone[0]=0;
    debug_stats.pdone[0]=0;
    debug_stats.bdone[0]=0;
 
    debug_stats.repin_error[1]=0;
    debug_stats.rxdma_error[1]=0;
    debug_stats.notvld[1]=0;
+   debug_stats.notvldNoBdone[1]=0;
    debug_stats.pdone[1]=0;
    debug_stats.bdone[1]=0;
 
@@ -1085,7 +1136,7 @@ static int pcm_dma_init()
                                         dma->buffer_size * dma->buffer_count,
                                         dma->direction);
 
-      PHLOG_DEBUG("%s: chan %d buffer area 0x%p [0x%p] size %u\n", __func__, i,
+      PHLOG_DEBUG("%s: chan %d dma buffer area 0x%p [0x%p] size %u\n", __func__, i,
             dma->buffer.cpu, (void*)dma->buffer.dma,
             (unsigned int)(dma->buffer_size * dma->buffer_count));
 
@@ -1549,14 +1600,41 @@ int pcm_deinterleave_chan(struct phchancfg *chan_cfg, char *in_buf,
 }
 static int pcm_loopback_enable(int enable)
 {
+   int i;
    pcm_loopback=enable;
    pcm_shift_detected=0;
    if (enable)
    {
+#if CM_IUDMA_FREEZE_TEST02
+      PHLOG_CRIT("%d: Testing CM recommendation. pcm_misc before 0x%08x pcm_dma_phase=0x%08x\n", __LINE__, PCM->pcm_pcm_misc, PCM->pcm_dma_phase);
+      PCM->pcm_pcm_misc &= ~ (PCM_TIME_SLOT_SHIFT_FIX_2_EN);
+      PCM->pcm_pcm_misc &= ~ (PCM_TIME_SLOT_SHIFT_FIX_1_EN);
+      PCM->pcm_pcm_misc |= (PCM_TIME_SLOT_SHIFT_FIX_2_DIS_BYP);
+      PCM->pcm_dma_phase = 0;
+      PHLOG_CRIT("%d: Testing CM recommendation. pcm_misc after 0x%08x pcm_dma_phase=0x%08x\n", __LINE__, PCM->pcm_pcm_misc, PCM->pcm_dma_phase);
+#endif
+#if CM_IUDMA_FREEZE_TEST01
+      PHLOG_CRIT("%d: Testing CM recommendation. pcm_misc before 0x%08x pcm_dma_phase=0x%08x\n", __LINE__, PCM->pcm_pcm_misc, PCM->pcm_dma_phase);
+      PCM->pcm_pcm_misc &= ~ (PCM_TIME_SLOT_SHIFT_FIX_2_EN);
+      PCM->pcm_pcm_misc &= ~ (PCM_TIME_SLOT_SHIFT_FIX_1_EN);
+      PCM->pcm_pcm_misc |= (PCM_TIME_SLOT_SHIFT_FIX_2_DIS_BYP);
+      PCM->pcm_dma_phase |= (PCM_U64_IN_FRAME_SEL);
+      PCM->pcm_dma_phase |= (PCM_AUTO_PHASE_ADJ_EN);
+
+      PHLOG_CRIT("%d: Testing CM recommendation. pcm_misc after 0x%08x pcm_dma_phase=0x%08x\n", __LINE__, PCM->pcm_pcm_misc, PCM->pcm_dma_phase);
+#endif
 #if (PCMDIS_FIX2DIS_FIX2EN_PCMEN|| FIX2DIS_PCMDIS_FIX2EN_PCMEN)
       PCM->pcm_pcm_misc |= (PCM_TIME_SLOT_SHIFT_FIX_2_EN);
       //PHLOG_CRIT("%d: enable fix 2 before dma. pcm_misc 0x%08x\n", __LINE__, PCM->pcm_pcm_misc);
 #endif      
+      pcm_init();
+      for(i = 0; i < ARRAY_SIZE(virt_bp); i++)
+      {
+         if (virt_bp[i].status!=BP_VC_ACTIVE)
+            continue;
+         dh_configure_channel(0, i);
+         dh_set_channel_enable(i, 1);
+      }
       pcm_dma_init();
 #if (FIX2DIS_PCMDIS_PCMEN_FIX2EN||PCMDIS_FIX2DIS_PCMEN_FIX2EN)
       PCM->pcm_pcm_misc |= (PCM_TIME_SLOT_SHIFT_FIX_2_EN);
@@ -1571,6 +1649,7 @@ static int pcm_loopback_enable(int enable)
       //PHLOG_CRIT("%d: disable fix 2 befoer dma. pcm_misc 0x%08x\n", __LINE__, PCM->pcm_pcm_misc);
 #endif
       pcm_dma_deinit();
+      pcm_deinit();
 #if (PCMDIS_FIX2DIS_FIX2EN_PCMEN||PCMDIS_FIX2DIS_PCMEN_FIX2EN)
       PCM->pcm_pcm_misc &= ~ (PCM_TIME_SLOT_SHIFT_FIX_2_EN);
       //PHLOG_CRIT("%d: disable fix 2 after dma. pcm_misc 0x%08x\n", __LINE__, PCM->pcm_pcm_misc);
@@ -1603,7 +1682,7 @@ static void dh_copy_ingress(struct phchancfg *cfg, char *buf, size_t size)
    max_enabled_cfg = (max_enabled_cfg > cfg->id) ? max_enabled_cfg : cfg->id;
    if(printOnThisIsr==debug_stats.isr_counts || pcm_disturb)
    {
-       printk(KERN_CONT "Read buffer[ch_id=%d]=0x%x\n", cfg->id, bufp[0]);
+       printk(KERN_CONT "Read buffer[ch_id=%d]=0x%x, debug_stats.isr_counts=%llu\n", cfg->id, bufp[0], debug_stats.isr_counts);
    }
    for(i = 0; i < size >> 1; i++)
    {
@@ -1813,9 +1892,9 @@ static void pcm_dma_read_cb(unsigned int chan, char *bufp, size_t size,
 void pcm_ts_dealloc(const struct pcm_dma *dma, int ts)
 {
    int ts16, ts_reg, ts_loc, chan_id;
+   struct dma_ts_cfg *ts_cfg = &ts_cfg_txrx;
    chan_id = 0;
    ts_loc = 0; 
-   struct dma_ts_cfg *ts_cfg = &ts_cfg_txrx;
 
    if(ts >= PCM_MAX_TS)
    {
@@ -1902,7 +1981,7 @@ static void pcm_ts_alloc(int ts, int pcm_chan)
       }
       if(chan_id >= ARRAY_SIZE(ts_cfg->pcm_map))
       {
-         PHLOG_ERR("%s: No more available channels. chan_id=%d arSize=%d\n", __func__,chan_id, ARRAY_SIZE(ts_cfg->pcm_map) );
+         PHLOG_ERR("%s: No more available channels. chan_id=%d arSize=%lu\n", __func__,chan_id, ARRAY_SIZE(ts_cfg->pcm_map) );
          return;
       }
    }
@@ -2134,7 +2213,7 @@ static int pcm_init()
 
    PHLOG_INFO("%s: initialize the PCM.\n", __FUNCTION__);
    /* Power up the block */
-#if defined(CONFIG_PMC_PCM_V1)
+#if defined(CONFIG_PMC_PCM_V1) | defined(CONFIG_BCM968375)
    pmc_pcm_power_up();
 #endif
    /* Configure the PCM clock */
@@ -2173,7 +2252,7 @@ static int pcm_deinit()
    pcm_ts_clear();
 
    /* Turn of the PCM block */
-#if defined(CONFIG_PMC_PCM_V1)
+#if defined(CONFIG_PMC_PCM_V1) | defined(CONFIG_BCM968375)
    pmc_pcm_power_down();
 #endif
    pcm_enabled = 0;
@@ -2183,9 +2262,16 @@ static void term_taskMain()
 {
    if (pcm_task)
    { 
-      PHLOG_DEBUG("%s: Terminating kptsk thread.\n", __FUNCTION__);
+      PHLOG_DEBUG("%s: Terminating pcm_task thread.\n", __FUNCTION__);
       kthread_stop(pcm_task);
       pcm_task = NULL;
+   }
+   if (pcm_distrub_task)
+   { 
+      PHLOG_DEBUG("%s: Terminating pcm_distrub_task thread.\n", __FUNCTION__);
+      up(&tsk_sched_sem);
+      kthread_stop(pcm_distrub_task);
+      pcm_distrub_task = NULL;
    }
 }
 /*****************************************************************************
@@ -2198,7 +2284,6 @@ static void term_taskMain()
 *  RETURNS:    0 on success, error code otherwise
 *
 *****************************************************************************/
-DEFINE_SPINLOCK(toggle_lock);
 static int pcm_taskMain(void *unused)
 {
    static int tmpCounter=0;
@@ -2227,6 +2312,67 @@ static int pcm_taskMain(void *unused)
    return 0;
 }
 
+/*****************************************************************************
+*  FUNCTION:   pcm_disturbMain
+*
+*  PURPOSE:    Disturb the PCM by holsing spinlock
+*
+*  PARAMETERS: none
+*
+*  RETURNS:    0 on success, error code otherwise
+*  Note:       The while loop takes around 74 Usec for every rand_multiplier on 
+*              68375. The underflow/overflow is observed approximately after 90.
+*        Command                 |  rand_multiplier   | Disturbance  | tx underflow | rx overflow
+*                                |                    | Period(Usec) |   0           |  0
+*        echo 1 > dist_spinlock  |        1           | 74           |   0           |  0
+*        echo 2 > dist_spinlock  |        2           | 148          |   0           |  0
+*        echo 20 > dist_spinlock |        20          | 1474         |   0           |  0
+*        echo 90 > dist_spinlock |        90          | 6630         |   0           |  0
+*        echo 96 > dist_spinlock |        96          | 7039         |   1           |  1
+*
+*****************************************************************************/
+DEFINE_SPINLOCK(disturb_lock);
+#define rand_num_size 100
+int rand_num_arr[rand_num_size];
+static int rand_multiplier;
+static int pcm_disturbMain(void *unused)
+{
+   int i, j, rand_num;
+   uint64_t start, end, period;
+   unsigned long flags;
+   PHLOG_DEBUG("%s:%d Started....\n", __FUNCTION__, __LINE__);
+
+
+   for (i=0; i < rand_num_size; i++)
+   {
+      get_random_bytes(&rand_num, sizeof(rand_num));
+      rand_num_arr[i]=rand_num;
+   }
+ 
+   while (!kthread_should_stop())
+   {
+      down(&tsk_sched_sem);
+      rand_num = 10 * rand_multiplier;
+
+      spin_lock_irqsave(&disturb_lock, flags);
+      start = read_cpu_counter();
+      while(rand_num--)
+      {
+         for (i=0; i < rand_num_size; i++)
+         {
+            for (j=0; j < i; j++)
+               rand_num_arr[i]+=rand_num_arr[j];
+         }
+      }
+      end = read_cpu_counter();
+      period = end - start;
+      do_div(period , clock_rate_usec);
+      spin_unlock_irqrestore(&disturb_lock, flags);
+      PHLOG_NOTICE("Disturbance period=%llu usec\n", period);
+   }
+   PHLOG_DEBUG("%s:%d Exiting kptsk.\n", __FUNCTION__, __LINE__);
+   return 0;
+}
 /*****************************************************************************
 *  FUNCTION:   pcm_debug_llseek
 *
@@ -2425,16 +2571,6 @@ static int parse_chancfg(char* input, int count)
          set_cfg(input[i], input[i+2]);
       }
    }
-
-   pcm_init();
-
-   for(i = 0; i < ARRAY_SIZE(virt_bp); i++)
-   {
-      if (virt_bp[i].status!=BP_VC_ACTIVE)
-         continue;
-      dh_configure_channel(0, i);
-      dh_set_channel_enable(i, 1);
-   }
    return 0;
 }
 /*****************************************************************************
@@ -2469,7 +2605,7 @@ static ssize_t pcm_chancfg_write(struct file *file,
       mutex_unlock(&write_lock);
       return -EFAULT;
    }
-   PHLOG_INFO("chancfg=%s,count=%d\n", tmp, count);
+   PHLOG_INFO("chancfg=%s\n", tmp);
    if (parse_chancfg(tmp, count))
    {
       PHLOG_ERR("Wrong PCM channel configuration. Valid input example:\n\"0:N,1:N,3:W,4:N,5:N\"\n");
@@ -2603,6 +2739,58 @@ DEFINE_SIMPLE_STRING(pcm_disturb_fops, pcm_disturb_read,
                      pcm_disturb_write);
 
 /*****************************************************************************
+*  FUNCTION:   pcm_disturb_read
+*
+*  PURPOSE:    Prints the status of distrun function
+*
+*  PARAMETERS: 
+*
+*  RETURNS:    
+*
+*****************************************************************************/
+static ssize_t pcm_dist_spinlock_read(struct file *filp, char __user *buf,
+                                 size_t count, loff_t *f_pos)
+{
+   DBPRINTF_SETUP();
+   DBPRINTF("pcm_dist_spinlock feature is %s.\n", (pcm_dist_spinlock)? "on" : "off");
+   DBPRINTF_END();
+}
+
+/*****************************************************************************
+*  FUNCTION:   pcm_disturb_write
+*
+*  PURPOSE:    Set the disturb status to on with 1 or off with 0
+*
+*  PARAMETERS: none
+*
+*  RETURNS:    copy count on success, error code otherwise
+*  Note:       The functions acccepts up to 3 digits for the input.
+*
+*****************************************************************************/
+static ssize_t pcm_dist_spinlock_write(struct file *file,
+      const char __user *user_buf, size_t count, loff_t *ppos)
+{
+   uint32_t cmd;
+   int ret, buff_size=0;
+   mutex_lock(&write_lock);
+   buff_size=(count > PROCFS_BUF_MAX_SIZE)? PROCFS_BUF_MAX_SIZE:count;
+   ret = kstrtouint_from_user(user_buf, buff_size, 0, &cmd);
+   if (ret < 0)
+   {
+      mutex_unlock(&write_lock);
+      return ret;
+   }
+   rand_multiplier=cmd;
+   pcm_dist_spinlock=(rand_multiplier)? 1:0;
+   PHLOG_NOTICE("rand_multiplier=%d\n", rand_multiplier);
+   mutex_unlock(&write_lock);
+   return buff_size;
+}
+
+DEFINE_SIMPLE_STRING(pcm_dist_spinlock_fops, pcm_dist_spinlock_read,
+                     pcm_dist_spinlock_write);
+
+/*****************************************************************************
 *  FUNCTION:   pcm_help_read
 *
 *  PURPOSE:    Help menu for this driver 
@@ -2676,6 +2864,7 @@ static ssize_t pcm_stats_read(struct file *filp, char __user *buf,
 
    DBPRINTF("loopback type       : %s\n", (pcm_lpbcktype)? "internal": "external" );
    DBPRINTF("pcm_disturb         : %s\n", (pcm_disturb)? "on" : "off");
+   DBPRINTF("pcm_dist_spinlock   : %s\n", (pcm_dist_spinlock)? "on" : "off");
    DBPRINTF("pcm_loopback        : %s\n", (pcm_loopback)? "on" : "off");
    DBPRINTF("pcm_enable_disable  : %s\n", (pcm_enable_disable)? "on" : "off" );
    DBPRINTF("Secondary Dsc used  : %d\n", debug_stats.secondDescUsed);
@@ -2683,15 +2872,26 @@ static ssize_t pcm_stats_read(struct file *filp, char __user *buf,
    DBPRINTF("tx repin_error      : %d\n", debug_stats.repin_error[1]);
    DBPRINTF("tx rxdma_error      : %d\n", debug_stats.rxdma_error[1]);
    DBPRINTF("tx notvld           : %d\n", debug_stats.notvld[1]);
+   DBPRINTF("tx notvldNoBdone    : %d\n", debug_stats.notvldNoBdone[1]);
    DBPRINTF("tx pdone            : %d\n", debug_stats.pdone[1]);
    DBPRINTF("tx bdone            : %d\n", debug_stats.bdone[1]);
-
    DBPRINTF("rx overflow         : %d\n", debug_stats.rx_overflow_counter);
    DBPRINTF("rx repin_error      : %d\n", debug_stats.repin_error[0]);
    DBPRINTF("rx rxdma_error      : %d\n", debug_stats.rxdma_error[0]);
    DBPRINTF("rx notvld           : %d\n", debug_stats.notvld[0]);
+   DBPRINTF("rx notvldNoBdone    : %d\n", debug_stats.notvldNoBdone[0]);
    DBPRINTF("rx pdone            : %d\n", debug_stats.pdone[0]);
    DBPRINTF("rx bdone            : %d\n", debug_stats.bdone[0]);
+   /* reading the PCM registers while its power is off causes a crash. 
+     Enable the below registers only if you know what you are doing.*/
+#if 0
+   DBPRINTF("pcm_rx_lostFrameCnt :0x%04x\n", PCM->pcm_tx_rx_lostFrameCnt & PCM_RX_LOSTFRAMECNT_MASK);
+   DBPRINTF("pcm_tx_lostFrameCnt :0x%04x\n", (PCM->pcm_tx_rx_lostFrameCnt & PCM_TX_LOSTFRAMECNT_MASK) >> 16);
+#endif
+#if CM_IUDMA_FREEZE_TEST01 
+   PHLOG_INFO("%d: Testing CM recommendation. pcm_ctrl=0x%08x pcm_misc 0x%08x pcm_dma_phase=0x%08x\n", __LINE__, PCM->pcm_ctrl, PCM->pcm_pcm_misc, PCM->pcm_dma_phase);
+   PHLOG_INFO("%d: PCM_U64_IN_FRAME_HW=0x%08x, PCM_DATA_32_16_8=0x%08x", __LINE__, ( PCM->pcm_dma_phase & PCM_U64_IN_FRAME_HW )>> 7, (PCM->pcm_ctrl & PCM_DATA_16_8)>> 22 );
+#endif
 
    DBPRINTF_END();
 }
@@ -2706,17 +2906,64 @@ static ssize_t pcm_stats_write(struct file *file,
       debug_stats.tx_underflow_counter= 0;
       debug_stats.rx_overflow_counter = 0;
       pcm_shift_detected=0;
+      debug_stats.secondDescUsed = 0;
+      debug_stats.tx_underflow_counter = 0;
+      debug_stats.repin_error[1]=0;
+      debug_stats.rxdma_error[1]=0;
+      debug_stats.notvld[1]=0;
+      debug_stats.notvldNoBdone[1]=0;
+      debug_stats.pdone[1]=0;
+      debug_stats.bdone[1]=0;
+      debug_stats.rx_overflow_counter=0;
+      debug_stats.repin_error[0]=0;
+      debug_stats.rxdma_error[0]=0;
+      debug_stats.notvld[0]=0;
+      debug_stats.notvldNoBdone[0]=0;
+      debug_stats.pdone[0]=0;
+      debug_stats.bdone[0]=0;
+
+
       PHLOG_NOTICE("Cleared PCM HAL stats\n");
    }
    return count;
 }
 DEFINE_SIMPLE_STRING(pcm_stats_fops, pcm_stats_read,
                      pcm_stats_write);
+static ssize_t iudma_descs_read(struct file *filp, char __user *buf,
+                                 size_t count, loff_t *f_pos)
+{
+   iudma_debug_desc(4, 0);
+   iudma_debug_desc(4, 1);
+   iudma_debug_desc(5, 0);
+   iudma_debug_desc(5, 1);
+   return 0;
+}
+static void iudma_debug_desc(int chan, int i)
+{
+   unsigned int  item_idx;
+   struct iudma_descr *desc;
+   item_idx = i;
+   desc = &(((struct iudma_descr*)iudma_chan_cfg[chan].desc_addr.cpu)[item_idx]);
+   PHLOG_WARNING("%d: chan=0x%08X, flag=0x%08X, addr=0x%08X\n", __LINE__, (int)chan, ( int) __builtin_bswap32(desc->flags), ( int)__builtin_bswap32(desc->addr));
+   PHLOG_WARNING("Descriptor of chan %d desc_addr=%p: \n", chan, &(iudma_chan_cfg[chan].desc_addr.cpu)[i]);
+}
+
+static ssize_t iudma_descs_write(struct file *file,
+      const char __user *user_buf, size_t count, loff_t *ppos)
+{
+   if (count) {
+      PHLOG_NOTICE("Nothing to do here\n");
+   }
+   return count;
+}
+DEFINE_SIMPLE_STRING(iudma_desc_fops, iudma_descs_read,
+                     iudma_descs_write);
+
 static ssize_t pcm_dumpReadBuf_read(struct file *filp, char __user *buf,
                                  size_t count, loff_t *f_pos)
 {
-   printNextReadBuf=1;
    DBPRINTF_SETUP();
+   printNextReadBuf=1;
    DBPRINTF("Dumping the next buffer\n");
    DBPRINTF_END();
 }
@@ -2735,36 +2982,28 @@ static ssize_t pcm_loglevel_read(struct file *filp, char __user *buf,
                                  size_t count, loff_t *f_pos)
 {
    DBPRINTF_SETUP();
-   DBPRINTF("loglevel=%d\n", loglevel);
+   DBPRINTF("loglevel=%u\n", loglevel);
    DBPRINTF_END();
 }
 
 static ssize_t pcm_loglevel_write(struct file *file,
       const char __user *user_buf, size_t count, loff_t *ppos)
 {
-   int buff_size=0;
-   char tmp[PROCFS_BUF_MAX_SIZE];
-
+   uint32_t cmd;
+   int ret, buff_size=0;
    mutex_lock(&write_lock);
-
-   memset (tmp, 0, sizeof(tmp));
-
    buff_size=(count > PROCFS_BUF_MAX_SIZE)? PROCFS_BUF_MAX_SIZE:count;
-
-   if ( copy_from_user(tmp, user_buf, buff_size))
+   ret = kstrtouint_from_user(user_buf, buff_size, 0, &cmd);
+   if (ret < 0)
    {
       mutex_unlock(&write_lock);
-      return -EFAULT;
+      return ret;
    }
-   if( (tmp[0]-'0')> 7 ||(tmp[0]-'0') < 0)
-      PHLOG_ERR("%s:%d loglevel should be between 0 and 7.\n", __func__, __LINE__);
-   else
-   {
-      loglevel=(tmp[0]-'0');
-      PHLOG_INFO("%s:%d loglevel updated to %d\n", __func__, __LINE__, loglevel );
-   }
+   if( cmd > 0 && cmd < 8)
+      loglevel=cmd;
+   PHLOG_INFO("%s:%d loglevel updated to %d\n", __func__, __LINE__, loglevel );
    mutex_unlock(&write_lock);
-   return count;
+   return buff_size;
 }
 DEFINE_SIMPLE_STRING(pcm_loglevel_fops, pcm_loglevel_read,
                      pcm_loglevel_write);
@@ -2783,7 +3022,7 @@ DEFINE_SIMPLE_STRING(pcm_loglevel_fops, pcm_loglevel_read,
 static void pcm_set_endianness(void)
 {
 #if defined(UBUS_PORT_ID_PER)
-   ubus_master_decode_cfg_set_ctrl(UBUS_PORT_ID_PER, 5);
+   ubus_master_decode_cfg_set_ctrl_cd(UBUS_PORT_ID_PER, 5);
 #endif
 }
 #endif
@@ -2812,7 +3051,6 @@ static int bcm_pcm_probe(struct platform_device *pdev)
       PHLOG_ALERT("%s Failed to get iudma_get_irq_number.\n", __func__);
       return -ENXIO;
    }
-   
    reg_base = platform_get_resource(pdev, IORESOURCE_MEM, 0);
    if (!reg_base) 
    {
@@ -2869,16 +3107,22 @@ static int __init pcmhal_init(void)
    }
 
    sema_init(&tsk_sched_sem, 0);
-   /* create kptsk thread */
-   if(!pcm_task)
+   /* create pcm_task and pcm_distrub_task thread */
+   pcm_task = kthread_run(pcm_taskMain, NULL, TASK_NAME);
+   if(IS_ERR(pcm_task))
    {
-      pcm_task = kthread_run(pcm_taskMain, NULL, TASK_NAME);
-      if(!pcm_task)
-      {
-         PHLOG_ERR("%s: kptsk creation failed\n", __FUNCTION__);
-         return ret;
-      }
+      PHLOG_ERR("%s: pcm_task creation failed\n", __FUNCTION__);
+      
+      goto err_task_cleanup;
    }
+   
+   pcm_distrub_task = kthread_run(pcm_disturbMain, NULL, TASK_NAME_SPIN);
+   if(IS_ERR(pcm_distrub_task))
+   {
+      PHLOG_ERR("%s: pcm_distrub_task creation failed\n", __FUNCTION__);
+      goto err_task_cleanup;
+   }
+   get_clock_rate_usec();
    /* The entry will appear at /dev/pcmhal */
    majorNumber = register_chrdev(0, DEVICE_NAME, &pcmhal_fops);
    if (majorNumber<0){
@@ -2887,7 +3131,11 @@ static int __init pcmhal_init(void)
       goto err_task_cleanup;
    }
    PHLOG_DEBUG("%s registered correctly with major number %d\n", DEVICE_NAME, majorNumber);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,4,0)
+   dhdev.class = class_create(DEVICE_NAME);
+#else
    dhdev.class = class_create(THIS_MODULE, DEVICE_NAME);
+#endif
    if (IS_ERR(dhdev.class)) 
    {
       PHLOG_ERR("%s: error creating pcm device class\n", __func__);
@@ -2905,7 +3153,11 @@ static int __init pcmhal_init(void)
    }
    PHLOG_DEBUG( DEVICE_NAME "device class created correctly.\n");
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 8, 0))
+   arch_setup_dma_ops(dhdev.device, false);
+#else
    arch_setup_dma_ops(dhdev.device, 0, 0, NULL, false);
+#endif
 
    if (dma_coerce_mask_and_coherent(dhdev.device, DMA_BIT_MASK(DMA_COHERENT_BITS))) {
       PHLOG_ERR("%s: error creating device mask\n", __func__);
@@ -2922,9 +3174,11 @@ static int __init pcmhal_init(void)
    CREATE_DEBUGFS_FILE("lpbcktype", &pcm_lpbcktype_fops);
    CREATE_DEBUGFS_FILE("chancfg"  , &pcm_chancfg_fops);
    CREATE_DEBUGFS_FILE("loopback" , &pcm_loopback_fops);
-   CREATE_DEBUGFS_FILE("disturb"  , &pcm_disturb_fops);
+   CREATE_DEBUGFS_FILE("dist_printk"  , &pcm_disturb_fops);
+   CREATE_DEBUGFS_FILE("dist_spinlock"  , &pcm_dist_spinlock_fops);
    CREATE_DEBUGFS_FILE("en_dis"     , &pcm_en_dis_fops);
    CREATE_DEBUGFS_FILE("stats"    , &pcm_stats_fops);
+   CREATE_DEBUGFS_FILE("desc"    , &iudma_desc_fops);
    CREATE_DEBUGFS_FILE("dumpReadBuf", &pcm_dumpReadBuf_fops);
    CREATE_DEBUGFS_FILE("loglevel" , &pcm_loglevel_fops);
 
@@ -2962,6 +3216,28 @@ static void __exit pcmhal_deinit(void)
    unregister_chrdev(majorNumber, DEVICE_NAME);
    PHLOG_NOTICE("%s:%d pcmhal exited!\x1b[0m\n",  __FUNCTION__ , __LINE__);
 }
+
+static void get_clock_rate_usec()
+{
+#if defined(__AARCH64EL__)
+   asm volatile("MRS %0, CNTFRQ_EL0" : "=r" (clock_rate_usec));
+   clock_rate_usec = clock_rate_usec / 1000000;
+#else 
+#error Unsupported timer
+#endif
+}
+
+static inline unsigned long read_cpu_counter()
+{
+   unsigned long time;
+#if defined(__AARCH64EL__)
+   asm volatile("MRS %0, CNTPCT_EL0" : "=r" (time));
+#else 
+#error Unsupported timer
+#endif
+   return time;
+}
+
 module_init(pcmhal_init);
 module_exit(pcmhal_deinit);
 

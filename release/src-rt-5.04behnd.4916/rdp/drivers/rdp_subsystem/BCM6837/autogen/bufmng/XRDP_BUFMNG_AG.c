@@ -44,7 +44,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_ORDR_NXTLVL_FIELD =
     "the address is counter\nbits[ 5:0] are next-level after this counter.\nIf msb=1, then nxt_level is not valid\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_ORDR_NXTLVL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_ORDR_NXTLVL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_ORDR_NXTLVL_FIELD_SHIFT },
     63,
@@ -69,9 +68,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_ORDR_REG =
     "CNTRS_ORDER 0..31 Register",
     "order of counters for buffer management engine.\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_ORDR_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_ORDR_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_ORDR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     210,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -96,7 +96,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_THR_FIELD =
     "threshold\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_THR_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_THR_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_THR_FIELD_SHIFT },
     0,
@@ -121,9 +120,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_REG =
     "RSRV_THR 0..31 Register",
     "reserved threshold\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_RSRV_THR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     211,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -148,7 +148,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_THR_FIELD =
     "threshold\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_THR_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_THR_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_THR_FIELD_SHIFT },
     0,
@@ -173,9 +172,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_REG =
     "HIPRI_THR 0..31 Register",
     "high priority threshold\n* Note - Similar to configuration of UG thresholds in flow control mode, when using BufMgr based FC, the thr value should be:\nbmgr_high_thr - Hysteresis >= max_tokens_per_packet * 2\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_HIPRI_THR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     212,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -200,7 +200,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_MAX_THR_THR_FIELD =
     "threshold\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_MAX_THR_THR_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_MAX_THR_THR_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_MAX_THR_THR_FIELD_SHIFT },
     0,
@@ -225,9 +224,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_MAX_THR_REG =
     "MNG_MAX_THR 0..31 Register",
     "max threshold\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_MAX_THR_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_MAX_THR_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_MAX_THR_REG_RAM_CNT, 4 },
+    { 0, 0 },
     213,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -252,7 +252,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_FIELD =
     "counter to get its high-watermark\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_FIELD_SHIFT },
     0,
@@ -272,7 +271,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_RST_FIELD =
     "rst high-watermark value of cntr0\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_RST_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_RST_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR0_RST_FIELD_SHIFT },
     0,
@@ -292,7 +290,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_FIELD =
     "counter to get its high-watermark\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_FIELD_SHIFT },
     1,
@@ -312,7 +309,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_RST_FIELD =
     "rst high-watermark value of cntr1\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_RST_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_RST_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR1_RST_FIELD_SHIFT },
     0,
@@ -332,7 +328,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_FIELD =
     "counter to get its high-watermark\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_FIELD_SHIFT },
     2,
@@ -352,7 +347,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_RST_FIELD =
     "rst high-watermark value of cntr2\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_RST_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_RST_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_CTR2_RST_FIELD_SHIFT },
     0,
@@ -382,9 +376,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_REG =
     "HI_WATERMARK_CFG Register",
     "3 counter numbers to get the high watermark of, + rst bit for each counter.\n(The rst is executed once when detecting change from 0->1, so if another rst is needed, first need to write 0, then write 1 to the rst bit)\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     214,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -409,7 +404,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_VAL_FIELD =
     "value\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_VAL_FIELD_SHIFT },
     0,
@@ -434,9 +428,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_REG =
     "HI_WATERMARK_VAL 0..2 Register",
     "hi-watermark counters  values\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_HI_WMRK_VAL_REG_RAM_CNT, 4 },
+    { 0, 0 },
     215,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -461,7 +456,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_IDX_FIELD =
     "counter index\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_IDX_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_IDX_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_IDX_FIELD_SHIFT },
     0,
@@ -481,7 +475,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_VAL_FIELD =
     "counter value\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_VAL_FIELD_SHIFT },
     0,
@@ -507,9 +500,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_REG =
     "CNTR_INIT Register",
     "initialize counter with a value, and also the hi_wmr to the same value (if the index in amongst the 3 indexes of hi_wmr).\nNo read from this register, since it is not written to a constant register, but is indirect write according to index in field [0..5]. The counters can be read through BufMng.BufMng_BLOCK.counters_cfg_stat.CTRS_VAL.\nThis reg should be waived in register test.\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_INIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     216,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -534,7 +528,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_VAL_FIELD =
     "If bit=1, the corresponding counter got a wrong decrement command that was supposed to turn it negative.\nSticky, until cleared with register cntr_neg_stat_clr.\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_VAL_FIELD_SHIFT },
     0,
@@ -559,9 +552,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_REG =
     "CNTR_NEG_STAT Register",
     "32b vector.\nIf bit=1, the corresponding counter got a wrong decrement command that was supposed to turn it negative.\nSticky, until cleared with register cntr_neg_stat_clr\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     217,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -586,7 +580,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_VAL_FIELD =
     "if bit=1, it clears corresponding bit in cntr_neg_st register\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_VAL_FIELD_SHIFT },
     0,
@@ -611,9 +604,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_REG =
     "CNTR_NEG_STAT_CLR Register",
     "32b vector.\nIf bit=1, it clears corresponding bit in cntr_neg_stat register.\nNo physical register(saves space), so no option to read. It only affects the status register, which can be read. This reg should be waived in register test.\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     218,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -638,7 +632,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_MOD_FIELD =
     "mode\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_MOD_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_MOD_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_MOD_FIELD_SHIFT },
     0,
@@ -663,9 +656,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_REG =
     "CAPTURE_CONFIG Register",
     "capture configuration\n0: capture last negative cmd/cntrs\n1: capture last cmd/cntrs\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CAPT_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     219,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -690,7 +684,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_IDX_FIELD =
     "counter index\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_IDX_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_IDX_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_IDX_FIELD_SHIFT },
     0,
@@ -710,7 +703,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_VAL_FIELD =
     "value\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_VAL_FIELD_SHIFT },
     0,
@@ -736,9 +728,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_REG =
     "CNTR_NEG_CAPT_CNTR 0..2 Register",
     "3 counters capturing values of  counters before last corrupt command (supposed to turn one of these counters negative).\norder:\n0:lvl0\n4:lvl1\n8:lvl2\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     220,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -763,7 +756,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_IDX_FIELD =
     "command index inside cnpl (pointer to bacif array)\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_IDX_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_IDX_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_IDX_FIELD_SHIFT },
     0,
@@ -783,7 +775,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_CMD_FIELD =
     "copy of command as seen on bb_data[31:9].\nThis can be compare to bacif debug info.\nbit 63:60 are always 4h4 for this command, other params[59:41] should reflect bb_data[27:9] (bit 8 is reserved).\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_CMD_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_CMD_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_CMD_FIELD_SHIFT },
     0,
@@ -809,9 +800,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_REG =
     "CNTR_NEG_CAPT_CMD Register",
     "last corrupt command (supposed to turn one of the counters negative) or last command. Selection between the 2 modes is done through configuration register - capture_config.\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     221,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -836,7 +828,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL0_SIZE_FIELD =
     "size of pool0 in tokens.\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL0_SIZE_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL0_SIZE_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL0_SIZE_FIELD_SHIFT },
     8,
@@ -856,7 +847,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL1_SIZE_FIELD =
     "size of pool1 in tokens.\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL1_SIZE_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL1_SIZE_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL1_SIZE_FIELD_SHIFT },
     4,
@@ -876,7 +866,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL2_SIZE_FIELD =
     "size of pool2 in tokens.\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL2_SIZE_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL2_SIZE_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL2_SIZE_FIELD_SHIFT },
     2,
@@ -896,7 +885,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL3_SIZE_FIELD =
     "size of pool3 in tokens.\n\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL3_SIZE_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL3_SIZE_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_POOL3_SIZE_FIELD_SHIFT },
     1,
@@ -924,9 +912,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_REG =
     "POOLS_SIZE Register",
     "4 cfgs to indicate how many tokens to inc/dec for each of the 4 pools. (enabled by 1b in bb message)\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_POOLS_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     222,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -951,7 +940,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_MISC_NEG_EN_FIELD =
     "negative value enable:\n1: decrement can reach negative values of counter(bit 19 in counter[19:0])\n0: decrement not allowed to reach negative values of counter\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_MISC_NEG_EN_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_MISC_NEG_EN_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_MISC_NEG_EN_FIELD_SHIFT },
     0,
@@ -971,7 +959,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_MISC_FC_HYST_FIELD =
     "fc hysteresis (resolution of 16).\nused as configuration for following feature:\nfc vector of 32 bits (1 per counter) with the following definition:\n1.\tIf  0:\nFor each INC or DEC, the HW checks if the counter >= high_prio_thr (unique for each counter).\nIf yes, asserts the relevant bit in the vector\n2.\tIf 1:\nFor each INC or DEC, the HW checks if the counter <= high_prio_thr - 16*fc_hyst.\nIf yes, de-asserts the relevant bit\n\nfc_hyst must be > 0.\n* And also, when using BufMgr based FC it should comply with:\nbmgr_high_thr - Hysteresis >= max_tokens_per_packet * 2\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_MISC_FC_HYST_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_MISC_FC_HYST_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_MISC_FC_HYST_FIELD_SHIFT },
     0,
@@ -997,9 +984,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_MISC_REG =
     "MISC Register",
     "general configurations:\nneg_en, fc_hyst\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_MISC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     223,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1024,7 +1012,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_VAL_FIELD =
     "value\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_VAL_FIELD_SHIFT },
     0,
@@ -1049,9 +1036,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_REG =
     "FC_STATUS_VEC Register",
     "32b flow control status vector\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_FC_ST_VEC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     224,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1076,7 +1064,6 @@ const ru_field_rec BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_VAL_FIELD =
     "value\n",
 #endif
     { BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_VAL_FIELD_MASK },
-    0,
     { BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_VAL_FIELD_WIDTH },
     { BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_VAL_FIELD_SHIFT },
     0,
@@ -1101,9 +1088,10 @@ const ru_reg_rec BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_REG =
     "CNTRS_VAL 0..31 Register",
     "counters current values\n",
 #endif
+    32,
     { BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_REG_OFFSET },
-    BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_REG_RAM_CNT,
-    4,
+    { BUFMNG_COUNTERS_CFG_STAT_CTRS_VAL_REG_RAM_CNT, 4 },
+    { 0, 0 },
     225,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1142,8 +1130,11 @@ static const ru_reg_rec *BUFMNG_REGS[] =
 const ru_block_rec BUFMNG_BLOCK =
 {
     "BUFMNG",
-    BUFMNG_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x00000300 },
+#endif
+    { BUFMNG_ADDRS },
+    { 1 },
     16,
     BUFMNG_REGS,
 };

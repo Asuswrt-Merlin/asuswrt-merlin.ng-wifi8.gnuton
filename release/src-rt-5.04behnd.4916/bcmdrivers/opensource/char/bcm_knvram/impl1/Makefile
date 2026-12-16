@@ -3,14 +3,14 @@ bcm_knvram-objs += src/wlcsm_netlink.o src/wlcsm_nvram.o
 bcm_knvram-objs += src/bcm_nvram.o
 obj-$(CONFIG_BCM_NVRAM) += bcm_knvram.o
 
-EXTRA_CFLAGS += -I$(src)/inlcude -I$(BRCMDRIVERS_DIR)/opensource/char/bcm_knvram/impl1/include
-EXTRA_CFLAGS += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
+ccflags-y += -I$(src)/inlcude -I$(BRCMDRIVERS_DIR)/opensource/char/bcm_knvram/impl1/include
+ccflags-y += -I$(INC_BRCMDRIVER_PUB_PATH)/$(BRCM_BOARD)
 
 ifeq ($(strip $(CONFIG_BCM_WLCSM_DEBUG)),y)
-EXTRA_CFLAGS += -DWLCSM_DEBUG
+ccflags-y += -DWLCSM_DEBUG
 endif
 
-EXTRA_CFLAGS += -DWL_DEFAULT_NUM_SSID=$(CONFIG_BCM_DEFAULT_NUM_MBSS)
+ccflags-y += -DWL_DEFAULT_NUM_SSID=$(CONFIG_BCM_DEFAULT_NUM_MBSS)
 
 -include $(TOPDIR)/Rules.make
 

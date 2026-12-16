@@ -11,9 +11,10 @@ interrupts = <GIC_SPI USB_IRQ IRQ_TYPE_LEVEL_HIGH>;
 usb3-lpm-capable;
 status = "disabled";
 
-/* The following options should be appended on chip specific level */
+#address-cells = <1>;
+#size-cells = <0>;
 
-/* coherency_enable; */ /* For DMA coherency enabled on 63158 only */
+/* The following options should be appended on chip specific level */
 /* skip_erdy_nump_bypass; */ /* To skip bypass init */
 
 /* to let add multiple usb without errors undefine usb definitions */

@@ -35,18 +35,24 @@
 #include "rdd_platform.h"
 #include "rdd_cpu_rx.h"
 #include "rdp_common.h"
+#define MAX_ARR_SIZE_TO_WRITE 128
 #ifdef EPON
 #include "rdd_ghost_reporting.h"
 #endif
 #include "rdd_cpu_rx.h"
+#if (CHIP_VER < RDP_GEN_100) /* CRDP-TODO */
 #include "rdd_scheduling.h"
+#endif
 #if !defined(BCM_DSL_XRDP)
 #include "rdd_iptv.h"
 #endif
-#ifdef CONFIG_DHD_RUNNER
 #include "rdd_dhd_helper.h"
-#endif
 #include "rdd_debug.h"
+
+int rdd_make_shell_commands(void);
+#if defined(DEBUG_DAEMON) && !defined(RDP_SIM)
+#include "rdd_debug_daemon.h"
+#endif
 #ifdef XRDP_CODEL
 void rdd_codel_shell_cmds_init(bdmfmon_handle_t aqm_dir);
 #endif
@@ -62,6 +68,15 @@ void rdd_buffer_cong_mgt_shell_cmds_init(bdmfmon_handle_t rdd_dir);
 #if defined(TM_C_CODE) && !defined(RDP_SIM)
 #include "rdpa_port_int.h"
 #endif
+#ifdef DCL_SUPPORT
+#include "rdp_drv_dcl.h"
+#endif
+#if (CHIP_VER >= RDP_GEN_100)
+#include "hw_defs.h"
+#include "rdd_image_macros.h"
+#include "drv_tm_tree.h"
+#include "xrdp_drv_crdp_egr_bbh_tx_ag.h"
+#endif
 
 #if defined(CONFIG_RUNNER_CSO)
 bdmfmon_enum_val_t bdmfmon_enum_cso_table[] = {
@@ -73,13 +88,18 @@ bdmfmon_enum_val_t bdmfmon_enum_cso_table[] = {
 };
 #endif
 
+bdmfmon_parm_value_t array_of_fields_to_set[MAX_ARR_SIZE_TO_WRITE];
 static int rdd_print_sram_tables_list(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_print_sram_tables_list_all(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_print_sram_tables_list_img(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_print_sram_table_entries(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_set_entry(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_set_entry_all_cores(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_set_field(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_set_field_all_cores(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_print_sram_table_entries_all(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 
-#ifdef TM_C_CODE
+#if ((defined(TM_C_CODE)) && ((CHIP_VER < RDP_GEN_100)))  
 static int rdd_print_non_empty_fifos(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #ifndef RDP_SIM
 static int rdd_tm_identity_of_port(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
@@ -97,6 +117,10 @@ static int32_t rdd_start_runner_prints(bdmf_session_handle session, const bdmfmo
 static int32_t rdd_stop_runner_prints(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #endif
 #endif
+#if defined(DEBUG_DAEMON) && !defined(RDP_SIM)
+static int32_t rdd_start_runner_debug_daemon(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int32_t rdd_stop_runner_debug_daemon(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#endif
 static int rdd_set_recycle_ring_threshold(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_interrupt_coalescing_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #if defined(CONFIG_RUNNER_CSO)
@@ -109,22 +133,37 @@ static int rdd_sg_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t par
 static int rdd_sync_counter_disp(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_cpu_tx_mcore_enable(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #endif
+#ifdef DCL_SUPPORT
+    static int rdd_dcl_get(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+    static int rdd_dcl_set(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#endif
 #if !defined(BCM_DSL_XRDP)
 static int rdd_print_iptv_ddr_ctx(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_miss_cache_enable(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#if defined(AE_PAUSE_FRAME_HANDLE)
 static int rdd_ae_pause_frame_ignore(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 static int rdd_ae_pause_frame_control(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #endif
+#endif
 static int _rdd_ingress_qos_drop_miss_ratio_set(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
-#if defined(OPERATION_MODE_PRV) && (defined(BCM6858) || defined(BCM6856))
-static int rdd_multicast_limit_cfg(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
-#endif
-#ifdef G9991_COMMON
-static int rdd_g9991_flow_control_print_debug(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
-#endif
+
 
 #ifdef DBG_TASK_ENTRY_POINT
 static int rdd_dbg_power_measure_mode(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#endif
+#if defined(CONFIG_RNR_WR_TEST)
+static int32_t rdd_wr_test(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#endif
+#if (CHIP_VER >= RDP_GEN_100)
+static int rdd_fetch_tm_logs(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_flush_tm_queue(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+#ifdef RDP_SIM
+#include "sim_support.h"
+#endif
+static int rdd_tm_debug_get_emu_time(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_tm_debug_wait_rel_emu_time(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_tm_debug_start_emu_traffic(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
+static int rdd_configure_egress_mirror(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms);
 #endif
 
 extern uintptr_t rdp_runner_core_addr[NUM_OF_RUNNER_CORES];
@@ -191,13 +230,43 @@ int rdd_make_shell_commands(void)
         BDMFMON_MAKE_PARM("start entry index", "Start entry index", BDMFMON_PARM_NUMBER, 0),
         BDMFMON_MAKE_PARM("start entry address", "Start entry address", BDMFMON_PARM_HEX, 0),
         BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0));
+
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "ste",   "set table entry", rdd_set_entry,
+        BDMFMON_MAKE_PARM_RANGE("core", "Core ID", BDMFMON_PARM_NUMBER, 0, 0, RNR_LAST),
+        BDMFMON_MAKE_PARM("name", "Full Table name", BDMFMON_PARM_STRING, 0),
+        BDMFMON_MAKE_PARM("start entry index", "start entry index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM_ARRAY("values_to_write", "values to write", BDMFMON_PARM_NUMBER, 0, MAX_ARR_SIZE_TO_WRITE, array_of_fields_to_set));
+
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "stae",   "set table entries on all cores", rdd_set_entry_all_cores,
+        BDMFMON_MAKE_PARM("name", "Full Table name", BDMFMON_PARM_STRING, 0),
+        BDMFMON_MAKE_PARM("start entry index", "start entry index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM_ARRAY("values_to_write", "values to write", BDMFMON_PARM_NUMBER, 0, MAX_ARR_SIZE_TO_WRITE, array_of_fields_to_set));
+
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "stf",   "set table field", rdd_set_field,
+        BDMFMON_MAKE_PARM_RANGE("core", "Core ID", BDMFMON_PARM_NUMBER, 0, 0, RNR_LAST),
+        BDMFMON_MAKE_PARM("name", "Full Table name", BDMFMON_PARM_STRING, 0),
+        BDMFMON_MAKE_PARM("start entry index", "start entry index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("val_index", "value index to set", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("val", "value to set", BDMFMON_PARM_NUMBER, 0));
+
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "staf",   "set table field on all cores", rdd_set_field_all_cores,
+        BDMFMON_MAKE_PARM("name", "Full Table name", BDMFMON_PARM_STRING, 0),
+        BDMFMON_MAKE_PARM("start entry index", "start entry index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("val_index", "value index to set", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("val", "value to set", BDMFMON_PARM_NUMBER, 0));
+
+
     MAKE_BDMF_SHELL_CMD(rdd_directory, "ptae",   "print table entries on all cores", rdd_print_sram_table_entries_all,
         BDMFMON_MAKE_PARM("name", "Full Table name", BDMFMON_PARM_STRING, 0),
         BDMFMON_MAKE_PARM("start entry index", "Start entry index", BDMFMON_PARM_NUMBER, 0),
         BDMFMON_MAKE_PARM("number", "Number of entries", BDMFMON_PARM_NUMBER, 0));
     MAKE_BDMF_SHELL_CMD(rdd_directory, "rtrc",   "Enable/Disable RDD Trace", rdd_trace_enable,
         BDMFMON_MAKE_PARM("enable", "0 - disable, 1 - enable", BDMFMON_PARM_NUMBER, 0));
-#ifdef TM_C_CODE
+#if ((defined(TM_C_CODE)) && (CHIP_VER < RDP_GEN_100))
     MAKE_BDMF_SHELL_CMD(rdd_directory, "pnef",   "print non empty pds and update fifos", rdd_print_non_empty_fifos,
         BDMFMON_MAKE_PARM_ENUM("tm_id", "tm_id", tm_identifier_enum_table, 0),
         BDMFMON_MAKE_PARM("only_valid", "0 - print all, 1 - print only valid", BDMFMON_PARM_NUMBER, 0));
@@ -231,12 +300,37 @@ int rdd_make_shell_commands(void)
     MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "printr_start",   "Start printr thread", rdd_start_runner_prints);
     MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "printr_stop",    "Stop printr thread", rdd_stop_runner_prints);
 #endif
+#endif /* DEBUG_PRINTS */
+#ifdef DCL_SUPPORT
+    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "rdd_dcl_get",   "Get Dcl state", rdd_dcl_get);
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "rdd_dcl_set",   "Set Dcl state", rdd_dcl_set,
+        BDMFMON_MAKE_PARM("feature_id", "the index of feature", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("wrr_only", "wrr only mode", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("sp_only", "sp only mode", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("aqm", "aqm supported", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("secondary_scheduler", "secondary scheduler supported", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("scheduler_rl_support", "scheduler rl support", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("queue_rl_support", "queue rl support", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("debug_support", "debug stat, epon and mirror support", BDMFMON_PARM_NUMBER, 0)
+    );
+
+#endif
+#if defined(DEBUG_DAEMON) && !defined(RDP_SIM)
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "rlog_start",   "Start runner logger", rdd_start_runner_debug_daemon,
+        BDMFMON_MAKE_PARM_DEFVAL("set_bitmask", "sets to monitor(-1 - all)", BDMFMON_PARM_NUMBER, 0, -1),
+        BDMFMON_MAKE_PARM_DEFVAL("period(msec)", "periodicity of logger", BDMFMON_PARM_NUMBER, 0, 5000),
+        BDMFMON_MAKE_PARM_DEFVAL("prints_on", "turn on prints", BDMFMON_PARM_NUMBER, 0, 0)
+        );
+
+    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "rlog_stop",    "Stop debug daemon thread", rdd_stop_runner_debug_daemon);
 #endif
 #if !defined(BCM_DSL_XRDP)
+#if defined(AE_PAUSE_FRAME_HANDLE)
     MAKE_BDMF_SHELL_CMD(rdd_directory, "aepfi",   "AE pause frame ignore", rdd_ae_pause_frame_ignore,
         BDMFMON_MAKE_PARM("ignore", "0 - pause us, 1 - ignore", BDMFMON_PARM_NUMBER, 0));
     MAKE_BDMF_SHELL_CMD(rdd_directory, "aepfc",   "AE pause frame control", rdd_ae_pause_frame_control,
         BDMFMON_MAKE_PARM_DEFVAL("control", "frame control quanta value (no params - read stats, 0xffff - max timer)", BDMFMON_PARM_NUMBER, 0, -1));
+#endif
     MAKE_BDMF_SHELL_CMD(rdd_directory, "pidc",   "print IPTV DDR Context", rdd_print_iptv_ddr_ctx,
         BDMFMON_MAKE_PARM("channel_idx", "IPTV Channel index", BDMFMON_PARM_NUMBER, 0));
     MAKE_BDMF_SHELL_CMD(rdd_directory, "mice",   "miss cache enable", rdd_miss_cache_enable,
@@ -246,18 +340,9 @@ int rdd_make_shell_commands(void)
     MAKE_BDMF_SHELL_CMD(rdd_directory, "iqdmr",   "Ingress qos drop miss ratio", _rdd_ingress_qos_drop_miss_ratio_set,
         BDMFMON_MAKE_PARM("drop miss ratio", "Drop miss ratio", BDMFMON_PARM_NUMBER, 0));
 
-#if defined(OPERATION_MODE_PRV) && (defined(BCM6858) || defined(BCM6856))
-    MAKE_BDMF_SHELL_CMD(rdd_directory, "mlc",   "multicast limit config", rdd_multicast_limit_cfg,
-        BDMFMON_MAKE_PARM("max", "max number of multicast tasks", BDMFMON_PARM_NUMBER, 0),
-        BDMFMON_MAKE_PARM("min", "min number of multicast tasks", BDMFMON_PARM_NUMBER, 0));
-#endif
-#ifdef G9991_COMMON
-    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "fcs", "flow_control status", rdd_g9991_flow_control_print_debug);
-#endif
 
-#ifdef CONFIG_DHD_RUNNER
+
     rdd_dhd_helper_shell_cmds_init(rdd_directory);
-#endif
 
 #ifdef XRDP_CODEL
     rdd_codel_shell_cmds_init(aqm_directory);
@@ -271,10 +356,43 @@ int rdd_make_shell_commands(void)
     rdd_buffer_cong_mgt_shell_cmds_init(rdd_directory);
 #endif
 
+#ifdef XRDP_FLUSH_STALE_PACKETS
+    rdd_fw_flush_shell_cmds_init(rdd_directory);
+#endif
+
 #ifdef DBG_TASK_ENTRY_POINT
     MAKE_BDMF_SHELL_CMD(rdd_directory, "power_measure_mode",   "Enable/Disable power-measurement mode",
         rdd_dbg_power_measure_mode,
         BDMFMON_MAKE_PARM("enable", "0 - disable, 1 - enable", BDMFMON_PARM_NUMBER, 0));
+#endif
+
+#if defined(CONFIG_RNR_WR_TEST)
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "rnr_wr_test",   "Test Write from Runner",
+        rdd_wr_test,
+        BDMFMON_MAKE_PARM("address", "Address to test write to", BDMFMON_PARM_HEX, 0),
+        BDMFMON_MAKE_PARM("value", "Writing value to test (0xdeadbeef if not set)", BDMFMON_PARM_NUMBER,
+        BDMFMON_PARM_FLAG_OPTIONAL));
+#endif
+
+#if (CHIP_VER >= RDP_GEN_100)
+    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "fetch_tm_logs",   "Fetch the emu logs from the TM Runners", rdd_fetch_tm_logs);
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "flush_tm_queue",   "Trigger a Flush command to the GSU", rdd_flush_tm_queue,
+        BDMFMON_MAKE_PARM("tmgroup_id", "TM group id (e.g. TMGROUP_WAN0 = 5)", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("relative_queue_id", "Queue index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM_DEFVAL("set_aqm_drop_all", "1: Set AQM Queue descriptor to AQM_TYPE_DROP_ALL, 0: Not touching AQM queue descriptor", BDMFMON_PARM_NUMBER, 0, 0),
+        BDMFMON_MAKE_PARM_DEFVAL("delay_exec_usec", "if non-0, delay the flush with the specified amount of microseconds", BDMFMON_PARM_NUMBER, 0, 0));
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "configure_egress_mirror",   "Configure egress mirroring (SCHRNR and MIRRNR)", rdd_configure_egress_mirror,
+        BDMFMON_MAKE_PARM("schrnr_tm_idx", "TM Runner index of the SCHRNR", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("schrnr_gsu_idx", "relative GSU index on the SCHRNR (or TCONT ico WAN port)", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("mirport_idx", "Mirport index on the MIRRNR", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("enable_selective_mirroring", "0: MIRROR_MODE_ALL - 1: MIRROR_MODE_SELECTIVE", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("mirror_queue_idx", "mirroring towards this queue index", BDMFMON_PARM_NUMBER, 0),
+        BDMFMON_MAKE_PARM("enable", "0: disable mirroring - 1: enable mirroring", BDMFMON_PARM_NUMBER, 0));
+    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "get_emu_time", "Get EMU time (ns)",  rdd_tm_debug_get_emu_time);
+    MAKE_BDMF_SHELL_CMD(rdd_directory, "wait_emu_time", "Wait abs emu time (ns)",
+        rdd_tm_debug_wait_rel_emu_time,
+        BDMFMON_MAKE_PARM("wait_time_ns", "waiting time", BDMFMON_PARM_NUMBER, 0));
+    MAKE_BDMF_SHELL_CMD_NOPARM(rdd_directory, "start_emu_traffic", "start packet injection",  rdd_tm_debug_start_emu_traffic);
 #endif
 
     return BDMF_ERR_OK;
@@ -422,6 +540,11 @@ static int32_t rdd_print_sram_tables_list_img(bdmf_session_handle session, const
     return 0;
 }
 
+static uint8_t read_byte_from_sram(const uint8_t *src)
+{
+    return MGET_8((uint8_t *)src);
+}
+
 static int32_t _rdd_print_sram_table_entries_single(bdmf_session_handle session, uint32_t core_id, char *tbl_name,
     uint32_t start_entry, uint32_t num_of_entries, uint32_t is_addr, uint8_t *entry_addr)
 {
@@ -461,7 +584,7 @@ static int32_t _rdd_print_sram_table_entries_single(bdmf_session_handle session,
     {
         bdmf_session_print(session, "Index %d, addr %px, size %d, value:\n", start_entry + i, (void *)entry_addr,
             tbl_ctx->length);
-        bdmf_session_hexdump(session, (unsigned char *)DEVICE_ADDRESS(entry_addr), 0, tbl_ctx->length);
+        bdmf_session_hexdump_with_function(session, (unsigned char *)DEVICE_ADDRESS(entry_addr), 0, tbl_ctx->length, &read_byte_from_sram);
         bdmf_session_print(session, "\n");
 
         /* It's possible that we have a union of entries. In this case, we want to print all possible transformations.*/
@@ -474,6 +597,46 @@ static int32_t _rdd_print_sram_table_entries_single(bdmf_session_handle session,
     bdmf_session_print(session, "\n\n");
     return 0;
 }
+
+static int32_t _rdd_write_single_entry(bdmf_session_handle session, uint32_t core_id, char *tbl_name,
+    uint32_t start_entry, uint32_t num_of_entries, uint32_t is_addr, uint8_t *entry_addr, const bdmfmon_parm_value_t parm[], int write_entry)
+{
+    TABLE_STRUCT *tbl;
+    DUMP_RUNNERREG_STRUCT *tbl_ctx;
+    uint32_t i;
+    uint8_t *tbl_addr;
+
+    core_id += CORE_0_INDEX;
+    for (i = 0; i < NUMBER_OF_TABLES; i++)
+    {
+        tbl = &RUNNER_TABLES[i];
+
+        /* Check if table belongs to core */
+        if (core_id != tbl->segment)
+            continue;
+
+        if (!strcmp(tbl->table_name, tbl_name))
+            break;
+    }
+
+    if (i == NUMBER_OF_TABLES) /* Table not found */
+    {
+        bdmf_session_print(session, "Table %s not found\n", tbl_name);
+        return BDMF_ERR_PARM;
+    }
+
+    tbl_addr = table_addr_get(tbl, 0);
+    tbl_ctx = tbl->entries;
+
+    for (i = 0; i < num_of_entries; i++)
+    {   
+        entry_addr = tbl_addr + (start_entry + i) * tbl_ctx->length;
+        tbl_ctx->entries[0].write_callback(session, (unsigned char *)DEVICE_ADDRESS(entry_addr), parm, write_entry);
+    }
+    bdmf_session_print(session, "\n");
+    return 0;
+}
+
 
 static int32_t rdd_print_sram_table_entries(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
     uint16_t n_parms)
@@ -506,6 +669,91 @@ static int32_t rdd_print_sram_table_entries(bdmf_session_handle session, const b
         entry_addr);
 }
 
+static int rdd_set_entry(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    int32_t core_id;
+    char parm_val[256];
+    uint32_t start_entry = 0;
+    uint32_t num_of_entries;
+    uint8_t *entry_addr = NULL;
+
+    core_id = parm[0].value.unumber;
+    strncpy(parm_val, parm[1].value.string, 255);
+    str_toupper(parm_val);
+    start_entry = parm[2].value.unumber;
+    num_of_entries = parm[3].value.unumber;
+    _rdd_write_single_entry(session, core_id, parm_val, start_entry, num_of_entries, 0, entry_addr, parm[4].values, -1);
+    return 0;
+}
+
+static int rdd_set_entry_all_cores(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    int32_t core_id;
+    char parm_val[256];
+    uint32_t start_entry = 0;
+    uint32_t num_of_entries;
+    uint8_t *entry_addr = NULL;
+
+    strncpy(parm_val, parm[0].value.string, 255);
+    str_toupper(parm_val);
+    start_entry = parm[1].value.unumber;
+    num_of_entries = parm[2].value.unumber;
+    
+    for (core_id = 0; core_id < NUM_OF_RUNNER_CORES; core_id++)
+    {
+        bdmf_session_print(session, "Core %d\n-----------\n", core_id);
+        _rdd_write_single_entry(session, core_id, parm_val, start_entry, num_of_entries, 0, entry_addr, parm[3].values, -1);
+    }
+    return 0;
+}
+
+static int rdd_set_field(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    int32_t core_id;
+    char parm_val[256];
+    uint32_t start_entry = 0;
+    uint32_t num_of_entries;
+    uint8_t *entry_addr = NULL;
+    uint32_t val_index;
+    uint32_t val;
+
+    core_id = parm[0].value.unumber;
+    strncpy(parm_val, parm[1].value.string, 255);
+    str_toupper(parm_val);
+    start_entry = parm[2].value.unumber;
+    num_of_entries = parm[3].value.unumber;
+    val_index = parm[4].value.unumber;
+    val = parm[5].value.unumber;
+    array_of_fields_to_set[val_index].number = val;
+    _rdd_write_single_entry(session, core_id, parm_val, start_entry, num_of_entries, 0, entry_addr, array_of_fields_to_set, val_index);
+    return 0;
+}
+
+static int rdd_set_field_all_cores(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    int32_t core_id;
+    char parm_val[256];
+    uint32_t start_entry = 0;
+    uint32_t num_of_entries;
+    uint8_t *entry_addr = NULL;
+    uint32_t val_index;
+    uint32_t val;
+
+    strncpy(parm_val, parm[0].value.string, 255);
+    str_toupper(parm_val);
+    start_entry = parm[1].value.unumber;
+    num_of_entries = parm[2].value.unumber;
+    val_index = parm[3].value.unumber;
+    val = parm[4].value.unumber;
+    array_of_fields_to_set[val_index].number = val;
+    for (core_id = 0; core_id < NUM_OF_RUNNER_CORES; core_id++)
+    {
+        bdmf_session_print(session, "Core %d\n-----------\n", core_id);
+        _rdd_write_single_entry(session, core_id, parm_val, start_entry, num_of_entries, 0, entry_addr, array_of_fields_to_set, val_index);
+    }
+    return 0;
+}
+
 static int32_t rdd_print_sram_table_entries_all(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
     uint16_t n_parms)
 {
@@ -526,7 +774,7 @@ static int32_t rdd_print_sram_table_entries_all(bdmf_session_handle session, con
     return 0;
 }
 
-#ifdef TM_C_CODE
+#if ((defined(TM_C_CODE)) && (CHIP_VER < RDP_GEN_100))
 static int32_t rdd_print_non_empty_fifos(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
     uint16_t n_parms)
 {
@@ -561,11 +809,7 @@ static int32_t rdd_print_non_empty_fifos(bdmf_session_handle session, const bdmf
         if (channel_is_eth(tm_identity) || channel_is_pon(tm_identity))
             ret = rdd_ag_update_fifo_update_fifo_table_get_core(i, &valid, &pd_fifo_write_ptr, &queue_number, core_id);
         else
-#ifdef G9991_COMMON
-            return 0;
-#else
             ret = rdd_ag_service_queues_update_fifo_table_get_core(i, &valid, &pd_fifo_write_ptr, &queue_number, core_id);
-#endif
         
         if ((valid) || (only_valid == 0))
         {
@@ -593,13 +837,9 @@ static int32_t rdd_print_non_empty_fifos(bdmf_session_handle session, const bdmf
     }
     else 
     {
-#ifdef G9991_COMMON
-        return 0;
-#else
         /* SQ*/
         pd = (PROCESSING_TX_DESCRIPTOR_STRUCT *)RDD_SQ_TM_PD_FIFO_TABLE_PTR(core_id);
         pd_size = RDD_SQ_TM_PD_FIFO_TABLE_SIZE;
-#endif
     }
 
     while (i < pd_size)
@@ -757,6 +997,43 @@ static int32_t rdd_stop_runner_prints(bdmf_session_handle session, const bdmfmon
 #endif
 #endif
 
+#if defined(DEBUG_DAEMON) && !defined(RDP_SIM)
+static int32_t rdd_start_runner_debug_daemon(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    int rc = 0;
+
+    int32_t sets_bitmask;
+    uint32_t period, prints_on;
+
+    sets_bitmask = parm[0].value.number;
+    period = parm[1].value.unumber;
+    prints_on = parm[2].value.unumber;
+
+    if (period < 20 || period > 20000)
+    {
+        bdmf_session_print(session, "Bad argument period  %d (expected 20-20000)\n", period);
+        return BDMF_ERR_PARM;
+    }
+
+    rc = rdd_debug_daemon_init(sets_bitmask, prints_on);
+    rc = rc ? rc : rdd_debug_daemon_start_thread(period);
+
+    if (rc & (rc != BDMF_ERR_ALREADY))
+    {
+        rdd_debug_daemon_deinit();
+    }
+
+    return rc;
+}
+static int32_t rdd_stop_runner_debug_daemon(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    rdd_debug_daemon_stop_thread();
+    rdd_debug_daemon_deinit();
+
+    return 0;
+}
+#endif
+
 static int rdd_set_recycle_ring_threshold(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
     uint16_t n_parms)
 {
@@ -808,6 +1085,7 @@ static int rdd_interrupt_coalescing_stat(bdmf_session_handle session, const bdmf
 }
 
 #if defined(CONFIG_RUNNER_CSO)
+#if (CHIP_VER < RDP_GEN_100)
 static int rdd_cso_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
     uint16_t n_parms)
 {
@@ -852,6 +1130,7 @@ static int rdd_cso_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t pa
                     bad_tcp_udp_csum_packets += temp;
                 }
 #if defined(RDP_UFC)
+                /* CRDP Todo: use defferent table for CRDP PROCESSING_CSO_STAT */
                 if (RDD_CSO_BAD_IPV4_HDR_CSUM_PACKETS_ADDRESS_ARR[i] != INVALID_TABLE_ADDRESS)
                 {
                     RDD_BYTES_4_BITS_READ_CORE(temp,  RDD_CSO_BAD_IPV4_HDR_CSUM_PACKETS_ADDRESS_ARR, 0, i);
@@ -891,6 +1170,7 @@ static int rdd_cso_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t pa
             RDD_CSO_CONTEXT_ENTRY_FORWARD_CSO_PACKETS_WRITE_G(0, RDD_CSO_CONTEXT_TABLE_ADDRESS_ARR, 0);
             RDD_CSO_CONTEXT_ENTRY_FORWARD_CSO_VER_ERROR_WRITE_G(0, RDD_CSO_CONTEXT_TABLE_ADDRESS_ARR, 0);
 #endif
+
             RDD_CSO_CONTEXT_ENTRY_BAD_IPV4_HDR_CSUM_PACKETS_WRITE_G(0, RDD_CSO_CONTEXT_TABLE_ADDRESS_ARR, 0);
             RDD_CSO_CONTEXT_ENTRY_BAD_TCP_UDP_CSUM_PACKETS_WRITE_G(0, RDD_CSO_CONTEXT_TABLE_ADDRESS_ARR, 0);
     }
@@ -902,6 +1182,80 @@ static int rdd_cso_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t pa
 
     return 0;
 }
+#else  /* if (CHIP_VER < RDP_GEN_100) */
+static int rdd_cso_stat(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[],
+    uint16_t n_parms)
+{
+    uint16_t  val, cso_disable, i;
+    int32_t good_csum_packets = 0, temp = 0, bad_ipv4_hdr_csum_packets = 0, no_cso_support_packets = 0;
+    int32_t forward_cso_ver_error = 0, forward_cso_packets = 0, bad_tcp_udp_csum_packets = 0;
+
+    val = (uint32_t)parm[0].value.number;
+    if (val == 2)
+    {
+        RDD_BYTE_1_BITS_READ_G(cso_disable, RDD_CSO_DISABLE_ADDRESS_ARR, 0);
+        if (cso_disable)
+        {
+            bdmf_session_print(session, "CSO Disabled\n");
+        }
+        else
+        {
+            for (i = 0; i < NUM_OF_RUNNER_CORES; i++)
+            {
+                if (RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR[i] != INVALID_TABLE_ADDRESS)
+                { 
+                    RDD_PROCESSING_CSO_STAT_GOOD_CSUM_PACKETS_READ_CORE(temp, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0, i);
+                    good_csum_packets += temp;
+                    RDD_PROCESSING_CSO_STAT_NO_CSO_SUPPORT_PACKETS_READ_CORE(temp, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0, i);
+                    no_cso_support_packets += temp;
+                    RDD_PROCESSING_CSO_STAT_BAD_IPV4_HDR_CSUM_PACKETS_READ_CORE(temp, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0, i);
+                    bad_ipv4_hdr_csum_packets += temp;
+                }
+            }
+            RDD_CSO_COUNTERS_ENTRY_FORWARD_CSO_VER_ERROR_READ_G(forward_cso_ver_error, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            RDD_CSO_COUNTERS_ENTRY_FORWARD_CSO_PACKETS_READ_G(forward_cso_packets, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            RDD_CSO_COUNTERS_ENTRY_BAD_TCP_UDP_CSUM_PACKETS_READ_G(bad_tcp_udp_csum_packets, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            RDD_CSO_COUNTERS_ENTRY_BAD_IPV4_HDR_CSUM_PACKETS_READ_G(temp, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            bad_ipv4_hdr_csum_packets += temp;
+            RDD_CSO_COUNTERS_ENTRY_NO_CSO_SUPPORT_PACKETS_READ_G(temp, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            no_cso_support_packets += temp;
+            RDD_CSO_COUNTERS_ENTRY_GOOD_CSUM_PACKETS_READ_G(temp, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+            good_csum_packets += temp;
+
+            bdmf_session_print(session, "\n\nCSO statistics\n");
+            bdmf_session_print(session, "------------------------------------------------------\n");
+
+            bdmf_session_print(session, "\tGood checksum packets            = %u\n", good_csum_packets);
+            bdmf_session_print(session, "\tNo CSO support packets           = %u\n", no_cso_support_packets);
+            bdmf_session_print(session, "\tFWD flow CSO packets             = %u\n", forward_cso_packets);
+            bdmf_session_print(session, "\tFWD flow CSO ver error           = %u\n", forward_cso_ver_error);
+
+            bdmf_session_print(session, "\tBad IPV4 hdr checksum packets    = %u\n", bad_ipv4_hdr_csum_packets);
+            bdmf_session_print(session, "\tBad TCP/UDP checksum packets     = %u\n", bad_tcp_udp_csum_packets);
+        }
+    }
+    else if (val == 3)
+    {
+        RDD_PROCESSING_CSO_STAT_GOOD_CSUM_PACKETS_WRITE_G(0, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0);
+        RDD_PROCESSING_CSO_STAT_NO_CSO_SUPPORT_PACKETS_WRITE_G(0, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0);
+        RDD_PROCESSING_CSO_STAT_BAD_IPV4_HDR_CSUM_PACKETS_WRITE_G(0, RDD_PROCESSING_CSO_STAT_TABLE_ADDRESS_ARR, 0);
+
+        RDD_CSO_COUNTERS_ENTRY_FORWARD_CSO_VER_ERROR_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+        RDD_CSO_COUNTERS_ENTRY_FORWARD_CSO_PACKETS_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+        RDD_CSO_COUNTERS_ENTRY_BAD_TCP_UDP_CSUM_PACKETS_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+        RDD_CSO_COUNTERS_ENTRY_BAD_IPV4_HDR_CSUM_PACKETS_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+        RDD_CSO_COUNTERS_ENTRY_NO_CSO_SUPPORT_PACKETS_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+        RDD_CSO_COUNTERS_ENTRY_GOOD_CSUM_PACKETS_WRITE_G(0, RDD_CPU_RX_CSO_COUNTERS_TABLE_ADDRESS_ARR, 0);
+    }
+    else
+    {
+        cso_disable = 1-val;
+        RDD_BYTE_1_BITS_WRITE_G(cso_disable, RDD_CSO_DISABLE_ADDRESS_ARR, 0);
+    }
+
+    return 0;
+}
+#endif /* if (CHIP_VER < RDP_GEN_100) */
 #endif
 
 #if defined(CONFIG_RUNNER_CPU_TX_FRAG_GATHER)
@@ -938,6 +1292,30 @@ static int32_t rdd_cpu_tx_mcore_enable(bdmf_session_handle session, const bdmfmo
     return rdd_cpu_tx_mcore_cfg(session, enable);
 }
 #endif
+
+#ifdef DCL_SUPPORT
+static int rdd_dcl_get(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    dcl_print_status();
+    return 0;
+}
+
+static int rdd_dcl_set(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    uint32_t image_id = 0;
+    int i;    
+
+    for (i = 0; i < NUM_OF_DCL_PARAMS_IN_SHELL; i++)
+    {
+        image_id |= parm[i+1].value.unumber << i;
+    }
+    
+    dcl_force_image(parm[0].value.unumber, image_id);
+    return 0;
+}
+
+#endif
+
 
 #if !defined(BCM_DSL_XRDP)
 static int rdd_print_iptv_ddr_ctx(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
@@ -1002,7 +1380,7 @@ static int rdd_miss_cache_enable(bdmf_session_handle session, const bdmfmon_cmd_
 
     return 0;
 }
-
+#if defined(AE_PAUSE_FRAME_HANDLE)
 static int rdd_ae_pause_frame_ignore(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
 {
     uint32_t pause_ignore = parm[0].value.unumber;
@@ -1034,6 +1412,7 @@ static int rdd_ae_pause_frame_control(bdmf_session_handle session, const bdmfmon
 
     return 0;
 }
+#endif
 #endif /* !defined(BCM63158) */
 
 static int _rdd_ingress_qos_drop_miss_ratio_set(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
@@ -1045,81 +1424,7 @@ static int _rdd_ingress_qos_drop_miss_ratio_set(bdmf_session_handle session, con
     return 0;
 }
 
-#if defined(OPERATION_MODE_PRV) && (defined(BCM6858) || defined(BCM6856))
-static int rdd_multicast_limit_cfg(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
-{
-    uint8_t mcast_max = parm[0].value.unumber;
-    uint8_t mcast_min = parm[1].value.unumber;
 
-    rdd_mcast_max_tasks_limit_cfg(mcast_max);
-    rdd_mcast_min_tasks_limit_cfg(mcast_min);
-
-    return 0;
-}
-#endif
-
-#ifdef G9991_COMMON
-static int rdd_g9991_flow_control_print_debug(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
-{
-#ifndef MULTIPLE_BBH_TX_LAN
-    G9991_SCHEDULING_INFO_ENTRY_STRUCT *entry;
-    uint32_t flow_control_vector_0_1, flow_control_vector_2_3;
-    uint32_t sid_to_phy_port_mask[RDD_G9991_SCHEDULING_INFO_TABLE_SIZE];
-    uint32_t sid_flow_control_status;
-    uint32_t i, j;
-#endif
-
-    bdmf_session_print(session, "\n\nFlow control Vector\n");
-    bdmf_session_print(session, "-------------------\n");
-
-#ifdef MULTIPLE_BBH_TX_LAN
-    bdmf_session_print(session, "ERR: not supported for multiple BBH_TX\n");
-#else
-    RDD_BYTES_4_BITS_READ(flow_control_vector_0_1, (BYTES_4_STRUCT *)RDD_G9991_FLOW_CONTROL_VECTOR_PTR(get_runner_idx(ds_tm_runner_image)));
-    RDD_BYTES_4_BITS_READ(flow_control_vector_2_3, (BYTES_4_STRUCT *)RDD_G9991_FLOW_CONTROL_VECTOR_PTR(get_runner_idx(ds_tm_runner_image)));
-
-    entry = ((G9991_SCHEDULING_INFO_ENTRY_STRUCT *)RDD_G9991_SCHEDULING_INFO_TABLE_PTR(get_runner_idx(ds_tm_runner_image))) + 0;
-    RDD_G9991_SCHEDULING_INFO_ENTRY_PHYSICAL_PORT_MAPPING_READ(sid_to_phy_port_mask[0], entry);
-
-    entry = ((G9991_SCHEDULING_INFO_ENTRY_STRUCT *)RDD_G9991_SCHEDULING_INFO_TABLE_PTR(get_runner_idx(ds_tm_runner_image))) + 1;
-    RDD_G9991_SCHEDULING_INFO_ENTRY_PHYSICAL_PORT_MAPPING_READ(sid_to_phy_port_mask[1], entry);
-
-    entry = ((G9991_SCHEDULING_INFO_ENTRY_STRUCT *)RDD_G9991_SCHEDULING_INFO_TABLE_PTR(get_runner_idx(ds_tm_runner_image))) + 2;
-    RDD_G9991_SCHEDULING_INFO_ENTRY_PHYSICAL_PORT_MAPPING_READ(sid_to_phy_port_mask[2], entry);
-
-    entry = ((G9991_SCHEDULING_INFO_ENTRY_STRUCT *)RDD_G9991_SCHEDULING_INFO_TABLE_PTR(get_runner_idx(ds_tm_runner_image))) + 3;
-    RDD_G9991_SCHEDULING_INFO_ENTRY_PHYSICAL_PORT_MAPPING_READ(sid_to_phy_port_mask[3], entry);
-
-    bdmf_session_print(session, "sid   status\n");
-    bdmf_session_print(session, "------------\n");
-
-    for (i = 0; i < 32; i++) {
-        bdmf_session_print(session, " %02i: ", i);
-
-        /* find to which hsgmii the currenet sid is belong */
-        for (j = 0; j < RDD_G9991_SCHEDULING_INFO_TABLE_SIZE; j++)
-            if (sid_to_phy_port_mask[j] & 1 << i)
-               break;
-
-        if (j == RDD_G9991_SCHEDULING_INFO_TABLE_SIZE) {
-            bdmf_session_print(session, "not configured\n");
-            continue;
-        }
-
-        if (j == 0 || j == 1)
-            sid_flow_control_status = flow_control_vector_0_1 & (1 << i);
-        else
-            sid_flow_control_status = flow_control_vector_2_3 & (1 << i);
-
-        if (sid_flow_control_status)
-            bdmf_session_print(session, "enabled\n");
-        else
-            bdmf_session_print(session, "blocked\n");
-    }
-#endif
-    return 0;
-}
-#endif
 
 #ifdef DBG_TASK_ENTRY_POINT
 static int rdd_dbg_power_measure_mode(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
@@ -1148,4 +1453,274 @@ static int rdd_dbg_power_measure_mode(bdmf_session_handle session, const bdmfmon
 }
 #endif
 
+#if defined(CONFIG_RNR_WR_TEST)
+static int32_t rdd_wr_test(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    uint32_t val_to_test = 0xdeadbeef;
+    uint32_t addr_high, addr_low;
+    bdmf_phys_addr_t entry_addr = 0;
 
+#if defined(__LP64__) || defined(_LP64)
+    entry_addr = (bdmf_phys_addr_t)parm[0].value.unumber64;
+#else
+    entry_addr = parm[0].value.unumber;
+#endif
+
+    if (n_parms > 1)
+    {
+        val_to_test = parm[1].value.unumber;
+    }
+
+    GET_ADDR_HIGH_LOW(addr_high, addr_low, entry_addr);
+    rdd_ag_cpu_rx_rnr_wr_test_addr_set(addr_low, addr_high);
+    rdd_ag_cpu_rx_rnr_wr_test_from_set(0);
+    rdd_ag_cpu_rx_rnr_wr_test_to_set(val_to_test);
+    rdd_ag_cpu_rx_rnr_wr_test_start_set(1);
+    /* Wakeup from cpu_tx_0 to trigger the operation */
+    rdp_runner_cpu_task_wakeup(get_runner_idx(cpu_rx_runner_image), CPU_RX_THREAD_NUMBER);
+    return 0;
+}
+#endif
+
+#if (CHIP_VER >= RDP_GEN_100)
+static void print_pd(bdmf_session_handle session, uint32_t *pd_addr_arr, uint16_t core_idx, uint32_t pd_offset, uint16_t num_print_pds)
+{
+    uint16_t current_print_pd = (pd_offset-1) & ((RDD_TX_GSU0_PD_EMU_DBG_MEM_SIZE>>1)-1);
+    uint32_t read_value, iter;
+
+    num_print_pds = MIN(num_print_pds, (RDD_TX_GSU0_PD_EMU_DBG_MEM_SIZE>>1));
+
+    for (iter = 0; iter < num_print_pds; iter++)
+    {
+        PROCESSING_QM_TX_DESCRIPTOR_STRUCT pd;
+        CORE_MREAD_32(pd_addr_arr, current_print_pd<<3, read_value, core_idx);
+        pd.word_32[0] = read_value;
+        CORE_MREAD_32(pd_addr_arr, (current_print_pd<<3) + 4, read_value, core_idx);
+        pd.word_32[1] = read_value;
+        bdmf_session_print(session, "             | PD %03d           | 0x%08x %08x -- timestamp %u  total_plen %4u  number_of_packets %2u  pd_type %d  ecn %d\n", 
+                                current_print_pd, pd.word_32[0], pd.word_32[1], pd.timestamp, pd.packet_length, pd.number_of_packets, pd.pd_type, pd.ecn_or_drop_is_aqm);
+        current_print_pd = (current_print_pd-1) & ((RDD_TX_GSU0_PD_EMU_DBG_MEM_SIZE>>1)-1);
+    }
+}
+
+static uint32_t *tx_wakeup_counts_addr_array[5] = {RDD_TX_GSU0_WAKEUP_COUNTS_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU1_WAKEUP_COUNTS_EMU_DBG_MEM_ADDRESS_ARR,
+                                                   RDD_TX_GSU2_WAKEUP_COUNTS_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU3_WAKEUP_COUNTS_EMU_DBG_MEM_ADDRESS_ARR,
+                                                   RDD_TX_GSU4_WAKEUP_COUNTS_EMU_DBG_MEM_ADDRESS_ARR};
+static uint32_t *tx_total_pd_addr_array[5] = {RDD_TX_GSU0_TOTAL_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU1_TOTAL_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                              RDD_TX_GSU2_TOTAL_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU3_TOTAL_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                              RDD_TX_GSU4_TOTAL_PD_EMU_DBG_MEM_ADDRESS_ARR};
+static uint32_t *tx_last_num_pd_addr_array[5] = {RDD_TX_GSU0_LAST_NUM_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU1_LAST_NUM_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                                 RDD_TX_GSU2_LAST_NUM_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU3_LAST_NUM_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                                 RDD_TX_GSU4_LAST_NUM_PD_EMU_DBG_MEM_ADDRESS_ARR};
+static uint32_t *tx_offset_addr_array[5] = {RDD_TX_GSU0_OFFSET_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU1_OFFSET_EMU_DBG_MEM_ADDRESS_ARR,
+                                            RDD_TX_GSU2_OFFSET_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU3_OFFSET_EMU_DBG_MEM_ADDRESS_ARR,
+                                            RDD_TX_GSU4_OFFSET_EMU_DBG_MEM_ADDRESS_ARR};
+static uint32_t *tx_pd_addr_array[5] = {RDD_TX_GSU0_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU1_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                        RDD_TX_GSU2_PD_EMU_DBG_MEM_ADDRESS_ARR, RDD_TX_GSU3_PD_EMU_DBG_MEM_ADDRESS_ARR,
+                                        RDD_TX_GSU4_PD_EMU_DBG_MEM_ADDRESS_ARR};
+
+static uint32_t update_fifo_counts[4] = {0, 0, 0, 0};
+static uint32_t previous_tx_total_pds[20] =  {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+static int rdd_fetch_tm_logs(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    uint32_t tm_rnr_idx, read_value, relative_gsu_idx, should_fetch, num_print_pds, pd_offset;
+    uint32_t total_pds[5];
+
+    for (tm_rnr_idx = 0; tm_rnr_idx < NUM_OF_TM_RUNNERS; tm_rnr_idx++)
+    {
+        uint16_t core_idx = NUM_OF_PROCESSING_RUNNERS + tm_rnr_idx;
+        uint32_t num_gsu = NUM_GSU_AT_TM_RNR_IDX(tm_rnr_idx);
+
+        /* Don't fetch if there were no new UpdateFifos or PDs compared to last time.*/
+        CORE_MREAD_32(RDD_UPDATE_FIFO_COUNT_EMU_DBG_MEM_ADDRESS_ARR, 0, read_value, core_idx);
+        should_fetch = (update_fifo_counts[tm_rnr_idx] != read_value);
+        update_fifo_counts[tm_rnr_idx] = read_value;
+        for (relative_gsu_idx = 0; relative_gsu_idx < num_gsu; relative_gsu_idx++)
+        {
+            CORE_MREAD_32(tx_total_pd_addr_array[relative_gsu_idx], 0, read_value, core_idx);
+            should_fetch |= previous_tx_total_pds[5*tm_rnr_idx + relative_gsu_idx] != read_value;
+            total_pds[relative_gsu_idx] = read_value;
+        }
+
+        if (should_fetch)
+        {
+            bdmf_session_print(session, "TM Runner %d: Fetching for %d GSUs\n", tm_rnr_idx, num_gsu);
+
+            /* UpdateFifo */
+            bdmf_session_print(session, "  ---------- | ---------------- | ---------------\n");
+            bdmf_session_print(session, "  UpdateFifo | Count            | %u\n", update_fifo_counts[tm_rnr_idx]);
+
+            /* UpdateRL */
+            bdmf_session_print(session, "  ---------- | ---------------- | ---------------\n");
+            CORE_MREAD_32(RDD_UPDATE_RL_COUNT_EMU_DBG_MEM_ADDRESS_ARR, 0, read_value, core_idx);
+            bdmf_session_print(session, "  UpdateRL   | Count            | %u\n", read_value);
+
+            for (relative_gsu_idx = 0; relative_gsu_idx < num_gsu; relative_gsu_idx++)
+            {
+                bdmf_session_print(session, "  ---------- | ---------------- | ---------------\n");
+
+                CORE_MREAD_32(tx_wakeup_counts_addr_array[relative_gsu_idx], 0, read_value, core_idx);
+                bdmf_session_print(session, "  Tx GSU%01d    | Wake-up Count    | %u\n", relative_gsu_idx, read_value);
+                bdmf_session_print(session, "             | Total num PD     | %u\n", total_pds[relative_gsu_idx]);
+                CORE_MREAD_32(tx_last_num_pd_addr_array[relative_gsu_idx], 0, read_value, core_idx);
+                bdmf_session_print(session, "             | Last num PD      | %u\n", read_value);
+                CORE_MREAD_32(tx_offset_addr_array[relative_gsu_idx], 0, pd_offset, core_idx);
+                bdmf_session_print(session, "             | PD offset        | %u\n", pd_offset);
+
+                num_print_pds = (total_pds[relative_gsu_idx]-previous_tx_total_pds[5*tm_rnr_idx + relative_gsu_idx]);
+                print_pd(session, tx_pd_addr_array[relative_gsu_idx], core_idx, pd_offset, num_print_pds);
+
+                /* Update current total PD count */
+                previous_tx_total_pds[5*tm_rnr_idx + relative_gsu_idx] = total_pds[relative_gsu_idx];
+            }
+            bdmf_session_print(session, "  ---------- | ---------------- | ---------------\n\n");
+        }
+        else
+            bdmf_session_print(session, "TM Runner %d: Skipped because UpdateFifo/Tx counters are still unchanged\n", tm_rnr_idx);
+    }
+
+    return 0;
+}
+
+static int rdd_flush_tm_queue(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    uint32_t tmgroup_id = parm[0].value.unumber;
+    uint32_t relative_queue_id = parm[1].value.unumber;
+    uint32_t set_aqm_drop_all = parm[2].value.unumber;
+    uint32_t delay_exec_usec = parm[3].value.unumber;
+
+    tm_hw_info *hw_info = tm_tree_get_hw_info_by_vport_id(tmgroup_id);
+    uint32_t gsu_idx = hw_info->gsu_idx;
+    
+    uint32_t tm_rnr_idx = TM_RNR_IDX_FROM_GSU_IDX(gsu_idx);
+    uint32_t local_gsu_idx = TM_RNR_RELATIVE_IDX_FROM_GSU_IDX(gsu_idx);
+    uint32_t tm_image = GET_TM_RUNNER_IMAGE(tm_rnr_idx);
+
+    uint32_t task_idx, current_rd_ptr, current_wr_ptr, wr_ptr_offset, wr_ptr_found = 0;
+
+    bdmf_session_print(session, "Posting a driver service request to TM Runner %d: Flush GSU %d Queue %d\n", tm_rnr_idx, local_gsu_idx, relative_queue_id);
+
+    /* Retrieve the wr_ptr indirectly by checking the current driver service requests. 
+     * TODO: replace with a tm_runner_write_driver_service_request implementation*/
+    RDD_DRIVER_SERVICE_TASK_DESCRIPTOR_REQUEST_READ_PTR_READ_CORE(current_rd_ptr, 
+            RDD_DRIVER_SERVICE_TASK_DESCRIPTOR_ADDRESS_ARR, 0, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+    for (wr_ptr_offset = 0; wr_ptr_offset < CRDP_TM_DEFS_DRIVER_SERVICE_NUM_ENTRIES; wr_ptr_offset++)
+    {
+        uint32_t current_driver_service_cmd;
+        current_wr_ptr = (current_rd_ptr + wr_ptr_offset) & (CRDP_TM_DEFS_DRIVER_SERVICE_NUM_ENTRIES-1);
+        RDD_DRIVER_SERVICE_REQUEST_DRIVER_SERVICE_FLUSH_CMD_READ_CORE(current_driver_service_cmd, 
+                RDD_DRIVER_SERVICE_TABLE_ADDRESS_ARR, current_wr_ptr, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+
+        bdmf_session_print(session, "Searching for a free command slot (current_rd_ptr %d, current_wr_ptr %d current_driver_service_cmd %d)\n", 
+                    current_rd_ptr, current_wr_ptr, current_driver_service_cmd);
+
+        if (current_driver_service_cmd == DRIVER_SERVICE_TYPE_NONE)
+        {
+            wr_ptr_found = 1;
+            break;
+        }
+    }
+    if (wr_ptr_found == 0)
+    {
+        bdmf_session_print(session, "No space left in the driver service table\n");
+        return BDMF_ERR_NOMEM;
+    }
+    bdmf_session_print(session, "Current pointers in the driver service table are: [Read %d, Write %d]\n", current_rd_ptr, current_wr_ptr);
+
+    RDD_DRIVER_SERVICE_REQUEST_DRIVER_SERVICE_FLUSH_CMD_WRITE_CORE(DRIVER_SERVICE_TYPE_FLUSH, 
+            RDD_DRIVER_SERVICE_TABLE_ADDRESS_ARR, current_wr_ptr, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+    RDD_DRIVER_SERVICE_REQUEST_DRIVER_SERVICE_FLUSH_GSU_IDX_WRITE_CORE(local_gsu_idx, 
+            RDD_DRIVER_SERVICE_TABLE_ADDRESS_ARR, current_wr_ptr, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+    RDD_DRIVER_SERVICE_REQUEST_DRIVER_SERVICE_FLUSH_RELATIVE_Q_NUM_WRITE_CORE(relative_queue_id, 
+            RDD_DRIVER_SERVICE_TABLE_ADDRESS_ARR, current_wr_ptr, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+    RDD_DRIVER_SERVICE_REQUEST_DRIVER_SERVICE_FLUSH_DELAY_EXECUTION_USEC_WRITE_CORE(delay_exec_usec,
+            RDD_DRIVER_SERVICE_TABLE_ADDRESS_ARR, current_wr_ptr, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+
+    task_idx = GET_DRIVER_SERVICE_TASK_ID(tm_image);
+    bdmf_session_print(session, "Waking up the driver service task %d\n", task_idx);
+    ag_drv_rnr_regs_cfg_cpu_wakeup_set(NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx, task_idx);
+
+    if (set_aqm_drop_all)
+    {
+        drv_qm_set_aqm_enable(hw_info->queue_qm_base_address[0] + relative_queue_id, 1);
+        RDD_AQM_QUEUE_DESCRIPTOR_AQM_TYPE_WRITE_CORE(AQM_TYPE_DROP_ALL, RDD_AQM_QUEUE_TABLE_ADDRESS_ARR, relative_queue_id, NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx);
+    }
+
+#if defined(SIMULATION_BUILD)
+    uint8_t *wakeup_tasks = ((uint8_t *)GET_SHMEM_REGION("WAKEUP_TASKS"));
+    if (wakeup_tasks)
+        wakeup_tasks[((NUM_OF_PROCESSING_RUNNERS+tm_rnr_idx) * 16) + task_idx] = 1;
+#endif
+
+    return BCM_ERR_OK;
+}
+
+static int rdd_configure_egress_mirror(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+    uint8_t schrnr_tm_idx = parm[0].value.number;
+    uint8_t schrnr_gsu_idx = parm[1].value.number;
+    uint8_t mirport_idx = parm[2].value.number;
+    uint8_t mirror_selective_mode = parm[3].value.number;
+    uint16_t queue_idx = parm[4].value.number;
+    uint8_t enable = parm[5].value.number;
+    return rdd_tx_mirroring_cfg(schrnr_tm_idx, schrnr_gsu_idx, mirport_idx, mirror_selective_mode, queue_idx, enable);
+}
+
+static int rdd_tm_debug_get_emu_time(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+#ifdef RDP_SIM
+    uint64_t time_ns = 0;
+    if (sim_platform_shmem_created())
+    {
+        if (sim_platform_using_emu())
+        {
+            sim_platform_get_time_event(&time_ns);
+            bdmf_session_print(session, "EMU time %10ld ns\n", time_ns);
+        }
+    }
+#endif
+    return 0;
+}
+
+#ifdef RDP_SIM
+static int rdd_tm_debug_wait_abs_emu_time_action(uint64_t end_wait, uint64_t *time_ns)
+{
+    int time_passed = 0;
+    while (time_passed == 0)
+    {
+        sim_platform_get_time_event(time_ns);
+        if (*time_ns > end_wait)
+          time_passed = 1;
+        else
+          bcmos_usleep(20000);
+    }
+    return 0;
+}
+#endif
+
+static int rdd_tm_debug_wait_rel_emu_time(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+#ifdef RDP_SIM
+    uint32_t wait_duration = parm[0].value.unumber;
+    uint64_t time_ns, end_wait;
+    if (sim_platform_using_emu())
+    {
+        sim_platform_get_time_event(&time_ns);
+        end_wait = time_ns + wait_duration;
+        rdd_tm_debug_wait_abs_emu_time_action(end_wait, &time_ns);
+    }
+#endif    
+    return 0;
+}
+
+static int rdd_tm_debug_start_emu_traffic(bdmf_session_handle session, const bdmfmon_cmd_parm_t parm[], uint16_t n_parms)
+{
+#ifdef RDP_SIM
+    if (sim_platform_using_emu())
+        sim_platform_start_emu_traffic();
+#endif
+    return 0;
+}
+
+#endif

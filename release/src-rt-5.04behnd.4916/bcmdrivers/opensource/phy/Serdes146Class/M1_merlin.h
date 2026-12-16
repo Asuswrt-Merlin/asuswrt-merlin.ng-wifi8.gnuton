@@ -42,19 +42,15 @@ Table format:
 enum {SEQ_TYPE_REG, SEQ_TYPE_FUN, SEQ_TYPE_NEST_SEQ};
 enum {SEQ_TYPE_FUN_ARG_NONE=0, SEQ_FUN_ARG_CORE};
 void merlin_chk_pll_lock (uint32 CoreNum);
+void merlin_multi_speed_cl73_adv_set(uint32 Core);
 #define SEQ_TYPE_FUNC_SET(x) (char *)((void *)(x))
 #define SEQ_TYPE_FUNC_GET(x, t) (t)(x)
 #define SEQ_TYPE_NSEQ_SET(x) (char *)((void *)(x))
 #define SEQ_TYPE_NSEQ_GET(x) (prog_seq_tbl *)(x)
 #define SEQ_TYPE_GET(x) (x->flag)
 
-// Figure 47 Datapath Reset, (per lane) (AL: active low, wirte 1'b0 will reset the datapth for a lane if asserted
-// Changed for MERLIN16
-prog_seq_tbl datapath_reset_lane[] = {
-  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0001},  //00:00 ln_dp_s_rstb = 1'b1; clear active low reset
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
-}; 
 
+#define EMPTY_LAST_PROG_SEQUENCE {0x0, 0x0, 0x0000, 0x0000, 0x0000}
 //x Figure 18 Initialize (both blackfin and maple2)
 prog_seq_tbl Initialize_12p5_VCO[] = {
   {"main control register", 0x3, 0x9201, 0xffff, 0x4888},  //os_mode_cl36 [15:00]
@@ -88,7 +84,295 @@ prog_seq_tbl Initialize_12p5_VCO[] = {
   {0x0,                     0x0, 0x0000, 0x0000, 0x0000}
 }; 
 
+#if defined(CONFIG_BCM94918)
 //x Figure 19 PMD Setup 400MHz (div2 = 0) (maple2; blackfin is outdated)
+prog_seq_tbl PMD_setup_400_10p3125_VCO[] = {
+  {"main control register",      0x3,  0x9100, 0xf000, 0x5000}, //refclk_sel [15:12]
+  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x0019}, // ndiv_int [9:0] = 0x19
+  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x8000}, // dither_en [15] = 0x1
+  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x3200}, // ndiv_frac_h [13:0] = 0x3200
+  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0078}, // f3cap [6:3] = 0xf
+  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x0003}, // lcap [3:0] = 0x3
+  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0000}, // rpar [11:9] = 0x0
+  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0xc000}, // cpar [15:14] = 0x3  //??? TODO ??? where does this come from 
+   /* Toggling PLL mmd reset */
+  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+  //{"digcom_top_user_control_0",  0x1,  0xd1f4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+  {0x0,                          0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+//x Figure 21 PMD Setup 400MHz (div2 = 0) (maple2; blackfin is outdated)
+prog_seq_tbl PMD_setup_400_12p5_VCO[] = {
+  {"main control register",      0x3,  0x9100, 0xf000, 0x5000}, //refclk_sel [15:12]
+  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x001f}, // ndiv_int [9:0] = 0x1f
+  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x8000}, // dither_en [15] = 0x1
+  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x1000}, // ndiv_frac_h [13:0] = 0x1000
+  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0078}, // f3cap [6:3] = 0xf
+  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x0003}, // lcap [3:0] = 0x3
+  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0000}, // rpar [11:9] = 0x0
+  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0xc000}, // cpar [15:14] = 0x3  //??? TODO ??? where does this come from 
+   /* Toggling PLL mmd reset */
+  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+  //{"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+  {0x0,                          0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+//x leverage from the Figure 21 PMD Setup 400MHz (div2 = 0); also refer to ANA_SFI1X_TS16FFC_S6_spec.pdf
+//prog_seq_tbl PMD_setup_50_10p3125_VCO[] = {
+//  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+//  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x00ce}, // ndiv_int [9:0] = 0xce
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15]  = 0x0
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0x0c00, 0x0800}, // pfd setup [11:10] = 0x2
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+//  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x1000}, // ndiv_frac_h [13:0] = 0x1000
+//  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0078}, // f3cap [6:3] = 0xF
+//  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x0003}, // lcap [3:0] = 0x3
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0200}, // rpar [11:9] = 0x1
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0xc000}, // cpar [15:14] = 0x3
+//   /* Toggling PLL mmd reset */
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+//  //{"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                           0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//Figure 28 PMD Setup 50MHz, 10.3125GHz VCO (m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl PMD_setup_50_10p3125_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x6000},  //15:12 refclk_sel = 4'h6
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x0067},  //09:00 ndiv_int = 10'h67
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x0800},  //13:00 ndiv_frac_h = 14'h800
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//prog_seq_tbl PMD_setup_50_12p5_VCO[] = {
+//  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+//  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x00fa}, // ndiv_int [9:0] = 0xfa
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15] = 0x0
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0x0c00, 0x0000}, // pfd setup [11:10] = 0x0
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+//  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x0000}, // ndiv_frac_h [13:0] = 0x0
+//  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0000}, // f3cap [6:3] = 0x0
+//  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x000d}, // lcap [3:0] = 0xd
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0600}, // rpar [11:9] = 0x3
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0x0000}, // cpar [15:14] = 0x0
+//   /* Toggling PLL mmd reset */
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+//  //{"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                           0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//Figure 29 PMD Setup 50MHz, 12.5GHz VCO VCO (m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl PMD_setup_50_12p5_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x6000},  //15:12 refclk_sel = 4'h6
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x007d},  //09:00 ndiv_int = 10'h7d
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x0000},  //13:00 ndiv_frac_h = 14'h0
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//prog_seq_tbl PMD_setup_80_10p3125_VCO[] = {
+//  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+//  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x0080}, // ndiv_int [9:0] = 0x80
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15]  = 0x0
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0x0c00, 0x0800}, // pfd setup [11:10] = 0x2
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+//  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x3A00}, // ndiv_frac_h [13:0] = 0x3A00
+//  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0078}, // f3cap [6:3] = 0xF
+//  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x0003}, // lcap [3:0] = 0x3
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0200}, // rpar [11:9] = 0x1
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0xc000}, // cpar [15:14] = 0x3
+//   /* Toggling PLL mmd reset */
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+//  //{"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                           0x0,  0x0000, 0x0000, 0x0000}
+//};
+
+//by ALEX; not from BVG
+prog_seq_tbl PMD_setup_80_10p3125_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x7000},  //15:12 refclk_sel = 4'h7
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x0040},  //09:00 ndiv_int = 10'h40    //10312.5/80/2=64.453125
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x1d00},  //13:00 ndiv_frac_h = 14'h1d00
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//prog_seq_tbl PMD_setup_80_12p5_VCO[] = {
+//  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+//  {"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x009c}, // ndiv_int [9:0] = 0x9c
+//  {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15] = 0x0
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0x0c00, 0x0800}, // pfd setup [11:10] = 0x2
+//  {"amscom_pll_ctrl_6",          0x1,  0xd0b6, 0xF000, 0x0000}, // ndiv_frac_l [15:12] = 0x0
+//  {"amscom_pll_ctrl_7",          0x1,  0xd0b7, 0x3FFF, 0x1000}, // ndiv_frac_h [13:0] = 0x1000
+//  {"amscom_pll_ctrl_9",          0x1,  0xd0b9, 0x0078, 0x0078}, // f3cap [6:3] = 0xF
+//  {"amscom_pll_ctrl_1",          0x1,  0xd0b1, 0x000F, 0x0003}, // lcap [3:0] = 0x3
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0x0e00, 0x0200}, // rpar [11:9] = 0x1
+//  {"amscom_pll_ctrl_0",          0x1,  0xd0b0, 0xc000, 0xc000}, // cpar [15:14] = 0x3
+//   /* Toggling PLL mmd reset */
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0000}, // mmd_rstb [0] = 1'b0
+//  {"amscom_pll_ctrl_9",          0x1,  0xD0B9, 0x0001, 0x0001}, // mmd_rstb [0] = 1'b1
+//  //{"digcom_top_user_control_0",  0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                           0x0,  0x0000, 0x0000, 0x0000}
+//};
+
+//by ALEX; not from BVG
+prog_seq_tbl PMD_setup_80_12p5_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x7000},  //15:12 refclk_sel = 4'h7
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x004e},  //09:00 ndiv_int = 10'h4e  //12500/80/2=78.125
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x0800},  //13:00 ndiv_frac_h = 14'h800
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//x leverage from the Figure 21 PMD Setup 400MHz (div2 = 0); also refer to ANA_SFI1X_TS16FFC_S6_spec.pdf
+//prog_seq_tbl PMD_setup_156p25_10p3125_VCO[] = {
+//  {"main control register",       0x3,  0x9100, 0xf000, 0x3000}, //15:12 refclk_sel = 4'h3  
+//  {"digcom_top_user_control_0",   0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  //{"TLB TX tlb tx Misc. Control", 0x1,  0xD0E3, 0x0002, 0x0002}, //01:01 bypass pmd tx oversampling = 1'b1 //no need due to pmd_tx_osr_mode_legacy = 0
+//  {"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0007, 0x0004}, //00:00 mmd_rstb = 1'h0
+//  //{"amscom_pll_ctrl_5",           0x1,  0xd0b5, 0x0080, 0x0000}, //07:07 pll_pwrdwn = 1'b0  //default is 0x0
+//  //{"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0006, 0x0004}, //02:01 frac_mode = 2'h2   //default is 0x2
+//  {"amscom_pll_ctrl_8",           0x1,  0xD0B8, 0x03ff, 0x0042}, // ndiv_int [9:0] = 0x42   //default is 0x42
+//  {"amscom_pll_ctrl_8",           0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15] = 0x0    //default is 0x0
+//  {"amscom_pll_ctrl_6",           0x1,  0xd0b6, 0x0c00, 0x0000}, // pfd setup [11:10] = 0x0 //default is 0x0
+//  {"amscom_pll_ctrl_6",           0x1,  0xD0B6, 0xf000, 0x0000}, // ndiv_frac_l [15:12] = 0x0 //default is 0x0
+//  {"amscom_pll_ctrl_7",           0x1,  0xD0B7, 0x3fff, 0x0000}, // ndiv_frac_h [13:0] = 0x0  //default is 0x0
+//  {"amscom_pll_ctrl_9",           0x1,  0xd0b9, 0x0078, 0x0000}, // f3cap [6:3] = 0x0  //default is 0x0
+//  //{"amscom_pll_ctrl_1",           0x1,  0xd0b1, 0x4000, 0x4000}, // enb_10T [14] = 0x1  //default is 0x0
+//  {"amscom_pll_ctrl_1",           0x1,  0xd0b1, 0x000F, 0x000d}, // lcap [3:0] = 0xd   //default is 0x7
+//  {"amscom_pll_ctrl_0",           0x1,  0xd0b0, 0x0e00, 0x0a00}, // rpar [11:9] = 0x5  //default is 0x2
+//  {"amscom_pll_ctrl_0",           0x1,  0xd0b0, 0xc000, 0x0000}, // cpar [15:14] = 0x0 //default is 0x0
+//  //{"timeout_100ns",               0xa,  0x0000, 0x0000, 0x0000}, // timeout_ns 100ns
+//  {"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0007, 0x0005}, //00:00 mmd_rstb = 1'h1
+//  //{"digcom_top_user_control_0",   0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                            0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//Figure 30 PMD Setup 156.25MHz, 10.3125GHz VCO (m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl PMD_setup_156p25_10p3125_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x3000},  //15:12 refclk_sel = 4'h3  
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x0021},  //09:00 ndiv_int = 10'h21
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x0000},  //13:00 ndiv_frac_h = 14'h0
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//x leverage from the Figure 21 PMD Setup 400MHz (div2 = 0); also refer to ANA_SFI1X_TS16FFC_S6_spec.pdf
+//prog_seq_tbl PMD_setup_156p25_12p5_VCO[] = {
+//  {"main control register",       0x3,  0x9100, 0xf000, 0x3000}, //15:12 refclk_sel = 4'h3  
+//  {"digcom_top_user_control_0",   0x1,  0xd1a4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
+//  //{"TLB TX tlb tx Misc. Control", 0x1,  0xD0E3, 0x0002, 0x0002}, //01:01 bypass pmd tx oversampling = 1'b1 //no need due to pmd_tx_osr_mode_legacy = 0
+//  {"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0007, 0x0004}, //00:00 mmd_rstb = 1'h0
+//  //{"amscom_pll_ctrl_5",           0x1,  0xd0b5, 0x0080, 0x0000}, //07:07 pll_pwrdwn = 1'b0  //default is 0x0
+//  //{"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0006, 0x0004}, //02:01 frac_mode = 2'h2   //default is 0x2
+//  {"amscom_pll_ctrl_8",           0x1,  0xD0B8, 0x03ff, 0x0050}, // ndiv_int [9:0] = 0x50   //default is 0x42
+//  {"amscom_pll_ctrl_8",           0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15] = 0x0    //default is 0x0
+//  {"amscom_pll_ctrl_6",           0x1,  0xd0b6, 0x0c00, 0x0000}, // pfd setup [11:10] = 0x0 //default is 0x0
+//  {"amscom_pll_ctrl_6",           0x1,  0xD0B6, 0xf000, 0x0000}, // ndiv_frac_l [15:12] = 0x0 //default is 0x0
+//  {"amscom_pll_ctrl_7",           0x1,  0xD0B7, 0x3fff, 0x0000}, // ndiv_frac_h [13:0] = 0x0  //default is 0x0
+//  {"amscom_pll_ctrl_9",           0x1,  0xd0b9, 0x0078, 0x0000}, // f3cap [6:3] = 0x0  //default is 0x0
+//  //{"amscom_pll_ctrl_1",           0x1,  0xd0b1, 0x4000, 0x4000}, // enb_10T [14] = 0x1  //default is 0x0
+//  {"amscom_pll_ctrl_1",           0x1,  0xd0b1, 0x000F, 0x000d}, // lcap [3:0] = 0xd   //default is 0x7
+//  {"amscom_pll_ctrl_0",           0x1,  0xd0b0, 0x0e00, 0x0a00}, // rpar [11:9] = 0x5  //default is 0x2
+//  {"amscom_pll_ctrl_0",           0x1,  0xd0b0, 0xc000, 0x0000}, // cpar [15:14] = 0x0 //default is 0x0
+//  //{"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0007, 0x0004}, //00:00 mmd_rstb = 1'h0
+//  //{"timeout_100ns",               0xa,  0x0000, 0x0000, 0x0000}, // timeout_ns 100ns
+//  {"amscom_pll_ctrl_9",           0x1,  0xD0B9, 0x0007, 0x0005}, //00:00 mmd_rstb = 1'h1
+//  //{"digcom_top_user_control_0",   0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                            0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//Figure 31 PMD Setup 156.25MHz, 12.5GHz VCO (m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl PMD_setup_156p25_12p5_VCO[] = {
+  {"CORE_PLL_COM.TOP_USER_CONTROL",  0x1, 0xd1a4, 0x2000, 0x0000},  //13:13 core_dp_s_rstb = 1'b0
+  {"Main0.setup",                    0x3, 0x9100, 0xf000, 0x3000},  //15:12 refclk_sel = 4'h3  
+  {"AMSCOM8_A.PLL_CTRL_1",           0x1, 0xd401, 0x3c00, 0x0000},  //13:10 pdiv = 4'h0
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0x03ff, 0x0028},  //09:00 ndiv_int = 10'h28
+  {"AMSCOM8_A.PLL_CTRL_2",           0x1, 0xd402, 0xfc00, 0x0000},  //15:10 ndiv_frac_l = 6'h0
+  {"AMSCOM8_A.PLL_CTRL_3",           0x1, 0xd403, 0x3fff, 0x0000},  //13:00 ndiv_frac_h = 14'h0
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+/* original; obsolete
+//Figure 23 PMD Setup 156.25MHz, 10.3125GHz VCO (MerlinU)
+// Changed for MERLIN16
+prog_seq_tbl PMD_setup_156p25_10p3125_VCO_per_lane[] = {
+  {"TLB TX Misc. Control",                     0x1,  0xD0E3, 0x0002, 0x0002},  //01:01 bypass pmd tx oversampling (per lane) = 1'b1
+  {"pll pwrdwn",                               0x1,  0xD0B5, 0x0080, 0x0000},  //07:07 pll_pwrdwn (per lane) = 1'b0
+  {"frac_mode",                                0x1,  0xD0B9, 0x0007, 0x0005},  //02:01 frac_mode (per lane) = 2'h2
+  {"i_ndiv_int",                               0x1,  0xD0B8, 0x03ff, 0x0042},  //09:00 i_ndiv_int (per lane) = 10'h042
+  {"i_ndiv_frac_h",                            0x1,  0xD0B7, 0x3fff, 0x0000},  //13:00 i_ndiv_frac_h (per lane) = 14'h0000
+  {"i_ndiv_frac_l",                            0x1,  0xD0B6, 0xf000, 0x0000},  //15:12 i_ndiv_frac_l (per lane) = 4'h0
+  {"i_ndiv_dither_en",                         0x1,  0xD0B8, 0x8000, 0x0000},  //15:15 i_ndiv_dither_en (per lane) = 1'h0
+  {"mmd_rstb",                                 0x1,  0xD0B9, 0x0007, 0x0004},  //00:00 mmd_rstb (per lane) = 1'h0
+  {"timeout_100ns",                            0xa,  0x0,  0x0, 0x0},  // timeout_ns 100ns
+  {"mmd_rstb",                                 0x1,  0xD0B9, 0x0007, 0x0005},  //00:00 mmd_rstb (per lane) = 1'h1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+*/
+
+prog_seq_tbl pmd_synce_enable[] = {
+  {"DIGCOM_RESET_CONTROL_CORE_DP",             0x1,  0xd0f2, 0x4000, 0x4000}, // [14] vcoclk16_s_tclk16_inv: 1:invert tx_wclk16; 0: original tx_wclk16
+  {"DIGCOM_RESET_CONTROL_CORE_DP",             0x1,  0xd0f2, 0x1000, 0x1000}, // [12] vcoclk16_s_tclk16_sel: 1:select tx_wclk16; 0: vcoclk16
+  //{"TX_PI_tx_pi_control_5",                    0x1,  0xd075, 0x1000, 0x1000}, // [12] tx_pi_pd_bypass_all
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+//(m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl datapath_reset_core[] = {
+  //{"RESET_CONTROL_CORE_DP",                    0x1,  0xD0F2, 0x0001, 0x0001},  //00:00 core_dp_s_rstb = 1'b1; reset value = 1'b0
+  {"CORE_PLL_COM.TOP_USER_CONTROL",            0x1,  0xd1a4, 0x2000, 0x2000},  //core_dp_s_rstb [13]
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+// Figure 47 Datapath Reset, (per lane) (AL: active low, wirte 1'b0 will reset the datapth for a lane if asserted
+// Changed for MERLIN16
+prog_seq_tbl datapath_reset_lane[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0001},  //00:00 ln_dp_s_rstb = 1'b1; clear active low reset
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+prog_seq_tbl usxgmii_mac_crdit_enable[] = { /* Dummy for 4918 not supporting USXGMI_M yet */
+  {"PLL powerdown",                            0x1,  0xd1a4, 0x4000, 0x0000},
+  {"U_PCS_Main0_MiscDigControl",               0x3,  0x9302, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
+  {"U_TX_X1_Control1_misc",                    0x3,  0x9413, 0x0001, 0x0001},  //00:00 tx_enable = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+// Changed for MERLIN16
+prog_seq_tbl en_datapath_reset_lane[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0000},  //00:00 ln_dp_s_rstb = 1'b0; enable active low reset
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+#else
+// Figure 19 PMD Setup 400MHz (div2 = 0) (maple2; blackfin is outdated)
 prog_seq_tbl PMD_setup_400_10p3125_VCO[] = {
   {"main control register",      0x3,  0x9100, 0xf000, 0x5000}, //refclk_sel [15:12]
   {"digcom_top_user_control_0",  0x1,  0xD0F4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
@@ -147,7 +431,7 @@ prog_seq_tbl PMD_setup_50_10p3125_VCO[] = {
 }; 
 
 prog_seq_tbl PMD_setup_80_10p3125_VCO[] = {
-  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+  {"main control register",      0x3,  0x9100, 0xf000, 0x7000}, //refclk_sel [15:12]
   {"digcom_top_user_control_0",  0x1,  0xD0F4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
   {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x0080}, // ndiv_int [9:0] = 0x80
   {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15]  = 0x0
@@ -165,7 +449,7 @@ prog_seq_tbl PMD_setup_80_10p3125_VCO[] = {
   {0x0,                           0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl PMD_setup_80_12p5_VCO[] = {
-  {"main control register",      0x3,  0x9100, 0xf000, 0x6000}, //refclk_sel [15:12]
+  {"main control register",      0x3,  0x9100, 0xf000, 0x7000}, //refclk_sel [15:12]
   {"digcom_top_user_control_0",  0x1,  0xD0F4, 0x2000, 0x0000}, //core_dp_s_rstb [13]
   {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x03FF, 0x009c}, // ndiv_int [9:0] = 0x9c
   {"amscom_pll_ctrl_8",          0x1,  0xd0b8, 0x8000, 0x0000}, // dither_en [15] = 0x0
@@ -248,6 +532,29 @@ prog_seq_tbl PMD_setup_156p25_12p5_VCO[] = {
   {0x0,                            0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
+prog_seq_tbl datapath_reset_core[] = {
+  //{"RESET_CONTROL_CORE_DP",                    0x1,  0xD0F2, 0x0001, 0x0001},  //00:00 core_dp_s_rstb = 1'b1; reset value = 1'b0
+  {"digcom_top_user_control_0",                0x1,  0xd0f4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+prog_seq_tbl datapath_reset_lane[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0001},  //00:00 ln_dp_s_rstb = 1'b1; clear active low reset
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+};
+
+prog_seq_tbl usxgmii_mac_crdit_enable[] = {
+  {"PLL powerdown",                            0x1,  0xd0f4, 0x4000, 0x0000},
+  {"U_PCS_Main0_MiscDigControl",               0x3,  0x9302, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
+  {"U_TX_X1_Control1_misc",                    0x3,  0x9413, 0x0001, 0x0001},  //00:00 tx_enable = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+// Changed for MERLIN16
+prog_seq_tbl en_datapath_reset_lane[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0000},  //00:00 ln_dp_s_rstb = 1'b0; enable active low reset
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+};
 /* original; obsolete
 //Figure 23 PMD Setup 156.25MHz, 10.3125GHz VCO (MerlinU)
 // Changed for MERLIN16
@@ -265,6 +572,7 @@ prog_seq_tbl PMD_setup_156p25_10p3125_VCO_per_lane[] = {
   {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
 }; 
 */
+#endif
 
 /* -----------------------------------------------------------------
    PCS section  - the PCS (A) design is from merlinU
@@ -291,7 +599,7 @@ prog_seq_tbl force_speed_5g[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl force_speed_5g_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -310,7 +618,7 @@ prog_seq_tbl force_speed_5g_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 24 Force Speed 2p5G (maple2)
@@ -332,7 +640,7 @@ prog_seq_tbl force_speed_2p5g[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl force_speed_2p5g_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -354,7 +662,7 @@ prog_seq_tbl force_speed_2p5g_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 28 Force Speed 1G (blackfin)
@@ -375,7 +683,7 @@ prog_seq_tbl force_speed_1g[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl force_speed_1g_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -396,7 +704,7 @@ prog_seq_tbl force_speed_1g_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x leverage from figure 28 Force Speed 1G (blackfin)
@@ -417,7 +725,7 @@ prog_seq_tbl force_speed_1g_kx1[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl force_speed_1g_kx1_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -438,7 +746,7 @@ prog_seq_tbl force_speed_1g_kx1_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 26 Force Speed 100M (maple2)
@@ -456,7 +764,7 @@ prog_seq_tbl force_speed_100m[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 27 Force Speed10M  (maple2)
@@ -474,7 +782,7 @@ prog_seq_tbl force_speed_10m[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 31 Auto Negotiation 1G KX - IEEE CL73 (maple2)
@@ -495,7 +803,7 @@ prog_seq_tbl auto_neg_1g_kx_ieee_cl73[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl auto_neg_1g_kx_ieee_cl73_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -516,7 +824,7 @@ prog_seq_tbl auto_neg_1g_kx_ieee_cl73_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 38 Auto Negotiation 1G - User Space CL73 (blackfin)
@@ -537,8 +845,9 @@ prog_seq_tbl auto_neg_1g_user_cl73[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
+
 prog_seq_tbl auto_neg_1g_user_cl73_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
   {"RX_X1_Control0_reorder",                   0x3,  0x9224, 0x0020, 0x0020},  //05:05 idle_force_link_down = 1'b1
@@ -558,7 +867,7 @@ prog_seq_tbl auto_neg_1g_user_cl73_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 //x Figure 39 Auto Negotiation 1G - IEEE CL37 (blackfin)
 prog_seq_tbl auto_neg_1g_ieee_cl37[] = {
@@ -577,7 +886,7 @@ prog_seq_tbl auto_neg_1g_ieee_cl37[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl auto_neg_1g_ieee_cl37_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -597,7 +906,7 @@ prog_seq_tbl auto_neg_1g_ieee_cl37_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 
@@ -618,7 +927,7 @@ prog_seq_tbl auto_neg_1g_user_cl37[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl auto_neg_1g_user_cl37_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -638,7 +947,7 @@ prog_seq_tbl auto_neg_1g_user_cl37_xgmii[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 /* -----------------------------------------------------------------
@@ -662,7 +971,7 @@ prog_seq_tbl force_speed_10g_R[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 30 Force Speed 10G with CL74 FEC (merlinU)
@@ -686,7 +995,7 @@ prog_seq_tbl force_speed_10g_R_cl74_fec[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
   // * Delayed in BBS with PLL lock inserted; LX
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 43 Auto Negotiation 10G KR - IEEE CL73 (merlinU)
@@ -709,7 +1018,7 @@ prog_seq_tbl auto_neg_10g_kr_cl73[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl auto_neg_10g_kr_cl73_cl74_fec[] = {
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x3000, 0x0000},  //13:12 use_ieee_reg_ctrl_sel = 2'b00
@@ -730,7 +1039,7 @@ prog_seq_tbl auto_neg_10g_kr_cl73_cl74_fec[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //* Figure 44 Auto Negotiation 10G - User Space CL73 (merlinU)
@@ -754,7 +1063,7 @@ prog_seq_tbl auto_neg_10g_user_cl73[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl auto_neg_10g_user_cl73_cl74_fec[] = {
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x3000, 0x2000},  //13:12 use_ieee_reg_ctrl_sel = 2'b10
@@ -767,7 +1076,7 @@ prog_seq_tbl auto_neg_10g_user_cl73_cl74_fec[] = {
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0800, 0x0000},  //11:11 credit_sw_en = 1'b0
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0040, 0x0000},  //06:06 SW_actual_speed_force_en = 1'b0
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
-
+  
   {SEQ_TYPE_NSEQ_SET(&datapath_reset_lane), 0, 0, 0, 0, SEQ_TYPE_NEST_SEQ}, // Cause PLL lock; LX d081
   {SEQ_TYPE_FUNC_SET(merlin_chk_pll_lock), SEQ_FUN_ARG_CORE, 0, 0, 0, SEQ_TYPE_FUN},
 
@@ -776,7 +1085,25 @@ prog_seq_tbl auto_neg_10g_user_cl73_cl74_fec[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1 
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+/* -----------------------------------------------------------------
+   CL73
+-------------------------------------------------------------------- */
+
+prog_seq_tbl auto_neg_all_speed_cl73[] = {
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x3000, 0x0000},  //13:12 use_ieee_reg_ctrl_sel = 2'b00
+  {"AN advertisement 2",                       0x7,  0x0012, 0x0003, 0x0003},  //1:0 speed advertisement 1:5GBASE-KR 0:2.5GBASE-KX  
+  {"AN advertisement 1",                       0x7,  0x0011, 0xffe0, 0x00a0},  //15:05 speed advertisement = 11'h006  7: 10GBASE-KR 5: 1000BASE-KX
+  {"AN advertisement 0",                       0x7,  0x0010, 0x001f, 0x0001},  //04:00 base selector = 5'h01  
+  //{"cl72_ieee_training_enable",                0x1,  0x0096, 0x0002, 0x0002},  //01:01 cl72_ieee_training_enable = 1'b1
+  //{"AN advertisement 2",                       0x7,  0x0012, 0xc000, 0xc000},  //15:14 FEC support (optional) = 2'h1 or 2'h3 (v)
+  {"AN Control 1",                             0x7,  0x0000, 0x1000, 0x1000},  //12:12 AN enable = 1'b1  
+  //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0800, 0x0000},  //11:11 credit_sw_en = 1'b0
+  //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0040, 0x0000},  //06:06 SW_actual_speed_force_en = 1'b0
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 /* -----------------------------------------------------------------
@@ -802,7 +1129,7 @@ prog_seq_tbl force_speed_5g_x[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 33 Force Speed 2.5G CL127 (blackfin)
@@ -824,7 +1151,7 @@ prog_seq_tbl force_speed_2p5g_x[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 34 Force Speed 1G CL127 (blackfin)
@@ -846,16 +1173,29 @@ prog_seq_tbl force_speed_1g_x[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl auto_neg_2p5g_kx_cl73[] = {
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x3000, 0x0000},  //13:12 use_ieee_reg_ctrl_sel = 2'b00
-  {"AN advertisement 2",                       0x7,  0x0012, 0x0001, 0x0001},  //00:00 speed advertisement = 1'b1  //added by ALEX  
+  {"AN advertisement 2",                       0x7,  0x0012, 0x0003, 0x0001},  //00:00 speed advertisement = 1'b1  //added by ALEX  
   {"AN advertisement 0",                       0x7,  0x0010, 0x001f, 0x0001},  //04:00 base selector = 5'h01  
   {"AN Control 1",                             0x7,  0x0000, 0x1000, 0x1000},  //12:12 AN enable = 1'b1  
-  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] and [06:00] 
+
+  //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1;
+    /* Line above is important for CL127 to guarreentee the credit is set before link up in setting below. Or will hang!! */
+    /* Also, don't merge two lines for the same 3.C30B above, timing is different !!! */
+
+  {SEQ_TYPE_NSEQ_SET(&datapath_reset_lane), 0, 0, 0, 0, SEQ_TYPE_NEST_SEQ}, // Cause PLL lock; LX d081
+  {SEQ_TYPE_FUNC_SET(merlin_chk_pll_lock), SEQ_FUN_ARG_CORE, 0, 0, 0, SEQ_TYPE_FUN},
+
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
+  //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
+  //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
+  {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl auto_neg_2p5g_user_cl73[] = {
@@ -864,7 +1204,7 @@ prog_seq_tbl auto_neg_2p5g_user_cl73[] = {
   {"CL73 BASE PAGE ABILITIES REG 1",           0x3,  0xC485, 0x001f, 0x0001},  //04:00 base selector = 5'h01  
   {"AN ENABLES",                               0x3,  0xC480, 0x0100, 0x0100},  //08:08 AN enable = 1'b1  
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl cl127_1g_credit_10p3125_VCO[] = {
@@ -873,7 +1213,7 @@ prog_seq_tbl cl127_1g_credit_10p3125_VCO[] = {
   {"reg1G_CL127 credit 2 register",            0x3,  0x928E, 0x00ff, 0x0000},  //reg1G_ClockCount1 [07:00]
   {"reg1G_CL127 credit 2 register",            0x3,  0x928E, 0xff00, 0x0100},  //reg1G_loopcnt0 [15:08]
   {"reg1G_CL127 credit 0 register",            0x3,  0x929C, 0x1fff, 0x0000},  //reg1G_loopcnt1 [12:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl cl127_2p5g_credit_10p3125_VCO[] = {
   {"reg2p5G_CL127 credit 0 register",          0x3,  0x9284, 0x3fff, 0x0021},  //reg2p5G_CL127_ClockCount0 [13:00] = 0x21
@@ -881,7 +1221,7 @@ prog_seq_tbl cl127_2p5g_credit_10p3125_VCO[] = {
   {"reg2p5G_CL127 credit 2 register",          0x3,  0x9286, 0x00ff, 0x0000},  //reg2p5G_CL127_ClockCount1 [07:00] = 0x0
   {"reg2p5G_CL127 credit 2 register",          0x3,  0x9286, 0xff00, 0x0100},  //reg2p5G_CL127_loopcnt0 [15:08] = 0x1
   {"reg2p5G_CL127 credit 3 register",          0x3,  0x9287, 0x003f, 0x0000},  //reg2p5G_CL127_loopcnt1 [12:00] = 0x0
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl cl127_credit_10p3125_VCO[] = {
@@ -917,7 +1257,7 @@ prog_seq_tbl force_speed_5g_R[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 25 Force Speed 2p5G (R-mode) (blackfin)
@@ -939,7 +1279,7 @@ prog_seq_tbl force_speed_2p5g_R[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 //x Figure 26 Force Speed 1G (R-mode) (blackfin)
@@ -961,16 +1301,28 @@ prog_seq_tbl force_speed_1g_R[] = {
   //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
   //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl auto_neg_5g_kr_cl73[] = {
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x3000, 0x0000},  //13:12 use_ieee_reg_ctrl_sel = 2'b00
-  {"AN advertisement 2",                       0x7,  0x0012, 0x0002, 0x0002},  //01:01 speed advertisement = 1'b1  //added by ALEX  
+  {"AN advertisement 2",                       0x7,  0x0012, 0x0003, 0x0002},  //01:01 speed advertisement = 1'b1  //added by ALEX  
   {"AN advertisement 0",                       0x7,  0x0010, 0x001f, 0x0001},  //04:00 base selector = 5'h01  
   {"AN Control 1",                             0x7,  0x0000, 0x1000, 0x1000},  //12:12 AN enable = 1'b1  
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  //{"cl72_ieee_training_enable",                0x1,  0x0096, 0x0002, 0x0002},  //01:01 cl72_ieee_training_enable = 1'b1
+  //{"Misc register",                            0x3,  0xC433, 0x0400, 0x0400},  //10:10 TX fec en (optional) = 1'b1  
+  //{"Decoder control 0 register",               0x3,  0xC454, 0x0007, 0x0004},  //02:00 RX fec block sync mode (optional) = 3'h4
+
+  {SEQ_TYPE_NSEQ_SET(&datapath_reset_lane), 0, 0, 0, 0, SEQ_TYPE_NEST_SEQ}, // Cause PLL lock; LX d081
+  {SEQ_TYPE_FUNC_SET(merlin_chk_pll_lock), SEQ_FUN_ARG_CORE, 0, 0, 0, SEQ_TYPE_FUN},
+
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
+  //{"Misc register",                            0x3,  0xC433, 0x0002, 0x0002},  //01:01 tx rstb_lane = 1'b1  
+  //{"Misc register",                            0x3,  0xC433, 0x0001, 0x0001},  //00:00 enable_tx_lane = 1'b1
+  {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //merged [01:00]
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl auto_neg_5g_user_cl73[] = {
@@ -979,7 +1331,7 @@ prog_seq_tbl auto_neg_5g_user_cl73[] = {
   {"CL73 BASE PAGE ABILITIES REG 1",           0x3,  0xC485, 0x001f, 0x0001},  //04:00 base selector = 5'h01  
   {"AN ENABLES",                               0x3,  0xC480, 0x0100, 0x0100},  //08:08 AN enable = 1'b1  
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0840, 0x0000},  //merged [11] & p06]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 /* -----------------------------------------------------------------
@@ -998,44 +1350,31 @@ prog_seq_tbl change_speed[] = {
   {"1000X control 2 register",                 0x3,  0xC301, 0x0001, 0x0000},  //00:00 ubaud = 1'b0
   {"Misc register",                            0x3,  0xC433, 0x0400, 0x0000},  //10:10 fec enable = 1'b0
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x007f, 0x0000},  //06:00 actual speed = 7'b0
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 // Figure 46 Datapath Reset, (core) (AL: active low, write 1'b1 to de-assert the core level datapath soft reset)
-prog_seq_tbl datapath_reset_core[] = {
-  //{"RESET_CONTROL_CORE_DP",                    0x1,  0xD0F2, 0x0001, 0x0001},  //00:00 core_dp_s_rstb = 1'b1; reset value = 1'b0
-  {"digcom_top_user_control_0",                0x1,  0xd0f4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
-}; 
-
-prog_seq_tbl usxgmii_mac_crdit_enable[] = {
-  {"PLL powerdown",                            0x1,  0xd0f4, 0x4000, 0x0000},
-  {"U_PCS_Main0_MiscDigControl",               0x3,  0x9302, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
-  {"U_TX_X1_Control1_misc",                    0x3,  0x9413, 0x0001, 0x0001},  //00:00 tx_enable = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
-}; 
-
-// Changed for MERLIN16
-prog_seq_tbl en_datapath_reset_lane[] = {
-  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0000},  //00:00 ln_dp_s_rstb = 1'b0; enable active low reset
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
-}; 
+//prog_seq_tbl datapath_reset_core[] = {
+//  //{"RESET_CONTROL_CORE_DP",                    0x1,  0xd1a4, 0x0001, 0x0001},  //00:00 core_dp_s_rstb = 1'b1; reset value = 1'b0
+//  {"digcom_top_user_control_0",                0x1,  0xd1a4, 0x2000, 0x2000}, // core_dp_s_rstb [13]
+//  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+//}; 
 
 // Figure 48 LPI Enable 
 prog_seq_tbl lpi_enable[] = {
   {"pcs control 0 register",                   0x3,  0xC450, 0x0004, 0x0004},  //02:02 LPI_ENABLE = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 prog_seq_tbl usxgmii_mp_lpi_enable[] = {
   {"pcs control 0 register",                   0x3,  0x9430, 0x0004, 0x0004},  //02:02 LPI_ENABLE = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 // Figure 49 Global PCS Loopback  (AL: this is for per-lane programming)
 prog_seq_tbl global_pcs_loopback_lane[] = {
   {"SIGDET_CTRL_1",                            0x1,  0xD0C1, 0x0180, 0x0180},   //08:07 singal_detect_frc = 2'b11
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 prog_seq_tbl global_pcs_loopback[] = {
   //{"SIGDET_CTRL_1",                            0x1,  0xD0C1, 0x0180, 0x0180},   //08:07 singal_detect_frc = 2'b11
@@ -1044,14 +1383,14 @@ prog_seq_tbl global_pcs_loopback[] = {
   //{"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0x0020, 0x0020},   //05:05  local_pcs_loopback_enable_ln1 = 1'b1
   //{"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0x0010, 0x0010},   //04:04  local_pcs_loopback_enable_ln0 = 1'b1
   {"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0x00f0, 0x00f0},   //merged [07:04]
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 // Figure 50 Global PMD Loopback  (AL: this is for per-lane programming)
 prog_seq_tbl global_pmd_loopback[] = {
   {"SIGDET_CTRL_1",                            0x1,  0xD0C1, 0x0180, 0x0180},   //08:07 singal_detect_frc = 2'b11
   {"Remote Loopback Control",                  0x1,  0xD0D2, 0x0001, 0x0001},   //00:00 dig_lpbk_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
 // Figure 51 Remote PCS Loopback (AL: this is for per-core programming)
@@ -1061,15 +1400,322 @@ prog_seq_tbl remote_pcs_loopback[] = {
   //{"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0x2000, 0x2000},   //13:13  remote_pcs_loopback_enable_ln1 = 1'b1
   //{"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0x1000, 0x1000},   //12:12  remote_pcs_loopback_enable_ln0 = 1'b1
   {"LOOPBACK CONTROL REGISTER",                0x3,  0x9109, 0xf000, 0xa000},   //14,13  remote_pcs_loopback_enable lane 1 and 3
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
-// Figure 52 Remote PMD Loopback (AL: this is for per-lane programming)
+#if defined(CONFIG_BCM94918)
+// Figure 52 Remote PMD Loopback (merlin16_shortfin_config.c merlin16_shortfin_rmt_lpbk())
+prog_seq_tbl remote_pmd_loopback[] = {
+  {"TX Phase Interpolator Control 0",          0x1,  0xD070, 0x0001, 0x0001},   //00:00 tx_pi_en = 1'b1
+  {"TX Phase Interpolator Control 0",          0x1,  0xD070, 0x0002, 0x0002},   //01:01 tx_pi_jitter_filter_en = 1'b1
+  {"timeout_100ns",                            0xfa, 0x0,    0x0,    0x0   },   //timeout_ns 250=25us
+  {"TX Phase Interpolator Control 5",          0x1,  0xD075, 0x0004, 0x0000},   //02:02 tx_pi_repeater_mode_en = 1'b0; selects the internal CDR and inc/dec from the Remote Loopback Phase Dector ALEX: RTL
+  {"TX Phase Interpolator Control 0",          0x1,  0xD070, 0x0004, 0x0004},   //02:02 tx_pi_ext_ctrl_en = 1'b1
+  {"Remote Loopback Control",                  0x1,  0xD0E2, 0x0001, 0x0001},   //00:00 rmt_lpbk_en = 1'b1
+  {"timeout_100ns",                            0x1f4,0x0,    0x0,    0x0   },   //timeout_ns 500=50us
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+#else
 prog_seq_tbl remote_pmd_loopback[] = {
   {"Remote Loopback Control",                  0x1,  0xD0E2, 0x0001, 0x0001},   //00:00 rmt_lpbk_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+#endif
+
+// Figure 57 PMD & PCS Data Path Set Reset, per lane
+prog_seq_tbl pmd_pcs_set_reset[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0000},  //00:00 ln_dp_s_rstb = 1'b0; enable active low reset
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0000},  //00:00 rstb_(rx_)lane = 1'b0
+  {"Misc register",                            0x3,  0xC433, 0x0002, 0x0000},  //01:01 rstb_tx_lane; 00:00 enable_tx_lane
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl pmd_pcs_set_reset_usxgmii[] = {
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xD081, 0x0001, 0x0000},  //00:00 ln_dp_s_rstb = 1'b0; enable active low reset
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0000},  //00:00 rstb_(rx_)lane = 1'b0
+  {"Misc register",                            0x3,  0xC433, 0x0002, 0x0000},  //01:01 rstb_tx_lane; 00:00 enable_tx_lane
+  {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0000},  //01:01 rstb_rx_port (if USXGMII)
+  {"Misc register",                            0x3,  0xC433, 0x0010, 0x0000},  //04:04 rstb_tx_port (if USXGMII)
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
+// Figure 59 Programming PCS Reset & Enable (merlinU)
+prog_seq_tbl pcs_release_reset_enable[] = {
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
+  //{"timeout_100ns",                            0xA0,  0x0,    0x0,    0x0   },  //timeout_ns 100ns*160 (16us)
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
+  {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl pcs_release_reset_enable_usxgmii[] = {
+  {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
+  {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
+  {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
+  {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
+  {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+#if defined(CONFIG_BCM94918)
+/* -----------------------------------------------------------------
+   PRBS
+-------------------------------------------------------------------- */
+
+// Figure 53 PRBS 31 Generator 
+prog_seq_tbl prbs31_gen[] = {
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x0001, 0x0001},   //00:00 prbs_gen_en = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl prbs_gen_31[] = {
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x000e, 0x000a},   //03:01 prbs_gen_mode_sel = 3'd5
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x000e, 0x000a},   //03:01 prbs_chk_mode_sel = 3'd5
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x0001, 0x0001},   //00:00 prbs_gen_en = 1'b1
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x0001, 0x0001},   //00:00 prbs_chk_en = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl prbs_gen_7[] = {
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x000e, 0x0000},   //03:01 prbs_gen_mode_sel = 3'd0
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x000e, 0x0000},   //03:01 prbs_chk_mode_sel = 3'd0
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x0001, 0x0001},   //00:00 prbs_gen_en = 1'b1
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x0001, 0x0001},   //00:00 prbs_chk_en = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl prbs_gen_15[] = {
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x000e, 0x0006},   //03:01 prbs_gen_mode_sel = 3'd3
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x000e, 0x0006},   //03:01 prbs_chk_mode_sel = 3'd3
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x0001, 0x0001},   //00:00 prbs_gen_en = 1'b1
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x0001, 0x0001},   //00:00 prbs_chk_en = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+prog_seq_tbl prbs_gen_58[] = {
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x000e, 0x000c},   //03:01 prbs_gen_mode_sel = 3'd6
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x000e, 0x000c},   //03:01 prbs_chk_mode_sel = 3'd6
+  {"Pattern Generator Control",                0x1,  0xD0E1, 0x0001, 0x0001},   //00:00 prbs_gen_en = 1'b1
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x0001, 0x0001},   //00:00 prbs_chk_en = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+// Figure 53 PRBS 31 Monitor 
+prog_seq_tbl prbs31_mon[] = {
+  {"PRBS Generator Control",                   0x1,  0xD0D1, 0x0001, 0x0001},    //00:00 prbs_chk_en = 1'b1
+//  {"PRBS Checker LOCK Status",                 0x1,  0xD0D9, 0x0001, 0x0001},    //00:00 prbs_chk_lock = 1'b1  (READ)
+  {"PRBS Checker Error Counter MSB Status",    0x1,  0xD0DA, 0xffff, 0x0000},    //15:00 err_cnt_msb (to clear contents) = N/A
+  {"PRBS Checker Error Counter LSB Status",    0x1,  0xD0DB, 0xffff, 0x0000},    //15:00 err_cnt_lsb (to clear contents) = N/A
+//  {"PRBS Checker Error Counter MSB Status",    0x1,  0xD0DA, 0xffff, 0x0000},    //15:00 err_cnt_msb = 15'b0 (READ)
+//  {"PRBS Checker Error Counter LSB Status",    0x1,  0xD0DB, 0xffff, 0x0000},   //15:00 err_cnt_lsb = 15'b0 (READ)
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+/* -----------------------------------------------------------------
+   Programming Simulation Speed up (maple2)
+-------------------------------------------------------------------- */
+//x Figure 50 PLL Lock Speed Up  (maple2)
+//prog_seq_tbl pll_lock_speedup[] = {
+//  {"PLL_CALCTL_0",                             0x1,  0xD120, 0x1fff, 0x0052},   //12:00 calib_setup_time = 13'h0052
+//  {"PLL_CALCTL_1",                             0x1,  0xD121, 0xffff, 0x028f},   //15:00 fredet_time = 16'h028F
+//  {"PLL_CALCTL_2",                             0x1,  0xD122, 0x0fff, 0x0028},   //11:00 calib_cap_charge_time = 12'h028
+//  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//Figure 72 PLL Lock Simulation Speed Up (m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl pll_lock_speedup[] = {
+  {"AMSCOM8_B.PLL_CTRL_6",                     0x1,  0xd416, 0xffff, 0x2422},  //15:00 ctrl_misc7_l = 16'h2422
+  {"AMSCOM8_B.PLL_CTRL_7",                     0x1,  0xd417, 0xffff, 0x6284},  //15:00 ctrl_misc7_h = 16'h6284
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+//x Figure 51 PMD Lock Speed Up (maple2)
+//prog_seq_tbl pmd_lock_speedup[] = {
+//  //{"DSC STATE MACHINE CONTROL 4",              0x1,  0xD014, 0x7c00, 0x0800},   //14:10 hw_tune_timeout = 5'h2
+//  //{"DSC STATE MACHINE CONTROL 4",              0x1,  0xD014, 0x03e0, 0x0020},   //09:05 cdr_settle_timeout = 5'h1
+//  //{"DSC STATE MACHINE CONTROL 4",              0x1,  0xD014, 0x001f, 0x0001},   //04:00 acq_cdr_timeout = 5'h1
+//  {"DSC STATE MACHINE CONTROL 4",              0x1,  0xD014, 0x7fff, 0x0821},    //merged [14:0]
+//  //{"TX_EEE idle  ",                            0x1,  0xD113, 0x8000, 0x0000},    //tx_eee_alert_en [15] = 0x0
+//  //{"TX_EEE idle  ",                            0x1,  0xD113, 0x4000, 0x0000},    //tx_eee_quiet_en [14] = 0x0
+//  //{"TX_EEE idle  ",                            0x1,  0xD113, 0x03f0, 0x0000},    //tx_diable_timer_ctrl [9:4] = 0x0
+//  {"TX_EEE idle  ",                            0x1,  0xD113, 0xc3f0, 0x0000},    //merged [15:0]
+//  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//(m8up1)
+// *** PS-Verified-jt ***
+prog_seq_tbl pmd_lock_speedup[] = {
+  {"DSC_B.dsc_sm_ctrl_4",                      0x1,  0xD014, 0x7c00, 0x0800},  //14:10 hw_tune_timeout = 5'h2
+  {"DSC_B.dsc_sm_ctrl_4",                      0x1,  0xD014, 0x03e0, 0x0020},  //09:05 cdr_settle_timeout = 5'h1
+  {"DSC_B.dsc_sm_ctrl_4",                      0x1,  0xD014, 0x001f, 0x0001},  //04:00 acq_cdr_timeout = 5'h1
+  {"TX_FED.micro_control0",                    0x1,  0xD113, 0x8000, 0x0000},  //tx_eee_alert_en [15] = 0x0
+  {"TX_FED.micro_control0",                    0x1,  0xD113, 0x4000, 0x0000},  //tx_eee_quiet_en [14] = 0x0
+  {"TX_FED.micro_control0",                    0x1,  0xD113, 0x03f0, 0x0000},  //tx_diable_timer_ctrl [9:4] = 0x0
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+
+//x Figure 52 AN Speed Up (maple2)
+prog_seq_tbl AN_speedup[] = {
+  //{"TICK GENERATION CONTROL REGISTER 1",       0x3,  0x9107, 0x8000, 0x8000},    //15:15 tick_override = 1'b1
+  //{"TICK GENERATION CONTROL REGISTER 1",       0x3,  0x9107, 0x7fff, 0x0001},    //14:00 tick_numberator_upper = 1'b1
+  {"TICK GENERATION CONTROL REGISTER 1",       0x3,  0x9107, 0xffff, 0x8001},    //merged [15:0]
+  {"TICK GENERATION CONTROL REGISTER 0",       0x3,  0x9108, 0x0ffc, 0x0004},    //11:02 tick_denominator = 10'h1
+  {"CL37 AUTO-NEG RESTART TIMER",              0x3,  0x9250, 0xffff, 0x001f},    //15:00 cl37_restart_timer = 16'h001F
+  {"CL37 AUTO-NEG COMPLETE-ACKNOWLEDGE TIMER", 0x3,  0x9251, 0xffff, 0x001f},    //15:00 cl37_ack_timer = 16'h001F
+  {"CL37 AUTO-NEG TIMEOUT-ERROR TIMER",        0x3,  0x9252, 0xffff, 0x0000},    //15:00 cl37_error_timer = 16'h0000
+  {"CL73 AUTO-NEG BREAK-LINK TIMER",           0x3,  0x9253, 0xffff, 0x0005},    //15:00 cl73_break_link_timer = 16'h0005
+  {"CL73 LINK-UP TIMER",                       0x3,  0x9256, 0xffff, 0x001f},    //15:00 cl73_link_up = 16'h001F
+  //{"PERIOD TO IGNORE THE LINK",                0x3,  0x925C, 0xffff, 0x000f},    //15:00 ignore_link_timer = 16'h000F
+  {"PERIOD TO IGNORE THE LINK",                0x3,  0x925C, 0xffff, 0x001e},    //15:00 ignore_link_timer = 16'h001e
+  {"TX RESET TIMER PERIOD",                    0x3,  0x924A, 0xffff, 0x000f},    //15:00 tx_reset_timer_period = 16'h000F
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+/* -----------------------------------------------------------------
+   ???
+-------------------------------------------------------------------- */
+
+// test timeout for invalid address 
+prog_seq_tbl timeout_test[] = {
+  {"Non existed register 0",                   0x0,  0x0002, 0xffff, 0x0000},    //IEEE
+  {"Non existed register 1",                   0x3,  0xc44f, 0xffff, 0x0000},    //PCS
+  {"Non existed register 2",                   0x1,  0xd0e9, 0xffff, 0x0000},    //PMD
+  {"Non existed register 3",                   0x2,  0x000a, 0xffff, 0x0000},    //invalid DVICE
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+/* -----------------------------------------------------------------
+   ???
+-------------------------------------------------------------------- */
+
+// test power down for lane 
+/* applicable for 6858/65550 only
+prog_seq_tbl powerdn_lane[] = {
+  //PCS digital power down
+  {"RX_X4_Control0_pma_control_0",             0x3,  0xc457, 0x0001, 0x0000},    //00:00 rx rstb_lane = 0
+  {"Digital_MiscDigControl",                   0x3,  0xc30b, 0x0080, 0x0000},    //07:07 mac_creditenable = 0
+  {"TX_X4_Control0_misc",                      0x3,  0xc433, 0x0003, 0x0000},    //01:00 tx rstb_lane = 0 ; enable_tx_lane = 0
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xd081, 0x0002, 0x0000},    //01:01 ln_dp_s_rstb = 0
+  //PMD analog power down
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd082, 0x0033, 0x0033},    //05:04 afe_tx_pwrdn_frc_val = 1 ; afe_tx_pwrdn_frc = 1; 01:00: afe_rx_pwrdn_frc_val = 1; afe_rx_pwrdn_frc=1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+// test power up for lane 
+prog_seq_tbl powerup_lane[] = {
+  //PMD analog power up
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd082, 0x0033, 0x0000},    //05:04 afe_tx_pwrdn_frc_val = 0 ; afe_tx_pwrdn_frc = 0; 01:00: afe_rx_pwrdn_frc_val = 0; afe_rx_pwrdn_frc=0
+  //PCS digital power up
+  {"RX_X4_Control0_pma_control_0",             0x3,  0xc457, 0x0001, 0x0001},    //00:00 rx rstb_lane = 1
+  {"Digital_MiscDigControl",                   0x3,  0xc30b, 0x0080, 0x0080},    //07:07 mac_creditenable = 1
+  {"TX_X4_Control0_misc",                      0x3,  0xc433, 0x0003, 0x0003},    //01:00 tx rstb_lane = 1 ; enable_tx_lane = 1
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xd081, 0x0002, 0x0002},    //01:01 ln_dp_s_rstb = 1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+*/
+
+// /projects/BCA_Ethernet/BCG_Serdes/serdes_16nm_eval/A107_21/merlin16_shortfin/src/merlin16_shortfin_pwr_mgt.c
+prog_seq_tbl powerdn_core[] = {
+//merlin16_shasta_core_pwrdn().PWRDN:
+  //merlin16_shasta_core_dp_reset(0x1):
+  {"DIGCOM_TOP_USER_CONTROL_0",                0x1,  0xd1a4, 0x2000, 0x0000},    //13:13 core_dp_s_rstb = 0
+  {"timeout_100ns",                            0xa,  0x0,    0x0,    0x0   },    //timeout_ns 100ns for above core_dp_s_rstb <== Minimum assertion time is 50 comclk cycles
+  {"DIGCOM_TOP_USER_CONTROL_0",                0x1,  0xd1a4, 0x4000, 0x4000},    //14:14 afe_s_pll_pwrdn = 1 
+  {"timeout_100ns",                            0xa,  0x0,    0x0,    0x0   },    //timeout_ns 100ns for above afe_s_pll_pwrdn <== Minimum assertion time is 50 comclk cycles
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0001, 0x0000},    //0:0 pwrup = 1'b0
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0400, 0x0400},    //pwrup_sel = 1'b1
+//merlin16_shasta_core_pwrdn().PWRDN_DEEP:
+  //merlin16_shasta_INTERNAL_core_clkgate(): !!! skipped due to the function does nothing
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+};
+
+prog_seq_tbl powerdn_lane[] = {
+  //inserted by Alex: to deal with 10G AN mode issue where RX XGMII locks at Receiver Error after rx_clko stops. 
+  {"Digital_MiscDigControl",                   0x3,  0xc30b, 0x0080, 0x0000},    //07:07 mac_creditenable = 0
+//merlin16_shasta_lane_pwrdn().PWRDN
+  /* do the RX first, since that is what is most users care about */
+  {"RX_LANE_CLK_RESET_N_POWERDOWN_CONTROL",    0x1,  0xd161, 0x0001, 0x0001},    //00 ln_rx_s_pwrdn = 1
+  {"TX_LANE_CLK_RESET_N_POWERDOWN_CONTROL",    0x1,  0xd171, 0x0001, 0x0001},    //00 ln_tx_s_pwrdn = 1;
+//merlin16_shasta_lane_pwrdn().PWRDN_DEEP 
+  //merlin16_shasta_INTERNAL_lane_clkgate(): !!! 
+  //can be skipped due to no effect afe_s_pll_pwrdn or ln_[t|r]_s_pwrdn will also achieve the the same result of pmd_[t|r]x_clk_vld to 0
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0018, 0x0008},    //04:03 pmd_rx_clk_vld_frc_val = 0 ; pmd_rx_clk_vld_frc = 1
+  {"TX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0018, 0x0008},    //04:03 pmd_tx_clk_vld_frc_val = 0 ; pmd_tx_clk_vld_frc = 1
+  //" It is recommended for user to force pmd_tx_clk_vld to 1'b0 while tx_s_clkgate_frc_on is asserted to 1'b1 by using pmd_tx_clk_vld_frc/frc_val registers. 
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0001, 0x0001},    //00:00 ln_rx_s_clkgate_frc_on = 1
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0001, 0x0001},    //00:00 ln_tx_s_clkgate_frc_on = 1
+  //the ln_dp_s_rstb can be skipped when powerdn_core[] is applied prior to this one
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xd081, 0x0001, 0x0000},    //00:00 ln_dp_s_rstb = 0
+  //{"timeout_100ns",                            0xa,  0x0,    0x0,    0x0   },    //timeout_ns 100ns for above afe_s_pll_pwrdn <== Minimum assertion time is 50 comclk cycles
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+prog_seq_tbl powerup_core[] = {
+//merlin16_shasta_core_pwrdn().PWRON:
+  //merlin16_shasta_INTERNAL_core_clkgate(): !!! skipped due to the function does nothing
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0001, 0x0001},    // 0: pwrup = 1'b1
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0400, 0x0400},    // 10: pwrup_sel = 1'b1
+  {"DIGCOM_TOP_USER_CONTROL_0",                0x1,  0xd1a4, 0x4000, 0x0000},    //02:02 afe_s_pll_pwrdn = 0
+  //merlin16_shasta_core_dp_reset(0x0): !!! skipped
+  {"DIGCOM_TOP_USER_CONTROL_0",                0x1,  0xd1a4, 0x2000, 0x2000},    //13:13 core_dp_s_rstb = 1
+//** may require delay and poll the pllLock status
+  //{"timeout_100ns",                            0xa,  0x0,    0x0,    0x0   },    //timeout_ns 100ns
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+};  
+prog_seq_tbl powerup_lane[] = {
+//merlin16_shasta_lane_pwrdn().PWR_ON
+  {"TX_LANE_CLK_RESET_N_POWERDOWN_CONTROL",    0x1,  0xd171, 0x0001, 0x0000},    //00 ln_tx_s_pwrdn = 0;
+  {"RX_LANE_CLK_RESET_N_POWERDOWN_CONTROL",    0x1,  0xd161, 0x0001, 0x0000},    //00 ln_rx_s_pwrdn = 1
+  //inserted by Alex: to deal with 10G AN mode issue where RX XGMII locks at Receiver Error after rx_clko stops. 
+  {"Digital_MiscDigControl",                   0x3,  0xc30b, 0x0080, 0x0080},    //07:07 mac_creditenable = 1
+  //merlin16_shasta_INTERNAL_lane_clkgate(): !!! 
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0018, 0x0000},    //04:03 pmd_rx_clk_vld_frc_val = 0 ; pmd_rx_clk_vld_frc = 0
+  {"TX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0018, 0x0000},    //04:03 pmd_tx_clk_vld_frc_val = 0 ; pmd_tx_clk_vld_frc = 0
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0001, 0x0000},    //00:00 ln_rx_s_clkgate_frc_on = 0
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0001, 0x0000},    //00:00 ln_tx_s_clkgate_frc_on = 0
+  //** ln_dp_s_rstb somehow doesn't get de-asserted in the API ???
+  {"LANE_CLK_RESET_N_POWERDOWN_CONTROL",       0x1,  0xd081, 0x0001, 0x0001},    //00:00 ln_dp_s_rstb = 1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+// /projects/BCA_Ethernet/BCG_Serdes/serdes_16nm_eval/A107_21/merlin16_shortfin/src/merlin16_shortfin_pwr_mgt.c
+//prog_seq_tbl iddq_core[] = {
+//  {"AMSCOM_PLL_CTRL_5",                        0x1,  0xd0b5, 0x0080, 0x0080},    //07:07 pwrdn = 1
+//  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+//}; 
+
+//(m8up1)
+// *** PS-NOTVerified ***
+prog_seq_tbl iddq_core[] = {
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0001, 0x0000},   //0: pwrup = 1'b0
+  {"AMSCOM8_A.PLL_CTRL_0",                     0x1,  0xd400, 0x0400, 0x0400},   //10: pwrup_sel = 1'b1
+  EMPTY_LAST_PROG_SEQUENCE
+}; 
+
+prog_seq_tbl iddq_lane[] = {
+  /* Use frc/frc_val to force all RX and TX clk_vld signals to 0 */
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0018, 0x0008},    //04:03 pmd_rx_clk_vld_frc_val = 0 ; pmd_rx_clk_vld_frc = 1
+  {"TX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0018, 0x0008},    //04:03 pmd_tx_clk_vld_frc_val = 0 ; pmd_tx_clk_vld_frc = 1
+  /* Use frc/frc_val to force all pmd_rx_lock signals to 0 */
+  {"DSC_B_dsc_sm_ctrl_1",                      0x1,  0xd011, 0x0003, 0x0001},    //01:00 rx_dsc_lock_frc_val = 0 ; rx_dsc_lock_frc = 1
+  /* Switch all the lane clocks to comclk by writing to RX/TX comclk_sel registers */
+//** need to switch the pmd_[t|r]clk20 to comclk before AFE stops wclk20 after applies afe_rx_pwrdn_frc.
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd167, 0x0002, 0x0002},    //01 ln_rx_s_comclk_sel = 1
+  {"RX_CKRST_CTRL_CLOCK_N_RESET_DEBUG_CONTROL",0x1,  0xd177, 0x0002, 0x0002},    //00 ln_tx_s_comclk_sel = 1
+  /* Assert all the AFE pwrdn/reset pins using frc/frc_val to make sure AFE is in lowest possible power mode */
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd172, 0x0003, 0x0003},    //01:00 afe_tx_pwrdn_frc_val = 1 ; afe_tx_pwrdn_frc = 1
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd162, 0x0003, 0x0003},    //01:00 afe_rx_pwrdn_frc_val = 1 ; afe_rx_pwrdn_frc = 1
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd172, 0x000c, 0x000c},    //01:00 afe_tx_reset_frc_val = 1 ; afe_tx_reset_frc = 1
+  {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd162, 0x000c, 0x000c},    //01:00 afe_rx_reset_frc_val = 1 ; afe_rx_reset_frc = 1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+prog_seq_tbl ena_elec_idle_lane[] = {
+  {"PMD Transmit Disable",                     0x1,  0x0009, 0x0001, 0x0001},    //00:00 tx_disable_global = 1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+
+prog_seq_tbl dis_elec_idle_lane[] = {
+  {"PMD Transmit Disable",                     0x1,  0x0009, 0x0001, 0x0000},    //00:00 tx_disable_global = 1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
+#else
 /* -----------------------------------------------------------------
    PRBS
 -------------------------------------------------------------------- */
@@ -1292,6 +1938,7 @@ prog_seq_tbl iddq_lane[] = {
   {"LANE_AFE_RESET_PWRDWN_CONTROL_CONTROL",    0x1,  0xd162, 0x000c, 0x000c},    //01:00 afe_rx_reset_frc_val = 1 ; afe_rx_reset_frc = 1
   {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
 }; 
+#endif
 
 /* -----------------------------------------------------------------
    SGMII (merlinU)
@@ -1312,7 +1959,7 @@ prog_seq_tbl sgmii_an_speed_1g_master[] = {
   {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 50 Auto Negotiation 100M -SGMII Master (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1331,7 +1978,7 @@ prog_seq_tbl sgmii_an_speed_100m_master[] = {
   {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 51 Auto Negotiation 10M -SGMII Master (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1350,7 +1997,7 @@ prog_seq_tbl sgmii_an_speed_10m_master[] = {
   {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 52 Auto Negotiation 10M/100M/1G - SGMII Slave (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1366,7 +2013,7 @@ prog_seq_tbl sgmii_an_slave[] = {
   {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl sgmii_an_slave_xgmii[] = {
   {"Main0 misc control1 register",             0x3,  0x910c, 0x0080, 0x0080},  //07:07 force_cl36_xgmii = 1'b1
@@ -1382,7 +2029,7 @@ prog_seq_tbl sgmii_an_slave_xgmii[] = {
   {"pma_control_0 register",                   0x3,  0xC457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1 
   {"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0080, 0x0080},  //07: per-lane ctrl; enables credits to be generated for the MAC
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 /* -----------------------------------------------------------------
@@ -1390,22 +2037,21 @@ prog_seq_tbl sgmii_an_slave_xgmii[] = {
 -------------------------------------------------------------------- */
 //x Figure 35 Set USXGMII 10G baud (merlinU)
 prog_seq_tbl set_usxgmii_10g_baud[] = {
-  {"1000X control 2 register",                  0x3,  0xC301, 0x0001, 0x0000},  //0:0 ubaud = 0x0: 10g
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {"1000X control 2 register",                 0x3,  0xC301, 0x0003, 0x0000},  //1:0 ubaud = 0x0: 10g
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 36 Set USXGMII 5G baud (merlinU)
 prog_seq_tbl set_usxgmii_5g_baud[] = {
-  {"1000X control 2 register",                  0x3,  0xC301, 0x0003, 0x0001},  //1:0 ubaud = 0x1 : 5g
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {"1000X control 2 register",                 0x3,  0xC301, 0x0003, 0x0001},  //1:0 ubaud = 0x1 : 5g
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
-
 prog_seq_tbl set_usxgmii_2p5g_baud[] = {
-  {"1000X control 2 register",                  0x3,  0xC301, 0x0003, 0x0002},  //1:0 ubaud = 0x2 : 2.5g
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {"1000X control 2 register",                 0x3,  0xC301, 0x0003, 0x0002},  //1:0 ubaud = 0x2 : 2.5g
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
-//x Figure 37 Force Speed 10G USXGMII (merlinU) + Figure 59 PCS Enable (merlinU)
+//x Figure 37 Force Speed 10G USXGMII (merlinU)
 prog_seq_tbl force_speed_10g_usxgmii[] = {
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0800, 0x0000},  //11:11 credit_sw_en = 1'b0
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0040, 0x0040},  //06:06 SW_actual_speed_force_en = 1'b1
@@ -1423,10 +2069,10 @@ prog_seq_tbl force_speed_10g_usxgmii[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
-//x Figure 38 Force Speed 10G USXGMII with CL74 FEC (merlinU) + Figure 59 PCS Enable (merlinU)
+//x Figure 38 Force Speed 10G USXGMII with CL74 FEC (merlinU)
 prog_seq_tbl force_speed_10g_usxgmii_cl74_fec[] = {
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0800, 0x0000},  //11:11 credit_sw_en = 1'b0
   //{"Miscellaneous digital  control1 register", 0x3,  0xC30B, 0x0040, 0x0040},  //06:06 SW_actual_speed_force_en = 1'b1
@@ -1444,7 +2090,7 @@ prog_seq_tbl force_speed_10g_usxgmii_cl74_fec[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 39 Force Speed 5G USXGMII (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1463,7 +2109,7 @@ prog_seq_tbl force_speed_5g_usxgmii[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 40 Force Speed 2.5G USXGMII (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1482,7 +2128,7 @@ prog_seq_tbl force_speed_2p5g_usxgmii[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 41 Force Speed 1G USXGMII (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1501,7 +2147,7 @@ prog_seq_tbl force_speed_1g_usxgmii[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 42 Force Speed 100M USXGMII (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1541,37 +2187,37 @@ if speed_type = "MLN_SPD_AN_USXGMII_SLAVE" then
 end if 
 		*/
   {"usxgmii autoneg control0 register",        0x3,  0xC4B1, 0x0002, 0x0002},  //01:01 usxgmii_an_enable = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_10g[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9601},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9601},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_5g[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9a01},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9a01},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_2p5g[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9801},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9801},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_1g[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9401},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9401},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_100m[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9201},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9201},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_an_speed_10m[] = {
-  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9001},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {" usxgmii autoneg tx_config word register", 0x3,  0xC4B0, 0xdf81, 0x9001},  //15:15 link; 12:12 duplex; 11:9: speed; 0:0 sgmii = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 53 USXGMII Auto Negotiation Master (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1593,7 +2239,7 @@ prog_seq_tbl usxgmii_an_master[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 54 USXGMII Auto Negotiation Slave (merlinU) + Figure 59 PCS Enable (merlinU)
@@ -1615,8 +2261,25 @@ prog_seq_tbl usxgmii_an_slave[] = {
   {"Misc register",                            0x3,  0xC433, 0x0003, 0x0003},  //01:01 rstb_tx_lan; 00:00 enable_tx_lane
   {"r_usxgmii_dereplicate control register",   0x3,  0xC45C, 0x0002, 0x0002},  //01:01 rstb_rx_port (if USXGMII)
   {"Misc register",                            0x3,  0xC433, 0x0010, 0x0010},  //04:04 rstb_tx_port (if USXGMII)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
+
+// QUOTIENT(825/25) (-1) = 32; coverted to:
+// 206*3+207*1 = 825
+// QUOTIENT(206/25)*3 + QUOTIENT(207/25)*1 = 32
+prog_seq_tbl fpga_credit_usxgmii[] = {
+  //force speed (func_credit) for 100M
+  {"reg100M credit 0 register",                0x3,  0x9265, 0x3fff, 0x00ce},  //[13:00]: reg100M_ClockCount0 = 0xce (i.e. 'd206)
+  {"reg100M credit 1 register",                0x3,  0x9266, 0xffff, 0x03cf},  //[15:08]: reg100M_loopcnt0 = 0x3; [07:00]: reg100M_ClockCont1  = 0xcf (i.e. 'd207)
+  //{"reg100M credit 2 register",                0x3,  0x9267, 0x3fff, 0x00a5},  //[13:00]: reg100M_PCS_ClockCount0 = 0xa5
+  {"reg100M credit 3 register",                0x3,  0x9268, 0xffff, 0x2019},  //[15:13]: reg100M_loopcnt1_Lo = 0x1; [12:0]: reg100M_CGC = 0x19
+  {"reg100M credit 4 register",                0x3,  0x9269, 0xffff, 0x0029},  //[15:13]: reg100M_loopcnt1_Hi = 0x0; [12:0]: reg100M_PCS_CGS = 0x29
+  //AN speed for TDM (func_tdm_credit)
+  {"regUSXGMII_an credit 0 register",          0x3,  0x92B0, 0x3fff, 0x0021},  //[13:00]: regUSXGMII_an_ClockCount0 = 0x21 (i.e. 'd33)
+  {"regUSXGMII_an credit 1 register",          0x3,  0x92B1, 0x1fff, 0x0004},  //[12:00]: regUSXGMII_an_CGC_10G = 0x4
+  {"regUSXGMII_an credit 6 register",          0x3,  0x92B6, 0x7fff, 0x0000},  //[14]: regUSXGMII_an_surpress_enable_10G = 0x0 [13:00]: regUSXGMII_an_surpress_cnt_10G = 0x0
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
 
 /* -----------------------------------------------------------------
    USXGMII-M (shortfin)
@@ -1628,13 +2291,13 @@ prog_seq_tbl usxgmii_pcs_reset_and_enable[] = {
   {"U_RX_X1_Control1_pma_control_0",           0x3,  0x9437, 0x0001, 0x0001},  //00:00 rx_rstb = 1'b1
   {"U_TX_X1_Control1_misc",                    0x3,  0x9413, 0x0002, 0x0002},  //01:01 tx_rstb = 1'b1
   {"U_TX_X1_Control1_misc",                    0x3,  0x9413, 0x0001, 0x0001},  //00:00 tx_enable = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_port_reset[] = {                                        //release resets for AN function
   {"RX_X4_Control0_r_usxgmii_dereplicate",     0x3,  0xC69C, 0x0002, 0x0002},  //01:01 rstb_rx_port
   {"U_TX_X8_Control0_tx_x8_control",           0x3,  0xC681, 0x0010, 0x0010},  //04:04 rstb_tx_port
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 77 Switch PCS from A to B (shortfin)
@@ -1644,7 +2307,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_1port_10g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0x00f0, 0x0000},  //07:04 pmd_osr_mode_2 = 'h0 (i.e. osm1)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0000},  //03:02 uport_num = 2'b00 (1port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0041},  //01:00 ubaud_rate = 2'b01; [6] uport_baud_override_en = 1'b1 (10.3125G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_2port_10g[] = {
@@ -1653,7 +2316,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_2port_10g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0x00f0, 0x0000},  //07:04 pmd_osr_mode_2 = 'h0 (i.e. osm1)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0004},  //03:02 uport_num = 2'b01 (2port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0041},  //01:00 ubaud_rate = 2'b01; [6] uport_baud_override_en = 1'b1 (10.3125G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_4port_10g[] = {
@@ -1662,7 +2325,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_4port_10g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0x00f0, 0x0000},  //07:04 pmd_osr_mode_2 = 'h0 (i.e. osm1)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0008},  //03:02 uport_num = 2'b10 (4port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0041},  //01:00 ubaud_rate = 2'b01; [6] uport_baud_override_en = 1'b1 (10.3125G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_1port_5g[] = {
@@ -1671,7 +2334,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_1port_5g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0x0f00, 0x0100},  //11:08 pmd_osr_mode_4 = 'h1 (i.e. osm2)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0000},  //03:02 uport_num = 2'b00 (1port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0042},  //01:00 ubaud_rate = 2'b10; [6] uport_baud_override_en = 1'b1 (5.15625G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_2port_5g[] = {
@@ -1680,7 +2343,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_2port_5g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0x0f00, 0x0100},  //11:08 pmd_osr_mode_4 = 'h1 (i.e. osm2)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0004},  //03:02 uport_num = 2'b01 (2port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0042},  //01:00 ubaud_rate = 2'b10; [6] uport_baud_override_en = 1'b1 (10.15625G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_1port_2p5g[] = {
@@ -1689,7 +2352,7 @@ prog_seq_tbl usxgmii_switch_pcs_from_A_to_B_1port_2p5g[] = {
   {"U_TX_X1_Control0_pmd_osr_mode",            0x3,  0x9402, 0xf000, 0x4000},  //15:12 pmd_osr_mode_8 = 'h4 (i.e. osm4)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x000c, 0x0000},  //03:02 uport_num = 2'b00 (1port)
   {"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0043, 0x0043},  //01:00 ubaud_rate = 2'b11; [6] uport_baud_override_en = 1'b1 (2.578125G)
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 //x Figure 78 Switch PCS from B to A (shortfin)
@@ -1697,32 +2360,32 @@ prog_seq_tbl usxgmii_switch_pcs_from_B_to_A[] = {
   //{"U_PCS_Main0_setup_1",                      0x3,  0x9301, 0x0060, 0x0040},  //05:05 uxsgmii_pcs_sel = 1'b0; [6] uport_baud_override_en = 1'b1 ; when usxgmii_pcs_sel_pin = 1
   {"U_PCS_Main0_setup_1",                      0x3,  0x9101, 0x0060, 0x0020},  //05:05 uxsgmii_pcs_sel = 1'b0; [6] uport_baud_override_en = 1'b1 ; when usxgmii_pcs_sel_pin = 0
   //{"TX_FED_txfir_misc_control1",               0x1,  0xD13D, 0x0001, 0x0001},  //00:00 20-bit path = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_force_speed_10g[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x0076},  //05:00 SW_actual_speed = 0x36; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_force_speed_5g[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x0075},  //05:00 SW_actual_speed = 0x35; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_force_speed_2p5g[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x0070},  //05:00 SW_actual_speed = 0x30; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_force_speed_1g[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x006f},  //05:00 SW_actual_speed = 0x2f; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_force_speed_100m[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x006e},  //05:00 SW_actual_speed = 0x2e; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_force_speed_10m[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x0077},  //05:00 SW_actual_speed = 0x37; [6] SW_actual_speed_force_en = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl usxgmii_mp_an_slave[] = {
@@ -1731,7 +2394,7 @@ prog_seq_tbl usxgmii_mp_an_slave[] = {
   {"usxgmii autoneg control0 register",        0x3,  0xC6B1, 0x0040, 0x0040},  //06:06 an_fast_timer = 1'b1
   {"usxgmii autoneg control1 register",        0x3,  0xC6B2, 0x0200, 0x0000},  //09:09 usxgmii_master_mode = 1'b0
   //{"usxgmii autoneg control1 register",        0x3,  0xC6B2, 0x0100, 0x0100},  //08:08 usxgmii_ext_sel = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 prog_seq_tbl usxgmii_mp_an_master[] = {
   {"Digital_MiscDigControl",                   0x3,  0xc60b, 0x007f, 0x0036},  //05:00 SW_actual_speed = 0x36; [6] SW_actual_speed_force_en = 1'b0
@@ -1739,67 +2402,72 @@ prog_seq_tbl usxgmii_mp_an_master[] = {
   {"usxgmii autoneg control0 register",        0x3,  0xC6B1, 0x0040, 0x0040},  //06:06 an_fast_timer = 1'b1
   {"usxgmii autoneg control1 register",        0x3,  0xC6B2, 0x0200, 0x0200},  //09:09 usxgmii_master_mode = 1'b1
   //{"usxgmii autoneg control1 register",        0x3,  0xC6B2, 0x0100, 0x0100},  //08:08 usxgmii_ext_sel = 1'b1; vaild only when external usxgmii_basePage_pin is expected to be used
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_enable[] = {
   {"usxgmii autoneg control0 register",        0x3,  0xC6B1, 0x0002, 0x0002},  //01:01 usxgmii_an_enable = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_10g[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9601},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_5g[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9a01},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_2p5g[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9801},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_1g[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9401},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_100m[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9201},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl set_usxgmii_mp_an_speed_10m[] = {
   {" usxgmii autoneg tx_config word register", 0x3,  0xC6B0, 0xdf81, 0x9001},  //15:15 link; 12:12 duplex 11:9: speed 0:0 sgmii = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 // Figure 84 Global PCS Loopback (USXGMII_M_PHY_1_shortfin-002_spec.pdf)
 prog_seq_tbl usxgmii_mp_global_pcs_loopback[] = {
   {"LOOPBACK CONTROL REGISTER",                0x3,  0x9309, 0x0010, 0x0010},   //04:04 local_pcs_loopback_enable = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 }; 
 
+// Figure 85 Remmote PCS Loopback (USXGMII_M_PHY_1_shortfin-002_spec.pdf)
+prog_seq_tbl usxgmii_mp_remote_pcs_loopback[] = {
+  {"LOOPBACK CONTROL REGISTER",                0x3,  0x9309, 0x0020, 0x0020},   //05:05 remote_pcs_loopback_enable = 1'b1
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
+}; 
 prog_seq_tbl auto_neg_ieee_cl73[] = {
   {"Miscellaneous digital  control1 register", 0x3,  0xc30b, 0x3000, 0x0000},  //13:12 use_ieee_reg_ctrl_sel = 2'b00
-  //{"AN advertisement 1",                       0x7,  0x0011, 0xffe0, 0x00a0},  //15:05 speed advertisement = 11'h005 
-  {"AN advertisement 1",                       0x7,  0x0011, 0xffe0, 0x0020},  //15:05 speed advertisement = 11'h005 
-  //{"AN advertisement 2",                       0x7,  0x0012, 0x0003, 0x0003},  //01:00 speed advertisement = 2'b11  //added by ALEX 
-  {"AN advertisement 0",                       0x7,  0x0010, 0x001f, 0x0001},  //04:00 base selector = 5'h01 
-  {"AN advertisement 2",                       0x7,  0x0012, 0xc000, 0x4000},  //15:14 FEC support (optional) = 2'h1
+  //{"AN advertisement 1",                       0x7,  0x0011, 0xffe0, 0x00a0},  //15:05 speed advertisement = 11'h005; 10G||1G
+  //{"AN advertisement 2",                       0x7,  0x0012, 0x0003, 0x0003},  //00:00 speed advertisement = 2'b3  5G|2.5G
+  {SEQ_TYPE_FUNC_SET(merlin_multi_speed_cl73_adv_set), SEQ_FUN_ARG_CORE, 0, 0, 0, SEQ_TYPE_FUN},
+  {"AN advertisement 0",                       0x7,  0x0010, 0x001f, 0x0001},  //04:00 base selector = 5'h01
   {"AN Control 1",                             0x7,  0x0000, 0x1000, 0x1000},  //12:12 AN enable = 1'b1 
+  //{"AN advertisement 2",                       0x7,  0x0012, 0xc000, 0x4000},  //15:14 FEC support (optional) = 2'h1
+  {"Miscellaneous digital  control1 register", 0x3,  0xc30b, 0x0840, 0x0000},  //merged [11]=0x0, [06]=0x0
 
   {SEQ_TYPE_NSEQ_SET(&datapath_reset_lane), 0, 0, 0, 0, SEQ_TYPE_NEST_SEQ}, // Cause PLL lock; LX d081
   {SEQ_TYPE_FUNC_SET(merlin_chk_pll_lock), SEQ_FUN_ARG_CORE, 0, 0, 0, SEQ_TYPE_FUN},
 
-  {"Miscellaneous digital  control1 register", 0x3,  0xc30b, 0x0840, 0x0000},  //merged [11]=0x0, [06]=0x0
   {"pma_control_0 register",                   0x3,  0xc457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1
   {"Miscellaneous digital  control1 register", 0x3,  0xc30b, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
   {"Misc register",                            0x3,  0xc433, 0x0003, 0x0003},  //merged [01] = 1'b1, [00] = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
 prog_seq_tbl auto_neg_user_cl73[] = {
@@ -1816,7 +2484,7 @@ prog_seq_tbl auto_neg_user_cl73[] = {
   {"pma_control_0 register",                   0x3,  0xc457, 0x0001, 0x0001},  //00:00 rx rstb_lane = 1'b1
   {"Miscellaneous digital  control1 register", 0x3,  0xc30b, 0x0080, 0x0080},  //07:07 mac_creditenable = 1'b1
   {"Misc register",                            0x3,  0xc433, 0x0003, 0x0003},  //merged [01] = 1'b1, [00] = 1'b1
-  {0x0,                                         0x0,  0x0000, 0x0000, 0x0000}
+  {0x0,                                        0x0,  0x0000, 0x0000, 0x0000}
 };
 
  

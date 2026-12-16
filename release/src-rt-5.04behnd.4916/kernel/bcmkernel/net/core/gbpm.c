@@ -48,6 +48,10 @@ written consent.
 #include <linux/bcm_log.h>
 #include <linux/bcm_realtime.h>
 
+#ifndef NULL_STMT
+#define NULL_STMT	do { /* NULL BODY */ } while (0)
+#endif 
+
 /* Global Buffer Pool Manager (BPM) */
 
 #undef GBPM_DECL
@@ -59,6 +63,41 @@ gbpm_t gbpm_g = {
 	.is_hw_buffer_mngr_registered = false
 }; /* End of static initialization of gbpm globals */
 EXPORT_SYMBOL(gbpm_g);
+
+/* Prototypes for stub functions to resolve -Wmissing-prototypes */
+int gbpm_alloc_mult_buf_stub(uint32_t num, void **buf_p, uint32_t prio);
+void gbpm_free_mult_buf_stub(uint32_t num, void **buf_p);
+void *gbpm_alloc_buf_stub(void);
+void gbpm_free_buf_stub(void *buf_p);
+uint32_t gbpm_total_skb_stub(void);
+uint32_t gbpm_avail_skb_stub(void);
+void gbpm_attach_skb_stub(void *skbp, void *data, uint32_t datalen);
+void gbpm_attach_skb_hw_buf_stub(void *skbp, void *data, uint32_t datalen, uint32_t dataoffset, bool good_sharedinfo);
+void gbpm_recycle_skb_hw_buf_stub(void *skbp, unsigned long context, uint32_t recycle_action);
+void gbpm_recycle_skb_recycle_fkbdata_stub(void *skbp, unsigned long context, uint32_t recycle_action);
+void gbpm_attach_skb_no_shinfo_reset_stub(void *skbp, void *data, uint32_t datalen);
+void *gbpm_alloc_skb_stub(void);
+void *gbpm_alloc_buf_skb_attach_stub(uint32_t datalen);
+void *gbpm_alloc_mult_buf_skb_attach_stub(uint32_t num, uint32_t datalen, uint32_t prio);
+void *gbpm_alloc_mult_skb_stub(uint32_t num);
+void gbpm_free_skb_stub(void *skbp);
+void gbpm_free_skblist_stub(void *head, void *tail, uint32_t skbnum, uint32_t bufnum, void **bufp_arr);
+void *gbpm_invalidate_dirtyp_stub(void *skb);
+void gbpm_recycle_skb_stub(void *skbp, unsigned long context, uint32_t recycle_action);
+void gbpm_recycle_pNBuff_stub(void *pNBuff, unsigned long context, uint32_t recycle_action);
+void gbpm_free_mult_skb_and_buf_stub(void *skbp, uint32_t list_len);
+bool gbpm_is_skb_with_hw_buf_stub(void *skbp);
+int gbpm_get_dyn_buf_lvl_stub(void);
+uint32_t gbpm_get_total_bufs_stub(void);
+uint32_t gbpm_get_avail_bufs_stub(void);
+uint32_t gbpm_get_max_dyn_bufs_stub(void);
+bool gbpm_is_buf_hw_recycle_capable_stub(void *buf_p);
+void gbpm_recycle_hw_buf_stub(void *buf_p, uint32_t recycle_context);
+void gbpm_recycle_hw_skb_stub(void *skb_p, uint32_t recycle_context);
+int gbpm_register_hw_pool_api_stub(void *ops_p, void *id_p);
+void gbpm_free_buf_from_spc_skb_stub(const void *skbp, void *bufp);
+void gbpm_add_skb_hwbuf_attach_cnt_stub(uint32_t num);
+
 
 /* Debug macros */
 
@@ -147,6 +186,11 @@ void gbpm_recycle_skb_hw_buf_stub(void *skbp, unsigned long context,
 {
 }
 
+void gbpm_recycle_skb_recycle_fkbdata_stub(void *skbp, unsigned long context,
+			   uint32_t recycle_action)
+{
+}
+
 void gbpm_attach_skb_no_shinfo_reset_stub(void *skbp, void *data, uint32_t datalen)
 {
 }
@@ -190,7 +234,21 @@ void gbpm_recycle_skb_stub(void *skbp, unsigned long context,
 {
 }
 
+void gbpm_recycle_skb(void *skbp, unsigned long context,
+		       uint32_t recycle_action)
+{
+	gbpm_g.recycle_skb(skbp, context, recycle_action);
+}
+EXPORT_SYMBOL(gbpm_recycle_skb);
+
 /* --- BPM pNBuff --- */
+void gbpm_recycle_pNBuff(void *pNBuff, unsigned long context,
+			  uint32_t recycle_action)
+{
+	gbpm_g.recycle_pNBuff(pNBuff, context, recycle_action);
+}
+EXPORT_SYMBOL(gbpm_recycle_pNBuff);
+
 void gbpm_recycle_pNBuff_stub(void *pNBuff, unsigned long context,
 			      uint32_t recycle_action)
 {
@@ -236,9 +294,21 @@ void gbpm_recycle_hw_buf_stub(void *buf_p, uint32_t recycle_context)
 {
 }
 
+void gbpm_recycle_hw_skb_stub(void *skb_p, uint32_t recycle_context)
+{
+}
+
 int gbpm_register_hw_pool_api_stub(void *ops_p, void *id_p)
 {
 	return 0;
+}
+
+void gbpm_free_buf_from_spc_skb_stub(const void *skbp, void *bufp)
+{
+}
+
+void gbpm_add_skb_hwbuf_attach_cnt_stub(uint32_t num)
+{
 }
 
 #if defined(CONFIG_BCM_BPM_BUF_TRACKING)

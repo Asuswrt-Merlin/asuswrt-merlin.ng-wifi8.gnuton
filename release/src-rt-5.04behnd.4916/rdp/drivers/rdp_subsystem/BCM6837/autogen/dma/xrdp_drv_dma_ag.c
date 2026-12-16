@@ -105,12 +105,12 @@ bdmf_error_t ag_drv_dma_debug_info_get(uint8_t dma_id, dma_debug_info *debug_inf
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_NEMPTY, reg_debug_nempty);
-    RU_REG_READ(dma_id, DMA, DEBUG_URGNT, reg_debug_urgnt);
-    RU_REG_READ(dma_id, DMA, DEBUG_SELSRC, reg_debug_selsrc);
-    RU_REG_READ(dma_id, DMA, DEBUG_RDADD, reg_debug_rdadd);
-    RU_REG_READ(dma_id, DMA, DEBUG_RDVALID, reg_debug_rdvalid);
-    RU_REG_READ(dma_id, DMA, DEBUG_RDDATARDY, reg_debug_rddatardy);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_NEMPTY, reg_debug_nempty);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_URGNT, reg_debug_urgnt);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_SELSRC, reg_debug_selsrc);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_RDADD, reg_debug_rdadd);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_RDVALID, reg_debug_rdvalid);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_RDDATARDY, reg_debug_rddatardy);
 
     debug_info->nempty = RU_FIELD_GET(dma_id, DMA, DEBUG_NEMPTY, NEMPTY, reg_debug_nempty);
     debug_info->urgnt = RU_FIELD_GET(dma_id, DMA, DEBUG_URGNT, URGNT, reg_debug_urgnt);
@@ -164,7 +164,7 @@ bdmf_error_t ag_drv_dma_config_num_of_writes_get(uint8_t dma_id, uint8_t emac_in
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_NUM_OF_WRITES, reg_config_num_of_writes);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_NUM_OF_WRITES, reg_config_num_of_writes);
 
     *numofbuff = RU_FIELD_GET(dma_id, DMA, CONFIG_NUM_OF_WRITES, NUMOFBUFF, reg_config_num_of_writes);
 
@@ -210,7 +210,7 @@ bdmf_error_t ag_drv_dma_config_num_of_reads_get(uint8_t dma_id, uint8_t emac_ind
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_NUM_OF_READS, reg_config_num_of_reads);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_NUM_OF_READS, reg_config_num_of_reads);
 
     *rr_num = RU_FIELD_GET(dma_id, DMA, CONFIG_NUM_OF_READS, RR_NUM, reg_config_num_of_reads);
 
@@ -258,7 +258,7 @@ bdmf_error_t ag_drv_dma_config_u_thresh_get(uint8_t dma_id, uint8_t emac_index, 
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_U_THRESH, reg_config_u_thresh);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_U_THRESH, reg_config_u_thresh);
 
     *into_u = RU_FIELD_GET(dma_id, DMA, CONFIG_U_THRESH, INTO_U, reg_config_u_thresh);
     *out_of_u = RU_FIELD_GET(dma_id, DMA, CONFIG_U_THRESH, OUT_OF_U, reg_config_u_thresh);
@@ -307,7 +307,7 @@ bdmf_error_t ag_drv_dma_config_pri_get(uint8_t dma_id, uint8_t emac_index, uint8
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_PRI, reg_config_pri);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_PRI, reg_config_pri);
 
     *rxpri = RU_FIELD_GET(dma_id, DMA, CONFIG_PRI, RXPRI, reg_config_pri);
     *txpri = RU_FIELD_GET(dma_id, DMA, CONFIG_PRI, TXPRI, reg_config_pri);
@@ -356,7 +356,7 @@ bdmf_error_t ag_drv_dma_config_weight_get(uint8_t dma_id, uint8_t emac_index, ui
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_WEIGHT, reg_config_weight);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_WEIGHT, reg_config_weight);
 
     *rxweight = RU_FIELD_GET(dma_id, DMA, CONFIG_WEIGHT, RXWEIGHT, reg_config_weight);
     *txweight = RU_FIELD_GET(dma_id, DMA, CONFIG_WEIGHT, TXWEIGHT, reg_config_weight);
@@ -405,7 +405,7 @@ bdmf_error_t ag_drv_dma_config_periph_source_get(uint8_t dma_id, uint8_t emac_in
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_PERIPH_SOURCE, reg_config_periph_source);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_PERIPH_SOURCE, reg_config_periph_source);
 
     *rxsource = RU_FIELD_GET(dma_id, DMA, CONFIG_PERIPH_SOURCE, RXSOURCE, reg_config_periph_source);
     *txsource = RU_FIELD_GET(dma_id, DMA, CONFIG_PERIPH_SOURCE, TXSOURCE, reg_config_periph_source);
@@ -454,7 +454,7 @@ bdmf_error_t ag_drv_dma_config_target_mem_get(uint8_t dma_id, uint8_t emac_index
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, CONFIG_TARGET_MEM, reg_config_target_mem);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, CONFIG_TARGET_MEM, reg_config_target_mem);
 
     *rxtmem = RU_FIELD_GET(dma_id, DMA, CONFIG_TARGET_MEM, RXTMEM, reg_config_target_mem);
     *txtmem = RU_FIELD_GET(dma_id, DMA, CONFIG_TARGET_MEM, TXTMEM, reg_config_target_mem);
@@ -498,7 +498,7 @@ bdmf_error_t ag_drv_dma_config_ptrrst_get(uint8_t dma_id, uint16_t *rstvec)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_PTRRST, reg_config_ptrrst);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_PTRRST, reg_config_ptrrst);
 
     *rstvec = RU_FIELD_GET(dma_id, DMA, CONFIG_PTRRST, RSTVEC, reg_config_ptrrst);
 
@@ -546,7 +546,7 @@ bdmf_error_t ag_drv_dma_config_bbrouteovrd_get(uint8_t dma_id, uint8_t *dest, ui
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_BBROUTEOVRD, reg_config_bbrouteovrd);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_BBROUTEOVRD, reg_config_bbrouteovrd);
 
     *dest = RU_FIELD_GET(dma_id, DMA, CONFIG_BBROUTEOVRD, DEST, reg_config_bbrouteovrd);
     *route = RU_FIELD_GET(dma_id, DMA, CONFIG_BBROUTEOVRD, ROUTE, reg_config_bbrouteovrd);
@@ -603,7 +603,7 @@ bdmf_error_t ag_drv_dma_config_clk_gate_cntrl_get(uint8_t dma_id, dma_config_clk
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_CLK_GATE_CNTRL, reg_config_clk_gate_cntrl);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_CLK_GATE_CNTRL, reg_config_clk_gate_cntrl);
 
     config_clk_gate_cntrl->bypass_clk_gate = RU_FIELD_GET(dma_id, DMA, CONFIG_CLK_GATE_CNTRL, BYPASS_CLK_GATE, reg_config_clk_gate_cntrl);
     config_clk_gate_cntrl->timer_val = RU_FIELD_GET(dma_id, DMA, CONFIG_CLK_GATE_CNTRL, TIMER_VAL, reg_config_clk_gate_cntrl);
@@ -651,7 +651,7 @@ bdmf_error_t ag_drv_dma_config_ubus_dpids_get(uint8_t dma_id, uint8_t *ddr, uint
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_UBUS_DPIDS, reg_config_ubus_dpids);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_UBUS_DPIDS, reg_config_ubus_dpids);
 
     *ddr = RU_FIELD_GET(dma_id, DMA, CONFIG_UBUS_DPIDS, DDR, reg_config_ubus_dpids);
     *sram = RU_FIELD_GET(dma_id, DMA, CONFIG_UBUS_DPIDS, SRAM, reg_config_ubus_dpids);
@@ -696,7 +696,7 @@ bdmf_error_t ag_drv_dma_config_max_otf_get(uint8_t dma_id, uint16_t *max_ddr, ui
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_MAX_OTF, reg_config_max_otf);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_MAX_OTF, reg_config_max_otf);
 
     *max_ddr = RU_FIELD_GET(dma_id, DMA, CONFIG_MAX_OTF, MAX_DDR, reg_config_max_otf);
     *max_sram = RU_FIELD_GET(dma_id, DMA, CONFIG_MAX_OTF, MAX_SRAM, reg_config_max_otf);
@@ -758,7 +758,7 @@ bdmf_error_t ag_drv_dma_config_ubus_credits_get(uint8_t dma_id, dma_config_ubus_
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_UBUS_CREDITS, reg_config_ubus_credits);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_UBUS_CREDITS, reg_config_ubus_credits);
 
     config_ubus_credits->ddr = RU_FIELD_GET(dma_id, DMA, CONFIG_UBUS_CREDITS, DDR, reg_config_ubus_credits);
     config_ubus_credits->sram = RU_FIELD_GET(dma_id, DMA, CONFIG_UBUS_CREDITS, SRAM, reg_config_ubus_credits);
@@ -807,7 +807,7 @@ bdmf_error_t ag_drv_dma_config_psram_base_get(uint8_t dma_id, uint32_t *base)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_PSRAM_BASE, reg_config_psram_base);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_PSRAM_BASE, reg_config_psram_base);
 
     *base = RU_FIELD_GET(dma_id, DMA, CONFIG_PSRAM_BASE, BASE, reg_config_psram_base);
 
@@ -850,7 +850,7 @@ bdmf_error_t ag_drv_dma_config_ddr_base_get(uint8_t dma_id, uint32_t *base)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_DDR_BASE, reg_config_ddr_base);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_DDR_BASE, reg_config_ddr_base);
 
     *base = RU_FIELD_GET(dma_id, DMA, CONFIG_DDR_BASE, BASE, reg_config_ddr_base);
 
@@ -896,7 +896,7 @@ bdmf_error_t ag_drv_dma_config_gen_cfg_get(uint8_t dma_id, bdmf_boolean *pair256
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_GEN_CFG, reg_config_gen_cfg);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_GEN_CFG, reg_config_gen_cfg);
 
     *pair256 = RU_FIELD_GET(dma_id, DMA, CONFIG_GEN_CFG, PAIR256, reg_config_gen_cfg);
     *r = RU_FIELD_GET(dma_id, DMA, CONFIG_GEN_CFG, R, reg_config_gen_cfg);
@@ -943,7 +943,7 @@ bdmf_error_t ag_drv_dma_config_max_otf_req_get(uint8_t dma_id, uint8_t *max_ddr,
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, CONFIG_MAX_OTF_REQ, reg_config_max_otf_req);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, CONFIG_MAX_OTF_REQ, reg_config_max_otf_req);
 
     *max_ddr = RU_FIELD_GET(dma_id, DMA, CONFIG_MAX_OTF_REQ, MAX_DDR, reg_config_max_otf_req);
     *max_sram = RU_FIELD_GET(dma_id, DMA, CONFIG_MAX_OTF_REQ, MAX_SRAM, reg_config_max_otf_req);
@@ -969,7 +969,7 @@ bdmf_error_t ag_drv_dma_debug_req_cnt_rx_get(uint8_t dma_id, uint8_t emac_index,
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, DEBUG_REQ_CNT_RX, reg_debug_req_cnt_rx);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, DEBUG_REQ_CNT_RX, reg_debug_req_cnt_rx);
 
     *req_cnt = RU_FIELD_GET(dma_id, DMA, DEBUG_REQ_CNT_RX, REQ_CNT, reg_debug_req_cnt_rx);
 
@@ -994,7 +994,7 @@ bdmf_error_t ag_drv_dma_debug_req_cnt_tx_get(uint8_t dma_id, uint8_t emac_index,
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, DEBUG_REQ_CNT_TX, reg_debug_req_cnt_tx);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, DEBUG_REQ_CNT_TX, reg_debug_req_cnt_tx);
 
     *req_cnt = RU_FIELD_GET(dma_id, DMA, DEBUG_REQ_CNT_TX, REQ_CNT, reg_debug_req_cnt_tx);
 
@@ -1019,7 +1019,7 @@ bdmf_error_t ag_drv_dma_debug_req_cnt_rx_acc_get(uint8_t dma_id, uint8_t emac_in
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, DEBUG_REQ_CNT_RX_ACC, reg_debug_req_cnt_rx_acc);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, DEBUG_REQ_CNT_RX_ACC, reg_debug_req_cnt_rx_acc);
 
     *req_cnt = RU_FIELD_GET(dma_id, DMA, DEBUG_REQ_CNT_RX_ACC, REQ_CNT, reg_debug_req_cnt_rx_acc);
 
@@ -1044,7 +1044,7 @@ bdmf_error_t ag_drv_dma_debug_req_cnt_tx_acc_get(uint8_t dma_id, uint8_t emac_in
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, emac_index, DMA, DEBUG_REQ_CNT_TX_ACC, reg_debug_req_cnt_tx_acc);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, emac_index, DMA, DEBUG_REQ_CNT_TX_ACC, reg_debug_req_cnt_tx_acc);
 
     *req_cnt = RU_FIELD_GET(dma_id, DMA, DEBUG_REQ_CNT_TX_ACC, REQ_CNT, reg_debug_req_cnt_tx_acc);
 
@@ -1068,7 +1068,7 @@ bdmf_error_t ag_drv_dma_debug_ubuscrdt_get(uint8_t dma_id, uint8_t *ddr, uint8_t
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_UBUSCRDT, reg_debug_ubuscrdt);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_UBUSCRDT, reg_debug_ubuscrdt);
 
     *ddr = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSCRDT, DDR, reg_debug_ubuscrdt);
     *sram = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSCRDT, SRAM, reg_debug_ubuscrdt);
@@ -1093,7 +1093,7 @@ bdmf_error_t ag_drv_dma_debug_ubusbytes_get(uint8_t dma_id, uint16_t *ddr, uint1
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_UBUSBYTES, reg_debug_ubusbytes);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_UBUSBYTES, reg_debug_ubusbytes);
 
     *ddr = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSBYTES, DDR, reg_debug_ubusbytes);
     *sram = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSBYTES, SRAM, reg_debug_ubusbytes);
@@ -1118,7 +1118,7 @@ bdmf_error_t ag_drv_dma_debug_on_the_fly_get(uint8_t dma_id, uint8_t *otf)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_ON_THE_FLY, reg_debug_on_the_fly);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_ON_THE_FLY, reg_debug_on_the_fly);
 
     *otf = RU_FIELD_GET(dma_id, DMA, DEBUG_ON_THE_FLY, OTF, reg_debug_on_the_fly);
 
@@ -1162,7 +1162,7 @@ bdmf_error_t ag_drv_dma_debug_dbg_sel_get(uint8_t dma_id, uint8_t *dbgsel)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_DBG_SEL, reg_debug_dbg_sel);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_DBG_SEL, reg_debug_dbg_sel);
 
     *dbgsel = RU_FIELD_GET(dma_id, DMA, DEBUG_DBG_SEL, DBGSEL, reg_debug_dbg_sel);
 
@@ -1186,7 +1186,7 @@ bdmf_error_t ag_drv_dma_debug_debugout_get(uint8_t dma_id, uint32_t *dbg)
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_DEBUGOUT, reg_debug_debugout);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_DEBUGOUT, reg_debug_debugout);
 
     *dbg = RU_FIELD_GET(dma_id, DMA, DEBUG_DEBUGOUT, DBG, reg_debug_debugout);
 
@@ -1210,7 +1210,7 @@ bdmf_error_t ag_drv_dma_debug_ubusreq_get(uint8_t dma_id, uint8_t *ddr, uint8_t 
     }
 #endif
 
-    RU_REG_READ(dma_id, DMA, DEBUG_UBUSREQ, reg_debug_ubusreq);
+    RU_REG_READ_IN_PLACE(dma_id, DMA, DEBUG_UBUSREQ, reg_debug_ubusreq);
 
     *ddr = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSREQ, DDR, reg_debug_ubusreq);
     *sram = RU_FIELD_GET(dma_id, DMA, DEBUG_UBUSREQ, SRAM, reg_debug_ubusreq);
@@ -1236,7 +1236,7 @@ bdmf_error_t ag_drv_dma_debug_rddata_get(uint8_t dma_id, uint8_t word_index, uin
     }
 #endif
 
-    RU_REG_RAM_READ(dma_id, word_index, DMA, DEBUG_RDDATA, reg_debug_rddata);
+    RU_REG_RAM_READ_IN_PLACE(dma_id, word_index, DMA, DEBUG_RDDATA, reg_debug_rddata);
 
     *data = RU_FIELD_GET(dma_id, DMA, DEBUG_RDDATA, DATA, reg_debug_rddata);
 
@@ -2956,7 +2956,7 @@ static int ag_drv_dma_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -2964,9 +2964,9 @@ static int ag_drv_dma_cli_address(bdmf_session_handle session, const bdmfmon_cmd
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -2979,11 +2979,11 @@ static int ag_drv_dma_cli_address(bdmf_session_handle session, const bdmfmon_cmd
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

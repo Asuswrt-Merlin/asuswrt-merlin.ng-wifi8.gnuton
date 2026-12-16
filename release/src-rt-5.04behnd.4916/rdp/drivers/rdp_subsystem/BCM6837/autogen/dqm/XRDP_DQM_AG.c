@@ -31,91 +31,6 @@
 #include "XRDP_DQM_AG.h"
 
 /******************************************************************************
- * Register: NAME: DQM_TOKEN_FIFO_VALUE, TYPE: Type_dqmol_token_fifo
- ******************************************************************************/
-
-#if RU_INCLUDE_FIELD_DB
-/***** Field: TOKEN *****/
-const ru_field_rec DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD =
-{
-    "TOKEN",
-#if RU_INCLUDE_DESC
-    "",
-    "Token value read from the token fifo \n",
-#endif
-    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_MASK },
-    0,
-    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_WIDTH },
-    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_SHIFT },
-    0,
-#if RU_INCLUDE_ACCESS
-    ru_access_read,
-#endif
-};
-#endif
-
-#if RU_INCLUDE_FIELD_DB
-static const ru_field_rec *DQM_TOKEN_FIFO_VALUE_FIELDS[] =
-{
-    &DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD,
-};
-#endif /* RU_INCLUDE_FIELD_DB */
-
-/***** Register struct: DQM_TOKEN_FIFO_VALUE *****/
-const ru_reg_rec DQM_TOKEN_FIFO_VALUE_REG =
-{
-    "VALUE",
-#if RU_INCLUDE_DESC
-    "DQMOL TokenFifo[ 0] Register",
-    "content from prefetch token fifo \n",
-#endif
-    { DQM_TOKEN_FIFO_VALUE_REG_OFFSET },
-    0,
-    0,
-    286,
-#if RU_INCLUDE_ACCESS
-    ru_access_read,
-#endif
-#if RU_INCLUDE_FIELD_DB
-    1,
-    DQM_TOKEN_FIFO_VALUE_FIELDS,
-#endif
-};
-
-unsigned long DQM_TOKEN_FIFO_ADDRS[] =
-{
-    0x82C80000,
-    0x82C80004,
-    0x82C80008,
-    0x82C8000C,
-    0x82C80010,
-    0x82C80014,
-    0x82C80018,
-    0x82C8001C,
-    0x82C80020,
-    0x82C80024,
-    0x82C80028,
-    0x82C8002C,
-    0x82C80030,
-    0x82C80034,
-    0x82C80038,
-    0x82C8003C,
-};
-
-static const ru_reg_rec *DQM_TOKEN_FIFO_REGS[] =
-{
-    &DQM_TOKEN_FIFO_VALUE_REG,
-};
-
-const ru_block_rec DQM_TOKEN_FIFO_BLOCK =
-{
-    "DQM_TOKEN_FIFO",
-    DQM_TOKEN_FIFO_ADDRS,
-    16,
-    1,
-    DQM_TOKEN_FIFO_REGS,
-};
-/******************************************************************************
  * Register: NAME: DQM_MAX_ENTRIES_WORDS, TYPE: Type_max_entries_words
  ******************************************************************************/
 
@@ -129,7 +44,6 @@ const ru_field_rec DQM_MAX_ENTRIES_WORDS_MAX_FIELD =
     "Represents the maximum number of entries the queue can hold (in words). This is a global settings.\n",
 #endif
     { DQM_MAX_ENTRIES_WORDS_MAX_FIELD_MASK },
-    0,
     { DQM_MAX_ENTRIES_WORDS_MAX_FIELD_WIDTH },
     { DQM_MAX_ENTRIES_WORDS_MAX_FIELD_SHIFT },
     0,
@@ -154,10 +68,11 @@ const ru_reg_rec DQM_MAX_ENTRIES_WORDS_REG =
     "DQMOL Max Entries in WORDS Register",
     "Maximum number of entries in words for all the queues. \n",
 #endif
+    32,
     { DQM_MAX_ENTRIES_WORDS_REG_OFFSET },
-    0,
-    0,
-    287,
+    { 0, 0 },
+    { 0, 0 },
+    286,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -181,7 +96,6 @@ const ru_field_rec DQM_FPM_ADDR_FPMADDRESS_FIELD =
     "This is the FPM address to be used by components in this module. The same address is used to alloc and free a token in the FPM. \n",
 #endif
     { DQM_FPM_ADDR_FPMADDRESS_FIELD_MASK },
-    0,
     { DQM_FPM_ADDR_FPMADDRESS_FIELD_WIDTH },
     { DQM_FPM_ADDR_FPMADDRESS_FIELD_SHIFT },
     3550478848,
@@ -206,10 +120,11 @@ const ru_reg_rec DQM_FPM_ADDR_REG =
     "DQMOL FPM Address Register",
     "FPM Address Register\n",
 #endif
+    32,
     { DQM_FPM_ADDR_REG_OFFSET },
-    0,
-    0,
-    288,
+    { 0, 0 },
+    { 0, 0 },
+    287,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -233,7 +148,6 @@ const ru_field_rec DQM_IRQ_STS_POPEMPTYQ_FIELD =
     "DQMOL Popping an Empty Queue IRQ Status (RW1C). This is a sticky high bit and needs to be cleared by writing to it. \n",
 #endif
     { DQM_IRQ_STS_POPEMPTYQ_FIELD_MASK },
-    0,
     { DQM_IRQ_STS_POPEMPTYQ_FIELD_WIDTH },
     { DQM_IRQ_STS_POPEMPTYQ_FIELD_SHIFT },
     0,
@@ -253,7 +167,6 @@ const ru_field_rec DQM_IRQ_STS_PUSHFULLQ_FIELD =
     "DQMOL Pushing a Full Queue IRQ Status (RW1C). This is a sticky high bit and needs to be cleared by writing to it. \n",
 #endif
     { DQM_IRQ_STS_PUSHFULLQ_FIELD_MASK },
-    0,
     { DQM_IRQ_STS_PUSHFULLQ_FIELD_WIDTH },
     { DQM_IRQ_STS_PUSHFULLQ_FIELD_SHIFT },
     0,
@@ -279,10 +192,11 @@ const ru_reg_rec DQM_IRQ_STS_REG =
     "DQMOL IRQ Status Register",
     "DQMOL Interrupt Status Register.\n",
 #endif
+    32,
     { DQM_IRQ_STS_REG_OFFSET },
-    0,
-    0,
-    289,
+    { 0, 0 },
+    { 0, 0 },
+    288,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -306,7 +220,6 @@ const ru_field_rec DQM_IRQ_MSK_POPEMPTYQ_FIELD =
     "DQMOL Popping an Empty Queue IRQ Mask \n",
 #endif
     { DQM_IRQ_MSK_POPEMPTYQ_FIELD_MASK },
-    0,
     { DQM_IRQ_MSK_POPEMPTYQ_FIELD_WIDTH },
     { DQM_IRQ_MSK_POPEMPTYQ_FIELD_SHIFT },
     0,
@@ -326,7 +239,6 @@ const ru_field_rec DQM_IRQ_MSK_PUSHFULLQ_FIELD =
     "DQMOL Pushing a Full Queue IRQ Mask \n",
 #endif
     { DQM_IRQ_MSK_PUSHFULLQ_FIELD_MASK },
-    0,
     { DQM_IRQ_MSK_PUSHFULLQ_FIELD_WIDTH },
     { DQM_IRQ_MSK_PUSHFULLQ_FIELD_SHIFT },
     0,
@@ -352,10 +264,11 @@ const ru_reg_rec DQM_IRQ_MSK_REG =
     "DQMOL IRQ Mask Register",
     "DQMOL Interrupt Mask Register.\n",
 #endif
+    32,
     { DQM_IRQ_MSK_REG_OFFSET },
-    0,
-    0,
-    290,
+    { 0, 0 },
+    { 0, 0 },
+    289,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -379,7 +292,6 @@ const ru_field_rec DQM_BUF_SIZE_POOL_0_SIZE_FIELD =
     "Buffer Size. This is an encoded value. \n0 =>  256 byte buffer, \n1 =>  512 byte buffer, \n2 => 1024 byte buffer, \n3 => 2048 byte buffer.\n",
 #endif
     { DQM_BUF_SIZE_POOL_0_SIZE_FIELD_MASK },
-    0,
     { DQM_BUF_SIZE_POOL_0_SIZE_FIELD_WIDTH },
     { DQM_BUF_SIZE_POOL_0_SIZE_FIELD_SHIFT },
     0,
@@ -404,10 +316,11 @@ const ru_reg_rec DQM_BUF_SIZE_REG =
     "DQMOL Token Buffer Size Register",
     "Token buffer size.\n",
 #endif
+    32,
     { DQM_BUF_SIZE_REG_OFFSET },
-    0,
-    0,
-    291,
+    { 0, 0 },
+    { 0, 0 },
+    290,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -431,7 +344,6 @@ const ru_field_rec DQM_BUF_BASE_BASE_FIELD =
     "Buffer base address for bits[39:8]. Address bits [7:0] is always assumed to be 0. \n",
 #endif
     { DQM_BUF_BASE_BASE_FIELD_MASK },
-    0,
     { DQM_BUF_BASE_BASE_FIELD_WIDTH },
     { DQM_BUF_BASE_BASE_FIELD_SHIFT },
     0,
@@ -456,10 +368,11 @@ const ru_reg_rec DQM_BUF_BASE_REG =
     "DQMOL Token Buffer Base Register",
     "Token buffer base address \n",
 #endif
+    32,
     { DQM_BUF_BASE_REG_OFFSET },
-    0,
-    0,
-    292,
+    { 0, 0 },
+    { 0, 0 },
+    291,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -483,7 +396,6 @@ const ru_field_rec DQM_TOKENS_USED_COUNT_FIELD =
     "Represents the current number of tokens used by the queue data structure. This count does not include tokens that are prefetched. \n",
 #endif
     { DQM_TOKENS_USED_COUNT_FIELD_MASK },
-    0,
     { DQM_TOKENS_USED_COUNT_FIELD_WIDTH },
     { DQM_TOKENS_USED_COUNT_FIELD_SHIFT },
     0,
@@ -508,10 +420,11 @@ const ru_reg_rec DQM_TOKENS_USED_REG =
     "DQMOL Token Used Register",
     "Shows the number of tokens used by DQMOL \n",
 #endif
+    32,
     { DQM_TOKENS_USED_REG_OFFSET },
-    0,
-    0,
-    293,
+    { 0, 0 },
+    { 0, 0 },
+    292,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -535,7 +448,6 @@ const ru_field_rec DQM_NUM_PUSHED_COUNT_FIELD =
     "Represents the current number of pushed transaction across all queues \n",
 #endif
     { DQM_NUM_PUSHED_COUNT_FIELD_MASK },
-    0,
     { DQM_NUM_PUSHED_COUNT_FIELD_WIDTH },
     { DQM_NUM_PUSHED_COUNT_FIELD_SHIFT },
     0,
@@ -560,10 +472,11 @@ const ru_reg_rec DQM_NUM_PUSHED_REG =
     "DQMOL Num Pushed Count Register",
     "counter for number of pushed transactions \n",
 #endif
+    32,
     { DQM_NUM_PUSHED_REG_OFFSET },
-    0,
-    0,
-    294,
+    { 0, 0 },
+    { 0, 0 },
+    293,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -587,7 +500,6 @@ const ru_field_rec DQM_NUM_POPPED_COUNT_FIELD =
     "Represents the current number of popped transaction across all queues \n",
 #endif
     { DQM_NUM_POPPED_COUNT_FIELD_MASK },
-    0,
     { DQM_NUM_POPPED_COUNT_FIELD_WIDTH },
     { DQM_NUM_POPPED_COUNT_FIELD_SHIFT },
     0,
@@ -612,10 +524,11 @@ const ru_reg_rec DQM_NUM_POPPED_REG =
     "DQMOL Num Popped Count Register",
     "counter for number of popped transactions \n",
 #endif
+    32,
     { DQM_NUM_POPPED_REG_OFFSET },
-    0,
-    0,
-    295,
+    { 0, 0 },
+    { 0, 0 },
+    294,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -639,7 +552,6 @@ const ru_field_rec DQM_DIAG_SEL_SEL_FIELD =
     "MUX Select for routing diag data to the Diag Data Register \n",
 #endif
     { DQM_DIAG_SEL_SEL_FIELD_MASK },
-    0,
     { DQM_DIAG_SEL_SEL_FIELD_WIDTH },
     { DQM_DIAG_SEL_SEL_FIELD_SHIFT },
     0,
@@ -664,10 +576,11 @@ const ru_reg_rec DQM_DIAG_SEL_REG =
     "DQMOL Diag Readback Register",
     "MUX Select for Diags \n",
 #endif
+    32,
     { DQM_DIAG_SEL_REG_OFFSET },
-    0,
-    0,
-    296,
+    { 0, 0 },
+    { 0, 0 },
+    295,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -691,7 +604,6 @@ const ru_field_rec DQM_DIAG_DATA_DATA_FIELD =
     "data presented as diag readback data.\n",
 #endif
     { DQM_DIAG_DATA_DATA_FIELD_MASK },
-    0,
     { DQM_DIAG_DATA_DATA_FIELD_WIDTH },
     { DQM_DIAG_DATA_DATA_FIELD_SHIFT },
     0,
@@ -716,10 +628,11 @@ const ru_reg_rec DQM_DIAG_DATA_REG =
     "DQMOL Token Used Register",
     " \n",
 #endif
+    32,
     { DQM_DIAG_DATA_REG_OFFSET },
-    0,
-    0,
-    297,
+    { 0, 0 },
+    { 0, 0 },
+    296,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -743,7 +656,6 @@ const ru_field_rec DQM_IRQ_TST_POPEMPTYQTST_FIELD =
     "Test the PopEmptyQ irq\n",
 #endif
     { DQM_IRQ_TST_POPEMPTYQTST_FIELD_MASK },
-    0,
     { DQM_IRQ_TST_POPEMPTYQTST_FIELD_WIDTH },
     { DQM_IRQ_TST_POPEMPTYQTST_FIELD_SHIFT },
     0,
@@ -763,7 +675,6 @@ const ru_field_rec DQM_IRQ_TST_PUSHFULLQTST_FIELD =
     "Test the PushFullQ irq\n",
 #endif
     { DQM_IRQ_TST_PUSHFULLQTST_FIELD_MASK },
-    0,
     { DQM_IRQ_TST_PUSHFULLQTST_FIELD_WIDTH },
     { DQM_IRQ_TST_PUSHFULLQTST_FIELD_SHIFT },
     0,
@@ -789,10 +700,11 @@ const ru_reg_rec DQM_IRQ_TST_REG =
     "DQMOL IRQ Test Register",
     "DQMOL Interrupt Test Register.\n",
 #endif
+    32,
     { DQM_IRQ_TST_REG_OFFSET },
-    0,
-    0,
-    298,
+    { 0, 0 },
+    { 0, 0 },
+    297,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -816,7 +728,6 @@ const ru_field_rec DQM_TOKEN_FIFO_STATUS_RD_LOC_FIELD =
     "token fifo read pointer \n",
 #endif
     { DQM_TOKEN_FIFO_STATUS_RD_LOC_FIELD_MASK },
-    0,
     { DQM_TOKEN_FIFO_STATUS_RD_LOC_FIELD_WIDTH },
     { DQM_TOKEN_FIFO_STATUS_RD_LOC_FIELD_SHIFT },
     0,
@@ -836,7 +747,6 @@ const ru_field_rec DQM_TOKEN_FIFO_STATUS_LEVEL_FIELD =
     "token fifo depth count \n",
 #endif
     { DQM_TOKEN_FIFO_STATUS_LEVEL_FIELD_MASK },
-    0,
     { DQM_TOKEN_FIFO_STATUS_LEVEL_FIELD_WIDTH },
     { DQM_TOKEN_FIFO_STATUS_LEVEL_FIELD_SHIFT },
     0,
@@ -856,7 +766,6 @@ const ru_field_rec DQM_TOKEN_FIFO_STATUS_EMPTY_FIELD =
     "token fifo empty \n",
 #endif
     { DQM_TOKEN_FIFO_STATUS_EMPTY_FIELD_MASK },
-    0,
     { DQM_TOKEN_FIFO_STATUS_EMPTY_FIELD_WIDTH },
     { DQM_TOKEN_FIFO_STATUS_EMPTY_FIELD_SHIFT },
     0,
@@ -876,7 +785,6 @@ const ru_field_rec DQM_TOKEN_FIFO_STATUS_FULL_FIELD =
     "token fifo full\n",
 #endif
     { DQM_TOKEN_FIFO_STATUS_FULL_FIELD_MASK },
-    0,
     { DQM_TOKEN_FIFO_STATUS_FULL_FIELD_WIDTH },
     { DQM_TOKEN_FIFO_STATUS_FULL_FIELD_SHIFT },
     0,
@@ -904,10 +812,11 @@ const ru_reg_rec DQM_TOKEN_FIFO_STATUS_REG =
     "DQMOL IRQ Test Register",
     "content from prefetch token fifo \n",
 #endif
+    32,
     { DQM_TOKEN_FIFO_STATUS_REG_OFFSET },
-    0,
-    0,
-    299,
+    { 0, 0 },
+    { 0, 0 },
+    298,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -931,7 +840,6 @@ const ru_field_rec DQM_NUM_POPPED_NO_COMMIT_COUNT_FIELD =
     "Represents the current number of popped with no-commit transaction across all queues \n",
 #endif
     { DQM_NUM_POPPED_NO_COMMIT_COUNT_FIELD_MASK },
-    0,
     { DQM_NUM_POPPED_NO_COMMIT_COUNT_FIELD_WIDTH },
     { DQM_NUM_POPPED_NO_COMMIT_COUNT_FIELD_SHIFT },
     0,
@@ -956,10 +864,11 @@ const ru_reg_rec DQM_NUM_POPPED_NO_COMMIT_REG =
     "DQMOL Num Popped No Commit Count Register",
     "counter for number of popped with no commit transactions \n",
 #endif
+    32,
     { DQM_NUM_POPPED_NO_COMMIT_REG_OFFSET },
-    0,
-    0,
-    300,
+    { 0, 0 },
+    { 0, 0 },
+    299,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -983,7 +892,6 @@ const ru_field_rec DQM_QSMDATA_DATA_FIELD =
     "data \n",
 #endif
     { DQM_QSMDATA_DATA_FIELD_MASK },
-    0,
     { DQM_QSMDATA_DATA_FIELD_WIDTH },
     { DQM_QSMDATA_DATA_FIELD_SHIFT },
     0,
@@ -1008,10 +916,11 @@ const ru_reg_rec DQM_QSMDATA_REG =
     "QSM Shared memory space.",
     " \n",
 #endif
+    32,
     { DQM_QSMDATA_REG_OFFSET },
-    DQM_QSMDATA_REG_RAM_CNT,
-    4,
-    301,
+    { DQM_QSMDATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
+    300,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1035,7 +944,6 @@ const ru_field_rec DQM_STATUS_Q_AVL_TKN_SPACE_FIELD =
     "Queue Available Unused Token Space (in words). \n",
 #endif
     { DQM_STATUS_Q_AVL_TKN_SPACE_FIELD_MASK },
-    0,
     { DQM_STATUS_Q_AVL_TKN_SPACE_FIELD_WIDTH },
     { DQM_STATUS_Q_AVL_TKN_SPACE_FIELD_SHIFT },
     0,
@@ -1055,7 +963,6 @@ const ru_field_rec DQM_STATUS_NEXT_LINE_DATA_IS_LOCAL_FIELD =
     "Queue data for the next Line is stored locally in the QSM. \n",
 #endif
     { DQM_STATUS_NEXT_LINE_DATA_IS_LOCAL_FIELD_MASK },
-    0,
     { DQM_STATUS_NEXT_LINE_DATA_IS_LOCAL_FIELD_WIDTH },
     { DQM_STATUS_NEXT_LINE_DATA_IS_LOCAL_FIELD_SHIFT },
     0,
@@ -1075,7 +982,6 @@ const ru_field_rec DQM_STATUS_CURR_LINE_DATA_IS_LOCAL_FIELD =
     "Queue data for the current Line is stored locally in the QSM. \n",
 #endif
     { DQM_STATUS_CURR_LINE_DATA_IS_LOCAL_FIELD_MASK },
-    0,
     { DQM_STATUS_CURR_LINE_DATA_IS_LOCAL_FIELD_WIDTH },
     { DQM_STATUS_CURR_LINE_DATA_IS_LOCAL_FIELD_SHIFT },
     0,
@@ -1102,10 +1008,11 @@ const ru_reg_rec DQM_STATUS_REG =
     "Queue Status Register",
     "Number of token unused space available on queue.\nThis register is available on the DSPRAM read bus. \n",
 #endif
+    32,
     { DQM_STATUS_REG_OFFSET },
-    DQM_STATUS_REG_RAM_CNT,
-    4,
-    302,
+    { DQM_STATUS_REG_RAM_CNT, 4 },
+    { 0, 0 },
+    301,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1129,7 +1036,6 @@ const ru_field_rec DQM_HEAD_PTR_Q_HEAD_PTR_FIELD =
     "Queue Head Pointer (in words). This is a read-only field and will reset to 0 whenever CNTRL_CFGB is programmed \n",
 #endif
     { DQM_HEAD_PTR_Q_HEAD_PTR_FIELD_MASK },
-    0,
     { DQM_HEAD_PTR_Q_HEAD_PTR_FIELD_WIDTH },
     { DQM_HEAD_PTR_Q_HEAD_PTR_FIELD_SHIFT },
     0,
@@ -1154,10 +1060,11 @@ const ru_reg_rec DQM_HEAD_PTR_REG =
     "Queue Head Pointer Register",
     "",
 #endif
+    32,
     { DQM_HEAD_PTR_REG_OFFSET },
-    DQM_HEAD_PTR_REG_RAM_CNT,
-    8,
-    303,
+    { DQM_HEAD_PTR_REG_RAM_CNT, 8 },
+    { 0, 0 },
+    302,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1181,7 +1088,6 @@ const ru_field_rec DQM_TAIL_PTR_Q_TAIL_PTR_FIELD =
     "Queue Tail Pointer (in words). This is a read-only field and will reset to 0 whenever CNTRL_CFGB is programmed \n",
 #endif
     { DQM_TAIL_PTR_Q_TAIL_PTR_FIELD_MASK },
-    0,
     { DQM_TAIL_PTR_Q_TAIL_PTR_FIELD_WIDTH },
     { DQM_TAIL_PTR_Q_TAIL_PTR_FIELD_SHIFT },
     0,
@@ -1206,10 +1112,11 @@ const ru_reg_rec DQM_TAIL_PTR_REG =
     "Queue Tail Pointer Register",
     "",
 #endif
+    32,
     { DQM_TAIL_PTR_REG_OFFSET },
-    DQM_TAIL_PTR_REG_RAM_CNT,
-    8,
-    304,
+    { DQM_TAIL_PTR_REG_RAM_CNT, 8 },
+    { 0, 0 },
+    303,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1233,7 +1140,6 @@ const ru_field_rec DQM_WORD0_DATA_FIELD =
     "",
 #endif
     { DQM_WORD0_DATA_FIELD_MASK },
-    0,
     { DQM_WORD0_DATA_FIELD_WIDTH },
     { DQM_WORD0_DATA_FIELD_SHIFT },
     0,
@@ -1258,10 +1164,11 @@ const ru_reg_rec DQM_WORD0_REG =
     "Queue Tag Word0 Register",
     "",
 #endif
+    32,
     { DQM_WORD0_REG_OFFSET },
-    DQM_WORD0_REG_RAM_CNT,
-    12,
-    305,
+    { DQM_WORD0_REG_RAM_CNT, 12 },
+    { 0, 0 },
+    304,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1285,7 +1192,6 @@ const ru_field_rec DQM_WORD1_DATA_FIELD =
     "",
 #endif
     { DQM_WORD1_DATA_FIELD_MASK },
-    0,
     { DQM_WORD1_DATA_FIELD_WIDTH },
     { DQM_WORD1_DATA_FIELD_SHIFT },
     0,
@@ -1310,10 +1216,11 @@ const ru_reg_rec DQM_WORD1_REG =
     "Queue Tag Word1 Register",
     "",
 #endif
+    32,
     { DQM_WORD1_REG_OFFSET },
-    DQM_WORD1_REG_RAM_CNT,
-    12,
-    306,
+    { DQM_WORD1_REG_RAM_CNT, 12 },
+    { 0, 0 },
+    305,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1337,7 +1244,6 @@ const ru_field_rec DQM_WORD2_DATA_FIELD =
     "",
 #endif
     { DQM_WORD2_DATA_FIELD_MASK },
-    0,
     { DQM_WORD2_DATA_FIELD_WIDTH },
     { DQM_WORD2_DATA_FIELD_SHIFT },
     0,
@@ -1362,10 +1268,11 @@ const ru_reg_rec DQM_WORD2_REG =
     "Queue Tag Word2 Register",
     "",
 #endif
+    32,
     { DQM_WORD2_REG_OFFSET },
-    DQM_WORD2_REG_RAM_CNT,
-    12,
-    307,
+    { DQM_WORD2_REG_RAM_CNT, 12 },
+    { 0, 0 },
+    306,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1389,7 +1296,6 @@ const ru_field_rec DQM_DQMOL_SIZE_Q_TKN_SIZE_FIELD =
     "Queue Token Size (in words). This is a base-0 value. A value of 0 means the token is 1 word long. A value of 1 means the token is 2 words long. This maxes out at a value of 3 to mean that a token is 4 words long. \n",
 #endif
     { DQM_DQMOL_SIZE_Q_TKN_SIZE_FIELD_MASK },
-    0,
     { DQM_DQMOL_SIZE_Q_TKN_SIZE_FIELD_WIDTH },
     { DQM_DQMOL_SIZE_Q_TKN_SIZE_FIELD_SHIFT },
     3,
@@ -1409,7 +1315,6 @@ const ru_field_rec DQM_DQMOL_SIZE_Q_DISABLE_OFFLOAD_FIELD =
     "When set, this puts  the DQM OL queue into legacy DQM mode, there's no offloading of data. All queue data are stored in the QSM memory.\n",
 #endif
     { DQM_DQMOL_SIZE_Q_DISABLE_OFFLOAD_FIELD_MASK },
-    0,
     { DQM_DQMOL_SIZE_Q_DISABLE_OFFLOAD_FIELD_WIDTH },
     { DQM_DQMOL_SIZE_Q_DISABLE_OFFLOAD_FIELD_SHIFT },
     0,
@@ -1429,7 +1334,6 @@ const ru_field_rec DQM_DQMOL_SIZE_MAX_ENTRIES_FIELD =
     "Maximum number of entries allotted to the queue before it's full\n",
 #endif
     { DQM_DQMOL_SIZE_MAX_ENTRIES_FIELD_MASK },
-    0,
     { DQM_DQMOL_SIZE_MAX_ENTRIES_FIELD_WIDTH },
     { DQM_DQMOL_SIZE_MAX_ENTRIES_FIELD_SHIFT },
     16384,
@@ -1456,10 +1360,11 @@ const ru_reg_rec DQM_DQMOL_SIZE_REG =
     "Queue Size Register",
     "Number of token space available in Queue \n",
 #endif
-    { DQM_DQMOL_SIZE_REG_OFFSET },
-    DQM_DQMOL_SIZE_REG_RAM_CNT,
     32,
-    308,
+    { DQM_DQMOL_SIZE_REG_OFFSET },
+    { DQM_DQMOL_SIZE_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    307,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1483,7 +1388,6 @@ const ru_field_rec DQM_DQMOL_CFGA_Q_START_ADDR_FIELD =
     "Queue Start Address (word addr). The hardware takes this word address and adds the base address of the Queue Shared Memory (0x4000 byte addr) to form the physical address for the Queue. \n",
 #endif
     { DQM_DQMOL_CFGA_Q_START_ADDR_FIELD_MASK },
-    0,
     { DQM_DQMOL_CFGA_Q_START_ADDR_FIELD_WIDTH },
     { DQM_DQMOL_CFGA_Q_START_ADDR_FIELD_SHIFT },
     0,
@@ -1503,7 +1407,6 @@ const ru_field_rec DQM_DQMOL_CFGA_Q_SIZE_FIELD =
     "Queue Memory Size (in words). It is required that the Queue Memory Size be whole multiple of the QUEUE_x_CNTRL_SIZE.Q_TKN_SIZE. For example, if Q_TKN_SIZE == 2 (which represents a 3 word token), then the Queue Memory Size must be 3, 6, 9, 12, etc. \n",
 #endif
     { DQM_DQMOL_CFGA_Q_SIZE_FIELD_MASK },
-    0,
     { DQM_DQMOL_CFGA_Q_SIZE_FIELD_WIDTH },
     { DQM_DQMOL_CFGA_Q_SIZE_FIELD_SHIFT },
     128,
@@ -1529,10 +1432,11 @@ const ru_reg_rec DQM_DQMOL_CFGA_REG =
     "Queue Config A Register",
     "Starting queue address and size of memory space \n",
 #endif
-    { DQM_DQMOL_CFGA_REG_OFFSET },
-    DQM_DQMOL_CFGA_REG_RAM_CNT,
     32,
-    309,
+    { DQM_DQMOL_CFGA_REG_OFFSET },
+    { DQM_DQMOL_CFGA_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    308,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
 #endif
@@ -1556,7 +1460,6 @@ const ru_field_rec DQM_DQMOL_CFGB_ENABLE_FIELD =
     "When set, the DQMOL is enabled and ready for use.\n",
 #endif
     { DQM_DQMOL_CFGB_ENABLE_FIELD_MASK },
-    0,
     { DQM_DQMOL_CFGB_ENABLE_FIELD_WIDTH },
     { DQM_DQMOL_CFGB_ENABLE_FIELD_SHIFT },
     0,
@@ -1581,10 +1484,11 @@ const ru_reg_rec DQM_DQMOL_CFGB_REG =
     "Queue Config B Register",
     "Number of tokens and low watermark setting \n",
 #endif
-    { DQM_DQMOL_CFGB_REG_OFFSET },
-    DQM_DQMOL_CFGB_REG_RAM_CNT,
     32,
-    310,
+    { DQM_DQMOL_CFGB_REG_OFFSET },
+    { DQM_DQMOL_CFGB_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    309,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1608,7 +1512,6 @@ const ru_field_rec DQM_DQMOL_PUSHTOKEN_TOKEN_FIELD =
     "Queue Token. This is the current token the offload hardware is using for this queue. \n",
 #endif
     { DQM_DQMOL_PUSHTOKEN_TOKEN_FIELD_MASK },
-    0,
     { DQM_DQMOL_PUSHTOKEN_TOKEN_FIELD_WIDTH },
     { DQM_DQMOL_PUSHTOKEN_TOKEN_FIELD_SHIFT },
     0,
@@ -1633,10 +1536,11 @@ const ru_reg_rec DQM_DQMOL_PUSHTOKEN_REG =
     "Queue Push Token Register",
     "Current Token Register \n",
 #endif
-    { DQM_DQMOL_PUSHTOKEN_REG_OFFSET },
-    DQM_DQMOL_PUSHTOKEN_REG_RAM_CNT,
     32,
-    311,
+    { DQM_DQMOL_PUSHTOKEN_REG_OFFSET },
+    { DQM_DQMOL_PUSHTOKEN_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    310,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1660,7 +1564,6 @@ const ru_field_rec DQM_DQMOL_PUSHTOKENNEXT_TOKEN_FIELD =
     "Queue Token. This is the current token the offload hardware is using for this queue. \n",
 #endif
     { DQM_DQMOL_PUSHTOKENNEXT_TOKEN_FIELD_MASK },
-    0,
     { DQM_DQMOL_PUSHTOKENNEXT_TOKEN_FIELD_WIDTH },
     { DQM_DQMOL_PUSHTOKENNEXT_TOKEN_FIELD_SHIFT },
     0,
@@ -1685,10 +1588,11 @@ const ru_reg_rec DQM_DQMOL_PUSHTOKENNEXT_REG =
     "Queue Next Push Token Register",
     "Current Token Register \n",
 #endif
-    { DQM_DQMOL_PUSHTOKENNEXT_REG_OFFSET },
-    DQM_DQMOL_PUSHTOKENNEXT_REG_RAM_CNT,
     32,
-    312,
+    { DQM_DQMOL_PUSHTOKENNEXT_REG_OFFSET },
+    { DQM_DQMOL_PUSHTOKENNEXT_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    311,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1712,7 +1616,6 @@ const ru_field_rec DQM_DQMOL_POPTOKEN_TOKEN_FIELD =
     "Queue Token. This is the current token the offload hardware is using for this queue. \n",
 #endif
     { DQM_DQMOL_POPTOKEN_TOKEN_FIELD_MASK },
-    0,
     { DQM_DQMOL_POPTOKEN_TOKEN_FIELD_WIDTH },
     { DQM_DQMOL_POPTOKEN_TOKEN_FIELD_SHIFT },
     0,
@@ -1737,10 +1640,11 @@ const ru_reg_rec DQM_DQMOL_POPTOKEN_REG =
     "Queue Pop Token Register",
     "Current Token Register \n",
 #endif
-    { DQM_DQMOL_POPTOKEN_REG_OFFSET },
-    DQM_DQMOL_POPTOKEN_REG_RAM_CNT,
     32,
-    313,
+    { DQM_DQMOL_POPTOKEN_REG_OFFSET },
+    { DQM_DQMOL_POPTOKEN_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    312,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1764,7 +1668,6 @@ const ru_field_rec DQM_DQMOL_POPTOKENNEXT_TOKEN_FIELD =
     "Queue Token. This is the current token the offload hardware is using for this queue. \n",
 #endif
     { DQM_DQMOL_POPTOKENNEXT_TOKEN_FIELD_MASK },
-    0,
     { DQM_DQMOL_POPTOKENNEXT_TOKEN_FIELD_WIDTH },
     { DQM_DQMOL_POPTOKENNEXT_TOKEN_FIELD_SHIFT },
     0,
@@ -1789,10 +1692,11 @@ const ru_reg_rec DQM_DQMOL_POPTOKENNEXT_REG =
     "Queue Next Pop Token Register",
     "Current Token Register \n",
 #endif
-    { DQM_DQMOL_POPTOKENNEXT_REG_OFFSET },
-    DQM_DQMOL_POPTOKENNEXT_REG_RAM_CNT,
     32,
-    314,
+    { DQM_DQMOL_POPTOKENNEXT_REG_OFFSET },
+    { DQM_DQMOL_POPTOKENNEXT_REG_RAM_CNT, 32 },
+    { 0, 0 },
+    313,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
 #endif
@@ -1842,8 +1746,99 @@ static const ru_reg_rec *DQM_REGS[] =
 const ru_block_rec DQM_BLOCK =
 {
     "DQM",
-    DQM_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x0002F000 },
+#endif
+    { DQM_ADDRS },
+    { 1 },
     28,
     DQM_REGS,
+};
+/******************************************************************************
+ * Register: NAME: DQM_TOKEN_FIFO_VALUE, TYPE: Type_dqmol_token_fifo
+ ******************************************************************************/
+
+#if RU_INCLUDE_FIELD_DB
+/***** Field: TOKEN *****/
+const ru_field_rec DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD =
+{
+    "TOKEN",
+#if RU_INCLUDE_DESC
+    "",
+    "Token value read from the token fifo \n",
+#endif
+    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_MASK },
+    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_WIDTH },
+    { DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD_SHIFT },
+    0,
+#if RU_INCLUDE_ACCESS
+    ru_access_read,
+#endif
+};
+#endif
+
+#if RU_INCLUDE_FIELD_DB
+static const ru_field_rec *DQM_TOKEN_FIFO_VALUE_FIELDS[] =
+{
+    &DQM_TOKEN_FIFO_VALUE_TOKEN_FIELD,
+};
+#endif /* RU_INCLUDE_FIELD_DB */
+
+/***** Register struct: DQM_TOKEN_FIFO_VALUE *****/
+const ru_reg_rec DQM_TOKEN_FIFO_VALUE_REG =
+{
+    "VALUE",
+#if RU_INCLUDE_DESC
+    "DQMOL TokenFifo[ 0] Register",
+    "content from prefetch token fifo \n",
+#endif
+    32,
+    { DQM_TOKEN_FIFO_VALUE_REG_OFFSET },
+    { 0, 0 },
+    { 0, 0 },
+    314,
+#if RU_INCLUDE_ACCESS
+    ru_access_read,
+#endif
+#if RU_INCLUDE_FIELD_DB
+    1,
+    DQM_TOKEN_FIFO_VALUE_FIELDS,
+#endif
+};
+
+unsigned long DQM_TOKEN_FIFO_ADDRS[] =
+{
+    0x82C80000,
+    0x82C80004,
+    0x82C80008,
+    0x82C8000C,
+    0x82C80010,
+    0x82C80014,
+    0x82C80018,
+    0x82C8001C,
+    0x82C80020,
+    0x82C80024,
+    0x82C80028,
+    0x82C8002C,
+    0x82C80030,
+    0x82C80034,
+    0x82C80038,
+    0x82C8003C,
+};
+
+static const ru_reg_rec *DQM_TOKEN_FIFO_REGS[] =
+{
+    &DQM_TOKEN_FIFO_VALUE_REG,
+};
+
+const ru_block_rec DQM_TOKEN_FIFO_BLOCK =
+{
+    "DQM_TOKEN_FIFO",
+#if RU_INCLUDE_SIZE
+    { 0x00000084 },
+#endif
+    { DQM_TOKEN_FIFO_ADDRS },
+    { 16 },
+    1,
+    DQM_TOKEN_FIFO_REGS,
 };

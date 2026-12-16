@@ -45,8 +45,19 @@ Boston, MA 02111-1307, USA.
 #include <netinet/in.h>
 #endif /* __KERNEL__ */
 
-#if defined(CONFIG_BCM_KF_SGS) || !defined(__KERNEL__)
+#if defined(CONFIG_BCM_SGS) || !defined(__KERNEL__)
 #include <linux/pf_ring_sgs.h>
+#endif
+
+#if !defined(KERNEL_VERSION)
+#define LINUX_VERSION_CODE	0
+#define KERNEL_VERSION(a,b,c)	(a+b+c)
+#endif
+
+#if defined(CONFIG_BCM_SGS)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0))
+#include <linux/time.h>
+#endif
 #endif
 
 /* Versioning */
@@ -353,11 +364,11 @@ struct pfring_extended_pkthdr {
     int32_t bounce_interface; /* Interface Id where this packet will bounce after processing
 			     if its values is other than UNKNOWN_INTERFACE */
     struct sk_buff *reserved; /* Kernel only pointer */
-#if (defined(CONFIG_BCM_KF_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
+#if (defined(CONFIG_BCM_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
     u_int32_t reserved1;
 #endif
   } tx;
-#if (defined(CONFIG_BCM_KF_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
+#if (defined(CONFIG_BCM_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
     u_int8_t align[4];
 #endif
 
@@ -369,13 +380,20 @@ struct pfring_extended_pkthdr {
 
 struct pfring_pkthdr {
   /* pcap header */
+#if defined(CONFIG_BCM_SGS) || !defined(__KERNEL__)
+#if defined(__KERNEL__) && (LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0))
+  struct __kernel_old_timeval ts;
+#else
   struct timeval ts;    /* time stamp */
-#if (defined(CONFIG_BCM_KF_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
+#endif
+#endif
+
+#if (defined(CONFIG_BCM_SGS) && defined(CONFIG_ARM)) || defined(USER_ARCH_ARM32)
   u_int32_t padding[2];
 #endif
   u_int32_t caplen;     /* length of portion present */
   u_int32_t len;        /* length of whole packet (off wire) */
-#if defined(CONFIG_BCM_KF_SGS) || !defined(__KERNEL__)
+#if defined(CONFIG_BCM_SGS) || !defined(__KERNEL__)
   struct sgs_pkthdr sgs;
 #endif
   struct pfring_extended_pkthdr extended_hdr; /* PF_RING extended header */
@@ -789,7 +807,7 @@ sw_filtering_hash_bucket;
 #endif
 
 /* *********************************** */
-#if defined(CONFIG_BCM_KF_SGS) || !defined(__KERNEL__)
+#if defined(CONFIG_BCM_SGS) || !defined(__KERNEL__)
 struct response {
 	union {
 		unsigned long	status;
@@ -832,7 +850,7 @@ typedef struct flowSlotInfo {
   /* second page, managed by userland */
   volatile u_int64_t tot_read;
   volatile u_int64_t remove_off /* managed by userland */;
-#if defined(CONFIG_BCM_KF_SGS) || !defined(__KERNEL__)
+#if defined(CONFIG_BCM_SGS) || !defined(__KERNEL__)
   struct response_queue rq;
   /* <-- 69632 (68k) bytes here, to get a page aligned block writable by userland only */
 #endif
@@ -1329,7 +1347,7 @@ struct pf_ring_socket {
   struct cluster_referee *cluster_referee;
   cluster_client_type cluster_role;
 
-#if defined(CONFIG_BCM_KF_SGS)
+#if defined(CONFIG_BCM_SGS)
   struct sgs_pfr_socket sgs;
 #endif
 };

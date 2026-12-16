@@ -61,11 +61,22 @@ typedef struct
 /* One array is for on hardware CROSSBAR, but not for one internal end point */
 static crossbar_group_t crossbars[MAX_CROSSBAR_GROUPS];
 
+int crossbar_current_status(phy_dev_t *phy_crossbar, int *internal_endpoint, int *external_endpoint);
+void phy_drv_crossbar_group_list(void);
+phy_dev_t *crossbar_phy_dev_active(phy_dev_t *phy_dev_crossbar);
+int crossbar_phys_in_one_group(phy_dev_t *phy1, phy_dev_t *phy2);
+int crossbar_external_to_internal_endpoint(int crossbar_id, int external_endpoint);
+phy_dev_t *crossbar_get_phy_by_type(int phy_type);
+phy_dev_t *phy_drv_crossbar_find_device(dt_handle_t dt_handle);
+int crossbar_is_not_initialized(int crossbar_id);
+int crossbar_get_int_ext_mapping(int crossbar_id, int max_internal_endpoint, int max_external_endpoint, int *endpoint_pairs);
+
+
 int crossbar_is_not_initialized(int crossbar_id)
 {
     int i;
     for (i=0; i < ARRAY_SIZE(crossbars[0].external_endpoint); i++)
-        if (crossbars[crossbar_id].external_endpoint[i])
+        if (crossbars[crossbar_id].phys[i])
             return 0;
     return 1;
 }

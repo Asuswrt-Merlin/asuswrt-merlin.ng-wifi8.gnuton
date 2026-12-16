@@ -11,6 +11,7 @@
 #include <linux/umh.h>
 #include <linux/version.h>
 #include "bcm_thermal.h"
+#include "thermal_core.h"
 
 static int threshold[NUM_TRIPS] = { 0 };
 static int hysteresis[NUM_TRIPS] = { 0 };
@@ -201,6 +202,7 @@ static int get_temp(struct thermal_zone_device *dev, int *temp)
     return 0;  
 }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 static int get_trip_type(struct thermal_zone_device *dev, int trip, enum thermal_trip_type *type)
 {
     *type = THERMAL_TRIP_ACTIVE;
@@ -236,15 +238,35 @@ static int set_trip_hyst(struct thermal_zone_device *dev, int trip, int temp)
 
     return 0;
 }
+#else
+static bool should_bind(struct thermal_zone_device *tz,
+    const struct thermal_trip *trip, struct thermal_cooling_device *cdev,
+    struct cooling_spec *c)
+{
+    int trip_id = trip_to_trip_desc(trip) - tz->trips;
+
+    if (tz != zone_dev || trip_id < 0 || trip_id >= NUM_TRIPS)
+        return false;
+
+    if (cdev == cooling_dev[trip_id] && cdev->ops == &cooling_ops)
+        return true;
+
+    return false;
+}
+#endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 
 struct thermal_zone_device_ops thermal_ops =
 {
     .get_temp = get_temp,
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
     .get_trip_type = get_trip_type,
     .get_trip_temp = get_trip_temp,
     .set_trip_temp = set_trip_temp,
     .get_trip_hyst = get_trip_hyst,
     .set_trip_hyst = set_trip_hyst,
+#else
+    .should_bind = should_bind,
+#endif
 };
 
 static void thermal_driver_cleanup(void)
@@ -261,12 +283,12 @@ static void thermal_driver_cleanup(void)
         thermal_zone_device_unregister(zone_dev);
 }
 
-static const bool dt_property_read_bool(struct device_node *node, const char *propname)
+static bool dt_property_read_bool(struct device_node *node, const char *propname)
 {
     return of_get_property(node, propname, NULL) ? 1 : 0;
 }
 
-static const uint32_t dt_property_read_u32_default(struct device_node *node, const char *propname, uint32_t defval)
+static uint32_t dt_property_read_u32_default(struct device_node *node, const char *propname, uint32_t defval)
 {
     const uint32_t *val = of_get_property(node, propname, NULL);
 
@@ -294,9 +316,7 @@ static int thermal_driver_probe(struct platform_device *plat_dev)
         goto Error;
     }
 
-    strcpy(zone_params->governor_name, "bang_bang");
     zone_params->no_hwmon = true;
-    zone_params->num_tbps = 0;
 
     reboot_temp = 1000 * dt_property_read_u32_default(np, "reboot-temp", 0);
     boot_temp = 1000 * dt_property_read_u32_default(np, "boot-temp", 0);
@@ -333,16 +353,42 @@ static int thermal_driver_probe(struct platform_device *plat_dev)
         }
     }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
+    strscpy(zone_params->governor_name, "bang_bang", sizeof(zone_params->governor_name));
+    zone_params->num_tbps = 0;
     zone_dev = thermal_zone_device_register(
         "Broadcom_Thermal",                     /* name */
         NUM_TRIPS,                              /* trips */
         0,                                      /* mask */
-        NULL,                                   /* device data */ 
+        NULL,                                   /* device data */
         &thermal_ops,
-        zone_params,                             /* thermal zone params */
+        zone_params,                            /* thermal zone params */
         1000,                                   /* passive delay */
         1000                                    /* polling delay */
         );
+#else
+    {
+        struct thermal_trip trips[NUM_TRIPS] = {};
+
+        for (i = 0; i < ARRAY_SIZE(trips); i++)
+        {
+            trips[i].temperature = threshold[i];
+            trips[i].hysteresis = hysteresis[i];
+        }
+
+        zone_params->governor_name = "bang_bang";
+        zone_dev = thermal_zone_device_register_with_trips(
+            "Broadcom_Thermal",                     /* type */
+            trips,                                  /* trips */
+            NUM_TRIPS,                              /* num_trips */
+            NULL,                                   /* device data */
+            &thermal_ops,
+            zone_params,                            /* thermal zone params */
+            1000,                                   /* passive delay */
+            1000                                    /* polling delay */
+            );
+    }
+#endif
 
     if (IS_ERR(zone_dev))
     {
@@ -351,11 +397,13 @@ static int thermal_driver_probe(struct platform_device *plat_dev)
         goto Error;
     }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
     for (i = 0; i < NUM_TRIPS; i++)
     {
         thermal_zone_bind_cooling_device(zone_dev, i, cooling_dev[i],
             THERMAL_NO_LIMIT, THERMAL_NO_LIMIT, THERMAL_WEIGHT_DEFAULT);
     }
+#endif
 
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(5,15,0))
     thermal_zone_device_enable(zone_dev);
@@ -368,6 +416,7 @@ Error:
     return -1;
 }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 static int thermal_driver_remove(struct platform_device *plat_dev)
 {
     thermal_driver_cleanup();
@@ -375,6 +424,13 @@ static int thermal_driver_remove(struct platform_device *plat_dev)
 
     return 0;
 }
+#else
+static void thermal_driver_remove(struct platform_device *plat_dev)
+{
+    thermal_driver_cleanup();
+    thermal_driver_chip_remove(plat_dev);
+}
+#endif //#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,17,0))
 
 static const struct of_device_id broadcom_thermal_id_table[] = {
     { .compatible = "brcm,therm" },
@@ -382,7 +438,7 @@ static const struct of_device_id broadcom_thermal_id_table[] = {
 };
 
 struct platform_driver broadcom_thermal_driver = {
-    .probe = thermal_driver_probe,  
+    .probe = thermal_driver_probe,
     .remove = thermal_driver_remove,
     .driver = {
         .name = "bcm_thermal_drv",

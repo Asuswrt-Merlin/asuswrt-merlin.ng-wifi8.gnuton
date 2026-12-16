@@ -98,12 +98,6 @@ typedef struct
     uint32_t     priv_feat;
 
     enetx_port_t *port;
-#ifdef CONFIG_BCM_ENET_TC_OFFLOAD
-    struct list_head enet_devs;
-    struct list_head ig_chains;
-    struct list_head eg_chains;
-    struct net_device *enet_netdev;
-#endif /* CONFIG_BCM_ENET_TC_OFFLOAD */
 
 #ifdef CONFIG_BCM_XDP
     struct bpf_prog         *_xdp_prog;
@@ -131,9 +125,11 @@ int enetx_queue_work(enetx_work_func_t func, void *arg1, int arg2);
 
 /* Called from platform ISR implementation */
 int enetx_rx_isr(enetx_channel *chan);
-void wait_enet_ready(void);
+void wait_enet_ready(bool under_rtnl);
 
 /* Called from port init */
+int enet_alloc_netdevice(enetx_port_t *p);
+int enet_register_netdevice(enetx_port_t *p);
 int enet_create_netdevice(enetx_port_t *p);
 void enet_remove_netdevice(enetx_port_t *p);
 void enet_dev_role_update(enetx_port_t *p);
@@ -162,7 +158,7 @@ int enetxapi_queue_need_reschedule(enetx_channel *chan, int q_id);
 /* FKB recycle callback */
 void enetxapi_fkb_databuf_recycle(FkBuff_t *fkb);
 /* SKB recycle callback */
-void enetxapi_buf_recycle(struct sk_buff *skb, uint32_t context, uint32_t flags);
+void enetxapi_buf_recycle(struct sk_buff *skb, unsigned long context, uint32_t flags);
 
 /* Check if should dump the packet in case of source port demux error. */
 int enetxapi_rx_pkt_dump_on_demux_err(enetx_rx_info_t *rx_info);
@@ -184,8 +180,6 @@ int enetxapi_rx_pkt_dump_on_demux_err(enetx_rx_info_t *rx_info);
 /* Initialize platform dependent configuration */
 int enetxapi_post_parse(void);
 int enetxapi_post_config(void);
-void set_mac_cfg_by_phy(enetx_port_t *p);
-void set_mac_eee_by_phy(enetx_port_t *p);
 int sw_print_mac_phy_info(enetx_port_t *sw, char **buf, int *sz);
 netdev_tx_t enet_xmit(pNBuff_t pNBuff, struct net_device *dev);
 
@@ -207,6 +201,12 @@ int enet_priv_info_get(struct net_device *dev, bcm_netdev_priv_info_type_t info_
 int qemu_enet_rx_pkt(int budget);
 #endif
 
+#ifdef ENET_GPON
+int genl_gpc_init(void);
+int genl_gpc_release(void);
+int gpon_mcast_gem_set(int mcast_idx);
+#endif
+
 #ifdef CONFIG_BLOG
 #define BLOG_EGPHY_CHNL_MAX 128
 extern enetx_port_t *blog_chnl_to_port[];
@@ -216,7 +216,13 @@ void blog_chnl_unit_port_set(enetx_port_t *p);
 void blog_chnl_unit_port_unset(enetx_port_t *p);
 #else
 static inline void blog_chnl_with_mark_set(int blog_phy, enetx_port_t *p) {}
-static inline void blog_chnl_set(int blog_phy, int blog_channel_rx, int blog_channel_tx, enetx_port_t *p) {}
+static inline void blog_chnl_set(int blog_phy, int blog_channel_rx, int blog_channel_tx, enetx_port_t *p)
+{
+    p->n.blog_phy = blog_phy;
+    p->n.set_channel_in_mark = 0;
+    p->n.blog_chnl_rx = blog_channel_rx;
+    p->n.blog_chnl = blog_channel_tx;
+}
 static inline void blog_chnl_unit_port_set(enetx_port_t *p) {}
 static inline void blog_chnl_unit_port_unset(enetx_port_t *p) {}
 #endif

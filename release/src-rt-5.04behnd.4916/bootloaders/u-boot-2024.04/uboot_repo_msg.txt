@@ -1,0 +1,10 @@
+[0;31m
+Initialized empty Git repository in /auto/bcajenkins/workspace/CommEngine_6.4_Stage_Dorel/opt1/linux_968880GWO_WL26D1_OPENWRT_PRPL/bootloaders/u-boot-2024.04/.git/
+Total 23966 (delta 7122), reused 17309 (delta 7122)
+From ssh://bca-sdk-git.bca.broadcom.net:29418/bca/u-boot
+ * branch              94962f794637806296e7390d8d42021f30c36939 -> FETCH_HEAD
+HEAD is now at 94962f79 net: [uboot] missing package ID fall back overridden and wrong fall missing package ID flag handling
+AUTOFETCH irv:2024.04 => site {'rsync': 'bcacpe-irv-1.lvn.broadcom.net:/auto/hudson_workspace_new/CommEngine_BRANCH_NAME_UBOOT_Clean/uboot/', 'git': 'bca-sdk-git.bca.broadcom.net:29418/bca/u-boot'} using git
+
+get_from_git cmd: git init . && git remote add origin ssh://bca-sdk-git.bca.broadcom.net:29418/bca/u-boot && git fetch --depth=1 origin 94962f794637806296e7390d8d42021f30c36939 && git checkout 94962f794637806296e7390d8d42021f30c36939 && touch .git_clone_complete
+[0m

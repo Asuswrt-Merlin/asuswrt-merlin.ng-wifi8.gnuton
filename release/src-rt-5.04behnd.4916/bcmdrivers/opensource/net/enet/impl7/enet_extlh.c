@@ -51,6 +51,11 @@ struct semaphore bcm_link_handler_config;
 
 extern u8 eth_internal_pause_addr[];
 
+void _set_mac_eee_by_phy_active(void *p, int a);
+void set_mac_eee_by_phy_active(enetx_port_t *p);
+void extlh_mac2mac_port_handle(enetx_port_t *self);
+void extlh_link_change_handler(enetx_port_t *port, int linkstatus, int speed, int duplex);
+
 #if defined(SF2_EXTERNAL) || defined(SF2_DUAL)
 static void _sf2_phy_eee_compatibility_set(phy_dev_t *phy_dev, int enable)
 {
@@ -269,12 +274,14 @@ void extlh_link_change_handler(enetx_port_t *port, int linkstatus, int speed, in
 
         }
 
-        mac_cfg.duplex = phy_dev->duplex = duplex? PHY_DUPLEX_FULL: PHY_DUPLEX_HALF;
+        phy_dev->duplex = duplex? PHY_DUPLEX_FULL: PHY_DUPLEX_HALF;
+	mac_cfg.duplex = duplex? MAC_DUPLEX_FULL: MAC_DUPLEX_HALF;
         mac_cfg.flag |= phy_dev_is_xgmii_mode(phy_dev) ? MAC_FLAG_XGMII : 0;
         mac_dev_cfg_set(mac_dev, &mac_cfg);
 
-        if (phy_dev->phy_drv->caps_set)  // only update pause from phy if phy cap can be set
-            mac_dev_pause_set(mac_dev, phy_dev->pause_rx, phy_dev->pause_tx, port->dev ? port->dev->dev_addr : eth_internal_pause_addr);
+        if (phy_dev->phy_drv->caps_set &&   // only update pause from phy if phy cap can be set
+            !PhyIsPortConnectedToExternalSwitch(phy_dev) && !PhyIsFixedConnection(phy_dev))
+            mac_dev_pause_set(mac_dev, phy_dev->pause_rx, phy_dev->pause_tx, (u8 *)(port->dev ? port->dev->dev_addr : eth_internal_pause_addr));
 
 #if defined(CONFIG_BCM_ENET_MULTI_IMP_SUPPORT)
         if (speed == 2500)
@@ -423,7 +430,7 @@ static int _port_set_wan_role_link(void *_port, int _role)
     enetx_port_t *port = _port; 
     port_netdev_role_t role = _role;
 
-    wait_enet_ready();
+    wait_enet_ready(false);
     if (role > PORT_NETDEV_ROLE_WAN)
         return 0;
 
@@ -452,11 +459,15 @@ static int _port_set_wan_role_link(void *_port, int _role)
 
     return 0;
 }
+static void _port_set_wan_role_link_wrapper(void *_port, int _role)
+{
+	_port_set_wan_role_link(_port, _role);
+}
 
 int port_set_wan_role_link(enetx_port_t *port, port_netdev_role_t role)
 {
     if (!port->p.phy)   /* We are in the delayed PHY init stage */
-        return enetx_queue_work((enetx_work_func_t)_port_set_wan_role_link, (void *)port, (int)role);
+        return enetx_queue_work((enetx_work_func_t)_port_set_wan_role_link_wrapper, (void *)port, (int)role);
     else
         return _port_set_wan_role_link((void *)port, (int)role);
 }

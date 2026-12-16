@@ -30,11 +30,6 @@ written consent.
 #ifndef CLK_RST_H
 #define CLK_RST_H
 
-#ifndef IS_BCMCHIP
-#define IS_BCMCHIP(num) (defined(_BCM9##num##_)||defined(CONFIG_BCM9##num)||\
-				defined(CONFIG_BCM##num))
-#endif
-
 /* pll dividers */
 struct PLL_DIVIDERS {
 	unsigned int pdiv;
@@ -68,15 +63,24 @@ int xrdp_div_set(int enable);
 int pll_vco_freq_set(unsigned int pll_addr, struct PLL_DIVIDERS *divs);
 int pll_ch_freq_set(unsigned int pll_addr, unsigned int ch, unsigned int mdiv);
 int pll_ch_freq_set_offs(unsigned int pll_addr, unsigned int ch, unsigned int mdiv, unsigned int offset);
+int pll_ch_freq_get(unsigned int pll_addr, unsigned int ch, unsigned int *freq);
 int ddr_freq_set(unsigned long freq);
 int viper_freq_set(unsigned long freq);
 int rdp_freq_set(unsigned long freq);
 unsigned long get_rdp_freq(unsigned int *rdp_freq);
 int biu_ch_freq_get(unsigned int ch, unsigned int *freq);
 
-#if !defined(CONFIG_BRCM_IKOS) && (IS_BCMCHIP(6858) || IS_BCMCHIP(6846) || \
-	IS_BCMCHIP(6856) || IS_BCMCHIP(6878) || IS_BCMCHIP(63158) || \
-	IS_BCMCHIP(4912) || IS_BCMCHIP(6813) || IS_BCMCHIP(63146))
+#if defined(CONFIG_BCM968375)
+unsigned long get_ubus_freq(unsigned int *ubus_freq);
+#endif
+
+#if defined(CONFIG_BCM96837) || defined(CONFIG_BCM968880)
+unsigned long get_xrdp_freq(unsigned int *xrdp_freq);
+#endif
+
+#if !defined(CONFIG_BRCM_IKOS) && (defined(CONFIG_BCM96858) || \
+	defined(CONFIG_BCM96856) || defined(CONFIG_BCM963158) || \
+	defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813) || defined(CONFIG_BCM963146))
 int bcm_enable_xtal_clk(void);
 int bcm_disable_xtal_clk(void);
 #else
@@ -90,19 +94,17 @@ static inline int bcm_disable_xtal_clk(void)
 }
 #endif
 
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6856) || IS_BCMCHIP(6878) || IS_BCMCHIP(6855)
 int pll_vco_freq_get(unsigned int pll_addr, unsigned int *fvco);
 int pll_ch_freq_vco_set(unsigned int pll_addr, unsigned int ch,
 			unsigned int mdiv, unsigned int use_vco);
-#endif
 
-#if IS_BCMCHIP(6855)
+#if defined(CONFIG_BCM96855)
 int pll_vco_config(unsigned int pll_addr, unsigned int ndivider, unsigned int pdivider);
 #endif
 
-void set_vreg_clk(void);
+void bcm_set_vreg_sync(void);
 
-#if IS_BCMCHIP(4908) || IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 
 typedef enum {
 	BCM_CPU_CLK_HIGH,
@@ -115,25 +117,18 @@ void set_cluster_clk_pattern(unsigned int pattern);
 void reset_cluster_clock(void);
 #endif
 
-void set_spike_mitigation(unsigned int spike_us);
-#if IS_BCMCHIP(63148)
-void set_b15_mdiv(unsigned int value);
-#endif
-
-#if IS_BCMCHIP(6858) || IS_BCMCHIP(6855) || IS_BCMCHIP(6888)
+#if defined(CONFIG_BCM96858) || defined(CONFIG_BCM96855) || defined(CONFIG_BCM96888)
 #define XRDPPLL_RUNNER_CHANNEL   0
 #endif
-#if IS_BCMCHIP(6856) || IS_BCMCHIP(6846)
+#if defined(CONFIG_BCM96856)
 #define XRDPPLL_RUNNER_CHANNEL   1
 #endif
-#if IS_BCMCHIP(6878)
-#define SYSPLL_RUNNER_CHANNEL   0
-#endif
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 /* TBD. Verify value. */
 #define XRDPPLL_RUNNER_CHANNEL   1
 #endif
-#if IS_BCMCHIP(63146) || IS_BCMCHIP(4912) || IS_BCMCHIP(6813)
+#if defined(CONFIG_BCM963146) || defined(CONFIG_BCM94912) || defined(CONFIG_BCM96813)
 #define XRDPPLL_RUNNER_CHANNEL   0
 #endif
+
 #endif /* #ifndef CLK_RST_H */

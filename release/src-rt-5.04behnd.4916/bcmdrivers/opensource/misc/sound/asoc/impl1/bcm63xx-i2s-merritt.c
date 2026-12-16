@@ -37,6 +37,7 @@
 #include <sound/pcm_params.h>
 #include <sound/soc.h>
 #include "bcm63xx-i2stdm.h"
+#include <shared_utils.h>
 
 #define DRV_NAME "brcm-i2s"
 
@@ -154,9 +155,15 @@ unsigned int tx_mask, unsigned int rx_mask, int channels, int slot_width)
 		return -EINVAL;
 	}
 
-	regmap_update_bits(regmap_i2s, I2S_RX_CFG_2,rx_mask,
-	   slots << I2S_TDM_VALID_SLOT_MASK |
-	   slotwidth << I2S_BIT_PER_SLOT_SHIFT);
+ 	if (i2s_priv->dir == SNDRV_PCM_STREAM_CAPTURE) {
+		regmap_update_bits(regmap_i2s, I2S_RX_CFG_2,rx_mask,
+			slots << I2S_TDM_VALID_SLOT_MASK |
+			slotwidth << I2S_BIT_PER_SLOT_SHIFT);
+	} else {
+		regmap_update_bits(regmap_i2s, I2S_TX_CFG_2,tx_mask,
+			slots << I2S_TDM_VALID_SLOT_MASK |
+			slotwidth << I2S_BIT_PER_SLOT_SHIFT);
+	}
 
 	return 0;
 }
@@ -166,17 +173,38 @@ static int bcm63xx_i2s_hw_params(struct snd_pcm_substream *substream,
 				 struct snd_soc_dai *dai)
 {
 	int ret = 0;
-	unsigned int channels,slot;
 	struct clk *i2s_clk;
+	unsigned int sample_depth,channels,cfg_reg,mclk_ratio;
 	struct bcm_i2s_priv *i2s_priv = snd_soc_dai_get_drvdata(dai);
-	struct regmap *regmap_i2s = i2s_priv->regmap_i2s;
 
-	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
+	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK) {
 		i2s_clk = i2s_priv->i2s_tx_clk;
-	else
+		channels = params_channels(params);
+		cfg_reg = I2S_TX_CFG;
+		regmap_update_bits(i2s_priv->regmap_i2s,cfg_reg,
+			   I2S_TX_MCLK_RATIO_MASK,
+			   (params_rate(params) <= 48000 ? 8 : 1) <<
+			   I2S_TX_MCLK_RATIO_SHIFT);
+	} else {
 		i2s_clk = i2s_priv->i2s_rx_clk;
+		channels = params_channels(params);
+		cfg_reg = I2S_RX_CFG;
+	}
 
-	ret = clk_set_rate(i2s_clk, params_rate(params));
+	regmap_update_bits(i2s_priv->regmap_i2s, cfg_reg,
+			I2S_SCLK_1FS_DIV32_MASK,
+			channels << I2S_SCLK_1FS_DIV32_SHIFT );
+	
+	regmap_read(i2s_priv->regmap_i2s, cfg_reg, &sample_depth);
+	sample_depth = (sample_depth & I2S_BITS_PER_SAMPLE_MASK) >>
+			I2S_BITS_PER_SAMPLE_SHIFT;
+  	sample_depth = sample_depth ? sample_depth : 32;
+
+ 	regmap_read(i2s_priv->regmap_i2s,cfg_reg, &mclk_ratio);
+  	mclk_ratio = ( mclk_ratio & I2S_MCLK_RATIO_MASK ) >>
+  		    I2S_MCLK_RATIO_SHIFT;
+
+	ret = clk_set_rate(i2s_clk, params_rate(params) * channels * sample_depth * mclk_ratio * MCLK_COFF);
 	if (ret < 0)
 		dev_err(i2s_priv->dev,
 			"Can't set sample rate, err: %d\n", ret);
@@ -187,7 +215,7 @@ static int bcm63xx_i2s_hw_params(struct snd_pcm_substream *substream,
 static int bcm63xx_i2s_startup(struct snd_pcm_substream *substream,
 			       struct snd_soc_dai *dai)
 {
-	unsigned int slavemode,mode;
+	unsigned int mode;
 	struct bcm_i2s_priv *i2s_priv = snd_soc_dai_get_drvdata(dai);
 	struct regmap *regmap_i2s = i2s_priv->regmap_i2s;
 
@@ -200,6 +228,8 @@ static int bcm63xx_i2s_startup(struct snd_pcm_substream *substream,
 				   I2S_TX_DATA_ENABLE | I2S_TX_CLOCK_ENABLE,
 				   I2S_TX_OUT_R |  I2S_TX_DATA_ALIGNMENT |
 				   I2S_TX_DATA_ENABLE | I2S_TX_CLOCK_ENABLE);
+
+		i2s_priv->dir = SNDRV_PCM_STREAM_PLAYBACK;
 
 		regmap_write(regmap_i2s, I2S_TX_IRQ_CTL, 0);
 		regmap_write(regmap_i2s, I2S_TX_IRQ_IFF_THLD, 0);
@@ -228,6 +258,8 @@ static int bcm63xx_i2s_startup(struct snd_pcm_substream *substream,
 				   I2S_RX_CLOCK_ENABLE,
 				   I2S_RX_IN_R | I2S_RX_DATA_ALIGNMENT |
 				   I2S_RX_CLOCK_ENABLE);
+
+		i2s_priv->dir = SNDRV_PCM_STREAM_CAPTURE;
 
 		regmap_write(regmap_i2s, I2S_RX_IRQ_CTL, 0);
 		regmap_write(regmap_i2s, I2S_RX_IRQ_IFF_THLD, 0);
@@ -363,7 +395,7 @@ static int bcm63xx_i2s_dev_probe(struct platform_device *pdev)
 {
 	int ret = 0;
 	void __iomem *regs;
-	struct resource *r_mem, *region;
+	struct resource *r_mem;
 	struct bcm_i2s_priv *i2s_priv;
 	struct regmap *regmap_i2s;
 	struct clk *i2s_tx_clk,*i2s_rx_clk;
@@ -429,7 +461,7 @@ static int bcm63xx_i2s_dev_probe(struct platform_device *pdev)
 	if (ret)
 		dev_err(&pdev->dev, "failed to register the pcm\n");
 
-   printk(KERN_NOTICE "%s successfully executed!\n",  __FUNCTION__);
+	dev_notice(&pdev->dev, "%s successfully executed!\n",  __FUNCTION__);
 
 	return ret;
 }

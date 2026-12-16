@@ -30,6 +30,7 @@ written consent.
 #include <linux/string.h>
 #include <trxbus.h>
 
+void ltw2601_activation(int bus);
 void ltw2601_activation(int bus)
 {
     uint8_t trx_act_seq[4] = {0x12, 0x34, 0x56, 0x78};

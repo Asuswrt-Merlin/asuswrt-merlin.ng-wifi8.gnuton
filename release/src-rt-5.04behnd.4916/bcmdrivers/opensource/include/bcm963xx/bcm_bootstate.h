@@ -10,17 +10,21 @@
 #define HW_RESET_STATUS         0x40000000
 #define POR_RESET_STATUS        0x80000000
 #define RESET_STATUS_MASK       0xF0000000
+#define BCM_BOOT_REASON_BITS    (0x4)
+#define BCM_BOOT_REASON_MASK    (0xF)
 #else
-#define SW_RESET_STATUS         0x1    // bit in reg reset_ctrl_event_history_1
-#define RESET_STATUS_MASK       0x1F   
+#define SW_RESET_STATUS         0x7F    // bits in reg reset_ctrl_event_history_1
+#define RESET_STATUS_MASK       0x7F   
+#define BCM_BOOT_REASON_BITS    (0xC)
+#define BCM_BOOT_REASON_MASK    (0xFF0F)
 #endif
 
-#define BCM_BOOT_REASON_BITS            (0x4)
-#define BCM_BOOT_REASON_MASK            (0xF)
-#define BCM_BOOT_REASON_REBOOT         (0x00000000)
-#define BCM_BOOT_REASON_ACTIVATE       (0x00000001)
-#define BCM_BOOT_REASON_PANIC          (0x00000002)
-#define BCM_BOOT_REASON_WATCHDOG       (0x00000004)
+#define BCM_BOOT_REASON_REBOOT          (0x00000000)
+#define BCM_BOOT_REASON_ACTIVATE        (0x00000001)
+#define BCM_BOOT_REASON_PANIC           (0x00000002)
+#define BCM_BOOT_REASON_WATCHDOG        (0x00000004)
+#define BCM_BOOT_REASON_TEMP_THROTTLE   (0x00000008)
+#define BCM_BOOT_REASON_DEEP_SLEEP      (0x00000100)
 
 #define BCM_BOOT_PHASE_BITS             (0x0000004)
 #define BCM_BOOT_PHASE_MASK             (0x000000F0)

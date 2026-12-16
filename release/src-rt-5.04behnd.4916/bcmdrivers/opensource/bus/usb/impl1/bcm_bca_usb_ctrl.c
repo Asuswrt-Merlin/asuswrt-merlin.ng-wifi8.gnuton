@@ -40,6 +40,7 @@ written consent.
 #include <linux/bug.h>
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/of_gpio.h>
 
 #include "bcm_bca_usb_ctrl.h"
 #include "bcm_bca_usb_utils.h"
@@ -109,6 +110,7 @@ static int bcm_bca_usb_ctrl_probe(struct platform_device *pdev)
     
     bca_usb->port0_enable = !of_property_read_bool(pdev->dev.of_node, "port0-disabled");
     bca_usb->port1_enable = !of_property_read_bool(pdev->dev.of_node, "port1-disabled");
+    bca_usb->ctrl_gpio = devm_gpiod_get_optional(&pdev->dev, "usbpwrctl", GPIOD_OUT_LOW);
 
     if (hw_init(bca_usb))
     {
@@ -126,7 +128,11 @@ error:
     return ret;
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
 static int bcm_bca_usb_ctrl_remove(struct platform_device *pdev)
+#else
+static void bcm_bca_usb_ctrl_remove(struct platform_device *pdev)
+#endif
 {
     struct bcm_bca_usb_ctrl *bca_usb = platform_get_drvdata(pdev);
     
@@ -135,7 +141,11 @@ static int bcm_bca_usb_ctrl_remove(struct platform_device *pdev)
     platform_set_drvdata(pdev, NULL);
     devm_kfree(&pdev->dev, bca_usb);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6,11,0)
     return 0;
+#else
+    return;
+#endif
 }
 
 static struct platform_driver bcm_bca_usb_ctrl_driver = {

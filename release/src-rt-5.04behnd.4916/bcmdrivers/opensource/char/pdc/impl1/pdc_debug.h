@@ -26,7 +26,6 @@ Boston, MA 02111-1307, USA.
 
 #include "pdc.h"
 
-void pdc_print_buf(const char *prefix_str, uint8_t *data, uint16_t len);
 void pdc_setup_debugfs(struct platform_device *pdev);
 void pdc_free_debugfs(struct platform_device *pdev);
 void pdc_free_debugfs_stats(struct platform_device *pdev);

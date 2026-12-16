@@ -5,10 +5,10 @@
 obj-$(CONFIG_BCM_SYNCE_HOLDOVER) += synce_holdover.o
 synce_holdover-objs += bcm_synce_holdover.o
 
-EXTRA_CFLAGS += $(INC_RDP_FLAGS) -Werror -Wall -I$(src) 
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/opensource/phy
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/char/pon_drv/impl$(CONFIG_BCM_PON_DRV_IMPL)
-EXTRA_CFLAGS += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
+ccflags-y += $(INC_RDP_FLAGS) -Werror -Wall -I$(src) 
+ccflags-y += -I$(BRCMDRIVERS_DIR)/opensource/phy
+ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/char/pon_drv/impl$(CONFIG_BCM_PON_DRV_IMPL)
+ccflags-y += -I$(BRCMDRIVERS_DIR)/broadcom/include/bcm963xx
 
 -include $(TOPDIR)/Rules.make
 

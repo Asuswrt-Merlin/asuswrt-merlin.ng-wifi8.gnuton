@@ -71,7 +71,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_ordr_get(uint16_t ctr_idx, uint8_t 
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_ORDR, reg_counters_cfg_stat_ordr);
+    RU_REG_RAM_READ_IN_PLACE(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_ORDR, reg_counters_cfg_stat_ordr);
 
     *nxtlvl = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_ORDR, NXTLVL, reg_counters_cfg_stat_ordr);
 
@@ -115,7 +115,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_rsrv_thr_get(uint16_t ctr_idx, uint
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_RSRV_THR, reg_counters_cfg_stat_rsrv_thr);
+    RU_REG_RAM_READ_IN_PLACE(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_RSRV_THR, reg_counters_cfg_stat_rsrv_thr);
 
     *thr = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_RSRV_THR, THR, reg_counters_cfg_stat_rsrv_thr);
 
@@ -159,7 +159,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_hipri_thr_get(uint16_t ctr_idx, uin
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_HIPRI_THR, reg_counters_cfg_stat_hipri_thr);
+    RU_REG_RAM_READ_IN_PLACE(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_HIPRI_THR, reg_counters_cfg_stat_hipri_thr);
 
     *thr = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_HIPRI_THR, THR, reg_counters_cfg_stat_hipri_thr);
 
@@ -203,7 +203,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_max_thr_get(uint16_t ctr_idx, uint3
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_MAX_THR, reg_counters_cfg_stat_max_thr);
+    RU_REG_RAM_READ_IN_PLACE(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_MAX_THR, reg_counters_cfg_stat_max_thr);
 
     *thr = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_MAX_THR, THR, reg_counters_cfg_stat_max_thr);
 
@@ -256,7 +256,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_hi_wmrk_cfg_get(bufmng_counters_cfg
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_CFG, reg_counters_cfg_stat_hi_wmrk_cfg);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_CFG, reg_counters_cfg_stat_hi_wmrk_cfg);
 
     counters_cfg_stat_hi_wmrk_cfg->ctr0 = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_CFG, CTR0, reg_counters_cfg_stat_hi_wmrk_cfg);
     counters_cfg_stat_hi_wmrk_cfg->ctr0_rst = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_CFG, CTR0_RST, reg_counters_cfg_stat_hi_wmrk_cfg);
@@ -285,7 +285,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_hi_wmrk_val_get(uint16_t hi_wmrk_id
     }
 #endif
 
-    RU_REG_RAM_READ(0, hi_wmrk_idx, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_VAL, reg_counters_cfg_stat_hi_wmrk_val);
+    RU_REG_RAM_READ_IN_PLACE(0, hi_wmrk_idx, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_VAL, reg_counters_cfg_stat_hi_wmrk_val);
 
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_HI_WMRK_VAL, VAL, reg_counters_cfg_stat_hi_wmrk_val);
 
@@ -325,7 +325,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_cntr_init_get(uint8_t *idx, uint32_
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_INIT, reg_counters_cfg_stat_cntr_init);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_INIT, reg_counters_cfg_stat_cntr_init);
 
     *idx = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_INIT, IDX, reg_counters_cfg_stat_cntr_init);
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_INIT, VAL, reg_counters_cfg_stat_cntr_init);
@@ -345,7 +345,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_cntr_neg_st_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST, reg_counters_cfg_stat_cntr_neg_st);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST, reg_counters_cfg_stat_cntr_neg_st);
 
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST, VAL, reg_counters_cfg_stat_cntr_neg_st);
 
@@ -378,7 +378,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_cntr_neg_st_clr_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR, reg_counters_cfg_stat_cntr_neg_st_clr);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR, reg_counters_cfg_stat_cntr_neg_st_clr);
 
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNTR_NEG_ST_CLR, VAL, reg_counters_cfg_stat_cntr_neg_st_clr);
 
@@ -416,7 +416,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_capt_cfg_get(bdmf_boolean *mod)
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_CAPT_CFG, reg_counters_cfg_stat_capt_cfg);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_CAPT_CFG, reg_counters_cfg_stat_capt_cfg);
 
     *mod = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CAPT_CFG, MOD, reg_counters_cfg_stat_capt_cfg);
 
@@ -440,7 +440,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_cnt_neg_cap_cnt_get(uint16_t neg_ca
     }
 #endif
 
-    RU_REG_RAM_READ(0, neg_cap_cnt, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT, reg_counters_cfg_stat_cnt_neg_cap_cnt);
+    RU_REG_RAM_READ_IN_PLACE(0, neg_cap_cnt, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT, reg_counters_cfg_stat_cnt_neg_cap_cnt);
 
     *idx = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT, IDX, reg_counters_cfg_stat_cnt_neg_cap_cnt);
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CNT, VAL, reg_counters_cfg_stat_cnt_neg_cap_cnt);
@@ -460,7 +460,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_cnt_neg_cap_cmd_get(uint8_t *idx, u
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD, reg_counters_cfg_stat_cnt_neg_cap_cmd);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD, reg_counters_cfg_stat_cnt_neg_cap_cmd);
 
     *idx = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD, IDX, reg_counters_cfg_stat_cnt_neg_cap_cmd);
     *cmd = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CNT_NEG_CAP_CMD, CMD, reg_counters_cfg_stat_cnt_neg_cap_cmd);
@@ -505,7 +505,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_pools_size_get(uint8_t *pool0_size,
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_POOLS_SIZE, reg_counters_cfg_stat_pools_size);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_POOLS_SIZE, reg_counters_cfg_stat_pools_size);
 
     *pool0_size = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_POOLS_SIZE, POOL0_SIZE, reg_counters_cfg_stat_pools_size);
     *pool1_size = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_POOLS_SIZE, POOL1_SIZE, reg_counters_cfg_stat_pools_size);
@@ -548,7 +548,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_misc_get(bdmf_boolean *neg_en, uint
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_MISC, reg_counters_cfg_stat_misc);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_MISC, reg_counters_cfg_stat_misc);
 
     *neg_en = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_MISC, NEG_EN, reg_counters_cfg_stat_misc);
     *fc_hyst = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_MISC, FC_HYST, reg_counters_cfg_stat_misc);
@@ -568,7 +568,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_fc_st_vec_get(uint32_t *val)
     }
 #endif
 
-    RU_REG_READ(0, BUFMNG, COUNTERS_CFG_STAT_FC_ST_VEC, reg_counters_cfg_stat_fc_st_vec);
+    RU_REG_READ_IN_PLACE(0, BUFMNG, COUNTERS_CFG_STAT_FC_ST_VEC, reg_counters_cfg_stat_fc_st_vec);
 
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_FC_ST_VEC, VAL, reg_counters_cfg_stat_fc_st_vec);
 
@@ -592,7 +592,7 @@ bdmf_error_t ag_drv_bufmng_counters_cfg_stat_ctrs_val_get(uint16_t ctr_idx, uint
     }
 #endif
 
-    RU_REG_RAM_READ(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_CTRS_VAL, reg_counters_cfg_stat_ctrs_val);
+    RU_REG_RAM_READ_IN_PLACE(0, ctr_idx, BUFMNG, COUNTERS_CFG_STAT_CTRS_VAL, reg_counters_cfg_stat_ctrs_val);
 
     *val = RU_FIELD_GET(0, BUFMNG, COUNTERS_CFG_STAT_CTRS_VAL, VAL, reg_counters_cfg_stat_ctrs_val);
 
@@ -1573,7 +1573,7 @@ static int ag_drv_bufmng_cli_address(bdmf_session_handle session, const bdmfmon_
         index1_stop = index1_start + 1;
     }
     else
-        index1_stop = blk->addr_count;
+        index1_stop = blk->addr_count[chip_rev_idx];
     if ((cliparm = bdmfmon_cmd_find(session, "index2")))
     {
         index2_start = cliparm->value.unumber;
@@ -1581,9 +1581,9 @@ static int ag_drv_bufmng_cli_address(bdmf_session_handle session, const bdmfmon_
     }
     else
         index2_stop = reg->ram_count;
-    if (index1_stop > blk->addr_count)
+    if (index1_stop > blk->addr_count[chip_rev_idx])
     {
-        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count);
+        bdmf_session_print(session, "index1 (%u) is out of range (%u).\n", index1_stop, blk->addr_count[chip_rev_idx]);
         return BDMF_ERR_RANGE;
     }
     if (index2_stop > (reg->ram_count))
@@ -1596,11 +1596,11 @@ static int ag_drv_bufmng_cli_address(bdmf_session_handle session, const bdmfmon_
         {
             bdmf_session_print(session, "index1 = %u\n", i);
             for (j = index2_start; j < index2_stop; j++)
-                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[i] + reg->addr[chip_rev_idx]) + j));
+                bdmf_session_print(session, TAB "(%5u) 0x%08X\n", j, ((blk->addr[chip_rev_idx][i] + reg->addr[chip_rev_idx]) + j));
         }
     else
         for (i = index1_start; i < index1_stop; i++)
-            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[i]+reg->addr[chip_rev_idx]);
+            bdmf_session_print(session, "(%3u) 0x%08X\n", i, blk->addr[chip_rev_idx][i]+reg->addr[chip_rev_idx]);
     return 0;
 }
 #endif /* #ifdef HAL_DRV_TEST_ENABLE */

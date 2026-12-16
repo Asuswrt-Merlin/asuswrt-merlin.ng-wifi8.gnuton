@@ -30,7 +30,14 @@
 #if IS_ENABLED(CONFIG_BCM_BPM)
 #include <linux/gbpm.h>
 #endif
+#if defined(CONFIG_BCM_WKB)
+#include <bcm_prefetch.h>
+#include <linux/bcm_skb_defines.h>
+#endif
 
+#if defined(BCMCOLOR)
+#define CLRN                CLRnl                   /* normal newline */
+#else /* ! BCMCOLOR */
 #ifdef CC_CONFIG_FKB_COLOR
 #define COLOR(clr_code)     clr_code
 #else
@@ -41,8 +48,13 @@
 #define CLRn                COLOR("\e[0m")          /* normal */
 #define CLRerr              COLOR("\e[0;33;41m")    /* yellow on red */
 #define CLRN                CLRn"\n"                /* normal newline */
+#endif /* ! BCMCOLOR */
 
 int nbuff_dbg = 0;
+
+/* Prototype for missing-prototype warning */   
+void fkbC_recycle(FkBuff_t * fkbC_p);
+
 #if defined(CC_CONFIG_FKB_DEBUG)
 #define fkb_print(fmt, arg...)                                          \
     printk( CLRc "FKB %s :" fmt CLRN, __FUNCTION__, ##arg )
@@ -327,9 +339,9 @@ static void release_fkb(FkBuff_t *fkb_p, FkbObject_t object, FkbObjInfo_t *objin
     if ( object == FkbMaster_e )
     {
 #if IS_ENABLED(CONFIG_BCM_BPM)
-        gbpm_free_buf(PFKBUFF_TO_PDATA(fkb_p,BCM_PKT_HEADROOM));
+        gbpm_free_buf(BCM_PFKBUFF_TO_PDATA(fkb_p));
 #else
-        kfree(fkb_p);
+        kfree(BCM_PFKBUFF_TO_PSTART(fkb_p));
 #endif
     }
     else if (object == FkbCloned_e)
@@ -359,15 +371,24 @@ static FkBuff_t *allocate_fkb(FkbObject_t object, FkbObjInfo_t *objinfo_p)
 
     if ( object == FkbMaster_e )
     {
+        register void * buf;
 #if IS_ENABLED(CONFIG_BCM_BPM)
-        fkb_p = gbpm_alloc_buf();
-        if ( fkb_p != NULL )
-            fkb_p = (FkBuff_t *)PDATA_TO_PFKBUFF(fkb_p, BCM_PKT_HEADROOM);
+        /* buf points to pData */
+        buf = gbpm_alloc_buf();
+        if ( buf != NULL )
+            fkb_p = (FkBuff_t *)BCM_PDATA_TO_PFKBUFF(buf);
         else
             printk("failed to allocate buffer from BPM\n");
-#else
-        fkb_p = kmalloc(objinfo_p->object_size, GFP_ATOMIC);
-#endif
+#else /* ! CONFIG_BCM_BPM */
+
+        /* buf points to pStart */
+        buf = kmalloc(objinfo_p->object_size, GFP_ATOMIC);
+        if ( buf != NULL )
+            fkb_p = (FkBuff_t *)BCM_PSTART_TO_PFKBUFF(buf);
+        else
+            printk("failed to allocate buffer from kmem cache\n");
+#endif /* ! CONFIG_BCM_BPM */
+
         if ( fkb_p != NULL )
         {
             fkb_p->recycle_hook = (RecycleFuncP)fkbM_recycle;
@@ -431,9 +452,9 @@ void fkbM_recycle(pNBuff_t pNBuff, unsigned long context, unsigned flags)
     {
         struct sk_buff * skb_p = (struct sk_buff *)PNBUFF_2_SKBUFF(pNBuff);
         fkb_assertv( (flags & SKB_DATA_RECYCLE) );
-        fkbM_p = (FkBuff_t *)((uintptr_t)(skb_p->head) - PFKBUFF_PHEAD_OFFSET); 
+        fkbM_p = BCM_PHEAD_TO_PFKBUFF(skb_p->head);
     }
-    /* else if IS_FPBUFF_PTR, else if IS_TGBUFF_PTR */
+    /* else if IS_WKBUFF_PTR, else if IS_TGBUFF_PTR */
     else
         fkbM_p = PNBUFF_2_FKBUFF(pNBuff);
 
@@ -508,8 +529,17 @@ static uint32_t fkb_extend(uint32_t num, FkbObject_t object)
 
     objinfo_p = &fkb_obj_g[object];
 
-    list_p = (FkBuff_t *) kmalloc( num * objinfo_p->object_size, GFP_ATOMIC);
- 
+    if ( object == FkbCloned_e ) {
+        list_p = (FkBuff_t *) kmalloc( num * objinfo_p->object_size, GFP_ATOMIC);
+    } else {
+        register void * pStart;
+
+        pStart = kmalloc( num * objinfo_p->object_size, GFP_ATOMIC);
+        if ( unlikely(pStart != NULL) ) {
+            list_p = BCM_PSTART_TO_PFKBUFF(pStart);
+        }
+    }
+
     fkb_print( "fkb_extend %u FKB %s objects <%px> .. <%px>",
                num, objinfo_p->name, list_p,
                (FkBuff_t*)((uintptr_t)list_p + ((num-1) * objinfo_p->object_size)));
@@ -531,15 +561,19 @@ static uint32_t fkb_extend(uint32_t num, FkbObject_t object)
     for ( i = 0; i < num; i++ )
     {
         fkb_p = fkbNext_p;
-        fkbNext_p = (FkBuff_t *)( (uintptr_t)fkb_p + objinfo_p->object_size );
  
         if ( object == FkbCloned_e )
         {
+            fkbNext_p = (FkBuff_t *)( (uintptr_t)fkb_p + objinfo_p->object_size );
             fkb_p->recycle_hook = (RecycleFuncP)NULL;
             fkb_p->recycle_context = (unsigned long)&fkb_obj_g[FkbCloned_e];
         }
         else
         {
+            register void * pStart_Next;
+
+            pStart_Next = BCM_PFKBUFF_TO_PSTART(fkb_p) + objinfo_p->object_size;
+            fkbNext_p = BCM_PSTART_TO_PFKBUFF(pStart_Next);
             // fkb_set_ref(fkb_p, 0);   ... see fkb_p->list
             fkb_p->recycle_hook = (RecycleFuncP)fkbM_recycle;
             fkb_p->recycle_context = (unsigned long)&fkb_obj_g[FkbMaster_e];
@@ -694,7 +728,8 @@ void fkb_free(FkBuff_t * fkb_p)
 #if IS_ENABLED(CONFIG_BCM_BPM)
         if(fkbM_p->data_hw_recycle_capable)
         {
-            gbpm_recycle_hw_buf(fkbM_p, fkbM_p->recycle_context);
+            gbpm_recycle_hw_buf(BCM_PFKBUFF_TO_PSTART(fkbM_p),
+                                fkbM_p->recycle_context);
             return;
         }
 #endif
@@ -747,9 +782,11 @@ FkBuff_t * fkb_unshare(FkBuff_t * fkb_p)
                          + ((uintptr_t)fkb_p->data - (uintptr_t)fkb_p->master_p);
             fkbM_p->len_word = fkb_p->len_word;
 #if IS_ENABLED(CONFIG_BCM_BPM)
-            fkbM_p->data_hw_recycle_capable = gbpm_is_buf_hw_recycle_capable(fkbM_p);
+            fkbM_p->data_hw_recycle_capable =
+                gbpm_is_buf_hw_recycle_capable(BCM_PFKBUFF_TO_PSTART(fkbM_p));
 #endif
             fkbM_p->mark = fkb_p->mark;
+            fkbM_p->bcmmark = fkb_p->bcmmark;
             fkbM_p->priority = fkb_p->priority;
 
             fkbM_p->dirty_p = _to_dptr_from_kptr_(fkbM_p->data + fkbM_p->len);
@@ -773,6 +810,7 @@ FkBuff_t * fkb_unshare(FkBuff_t * fkb_p)
             fkbM_p->data = fkb_p->data;
             fkbM_p->len_word = fkb_p->len_word;
             fkbM_p->mark = fkb_p->mark;
+            fkbM_p->bcmmark = fkb_p->bcmmark;
             fkbM_p->priority = fkb_p->priority;
 
             if ( fkbM_p->dirty_p < fkb_p->dirty_p )
@@ -811,9 +849,11 @@ FkBuff_t * fkb_unshare(FkBuff_t * fkb_p)
                        + ((uintptr_t)fkb_p->data - (uintptr_t)fkb_p);
         fkbM_p->len_word = fkb_p->len_word;
 #if IS_ENABLED(CONFIG_BCM_BPM)
-        fkbM_p->data_hw_recycle_capable = gbpm_is_buf_hw_recycle_capable(fkbM_p);
+        fkbM_p->data_hw_recycle_capable =
+            gbpm_is_buf_hw_recycle_capable(BCM_PFKBUFF_TO_PSTART(fkbM_p));
 #endif
         fkbM_p->mark = fkb_p->mark;
+        fkbM_p->bcmmark = fkb_p->bcmmark;
         fkbM_p->priority = fkb_p->priority;
 
         fkbM_p->dirty_p = _to_dptr_from_kptr_(fkbM_p->data + fkbM_p->len);
@@ -874,9 +914,11 @@ void fkb_preinit(uint8_t * pBuf, RecycleFuncP recycle_hook,
     fkb_p->data = NULL;
     fkb_p->len_word = 0;
 #if IS_ENABLED(CONFIG_BCM_BPM)
-    fkb_p->data_hw_recycle_capable = gbpm_is_buf_hw_recycle_capable(fkb_p);
+    fkb_p->data_hw_recycle_capable =
+        gbpm_is_buf_hw_recycle_capable(BCM_PFKBUFF_TO_PSTART(fkb_p));
 #endif
     fkb_p->mark = 0;
+    fkb_p->bcmmark = 0;
     fkb_p->priority = 0;
     fkb_set_ref(fkb_p, 0);
 }
@@ -890,7 +932,7 @@ void fkb_preinit(uint8_t * pBuf, RecycleFuncP recycle_hook,
  *------------------------------------------------------------------------------
  */
 FkBuff_t * _fkb_init(uint8_t * pBuf, uint32_t headroom,
-                     uint8_t * pData, uint32_t len)
+                     uint8_t * data, uint32_t len)
 {
     FkBuff_t * fkb_p = PDATA_TO_PFKBUFF(pBuf, headroom);
     fkb_dbg( 1, "fkb_p<%px> pBuf<%px> headroom<%u> pData<%px> len<%d>",
@@ -902,14 +944,16 @@ FkBuff_t * _fkb_init(uint8_t * pBuf, uint32_t headroom,
                headroom, BCM_PKT_HEADROOM, __FUNCTION__);
 #endif
 
-    fkb_p->data = pData;
+    fkb_p->data = data;
     fkb_p->len_word = 0;/*clear flags */
 #if IS_ENABLED(CONFIG_BCM_BPM)
-    fkb_p->data_hw_recycle_capable = gbpm_is_buf_hw_recycle_capable(fkb_p);
+    fkb_p->data_hw_recycle_capable =
+        gbpm_is_buf_hw_recycle_capable(BCM_PFKBUFF_TO_PSTART(fkb_p));
 #endif
     fkb_p->len  = len;
     fkb_p->ptr  = (void*)NULL;   /* resets dirty_p, blog_p */
-    fkb_p->mark = 0;
+    fkb_p->queue = NULL; /* mark = 0; */
+    fkb_p->bcmmark = 0;
     fkb_p->priority = 0;
     
     fkb_set_ref( fkb_p, 1 );
@@ -1015,7 +1059,7 @@ pNBuff_t nbuff_align_data(pNBuff_t pNBuff, uint8_t **data_pp,
         skb_p->data = skb_data_p;
         *data_pp = skb_data_p;
     }
-    /* else if IS_FPBUFF_PTR, else if IS_TGBUFF_PTR */
+    /* else if IS_WKBUFF_PTR, else if IS_TGBUFF_PTR */
     else
     {
         FkBuff_t * fkb_p = (FkBuff_t *)PNBUFF_2_PBUF(pNBuff);
@@ -1056,12 +1100,6 @@ pNBuff_t nbuff_align_data(pNBuff_t pNBuff, uint8_t **data_pp,
         fkb2_p->data = fkb_data_p;
         *data_pp = fkb_data_p;
 
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-        {
-            uint8_t * tail_p = fkb2_p->data + len; 
-            fkb2_p->dirty_p = _to_dptr_from_kptr_(tail_p);
-        }
-#endif
     }
 
     fkb_dbg(2, "<<");
@@ -1122,7 +1160,7 @@ void nbuff_flush(pNBuff_t pNBuff, uint8_t * data, int len)
 void nbuff_free_ex(pNBuff_t pNBuff, int in_thread)
 {
     void * pBuf = PNBUFF_2_PBUF(pNBuff);
-    fkb_dbg(1, "pNBuff<%p> pBuf<%p>", pNBuff, pBuf);
+    fkb_dbg(1, "pNBuff<%px> pBuf<%px>", pNBuff, pBuf);
     if ( IS_SKBUFF_PTR(pNBuff) )
     {
 #ifdef CONFIG_BCM_SKB_FREE_THREAD
@@ -1132,12 +1170,56 @@ void nbuff_free_ex(pNBuff_t pNBuff, int in_thread)
 #endif
             dev_kfree_skb_any((struct sk_buff *)pBuf);
     }
-    /* else if IS_FPBUFF_PTR, else if IS_TGBUFF_PTR */
+#if defined(CONFIG_BCM_WKB)
+    else if ( IS_WKBUFF_PTR(pNBuff) )
+    {
+#ifdef CONFIG_BCM_SKB_FREE_THREAD
+        if(in_thread)
+            dev_kfree_wkb_thread(PNBUFF_2_WKBUFF(pNBuff));
+        else
+#endif
+            wkb_free(PNBUFF_2_WKBUFF(pNBuff));
+    }
+#endif /* CONFIG_BCM_WKB */
+    /* else if IS_TGBUFF_PTR */
     else
         fkb_free(pBuf);
     fkb_dbg(2, "<<");
 }
 
+/*
+ * Function   : nbuff_free_pktlist (pktfwd pktlist_t)
+ * Description: Free/recycle a list of network buffer and associated data
+ *
+ * list is based on sk_buff_t::prev or wkbuff_t::link (PKTLIST_PKT_SLL)
+ */
+void nbuff_free_pktlist(pNBuff_t head, pNBuff_t tail, uint32_t len)
+{
+    if (IS_SKBUFF_PTR(head)) {
+        struct sk_buff *skb;
+
+        while (head) {
+            skb = PNBUFF_2_SKBUFF(head);
+            head = PNBUFF_2_SKBUFF(head)->prev;
+            skb->prev = NULL;
+
+            BUG_ON(skb->next);
+
+#ifdef CONFIG_BCM_SKB_FREE_THREAD
+            dev_kfree_skb_thread(skb);
+#else /* ! CONFIG_BCM_SKB_FREE_THREAD */
+            dev_kfree_skb_any(skb);
+#endif /* ! CONFIG_BCM_SKB_FREE_THREAD */
+        }
+#if defined(CONFIG_BCM_WKB)
+    } else if (IS_WKBUFF_PTR(head)) {
+            dev_kfree_wkb_thread_bulk(PNBUFF_2_WKBUFF(head),
+                    PNBUFF_2_WKBUFF(tail), len);
+#endif /* CONFIG_BCM_WKB */
+    } else {
+        printk("[%s] Bulk Free not supported\n", __FUNCTION__);
+    }
+}
 
 /*
  * Function   : nbuff_flushfree
@@ -1159,7 +1241,7 @@ static inline void nbuff_flushfree_ex(pNBuff_t pNBuff, int in_thread)
 #endif
             dev_kfree_skb_irq((struct sk_buff *)pBuf);
     }
-    /* else if IS_FPBUFF_PTR, else if IS_TGBUFF_PTR */
+    /* else if IS_WKBUFF_PTR, else if IS_TGBUFF_PTR */
     else
     {
         FkBuff_t * fkb_p = (FkBuff_t *)pBuf;
@@ -1192,7 +1274,7 @@ static inline void nbuff_invalidatefree_ex(pNBuff_t pNBuff, int in_thread)
 #endif
             dev_kfree_skb_irq((struct sk_buff *)pBuf);
     }
-    /* else if IS_FPBUFF_PTR, else if IS_TGBUFF_PTR */
+    /* else if IS_WKBUFF_PTR, else if IS_TGBUFF_PTR */
     else
     {
         FkBuff_t * fkb_p = (FkBuff_t *)pBuf;
@@ -1205,20 +1287,12 @@ static inline void nbuff_invalidatefree_ex(pNBuff_t pNBuff, int in_thread)
 
 void nbuff_flushfree(pNBuff_t pNBuff)
 {
-#if defined(CONFIG_BCM_PON)
-    nbuff_flushfree_ex(pNBuff, 0);
-#else
     nbuff_flushfree_ex(pNBuff, 1);
-#endif
 }
 
 void nbuff_invalidatefree(pNBuff_t pNBuff)
 {
-#if defined(CONFIG_BCM_PON)
-    nbuff_invalidatefree_ex(pNBuff, 0);
-#else
     nbuff_invalidatefree_ex(pNBuff, 1);
-#endif
 }
 
 /*
@@ -1247,13 +1321,15 @@ FkBuff_t * _fkb_clone(FkBuff_t *fkb_p)
         }
         fkb_set_ref(fkbM_p, 1);
 
-        fkbM_p->data = PFKBUFF_TO_PDATA(fkbM_p, BCM_PKT_HEADROOM);
+        fkbM_p->data = BCM_PFKBUFF_TO_PDATA(fkbM_p);
 
         fkbM_p->len_word = fkb_p->len_word;
 #if IS_ENABLED(CONFIG_BCM_BPM)
-        fkbM_p->data_hw_recycle_capable = gbpm_is_buf_hw_recycle_capable(fkbM_p);
+        fkbM_p->data_hw_recycle_capable =
+            gbpm_is_buf_hw_recycle_capable(BCM_PFKBUFF_TO_PSTART(fkbM_p));
 #endif
         fkbM_p->mark = fkb_p->mark;
+        fkbM_p->bcmmark = fkb_p->bcmmark;
         fkbM_p->priority = fkb_p->priority;
         fkbM_p->dirty_p = _to_dptr_from_kptr_(fkbM_p->data + fkbM_p->len);
 
@@ -1297,38 +1373,25 @@ void fkb_flush(FkBuff_t * fkb_p, uint8_t * data_p, int len, int cache_op)
     uint8_t * fkb_data_p;
 
     if ( _is_fkb_cloned_pool_(fkb_p) )
-        fkb_data_p = PFKBUFF_TO_PDATA(fkb_p->master_p, BCM_PKT_HEADROOM);
+        fkb_data_p = BCM_PFKBUFF_TO_PDATA(fkb_p->master_p);
     else
-        fkb_data_p = PFKBUFF_TO_PDATA(fkb_p, BCM_PKT_HEADROOM);
+        fkb_data_p = BCM_PFKBUFF_TO_PDATA(fkb_p);
 
     /* headers may have been popped */
     if ( (uintptr_t)data_p < (uintptr_t)fkb_data_p )
         fkb_data_p = data_p;
 
     {
-#if defined(CC_NBUFF_FLUSH_OPTIMIZATION)
-    uint8_t * dirty_p;  /* Flush only L1 dirty cache lines */
-    dirty_p = _to_kptr_from_dptr_(fkb_p->dirty_p);  /* extract kernel pointer */
+        uint32_t data_offset;
+        data_offset = (uintptr_t)data_p - (uintptr_t)fkb_data_p;
 
-    fkb_dbg(1, "fkb_p<%p> fkb_data<%p> dirty_p<%p> len<%d>",
-            fkb_p, fkb_data_p, dirty_p, len);
+        fkb_dbg(1, "fkb_p<%p> fkb_data<%p> data_offset<%d> len<%d>",
+                fkb_p, fkb_data_p, data_offset, len);
 
-    if (cache_op == FKB_CACHE_FLUSH)
-        cache_flush_region(fkb_data_p, dirty_p);
-    else
-        cache_invalidate_region(fkb_data_p, dirty_p);
-#else
-    uint32_t data_offset;
-    data_offset = (uintptr_t)data_p - (uintptr_t)fkb_data_p;
-
-    fkb_dbg(1, "fkb_p<%p> fkb_data<%p> data_offset<%d> len<%d>",
-            fkb_p, fkb_data_p, data_offset, len);
-
-    if (cache_op == FKB_CACHE_FLUSH)
-        cache_flush_len(fkb_data_p, data_offset + len);
-    else
-        cache_invalidate_len(fkb_data_p, data_offset + len);
-#endif
+        if (cache_op == FKB_CACHE_FLUSH)
+            cache_flush_len(fkb_data_p, data_offset + len);
+        else
+            cache_invalidate_len(fkb_data_p, data_offset + len);
     }
 }
 
@@ -1343,9 +1406,373 @@ void cache_flush_data_len(void *addr, int len)
     cache_flush_len(addr, len);
 }
 
+/*
+ *------------------------------------------------------------------------------
+ * SECTION: nbuff_xlate: Translation of nbuff_type for data packets
+ *------------------------------------------------------------------------------
+ */
+
+
+#if defined(CONFIG_BCM_WKB)
+/* Attach a BPM SKB to BPM Data buffer
+ * data_offset: Offset of data pointer from pData (Might be -ve)
+ */
+static inline void
+nbuff_attach_skb(struct sk_buff *skb, void *pdata, int data_offset, uint32_t len)
+{
+    gbpm_attach_skb(skb, pdata, (data_offset + len));
+
+    if (data_offset) {
+        if (data_offset > 0) {
+            /* Pull out the data_offset */
+            skb_pull(skb, data_offset);
+        } else {
+            skb_push(skb, -data_offset);
+        }
+    }
+
+    skb_cb_zero(skb);
+
+} /* nbuff_attach_skb */
+
+
+/*
+ * Function   : wkb_xlate_to_fkb
+ * Description: Translate a WKB to FKB
+ *
+ * If WKB is an SPC then translate all frags to FKBs and prepare an FKB list
+ *
+ * Returns FKB of LDR frag
+ */
+static FkBuff_t *
+wkb_xlate_to_fkb(wkbuff_t * wkb)
+{
+    wkbuff_t  * next;
+    FkBuff_t  * fkb_head = NULL;
+    FkBuff_t  * fkb_prev = NULL;
+    FkBuff_t  * fkb = NULL;
+    void      * data;
+    wlFlowInf_t wlFlowInf;
+    uint32_t    len;
+    uint32_t    data_offset;
+    uint16_t    frag_idx;
+
+    /* No SKB should be attached to the WKB */
+    WKB_ASSERT(wkb_pkt_ref(wkb) == NULL);
+    WKB_ASSERT(wkb_link(wkb) == NULL);
+
+    wlFlowInf = wkb->wl;
+
+    while (wkb)
+    {
+        next = PNBUFF_2_WKBUFF(wkb_next(wkb));
+        wkb_set_next(wkb, NULL);
+
+        /* Prefetch the FKB region of WKB frags */
+        for (frag_idx = 1; frag_idx < wkb->frag_num; frag_idx++)
+        {
+            bcm_prefetch(BCM_PSTART_TO_PFKBUFF(wkb_frag_db_addr(wkb, frag_idx)));
+        }
+
+        /* Translate WKB databuffer */
+        if (wkb_len(wkb))
+        {
+            data    = wkb_data(wkb);
+            len     = wkb_len(wkb);
+            data_offset = (int)(uintptr_t)(data - wkb_head(wkb));
+
+            fkb = fkb_init(data, data_offset, data, len);
+            fkb->recycle_hook = gbpm_recycle_pNBuff;
+            fkb->wl = wlFlowInf;
+
+            if (fkb_prev == NULL)
+                fkb_head = fkb;
+            else
+                fkb_prev->queue = FKBUFF_2_PNBUFF(fkb);
+
+            fkb_prev = fkb;
+        }
+
+        /* frag_data[0] is used only by WLAN and HWSPC for SplitRx Mode
+         * and other Network Device drivers (XBOW/WFD/ENET) doesn't use it
+         */
+        WKB_ASSERT((wkb_frag_data(wkb, 0) == NULL) &&
+            (wkb_frag_len(wkb, 0) == 0));
+
+        /* Translate WKB fragments */
+        for (frag_idx = 1; frag_idx < wkb->frag_num; frag_idx++)
+        {
+            data    = wkb_frag_data(wkb, frag_idx);
+            len     = wkb_frag_len(wkb, frag_idx);
+
+            if (len == 0) continue;
+
+            data_offset = wkb_frag_headroom(wkb, frag_idx);
+
+            fkb = fkb_init(data, data_offset, data, len);
+            fkb->recycle_hook = gbpm_recycle_pNBuff;
+            fkb->wl = wlFlowInf;
+
+            if (fkb_prev == NULL)
+                fkb_head = fkb;
+            else
+                fkb_prev->queue = FKBUFF_2_PNBUFF(fkb);
+
+            fkb_prev = fkb;
+        }
+
+        wkb = next;
+    }
+
+    return fkb_head;
+
+} /* wkb_xlate_to_fkb() */
+
+/*
+ * Function   : wkb_xlate_to_skb
+ * Description: Translate a WKB to SKB
+ */
+static struct sk_buff *
+wkb_xlate_to_skb(wkbuff_t * wkb)
+{
+    struct sk_buff * skb;
+    uint8_t      * pData;
+    uint8_t     * data;
+    int         data_offset;
+    uint16_t    len;
+    uint16_t    prio;
+    wlFlowInf_t	wlFlowInf;
+
+    WKB_PTRACE("WKB " WKB_ADDR_FMT " data " WKB_ADDR_FMT " len %d prio %d\n"
+        "\tFrag: num %d flags %x tot_len %d wlFlowInf %x\n",
+        WKB_ADDR_VAL(wkb), WKB_ADDR_VAL(wkb_data(wkb)), wkb_len(wkb), wkb_prio(wkb),
+        wkb->frag_num, wkb->frag_flags, wkb_totlen(wkb), wkb->wl.u32);
+
+    /* XXX: SPC is not supported for WKB => SKB xlate */
+    WKB_ASSERT(!WKB_IS_SPC(wkb));
+
+    data    = wkb_data(wkb);
+    len     = wkb_len(wkb);
+    prio    = wkb_prio(wkb);
+    skb     = (struct sk_buff *)wkb_pkt_ref(wkb);
+    wlFlowInf = wkb->wl;
+
+    /* Check if an SKB is already associated with WKB */
+    if (skb != NULL) {
+        skb->data = data;
+        __pskb_trim(skb, len);
+
+        /* Reset SKB reference and free up WKB */
+        wkb_release_pkt_ref(wkb);
+        nbuff_free(WKBUFF_2_PNBUFF(wkb));
+
+        goto done;
+    }
+
+    skb = gbpm_alloc_skb();
+    if (skb == NULL) {
+        return NULL;
+    }
+
+    pData = BCM_PWKBUFF_TO_PDATA(wkb);
+    data_offset = (int)(data - pData);
+
+    /* Reset WKB region */
+    memset(wkb, 0, WKB_CTXT_BYTES);
+
+    nbuff_attach_skb(skb, pData, data_offset, len);
+
+done:
+
+    skb->wl = wlFlowInf;
+    skb_bcmmark_set_q_prio(skb, prio);
+
+    WKB_PTRACE("SKB " WKB_ADDR_FMT " head " WKB_ADDR_FMT " data " WKB_ADDR_FMT " len %d\n"
+        "SPC %d nr_frags %d spc_tot_len %d\n",
+        WKB_ADDR_VAL(skb), WKB_ADDR_VAL(skb->head), WKB_ADDR_VAL(skb->data), skb->len,
+        skb->is_spc, skb_shinfo(skb)->nr_frags, skb->spc_tot_len);
+
+    WKB_ASSERT(skb->data == data);
+    WKB_ASSERT(skb->len == len);
+
+    return skb;
+} /* wkb_xlate_to_skb */
+
+/*
+ * Function   : skb_xlate_to_wkb
+ * Description: Translate an SKB to WKB
+ */
+static wkbuff_t *
+skb_xlate_to_wkb(struct sk_buff  *skb)
+{
+    wkbuff_t    * wkb;
+    void        * pStart;
+    void        * pData;
+    uint32_t    prio;
+    wkb_db_pool_t   db_pool;
+    wlFlowInf_t	wlFlowInf;
+    
+    WKB_ASSERT(!skb->is_spc);
+    prio = skb_bcmmark_get_q_prio(skb);
+    wlFlowInf = skb->wl;
+
+    WKB_PTRACE("SKB " WKB_ADDR_FMT " data " WKB_ADDR_FMT " len %d prio %d\n",
+        WKB_ADDR_VAL(skb), WKB_ADDR_VAL(skb->data), skb->len, prio);
+
+    pData = gbpm_alloc_buf();
+    if (pData == NULL) {
+        return NULL;
+    }
+
+    pStart = BCM_PDATA_TO_PSTART(pData);
+    db_pool = wkb_get_db_pool_by_addr(pStart);
+
+    wkb = wkb_init(pStart, pData, BCM_MAX_PKT_LEN, prio, db_pool, WKB_SE_LX, true);
+    WKB_ASSERT(wkb != NULL);
+
+    /* Fill SKB buffer to Linux frag_idx.
+     * And only WKB should carry data buffer so reset frag data, len and SKB data, len.
+     */
+    wkb_frag_fill_item(wkb, skb->head, NULL, 0, WKB_DB_LNX, false);
+
+    /* WKB should point to SKB data buffer */
+    wkb_set_data(wkb, skb->data);
+    wkb_set_len(wkb, skb->len);
+
+    /* Reset SKB data params */
+    skb->data = NULL;
+    __pskb_trim(skb, 0);
+
+    /* Save SKB pointer in WKB */
+    wkb_set_pkt_ref(wkb, skb);
+    wkb->wl = wlFlowInf;
+
+    WKB_PTRACE("WKB " WKB_ADDR_FMT " data " WKB_ADDR_FMT " len %d prio %d\n"
+        "\tFrag: num %d flags %x tot_len %d wlFlowInf %x\n",
+        WKB_ADDR_VAL(wkb), WKB_ADDR_VAL(wkb_data(wkb)), wkb_len(wkb), wkb_prio(wkb),
+        wkb->frag_num, wkb->frag_flags, wkb_totlen(wkb), wkb->wl.u32);
+
+    return WKBUFF_2_PNBUFF(wkb);
+} /* skb_xlate_to_wkb */
+
+/*
+ * Function   : fkb_xlate_to_wkb
+ * Description: Translate a FKB to WKB
+ */
+static wkbuff_t *
+fkb_xlate_to_wkb(FkBuff_t *fkb_p)
+{
+    wkbuff_t    * wkb;
+    void        * pStart;
+    uint32_t    prio;
+    wkb_db_pool_t db_pool;
+
+    /* XXX: TODO: Support for FKB-in-SKB */
+    BUG_ON(_is_in_skb_tag_(fkb_p->ptr, fkb_p->flags));
+
+    pStart = BCM_PFKBUFF_TO_PSTART(fkb_p);
+    db_pool = wkb_get_db_pool_by_addr(pStart);
+    prio = fkb_p->wl.ucast.dhd.wl_prio;
+
+    WKB_PTRACE("FKB" WKB_ADDR_FMT " data " WKB_ADDR_FMT " len %d prio %d\n",
+        WKB_ADDR_VAL(fkb_p), WKB_ADDR_VAL(fkb_p->data), fkb_p->len, prio);
+
+    wkb = wkb_init(pStart, fkb_p->data, fkb_p->len, prio,
+            db_pool, WKB_SE_LX, true);
+
+    /* Reset FKB */
+    // memset((void *)fkb_p, 0. sizeof(FkBuff_t));
+    fkb_p->data = NULL;
+    fkb_p->len = 0;
+
+    return wkb;
+}
+
+/*
+ * Function   : nbuff_xlate_to_wkb
+ * Description: Translate a pNBuff (SKB|FKB) to WKB
+ */
+pNBuff_t
+nbuff_xlate_to_wkb(pNBuff_t pNBuff)
+{
+    wkbuff_t * wkb;
+
+    if (IS_SKBUFF_PTR(pNBuff)) {
+        /* Translate SKB to WKB */
+        wkb = skb_xlate_to_wkb(PNBUFF_2_SKBUFF(pNBuff));
+    } else if (IS_FKBUFF_PTR(pNBuff)) {
+        /* Translate FKB to WKB */
+        wkb = fkb_xlate_to_wkb(PNBUFF_2_FKBUFF(pNBuff));
+    } else {
+        wkb = PNBUFF_2_WKBUFF(pNBuff);
+    }
+
+    return wkb ? WKBUFF_2_PNBUFF(wkb) : NULL;
+
+} /* nbuff_xlate_to_wkb() */
+
+EXPORT_SYMBOL(nbuff_xlate_to_wkb);
+#endif /* CONFIG_BCM_WKB */
+
+/*
+ * Function   : nbuff_xlate_to_fkb
+ * Description: Translate a pNBuff (SKB|WKB) to FKB
+ *
+ * If a pNBuff is an SPC then FKB will be prepared all frags and FKBs will be
+ * linked using FkBuff_t::queue
+ *
+ * Returns FKB of LDR frag
+ */
+pNBuff_t
+nbuff_xlate_to_fkb(pNBuff_t pNBuff)
+{
+    FkBuff_t *fkb_p = NULL;
+
+#if defined(CONFIG_BCM_WKB)
+    if (IS_WKBUFF_PTR(pNBuff)) {
+        /* Translate WKB to FKB */
+        fkb_p = wkb_xlate_to_fkb(PNBUFF_2_WKBUFF(pNBuff));
+    } else
+#endif /* CONFIG_BCM_WKB */
+    {
+        /* TODO: SKB => FKB. Supports only WKB to FKB now */
+        BUG_ON(!IS_WKBUFF_PTR(pNBuff));
+    }
+
+    return fkb_p ? FKBUFF_2_PNBUFF(fkb_p) : NULL;
+
+} /* nbuff_xlate_to_fkb() */
+
+EXPORT_SYMBOL(nbuff_xlate_to_fkb);
+
+/*
+ * Function   : nbuff_xlate_to_skb
+ * Description: Translate a pNBuff (FKB|WKB) to SKB
+ */
+pNBuff_t
+nbuff_xlate_to_skb(pNBuff_t pNBuff)
+{
+    struct sk_buff *skb;
+
+    if (IS_FKBUFF_PTR(pNBuff)) {
+        /* Translate FKB to SKB */
+        skb = skb_xlate_dp(PNBUFF_2_FKBUFF(pNBuff), NULL);
+#if defined(CONFIG_BCM_WKB)
+    } else if (IS_WKBUFF_PTR(pNBuff)) {
+        /* Translate WKB to SKB */
+        skb = wkb_xlate_to_skb(PNBUFF_2_WKBUFF(pNBuff));
+#endif /* CONFIG_BCM_WKB */
+    } else {
+        skb = PNBUFF_2_SKBUFF(pNBuff);
+    }
+
+    return skb ? SKBUFF_2_PNBUFF(skb) : NULL;
+} /* nbuff_xlate_to_skb */
+
+EXPORT_SYMBOL(nbuff_xlate_to_skb);
+
 
 EXPORT_SYMBOL(nbuff_dbg);
-
 EXPORT_SYMBOL(fkb_in_skb_test);
 EXPORT_SYMBOL(fkb_construct);
 EXPORT_SYMBOL(fkb_stats);
@@ -1363,8 +1790,27 @@ EXPORT_SYMBOL(fkb_xlate);
 EXPORT_SYMBOL(nbuff_align_data);
 EXPORT_SYMBOL(nbuff_flush);
 EXPORT_SYMBOL(nbuff_free_ex);
+EXPORT_SYMBOL(nbuff_free_pktlist);
 EXPORT_SYMBOL(nbuff_flushfree);
 EXPORT_SYMBOL(nbuff_invalidatefree);
 EXPORT_SYMBOL(_fkb_clone);
 EXPORT_SYMBOL(fkb_flush);
 EXPORT_SYMBOL(cache_flush_data_len);
+
+/*
+ *------------------------------------------------------------------------------
+ * SECTION: Telemetry BCM_SCORE
+ *------------------------------------------------------------------------------
+ */
+int default_wlan_nic_set_egress_ts(void *sob)
+{
+    printk(KERN_EMERG "%s() no host timer handler!!\n", __FUNCTION__);
+    return 0;
+}
+EXPORT_SYMBOL(bcm_score_qstat_wlan_nic_set_egress_ts);
+
+bcm_score_qstat_wlan_func_t bcm_score_qstat_wlan_nic_set_egress_ts = default_wlan_nic_set_egress_ts;
+EXPORT_SYMBOL(default_wlan_nic_set_egress_ts);
+
+bcm_score_qstat_wlan_func_t bcm_score_qstat_wlan_nic_func = NULL;
+EXPORT_SYMBOL(bcm_score_qstat_wlan_nic_func);

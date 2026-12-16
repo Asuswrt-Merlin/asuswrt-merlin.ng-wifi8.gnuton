@@ -207,5 +207,7 @@ static inline void __rdp_prepare_ptr_address(void *idx_address, uint32_t *addr_l
 }
 void rdp_cpu_ring_print_phys_addr(void *shell_priv, uint32_t addr_hi, uint32_t addr_low);
 extern void rdp_runner_cpu_task_wakeup(uint32_t runner_id, uint32_t task_id);
+void rdp_recycle_buf_to_xpm(void *pFkb);
+int ring_make_shell_commands(void);
 
 #endif /* _RDP_CPU_RING_H_ */

@@ -57,7 +57,7 @@ struct wlep_dev;
 
 /*
  * +-----------------------------------------------------
- *  Function declerations
+ *  Function declarations
  * +-----------------------------------------------------
  */
 /* To HC */
@@ -66,6 +66,8 @@ extern int wlep_mdio_write(struct wlep_dev *dev, u16 phyad, u16 regad,
 extern u16 wlep_mdio_read(struct wlep_dev *dev, u16 phyad, u16 regad);
 
 extern int wlep_set_power_state(struct wlep_dev *dev, pci_power_t state);
+extern int wlep_set_cmpl_timeout(struct wlep_dev *dev, u8 timeout);
+
 extern int wlep_get_mlw(struct wlep_dev *dev);
 
 extern int wlep_config_dev(struct wlep_dev *dev);
@@ -76,7 +78,7 @@ extern void wlep_free_dev(struct wlep_dev *dev);
 
 /*
  * +-----------------------------------------------------
- *  Variable declerations
+ *  Variable declarations
  * +-----------------------------------------------------
  */
 

@@ -58,7 +58,7 @@
 		phy-type = "EXT3";
 		reg = <1>;
 		enet-phy-lane-swap;
-		phy-reset = <&gpioc 33 GPIO_ACTIVE_LOW>;
+		phy-reset-gpio = <&gpioc 33 GPIO_ACTIVE_LOW>;
 		phy-external;
 		status = "okay";
 	};

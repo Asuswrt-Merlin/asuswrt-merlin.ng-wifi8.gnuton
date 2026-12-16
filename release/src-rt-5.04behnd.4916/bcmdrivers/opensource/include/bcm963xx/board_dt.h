@@ -31,6 +31,9 @@
 
 #include <asm/io.h>
 
+void __iomem *bcm_misc_io_get_reg(const char *name);
+int bcm_misc_io_get_prop32(const char *name, uint32_t *value);
+
 void *bcm_get_ioreg(const char *compat, const char *name);
 static inline void bcm_unmap_ioreg(void *addr)
 {

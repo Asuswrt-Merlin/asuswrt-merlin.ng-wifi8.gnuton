@@ -28,8 +28,8 @@ written consent.
 */
 
 /**
- * $Id: //xpon_co_tools/cur/hal_generator/libru/ru_types.h#11 $
- * $Date: 2020/03/30 $
+ * $Id: //xpon_co_tools/cur/hal_generator/libru/ru_types.h#12 $
+ * $Date: 2021/03/22 $
  */
 
 #ifndef _RU_TYPES_H_
@@ -54,9 +54,10 @@ typedef enum
     ru_access_rw        = 0x03          /*< Read/write */
 } ru_access;
 
-/* Constants that indicate "this field/register isn't supported for this chip revision". */
+/* Constants that indicate "this field/register/block isn't supported for this chip revision". */
 #define RU_NO_FIELD 0xFFFFFFFF
 #define RU_NO_REG 0xFFFFFFFF
+#define RU_NO_BLOCK 0xFFFFFFFF
 
 typedef struct
 {
@@ -65,11 +66,10 @@ typedef struct
     const char *title;                  /*< Short title of the field */
     const char *desc;                   /*< Detail description */
 #endif
-    uint32_t mask[RU_CHIP_REV_COUNT];   /*< Field bit mask (value can differ between chip revs) */
-    uint32_t align;                     /*< Unknown, used by register macro */
+    uint64_t mask[RU_CHIP_REV_COUNT];   /*< Field bit mask (value can differ between chip revs) */
     uint32_t bits[RU_CHIP_REV_COUNT];   /*< Field bit width (value can differ between chip revs) */
     uint32_t shift[RU_CHIP_REV_COUNT];  /*< Field bit offset (value can differ between chip revs) */
-    uint32_t defval;                    /*< Field default value */
+    uint64_t defval;                    /*< Field default value */
 #if RU_INCLUDE_ACCESS
     ru_access access;                   /*< Field read/write access */
 #endif
@@ -77,14 +77,20 @@ typedef struct
 
 typedef struct
 {
+    uint32_t len;                       /*< Number of elements in the array (0 if no array present) */
+    uint32_t skip;                      /*< Number of bytes to skip to get to the next array element (0 if no array present) */
+} ru_array_info;                        /*< Info about a containing array (can be nested with other arrays) */
+typedef struct
+{
     const char *name;                   /*< Name of register from reg spec */
 #if RU_INCLUDE_DESC
     const char *title;                  /*< Short title of the register */
     const char *desc;                   /*< Detail description */
 #endif
+    uint32_t size;                      /*< Size of the register in bits */
     uint32_t addr[RU_CHIP_REV_COUNT];   /*< Block relative register address (value can differ between chip revs) */
-    uint32_t ram_count;                 /*< RAM addresses, 0 for std register */
-    uint32_t offset;                    /*< Offset of next index in RAM types */
+    ru_array_info array1;               /*< Information about the 1st-level containing array, if present */
+    ru_array_info array2;               /*< Information about the 2nd-level containing array, if present */
     uint32_t log_idx;                   /*< Register ID for debug logging */
 #if RU_INCLUDE_ACCESS
     ru_access access;                   /*< Register read/write access */
@@ -97,12 +103,15 @@ typedef struct
 
 typedef struct
 {
-    const char *name;                   /*< Name of the block */
-    unsigned long *addr;                /*< Block base addresses */
-    uint32_t addr_count;                /*< Number of block instances */
-    uint32_t reg_count;                 /*< Number of registers, private */
-    const ru_reg_rec **regs;            /*< All registers for block, private */
-} ru_block_rec;                         /*< Info for a block instance */
+    const char *name;                        /*< Name of the block */
+#if RU_INCLUDE_SIZE
+    uint32_t size[RU_CHIP_REV_COUNT];        /*< Full block size in bytes (value can differ between chip revs) */
+#endif
+    unsigned long *addr[RU_CHIP_REV_COUNT];  /*< Block base addresses */
+    uint32_t addr_count[RU_CHIP_REV_COUNT];  /*< Number of block instances */
+    uint32_t reg_count;                      /*< Number of registers, private */
+    const ru_reg_rec **regs;                 /*< All registers for block, private */
+} ru_block_rec;                              /*< Info for a block instance */
 
 typedef enum
 {
@@ -132,12 +141,70 @@ typedef struct
     ru_sorted_block **blocks;
 } ru_sorted_blocks;
 
-#define RU_BLK(b) b##_BLOCK
-#define RU_CHIP_BLK(b,c) b##_##c##_BLOCK
-#define RU_REG(b,r) b##_##r##_REG
-#define RU_CHIP_REG_OFFSET(b,c,r) b##_##c##_##r##_##c##_REG_OFFSET
-#define RU_REG_RAM_CNT(b,r) b##_##r##_REG_RAM_CNT
-#define RU_FLD(b,r,f) b##_##r##_##f##_FIELD
+/**
+ * @brief Get an auto-generated RU block struct (ru_block_rec) by name.
+ * @param[in] _blk  Block name
+ * @return (const ru_block_rec)
+ */
+#define RU_BLK(_blk) (_blk ## _BLOCK)
+
+/**
+ * @brief Get the absolute starting address of a block.
+ * @param[in] _blk   Block name
+ * @param[in] _inst  Block instance number
+ * @return uint32_t
+ */
+#define RU_BLK_ADDR(_blk, _inst)    (RU_BLK(_blk).addr[RU_CHIP_REV_IDX_GET()][_inst])
+#define RU_BLK_P_ADDR(_blk, _inst)  (_blk->addr[RU_CHIP_REV_IDX_GET()][_inst])
+
+/**
+ * @brief Get the number of addresses for the given block.
+ * @param[in] _blk  Block name
+ */
+#define RU_BLK_CNT(_blk)    (RU_BLK(_blk).addr_count[RU_CHIP_REV_IDX_GET()])
+#define RU_BLK_P_CNT(_blk)  (_blk->addr_count[RU_CHIP_REV_IDX_GET()])
+
+/**
+ * @brief Get an auto-generated RU register struct (ru_reg_rec) by name.
+ * @param[in] _blk  Block name
+ * @param[in] _reg  Register name
+ * @return (const ru_reg_rec)
+ */
+#define RU_REG(_blk, _reg) (_blk ## _ ## _reg ## _REG)
+
+/**
+ * @brief Get the absolute address of a register.
+ * @param[in] _blk_name  Block name
+ * @param[in] _blk_inst  Block instance number
+ * @param[in] _reg_name  Register name
+ * @return uint32_t
+ */
+#define RU_REG_ADDR(_blk_name, _blk_inst, _reg_name) (RU_BLK_ADDR(_blk_name, _blk_inst) + RU_REG(_blk_name, _reg_name).addr[RU_CHIP_REV_IDX_GET()])
+
+/**
+ * @brief Get the RAM size (outer size, if there are 2 dimensions) for a given RAM register.
+ * @param[in] _blk  Block name
+ * @param[in] _reg  Register name
+ * @return uint32_t
+ */
+#define RU_REG_RAM_CNT(_blk, _reg) (_blk ## _ ## _reg ## _REG_RAM_CNT)
+
+/**
+ * @brief Get the 2nd dimension RAM size (inner size), a given 2-dimensional RAM register.
+ * @param[in] _blk  Block name
+ * @param[in] _reg  Register name
+ * @return uint32_t
+ */
+#define RU_REG_RAM_CNT2(_blk, _reg) (_blk ## _ ## _reg ## _REG_RAM_CNT2)
+
+/**
+ * @brief Get an auto-generated RU register field struct (ru_field_rec) by name.
+ * @param[in] _blk  Block name
+ * @param[in] _reg  Register name
+ * @param[in] _fld  Field name
+ * @return (const ru_field_rec)
+ */
+#define RU_FLD(_blk, _reg, _fld) (_blk ## _ ## _reg ## _ ## _fld ## _FIELD)
 
 typedef uint8_t ru_block_inst;          /*< Multiple block instance index */
 typedef uint32_t ru_ram_addr;           /*< Index for RAM mapped registers */

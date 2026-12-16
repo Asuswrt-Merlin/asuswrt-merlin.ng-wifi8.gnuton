@@ -1,8 +1,8 @@
 /*
-   Copyright (c) 2015 Broadcom
+   Copyright (c) 2025 Broadcom
    All Rights Reserved
 
-    <:label-BRCM:2015:DUAL/GPL:standard
+    <:label-BRCM:2025:DUAL/GPL:standard
 
     Unless you and Broadcom execute a separate written software license
     agreement governing use of this software, this software is licensed
@@ -40,7 +40,7 @@
 #define CORE_0_INDEX	 2
 #if defined XRDP_CFE
 #define NUMBER_OF_SEGMENTS	 3
-#define NUMBER_OF_TABLES	 22
+#define NUMBER_OF_TABLES	 24
 #define NUMBER_OF_STACK_TABLES	 0
 #endif
 

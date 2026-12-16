@@ -1,16 +1,16 @@
 #include "6765.dtsi"
 
+&memory_controller {
+	memcfg = <(BP_DDR_TYPE_DDR4       | \
+		BP_DDR_SPEED_1600_22_22_22    | \
+		BP_DDR_TOTAL_SIZE_4096MB      | \
+		BP_DDR_DEVICE_WIDTH_8         | \
+		BP_DDR_TOTAL_WIDTH_16BIT      | \
+		BP_DDR_6765_DEFAULT)>;
+};
+	
 / {
 
-	memory_controller {
-		memcfg = <(BP_DDR_TYPE_DDR4       | \
-			BP_DDR_SPEED_1600_22_22_22    | \
-			BP_DDR_TOTAL_SIZE_4096MB      | \
-			BP_DDR_DEVICE_WIDTH_8         | \
-			BP_DDR_TOTAL_WIDTH_16BIT      | \
-			BP_DDR_6765_DEFAULT           | \
-			BP_DDR_CONFIG_DEBUG)>;
-	};
 	buttons {
 		compatible = "brcm,buttons";
 		reset_button {
@@ -115,7 +115,7 @@
 
 &hsspi {
 	status = "okay";
-	voice0 {
+	voice@1 {
 		pinctrl-0 = <&a_spim_ss1_b_pin_15>;
 		pinctrl-names = "default";
 		compatible = "bcm-spi-voice";

@@ -33,12 +33,16 @@ written consent.
 #include <linux/of_device.h>
 #include <linux/miscdevice.h>
 #include <linux/slab.h> 
+#include <linux/version.h>
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
+#include <linux/mod_devicetable.h>
+#include <linux/platform_device.h>
+#endif /* #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)) */
+
 #include "opticaldet.h"
-#include "pmd.h"
 #include "bcm_ioremap_shared.h"
  
-extern int try_wan_type_sensing(pmd_calibration_parameters *calibration_parameters_from_json,
-    int signal_detect_required,
+extern int try_wan_type_sensing(int signal_detect_required,
     wan_type_auto_detect_result *result);
  
 void *g_gpon_rcvr_base = NULL;
@@ -61,7 +65,6 @@ static long _detect_ioctl(struct file *file, unsigned int cmd, unsigned long arg
 {
     int ret = 0;
     wan_type_auto_detect_info *p_wan_auto_detect = NULL;
-    pmd_calibration_parameters *p_calibration_parameters = NULL;
 
     switch (cmd)
     {
@@ -82,13 +85,7 @@ static long _detect_ioctl(struct file *file, unsigned int cmd, unsigned long arg
                     goto exit;
                 }
 
-                if (p_wan_auto_detect->pmd_settings.is_calibration_file_valid)
-                {
-                    p_calibration_parameters = &(p_wan_auto_detect->pmd_settings.calibration_parameters_from_json);
-                }
-
-                ret = try_wan_type_sensing(p_calibration_parameters, 
-                              p_wan_auto_detect->signal_detect_required,
+                ret = try_wan_type_sensing(p_wan_auto_detect->signal_detect_required,
                               &(p_wan_auto_detect->result));
                 if (ret)
                 {
@@ -238,14 +235,22 @@ static int bcmbca_wantypedetect_probe(struct platform_device *pdev)
     return ret;
 }
  
-static int bcmbca_wantypedetect_remove(struct platform_device *pdev)
+static
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
+void
+#else
+int
+#endif
+bcmbca_wantypedetect_remove(struct platform_device *pdev)
 {
     struct miscdevice *mdev = platform_get_drvdata(pdev);
  
     misc_deregister(mdev);
     dev_info(&pdev->dev, "Optical WAN type auto-detection module unloaded\n");
  
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0))
     return 0;
+#endif
 }
  
 static struct platform_driver bcmbca_wantypedetect_drv = {

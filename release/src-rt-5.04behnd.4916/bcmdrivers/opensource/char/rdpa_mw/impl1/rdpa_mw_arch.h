@@ -20,7 +20,6 @@ static inline uint8_t rdpa_mw_root_dev2rdpa_ssid(struct net_device *root_dev) { 
 #include "bcm_wlan_defs.h"
 #include <linux/blog.h>
 #include <linux/bcm_log.h>
-#include <linux/blog_rule.h>
 #include "rdpa_api.h"
 
 extern bdmf_object_handle rdpa_mw_get_port_object_by_dev_dir(struct net_device *dev,

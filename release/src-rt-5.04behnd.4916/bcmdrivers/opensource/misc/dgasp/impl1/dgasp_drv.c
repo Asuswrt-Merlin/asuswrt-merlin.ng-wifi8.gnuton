@@ -41,7 +41,6 @@
 #include <board.h>
 
 #include <shared_utils.h>
-#include <bcm_pinmux.h>
 #include <bcm_otp.h>
 #include <bcm_dgasp.h>
 #include "bcm_dgasphw.h"
@@ -91,6 +90,7 @@ int kerSysIsDyingGaspTriggered(void)
     return isDyingGaspTriggered;
 }
 
+void dg_set_gpio(int gpio);
 void dg_set_gpio(int gpio)
 {
     dg_gpio = gpio;
@@ -99,9 +99,9 @@ EXPORT_SYMBOL(dg_set_gpio);
 
 static int _gpio_direction_output(unsigned int gpio, int val)
 {
-    int (*cb)(unsigned int, int) = (int (*)(unsigned int, int))bcmFun_get(BCM_FUN_ID_GPIO_DIR_OUT);
+    bcmFun_t *cb = bcmFun_get(BCM_FUN_ID_GPIO_DIR_OUT);
     BCM_ASSERT(cb);
-    return cb(gpio, val);
+    return cb((void *)(&(gpio_direction_output_t){.gpio = gpio, .val = val}));
 }
 #define gpio_direction_output  _gpio_direction_output
 
@@ -117,9 +117,9 @@ static irqreturn_t kerSysDyingGaspIsr(int irq, void * dev_id)
     }
 
     /* Print D%G message */
-    *(dgasphw_common.uart_data_reg) = 'D';
-    *(dgasphw_common.uart_data_reg) = '%';
-    *(dgasphw_common.uart_data_reg) = 'G';
+    __raw_writel('D', dgasphw_common.uart_data_reg);
+    __raw_writel('%', dgasphw_common.uart_data_reg);
+    __raw_writel('G', dgasphw_common.uart_data_reg);
 
     /* power down any block that is not needed for sending the message */
 
@@ -132,8 +132,8 @@ static irqreturn_t kerSysDyingGaspIsr(int irq, void * dev_id)
 
     list_for_each(pos, &g_cb_dgasp_list_head->list) {
         tmp = list_entry(pos, CB_DGASP_LIST, list);
-	if (tmp->cb_dgasp_v2_fn)
-        	tmp->cb_dgasp_v2_fn(tmp->context, DGASP_EVT_PWRDOWN);
+        if (tmp->cb_dgasp_v2_fn)
+            tmp->cb_dgasp_v2_fn(tmp->context, DGASP_EVT_PWRDOWN);
     }
 
     list_for_each(pos, &g_cb_dgasp_list_head->list) {
@@ -142,37 +142,73 @@ static irqreturn_t kerSysDyingGaspIsr(int irq, void * dev_id)
             lastCallBack = tmp;
         }
         else if (strncmp(tmp->name, "dsl", 3)) {
-	    if (tmp->cb_dgasp_v2_fn)
+            if (tmp->cb_dgasp_v2_fn)
                 tmp->cb_dgasp_v2_fn(tmp->context, DGASP_EVT_SENDMSG);
-	    else
+            else
                 tmp->cb_dgasp_fn(tmp->context);
         } else {
             dslCallBack = tmp;
         }
     }
     if (dslCallBack) {
-	if (dslCallBack->cb_dgasp_v2_fn)
+        if (dslCallBack->cb_dgasp_v2_fn)
             dslCallBack->cb_dgasp_v2_fn(dslCallBack->context, DGASP_EVT_SENDMSG);
         else
             dslCallBack->cb_dgasp_fn(tmp->context);
     }
     if (lastCallBack) {
-	if (lastCallBack->cb_dgasp_v2_fn)
+        if (lastCallBack->cb_dgasp_v2_fn)
             lastCallBack->cb_dgasp_v2_fn(lastCallBack->context, DGASP_EVT_SENDMSG);
         else
             lastCallBack->cb_dgasp_fn(tmp->context);
     }
 
+    /* Block other CPU's */
+    local_irq_disable();
+    smp_send_stop();
+    smp_wmb();
+
     /* reset and shutdown system */
 
 #if defined(CONFIG_BCM96XXX_WDT)
     /* Set WD to fire in 1 sec in case power is restored before reset occurs */
-	bcmbca_wd_start(1000000);
+    bcmbca_wd_start(1000000);
 #endif
     // If power is going down, nothing should continue!
-    while (1) cpu_relax(); 
+    while (1) cpu_relax();
     return( IRQ_HANDLED );
 }
+
+void kerSysStartDyingGasp( void )
+{
+    struct list_head *pos;
+    CB_DGASP_LIST *tmp = NULL, *dgpoll = NULL;
+
+    printk("DYING GASP START\n");
+    list_for_each(pos, &g_cb_dgasp_list_head->list) {
+        tmp = list_entry(pos, CB_DGASP_LIST, list);
+
+        if (!strncmp(tmp->name, "dgpoll", 6)) {
+            dgpoll = tmp;
+        } else {
+            printk("%s\n", tmp->name);
+            if (tmp->cb_dgasp_v2_fn)
+                tmp->cb_dgasp_v2_fn(tmp->context, DGASP_EVT_SENDMSG);
+            if (tmp->cb_dgasp_fn)
+                tmp->cb_dgasp_fn(tmp->context);
+        }
+    }
+
+    if (dgpoll) {
+       printk("%s\n", dgpoll->name);
+       if (dgpoll->cb_dgasp_v2_fn)
+           dgpoll->cb_dgasp_v2_fn(tmp->context, DGASP_EVT_SENDMSG);
+       if (dgpoll->cb_dgasp_fn)
+           dgpoll->cb_dgasp_fn(tmp->context);
+    }
+    msleep(3);
+}
+EXPORT_SYMBOL(kerSysStartDyingGasp);
 
 void kerSysDisableDyingGaspInterrupt( void )
 {
@@ -490,7 +526,7 @@ static int bcm_dying_gasp_probe(struct platform_device *pdev)
         return -EINVAL;
     }
     else
-        dgasphw_common.uart_data_reg = (uint16_t *)uart_dr_base;
+        dgasphw_common.uart_data_reg = uart_dr_base;
 
     /* Get common resources - IRQ */
     dg_irq = platform_get_irq(pdev, 0);

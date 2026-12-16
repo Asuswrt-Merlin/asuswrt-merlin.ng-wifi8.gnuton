@@ -44,7 +44,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EN_FIELD =
     "Enable dispatcher reorder block\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EN_FIELD_SHIFT },
     0,
@@ -64,7 +63,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_EN_FIELD =
     "Enable auto init of several block inside the Dispatcher.\nCurrently includes Prev and Next BD rams\n\nOnce set it will init the BD Ram memories. It will clear when finished\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_EN_FIELD_SHIFT },
     0,
@@ -84,7 +82,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_SIZE_FIELD =
     "Limits configuration of Prev and Next BD rams according to their size\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_SIZE_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_AUTO_INIT_SIZE_FIELD_SHIFT },
     2,
@@ -104,7 +101,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_RDY_FIELD =
     "Dispatcher reorder block is RDY\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_RDY_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_RDY_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_RDY_FIELD_SHIFT },
     0,
@@ -124,7 +120,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REORDR_PAR_MOD_FIELD =
     "Enables parallel operation of Re-Order scheduler to Re-Order SM.\n\nReduces Re-Order cycle from 16 clocks to 7.\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REORDR_PAR_MOD_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REORDR_PAR_MOD_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REORDR_PAR_MOD_FIELD_SHIFT },
     1,
@@ -144,7 +139,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_PER_Q_EGRS_CONGST_EN_F
     "Enable per Q Egress congestion monitoring\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_PER_Q_EGRS_CONGST_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_PER_Q_EGRS_CONGST_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_PER_Q_EGRS_CONGST_EN_FIELD_SHIFT },
     0,
@@ -164,7 +158,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_DSPTCH_SM_ENH_MOD_FIEL
     "Enables Enhanced performance mode of Dispatcher Load balancing and Dispatcher SM.\n\nThis allows Disptach of PD to RNR instead of every 14 clocks, every 11 clocks.\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_DSPTCH_SM_ENH_MOD_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_DSPTCH_SM_ENH_MOD_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_DSPTCH_SM_ENH_MOD_FIELD_SHIFT },
     1,
@@ -184,7 +177,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_EN_FIEL
     "Enable delay added to the ingress pipe to\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_EN_FIELD_SHIFT },
     0,
@@ -204,7 +196,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_CNT_FIE
     "Ingress delay count.\nAdds delay to INGRESS PIPE\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_CNT_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_CNT_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_INGRS_PIPE_DLY_CNT_FIELD_SHIFT },
     3,
@@ -224,7 +215,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EGRS_DROP_ONLY_FIELD =
     "Disables new Ingress drop mech and only allow drop from the re-order\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EGRS_DROP_ONLY_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EGRS_DROP_ONLY_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_EGRS_DROP_ONLY_FIELD_SHIFT },
     0,
@@ -244,7 +234,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_CRDT_EFF_REP_FIELD =
     "Will allow de-assert common_buf_empty when re-order is returning a buffer at the same time msgdec is requesting a common buffer.\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_CRDT_EFF_REP_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_CRDT_EFF_REP_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_CRDT_EFF_REP_FIELD_SHIFT },
     0,
@@ -264,7 +253,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_TSK_FREE_NUM_PLACE_FIE
     "Task Free message from RNR need the TASK_NUM value returned. It used to be in target ADD [12:5]. FW required the option to return it in the DATA field [59:56].\n0 - Old mode using target ADD.\n1 - New mode bit [59:56] in DATA field\n",
 #endif
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_TSK_FREE_NUM_PLACE_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_TSK_FREE_NUM_PLACE_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_TSK_FREE_NUM_PLACE_FIELD_SHIFT },
     0,
@@ -300,9 +288,10 @@ const ru_reg_rec DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REG =
     "DISPATCHER_REORDER_EN Register",
     "Enable of dispatcher reorder\n",
 #endif
+    32,
     { DSPTCHR_REORDER_CFG_DSPTCHR_REORDR_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     331,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -327,7 +316,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_VQ_EN_EN_FIELD =
     "Enable Virtual Q control - 32 bit vector.\n",
 #endif
     { DSPTCHR_REORDER_CFG_VQ_EN_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_VQ_EN_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_VQ_EN_EN_FIELD_SHIFT },
     0,
@@ -352,9 +340,10 @@ const ru_reg_rec DSPTCHR_REORDER_CFG_VQ_EN_REG =
     "VIRTUAL_Q_EN Register",
     "Enable control for each VIQ/VEQ\n",
 #endif
+    32,
     { DSPTCHR_REORDER_CFG_VQ_EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     332,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -379,7 +368,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_BB_CFG_SRC_ID_FIELD =
     "Source ID - Dispatcher\n",
 #endif
     { DSPTCHR_REORDER_CFG_BB_CFG_SRC_ID_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_BB_CFG_SRC_ID_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_BB_CFG_SRC_ID_FIELD_SHIFT },
     26,
@@ -399,7 +387,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_BB_CFG_DST_ID_OVRIDE_FIELD =
     "Enable dispatcher reorder block\n",
 #endif
     { DSPTCHR_REORDER_CFG_BB_CFG_DST_ID_OVRIDE_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_BB_CFG_DST_ID_OVRIDE_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_BB_CFG_DST_ID_OVRIDE_FIELD_SHIFT },
     0,
@@ -419,7 +406,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_BB_CFG_ROUTE_OVRIDE_FIELD =
     "Use this route address instead of pre-configured\n",
 #endif
     { DSPTCHR_REORDER_CFG_BB_CFG_ROUTE_OVRIDE_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_BB_CFG_ROUTE_OVRIDE_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_BB_CFG_ROUTE_OVRIDE_FIELD_SHIFT },
     0,
@@ -439,7 +425,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_BB_CFG_OVRIDE_EN_FIELD =
     "Enable dispatcher reorder block\n",
 #endif
     { DSPTCHR_REORDER_CFG_BB_CFG_OVRIDE_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_BB_CFG_OVRIDE_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_BB_CFG_OVRIDE_EN_FIELD_SHIFT },
     0,
@@ -467,9 +452,10 @@ const ru_reg_rec DSPTCHR_REORDER_CFG_BB_CFG_REG =
     "BROADBUS_CONFIG Register",
     "Allow override of a specific BB destination with a new Route ADDR\n",
 #endif
+    32,
     { DSPTCHR_REORDER_CFG_BB_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     333,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -494,7 +480,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD =
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -514,7 +499,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_TIMER_VAL_FIELD =
     "For how long should the clock stay active once all conditions for clock disable are met.\n\nMin value for Dispatcher is 0x14\n\n\n",
 #endif
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -534,7 +518,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD =
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -554,7 +537,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD =
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -574,7 +556,6 @@ const ru_field_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD =
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -603,9 +584,10 @@ const ru_reg_rec DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { DSPTCHR_REORDER_CFG_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     334,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -630,7 +612,6 @@ const ru_field_rec DSPTCHR_CONGESTION_INGRS_CONGSTN_FRST_LVL_FIELD =
     "First Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_FRST_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_FRST_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_FRST_LVL_FIELD_SHIFT },
     0,
@@ -650,7 +631,6 @@ const ru_field_rec DSPTCHR_CONGESTION_INGRS_CONGSTN_SCND_LVL_FIELD =
     "Second Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_SCND_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_SCND_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_SCND_LVL_FIELD_SHIFT },
     0,
@@ -670,7 +650,6 @@ const ru_field_rec DSPTCHR_CONGESTION_INGRS_CONGSTN_HYST_THRS_FIELD =
     "Hystersis value in which to stop congestion indication. once reachin a congestion level only after crossing the (threshold_level - HYST_TRSH) will the congestion indication be removed\n",
 #endif
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_HYST_THRS_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_HYST_THRS_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_HYST_THRS_FIELD_SHIFT },
     0,
@@ -697,9 +676,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_INGRS_CONGSTN_REG =
     "INGRESS_CONGESTION_THRESHOLD 0..31 Register",
     "Ingress Queues congestion state.\n\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_INGRS_CONGSTN_REG_OFFSET },
-    DSPTCHR_CONGESTION_INGRS_CONGSTN_REG_RAM_CNT,
-    4,
+    { DSPTCHR_CONGESTION_INGRS_CONGSTN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     335,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -724,7 +704,6 @@ const ru_field_rec DSPTCHR_CONGESTION_EGRS_CONGSTN_FRST_LVL_FIELD =
     "First Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_FRST_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_FRST_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_FRST_LVL_FIELD_SHIFT },
     0,
@@ -744,7 +723,6 @@ const ru_field_rec DSPTCHR_CONGESTION_EGRS_CONGSTN_SCND_LVL_FIELD =
     "Second Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_SCND_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_SCND_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_SCND_LVL_FIELD_SHIFT },
     0,
@@ -764,7 +742,6 @@ const ru_field_rec DSPTCHR_CONGESTION_EGRS_CONGSTN_HYST_THRS_FIELD =
     "Hystersis value in which to stop congestion indication. once reachin a congestion level only after crossing the (threshold_level - HYST_TRSH) will the congestion indication be removed\n",
 #endif
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_HYST_THRS_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_HYST_THRS_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_HYST_THRS_FIELD_SHIFT },
     0,
@@ -791,9 +768,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_EGRS_CONGSTN_REG =
     "EGRESS_CONGESTION_THRESHOLD 0..31 Register",
     "Egress Queues congestion state per Q.\n\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_EGRS_CONGSTN_REG_OFFSET },
-    DSPTCHR_CONGESTION_EGRS_CONGSTN_REG_RAM_CNT,
-    4,
+    { DSPTCHR_CONGESTION_EGRS_CONGSTN_REG_RAM_CNT, 4 },
+    { 0, 0 },
     336,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -818,7 +796,6 @@ const ru_field_rec DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_FRST_LVL_FIELD =
     "First Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_FRST_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_FRST_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_FRST_LVL_FIELD_SHIFT },
     0,
@@ -838,7 +815,6 @@ const ru_field_rec DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_SCND_LVL_FIELD =
     "Second Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_SCND_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_SCND_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_SCND_LVL_FIELD_SHIFT },
     0,
@@ -858,7 +834,6 @@ const ru_field_rec DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_HYST_THRS_FIELD =
     "Hystersis value in which to stop congestion indication. once reachin a congestion level only after crossing the (threshold_level - HYST_TRSH) will the congestion indication be removed\n",
 #endif
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_HYST_THRS_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_HYST_THRS_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_HYST_THRS_FIELD_SHIFT },
     0,
@@ -885,9 +860,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_REG =
     "TOTAL_EGRESS_CONGESTION_THRESHOLD Register",
     "Egress congestion states (Total Count)\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_TOTAL_EGRS_CONGSTN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     337,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -912,7 +888,6 @@ const ru_field_rec DSPTCHR_CONGESTION_GLBL_CONGSTN_FRST_LVL_FIELD =
     "First Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_FRST_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_FRST_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_FRST_LVL_FIELD_SHIFT },
     0,
@@ -932,7 +907,6 @@ const ru_field_rec DSPTCHR_CONGESTION_GLBL_CONGSTN_SCND_LVL_FIELD =
     "Second Level congestion threshold.\n",
 #endif
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_SCND_LVL_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_SCND_LVL_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_SCND_LVL_FIELD_SHIFT },
     0,
@@ -952,7 +926,6 @@ const ru_field_rec DSPTCHR_CONGESTION_GLBL_CONGSTN_HYST_THRS_FIELD =
     "Hystersis value in which to stop congestion indication. once reachin a congestion level only after crossing the (threshold_level - HYST_TRSH) will the congestion indication be removed\n",
 #endif
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_HYST_THRS_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_HYST_THRS_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_HYST_THRS_FIELD_SHIFT },
     0,
@@ -979,9 +952,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_GLBL_CONGSTN_REG =
     "GLOBAL_CONGESTION_THRESHOLD Register",
     "Congestion levels of FLL state. Once no mode BDs are availabe congestion indication will be risen on all PDs.\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_GLBL_CONGSTN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     338,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1006,7 +980,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_FIELD =
     "Global congestion levels (according to FLL buffer availability)\n\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_FIELD_SHIFT },
     0,
@@ -1026,7 +999,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_FIELD =
     "Global Egress congestion levels\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_FIELD_SHIFT },
     0,
@@ -1046,7 +1018,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_FIELD =
     "SBPM congestion levels according to SPBM messages\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_FIELD_SHIFT },
     0,
@@ -1066,7 +1037,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_STCKY_FIELD =
     "Global congestion levels (according to FLL buffer availability)\nSticky Value\n\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_STCKY_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_STCKY_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_CONGSTN_STCKY_FIELD_SHIFT },
     0,
@@ -1086,7 +1056,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_STCKY_FIE
     "Global Egress congestion levels\nSticky value\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_STCKY_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_STCKY_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_GLBL_EGRS_CONGSTN_STCKY_FIELD_SHIFT },
     0,
@@ -1106,7 +1075,6 @@ const ru_field_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_STCKY_FIELD =
     "SBPM congestion levels according to SPBM messages\nSticky value\n",
 #endif
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_STCKY_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_STCKY_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_SBPM_CONGSTN_STCKY_FIELD_SHIFT },
     0,
@@ -1136,9 +1104,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_CONGSTN_STATUS_REG =
     "CONGESTION_STATUS Register",
     "This register reflects the current congestion levels in the dispatcher.\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_CONGSTN_STATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     339,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1163,7 +1132,6 @@ const ru_field_rec DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_CONGSTN_STATE_FIEL
     "1 - Passed Threshold\n0 - Did not pass threshold\n",
 #endif
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_SHIFT },
     0,
@@ -1188,9 +1156,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_REG =
     "PER_Q_LOW_INGRESS_CONGESTION_STATUS Register",
     "Note that this vector is only updated during the dispatch stage\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_LOW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     340,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1215,7 +1184,6 @@ const ru_field_rec DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_CONGSTN_STATE_FIE
     "1 - Passed Threshold\n0 - Did not pass threshold\n",
 #endif
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_SHIFT },
     0,
@@ -1240,9 +1208,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_REG =
     "PER_Q_HIGH_INGRESS_CONGESTION_STATUS Register",
     "Note that this vector is only updated during the dispatch stage\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_PER_Q_INGRS_CONGSTN_HIGH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     341,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1267,7 +1236,6 @@ const ru_field_rec DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD
     "1 - Passed Threshold\n0 - Did not pass threshold\n",
 #endif
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_CONGSTN_STATE_FIELD_SHIFT },
     0,
@@ -1292,9 +1260,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_REG =
     "PER_Q_LOW_EGRESS_CONGESTION_STATUS Register",
     "Note that this vector is only updated during the dispatch stage\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_LOW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     342,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1319,7 +1288,6 @@ const ru_field_rec DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_CONGSTN_STATE_FIEL
     "1 - Passed Threshold\n0 - Did not pass threshold\n",
 #endif
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_MASK },
-    0,
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_WIDTH },
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_CONGSTN_STATE_FIELD_SHIFT },
     0,
@@ -1344,9 +1312,10 @@ const ru_reg_rec DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_REG =
     "PER_Q_HIGH_EGRESS_CONGESTION_STATUS Register",
     "Note that this vector is only updated during the dispatch stage\n",
 #endif
+    32,
     { DSPTCHR_CONGESTION_PER_Q_EGRS_CONGSTN_HIGH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     343,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -1371,7 +1340,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_CMN_CNT_FIELD =
     "Common number of buffers allocated to this Q.\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_CMN_CNT_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_CMN_CNT_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_CMN_CNT_FIELD_SHIFT },
     0,
@@ -1396,9 +1364,10 @@ const ru_reg_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_REG =
     "QUEUE_INGRS_SIZE 0..31 Register",
     "Q Ingress size\n",
 #endif
+    32,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_REG_OFFSET },
-    DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_REG_RAM_CNT,
-    4,
+    { DSPTCHR_INGRS_QUEUES_Q_INGRS_SIZE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     344,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1423,7 +1392,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CMN_MAX_FIELD =
     "Maximum number of buffers allowed to be allocated to the specific VIQ from the common Pool\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CMN_MAX_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CMN_MAX_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CMN_MAX_FIELD_SHIFT },
     0,
@@ -1443,7 +1411,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_GURNTD_MAX_FIELD =
     "Maximum number of buffers allowed to be allocated to the specific VIQ from the guaranteed Pool\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_GURNTD_MAX_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_GURNTD_MAX_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_GURNTD_MAX_FIELD_SHIFT },
     0,
@@ -1463,7 +1430,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CREDIT_CNT_FIELD =
     "Holds the value of the the accumulated credits. this is sent to the BBH/RNR.\nBBH disregards the value. RNR uses it to to calculate the amount of available credits.\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CREDIT_CNT_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CREDIT_CNT_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_CREDIT_CNT_FIELD_SHIFT },
     0,
@@ -1490,9 +1456,10 @@ const ru_reg_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_REG =
     "QUEUE_INGRS_LIMITS 0..31 Register",
     "Q Ingress Limits\n",
 #endif
+    32,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_REG_OFFSET },
-    DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_REG_RAM_CNT,
-    4,
+    { DSPTCHR_INGRS_QUEUES_Q_INGRS_LIMITS_REG_RAM_CNT, 4 },
+    { 0, 0 },
     345,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1517,7 +1484,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_CNT_FIELD =
     "Coherency counter value. BBH sends a coherency message per PD. Coherency messages are counted and only if there is at least 1 coherency message can a PD be forwarded to the RNR for processing.\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_CNT_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_CNT_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_CNT_FIELD_SHIFT },
     0,
@@ -1537,7 +1503,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_EN_FIELD =
     "Enable coherency counting. In case RNR is allocated to a specific VIQ it will not send coherency messages so there is no need to take them into consideration during PD dispatch\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_EN_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_EN_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_CHRNCY_EN_FIELD_SHIFT },
     0,
@@ -1557,7 +1522,6 @@ const ru_field_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_RSRV_FIELD =
     "Reserve\n",
 #endif
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_RSRV_FIELD_MASK },
-    0,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_RSRV_FIELD_WIDTH },
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_RSRV_FIELD_SHIFT },
     0,
@@ -1584,9 +1548,10 @@ const ru_reg_rec DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_REG =
     "QUEUE_INGRS_COHERENCY 0..31 Register",
     "Q Coherency counter\n",
 #endif
+    32,
     { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_REG_OFFSET },
-    DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_REG_RAM_CNT,
-    4,
+    { DSPTCHR_INGRS_QUEUES_Q_INGRS_COHRENCY_REG_RAM_CNT, 4 },
+    { 0, 0 },
     346,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1611,7 +1576,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_CRDT_CFG_BB_ID_FIELD =
     "BroadBud ID: To which BroadBud agent (RNR/BBH) is the current Q associated with\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_BB_ID_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_BB_ID_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_BB_ID_FIELD_SHIFT },
     0,
@@ -1631,7 +1595,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_CRDT_CFG_TRGT_ADD_FIELD =
     "Target address within the BB agent where the credit message should be written to.\n\nIn case of RNR:\n27:16 - Ram address\n31:28 - Task number to wakeup\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_TRGT_ADD_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_TRGT_ADD_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_TRGT_ADD_FIELD_SHIFT },
     0,
@@ -1657,9 +1620,10 @@ const ru_reg_rec DSPTCHR_QUEUE_MAPPING_CRDT_CFG_REG =
     "CREDIT_CONFIGURATION 0..31 Register",
     "Configuration for each Q including BB_ID, Target address, valid\n",
 #endif
+    32,
     { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_REG_OFFSET },
-    DSPTCHR_QUEUE_MAPPING_CRDT_CFG_REG_RAM_CNT,
-    4,
+    { DSPTCHR_QUEUE_MAPPING_CRDT_CFG_REG_RAM_CNT, 4 },
+    { 0, 0 },
     347,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1684,7 +1648,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_BASE_ADD_FIELD =
     "Base address within each RNR\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_BASE_ADD_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_BASE_ADD_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_BASE_ADD_FIELD_SHIFT },
     0,
@@ -1704,7 +1667,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_OFFSET_ADD_FIELD =
     "OFFSET address, in conjunction with base address for each task there will be a different address to where to send the PD\n\nADD = BASE_ADD + (OFFSET_ADD x TASK)\n\nPD size is 128bits\n\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_OFFSET_ADD_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_OFFSET_ADD_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_OFFSET_ADD_FIELD_SHIFT },
     0,
@@ -1730,9 +1692,10 @@ const ru_reg_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_REG =
     "DISPATCH_ADDRESS 0..15 Register",
     "Dispatched address will be calculated\nADD= BASE_ADD + (TASK_NUM x OFFSET)\n",
 #endif
+    32,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_REG_OFFSET },
-    DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_REG_RAM_CNT,
-    4,
+    { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     348,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1757,7 +1720,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q0_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q0_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q0_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q0_FIELD_SHIFT },
     0,
@@ -1777,7 +1739,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q1_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q1_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q1_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q1_FIELD_SHIFT },
     0,
@@ -1797,7 +1758,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q2_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q2_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q2_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q2_FIELD_SHIFT },
     0,
@@ -1817,7 +1777,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q3_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q3_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q3_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q3_FIELD_SHIFT },
     0,
@@ -1837,7 +1796,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q4_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q4_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q4_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q4_FIELD_SHIFT },
     0,
@@ -1857,7 +1815,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q5_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q5_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q5_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q5_FIELD_SHIFT },
     0,
@@ -1877,7 +1834,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q6_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q6_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q6_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q6_FIELD_SHIFT },
     0,
@@ -1897,7 +1853,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q7_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q7_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q7_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q7_FIELD_SHIFT },
     0,
@@ -1917,7 +1872,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q8_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q8_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q8_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q8_FIELD_SHIFT },
     0,
@@ -1937,7 +1891,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q9_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q9_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q9_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q9_FIELD_SHIFT },
     0,
@@ -1957,7 +1910,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q10_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q10_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q10_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q10_FIELD_SHIFT },
     0,
@@ -1977,7 +1929,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q11_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q11_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q11_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q11_FIELD_SHIFT },
     0,
@@ -1997,7 +1948,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q12_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q12_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q12_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q12_FIELD_SHIFT },
     0,
@@ -2017,7 +1967,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q13_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q13_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q13_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q13_FIELD_SHIFT },
     0,
@@ -2037,7 +1986,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q14_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q14_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q14_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q14_FIELD_SHIFT },
     0,
@@ -2057,7 +2005,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q15_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q15_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q15_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q15_FIELD_SHIFT },
     0,
@@ -2077,7 +2024,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q16_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q16_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q16_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q16_FIELD_SHIFT },
     0,
@@ -2097,7 +2043,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q17_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q17_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q17_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q17_FIELD_SHIFT },
     0,
@@ -2117,7 +2062,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q18_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q18_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q18_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q18_FIELD_SHIFT },
     0,
@@ -2137,7 +2081,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q19_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q19_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q19_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q19_FIELD_SHIFT },
     0,
@@ -2157,7 +2100,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q20_FIELD =
     "0- Dispatcher\n1- Reorder\n\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q20_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q20_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q20_FIELD_SHIFT },
     0,
@@ -2177,7 +2119,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q21_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q21_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q21_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q21_FIELD_SHIFT },
     0,
@@ -2197,7 +2138,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q22_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q22_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q22_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q22_FIELD_SHIFT },
     0,
@@ -2217,7 +2157,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q23_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q23_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q23_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q23_FIELD_SHIFT },
     0,
@@ -2237,7 +2176,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q24_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q24_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q24_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q24_FIELD_SHIFT },
     0,
@@ -2257,7 +2195,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q25_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q25_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q25_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q25_FIELD_SHIFT },
     0,
@@ -2277,7 +2214,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q26_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q26_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q26_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q26_FIELD_SHIFT },
     0,
@@ -2297,7 +2233,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q27_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q27_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q27_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q27_FIELD_SHIFT },
     0,
@@ -2317,7 +2252,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q28_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q28_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q28_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q28_FIELD_SHIFT },
     0,
@@ -2337,7 +2271,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q29_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q29_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q29_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q29_FIELD_SHIFT },
     0,
@@ -2357,7 +2290,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q30_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q30_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q30_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q30_FIELD_SHIFT },
     0,
@@ -2377,7 +2309,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_Q31_FIELD =
     "0- Dispatcher\n1- Reorder\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q31_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q31_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_Q31_FIELD_SHIFT },
     0,
@@ -2433,9 +2364,10 @@ const ru_reg_rec DSPTCHR_QUEUE_MAPPING_Q_DEST_REG =
     "Q_DESTINATION Register",
     "What is the destination of each VIQ. to Dispatcher and from there to Processing RNR or Reorder and from there to the QM\n",
 #endif
+    32,
     { DSPTCHR_QUEUE_MAPPING_Q_DEST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     349,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2460,7 +2392,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL0_FIELD 
     "0- Select0\n1- Select8\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL0_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL0_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL0_FIELD_SHIFT },
     0,
@@ -2480,7 +2411,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL1_FIELD 
     "0- Select1\n1- Select9\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL1_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL1_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL1_FIELD_SHIFT },
     0,
@@ -2500,7 +2430,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL2_FIELD 
     "0- Select2\n1- Select10\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL2_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL2_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL2_FIELD_SHIFT },
     0,
@@ -2520,7 +2449,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL3_FIELD 
     "0- Select3\n1- Select11\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL3_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL3_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL3_FIELD_SHIFT },
     0,
@@ -2540,7 +2468,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL4_FIELD 
     "0- Select4\n1- Select12\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL4_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL4_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL4_FIELD_SHIFT },
     0,
@@ -2560,7 +2487,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL5_FIELD 
     "0- Select5\n1- Select13\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL5_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL5_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL5_FIELD_SHIFT },
     0,
@@ -2580,7 +2506,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL6_FIELD 
     "0- Select6\n1- Select14\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL6_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL6_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL6_FIELD_SHIFT },
     0,
@@ -2600,7 +2525,6 @@ const ru_field_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL7_FIELD 
     "0- Select7\n1- Select15\n",
 #endif
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL7_FIELD_MASK },
-    0,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL7_FIELD_WIDTH },
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_RNR_G_SEL7_FIELD_SHIFT },
     0,
@@ -2632,9 +2556,10 @@ const ru_reg_rec DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_REG =
     "DISPATCH_ADD_RNR_GRP Register",
     "Selects for each RNR group which base/mask to use according to the DISPATCH_ADDRESS register. When there are less than 8 RNRs, can use either its own base/mask or the set +8. For example: RNR_GRP 0 can use either PD_DSPTCH_ADD[0] or PD_DSPTCH_ADD[0+8].\nRNR_GRP 1 PD_DSPTCH_ADD[1] or PD_DSPTCH_ADD[1+8]\n",
 #endif
+    32,
     { DSPTCHR_QUEUE_MAPPING_PD_DSPTCH_ADD_RNR_GRP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     350,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2659,7 +2584,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_CMN_POOL_LMT_POOL_LMT_FIELD =
     "MAX number of buffers allowed in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_CMN_POOL_LMT_POOL_LMT_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_CMN_POOL_LMT_POOL_LMT_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_CMN_POOL_LMT_POOL_LMT_FIELD_SHIFT },
     0,
@@ -2684,9 +2608,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_CMN_POOL_LMT_REG =
     "COMMON_POOL_LIMIT Register",
     "common pool max size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_CMN_POOL_LMT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     351,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2711,7 +2636,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_POOL_SIZE_FIELD =
     "Number of buffers currently in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_POOL_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_POOL_SIZE_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_POOL_SIZE_FIELD_SHIFT },
     0,
@@ -2736,9 +2660,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_REG =
     "COMMON_POOL_SIZE Register",
     "common pool size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_CMN_POOL_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     352,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2763,7 +2688,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_POOL_LMT_FIELD =
     "MAX number of buffers allowed in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_POOL_LMT_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_POOL_LMT_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_POOL_LMT_FIELD_SHIFT },
     0,
@@ -2788,9 +2712,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_REG =
     "GUARANTEED_POOL_LIMIT Register",
     "Guaranteed pool max size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_LMT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     353,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2815,7 +2740,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_POOL_SIZE_FIELD =
     "Number of buffers currently in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_POOL_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_POOL_SIZE_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_POOL_SIZE_FIELD_SHIFT },
     0,
@@ -2840,9 +2764,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_REG =
     "GUARANTEED_POOL_SIZE Register",
     "Guaranteed pool size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_GRNTED_POOL_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     354,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2867,7 +2792,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_POOL_LMT_FIELD =
     "MAX number of buffers allowed in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_POOL_LMT_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_POOL_LMT_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_POOL_LMT_FIELD_SHIFT },
     0,
@@ -2892,9 +2816,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_REG =
     "MULTI_CAST_POOL_LIMIT Register",
     "Multi Cast pool max size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_LMT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     355,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2919,7 +2844,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_POOL_SIZE_FIELD =
     "Number of buffers currently in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_POOL_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_POOL_SIZE_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_POOL_SIZE_FIELD_SHIFT },
     0,
@@ -2944,9 +2868,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_REG =
     "MULTI_CAST_POOL_SIZE Register",
     "Multi Cast pool size\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_MULTI_CST_POOL_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     356,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2971,7 +2896,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_RNR_POOL_LMT_POOL_LMT_FIELD =
     "MAX number of buffers allowed in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_RNR_POOL_LMT_POOL_LMT_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_RNR_POOL_LMT_POOL_LMT_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_RNR_POOL_LMT_POOL_LMT_FIELD_SHIFT },
     0,
@@ -2996,9 +2920,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_RNR_POOL_LMT_REG =
     "RNR_POOL_LIMIT Register",
     "This counter counts the amount of buffers taken by runner for MultiCast purposes (or any other the requires adding new PDs to a Virtual Egress Queue - VEQ\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_RNR_POOL_LMT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     357,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3023,7 +2948,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_POOL_SIZE_FIELD =
     "Number of buffers currently in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_POOL_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_POOL_SIZE_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_POOL_SIZE_FIELD_SHIFT },
     0,
@@ -3048,9 +2972,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_REG =
     "RNR_POOL_SIZE Register",
     "This counter counts the amount of buffers taken by runner for MultiCast purposes (or any other the requires adding new PDs to a Virtual Egress Qeueu - VEQ)\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_RNR_POOL_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     358,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3075,7 +3000,6 @@ const ru_field_rec DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_POOL_SIZE_FIELD =
     "Number of buffers currently in the pool\n",
 #endif
     { DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_POOL_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_POOL_SIZE_FIELD_WIDTH },
     { DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_POOL_SIZE_FIELD_SHIFT },
     0,
@@ -3100,9 +3024,10 @@ const ru_reg_rec DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_REG =
     "PROCESSING_POOL_SIZE Register",
     "This counter counts how many buffers are currenly being handled by all RNRs\n",
 #endif
+    32,
     { DSPTCHR_POOL_SIZES_PRCSSING_POOL_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     359,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3127,7 +3052,6 @@ const ru_field_rec DSPTCHR_MASK_MSK_TSK_255_0_MASK_FIELD =
     "MASK\n\n",
 #endif
     { DSPTCHR_MASK_MSK_TSK_255_0_MASK_FIELD_MASK },
-    0,
     { DSPTCHR_MASK_MSK_TSK_255_0_MASK_FIELD_WIDTH },
     { DSPTCHR_MASK_MSK_TSK_255_0_MASK_FIELD_SHIFT },
     0,
@@ -3152,9 +3076,10 @@ const ru_reg_rec DSPTCHR_MASK_MSK_TSK_255_0_REG =
     "TASK_MASK 0..63 Register",
     "Address 0 ->  255:224\nAddress 4 ->  223:192\nAddress 8 ->  191:160\nAddress C ->  159:128\nAddress 10 ->  127:96\nAddress 14 ->   95:64\nAddress 18 ->   63:32\nAddress 1C ->   31: 0\n\n\n8 RG x 8 Regs per RG = 64 registers\n",
 #endif
+    32,
     { DSPTCHR_MASK_MSK_TSK_255_0_REG_OFFSET },
-    DSPTCHR_MASK_MSK_TSK_255_0_REG_RAM_CNT,
-    4,
+    { DSPTCHR_MASK_MSK_TSK_255_0_REG_RAM_CNT, 4 },
+    { 0, 0 },
     360,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3179,7 +3104,6 @@ const ru_field_rec DSPTCHR_MASK_MSK_Q_MASK_FIELD =
     "MASK\n",
 #endif
     { DSPTCHR_MASK_MSK_Q_MASK_FIELD_MASK },
-    0,
     { DSPTCHR_MASK_MSK_Q_MASK_FIELD_WIDTH },
     { DSPTCHR_MASK_MSK_Q_MASK_FIELD_SHIFT },
     0,
@@ -3204,9 +3128,10 @@ const ru_reg_rec DSPTCHR_MASK_MSK_Q_REG =
     "QUEUE_MASK 0..7 Register",
     "Queue Mask: Per RNR group holds a vector of which tasks are related to the group\n",
 #endif
+    32,
     { DSPTCHR_MASK_MSK_Q_REG_OFFSET },
-    DSPTCHR_MASK_MSK_Q_REG_RAM_CNT,
-    4,
+    { DSPTCHR_MASK_MSK_Q_REG_RAM_CNT, 4 },
+    { 0, 0 },
     361,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3231,7 +3156,6 @@ const ru_field_rec DSPTCHR_MASK_DLY_Q_MASK_FIELD =
     "MASK\n",
 #endif
     { DSPTCHR_MASK_DLY_Q_MASK_FIELD_MASK },
-    0,
     { DSPTCHR_MASK_DLY_Q_MASK_FIELD_WIDTH },
     { DSPTCHR_MASK_DLY_Q_MASK_FIELD_SHIFT },
     0,
@@ -3256,9 +3180,10 @@ const ru_reg_rec DSPTCHR_MASK_DLY_Q_REG =
     "DELAY_Q Register",
     "Describes which VEQ are part of the Delay Q group.\n",
 #endif
+    32,
     { DSPTCHR_MASK_DLY_Q_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     362,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3283,7 +3208,6 @@ const ru_field_rec DSPTCHR_MASK_NON_DLY_Q_MASK_FIELD =
     "MASK\n",
 #endif
     { DSPTCHR_MASK_NON_DLY_Q_MASK_FIELD_MASK },
-    0,
     { DSPTCHR_MASK_NON_DLY_Q_MASK_FIELD_WIDTH },
     { DSPTCHR_MASK_NON_DLY_Q_MASK_FIELD_SHIFT },
     0,
@@ -3308,9 +3232,10 @@ const ru_reg_rec DSPTCHR_MASK_NON_DLY_Q_REG =
     "NON_DELAY_Q Register",
     "Describes which VEQ are part of the Non-Delay Q group.\n",
 #endif
+    32,
     { DSPTCHR_MASK_NON_DLY_Q_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     363,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3335,7 +3260,6 @@ const ru_field_rec DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_DLY_CRDT_FIELD =
     "The amount of free credits the re-order can utilize to send PDs to the QM\n",
 #endif
     { DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_DLY_CRDT_FIELD_MASK },
-    0,
     { DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_DLY_CRDT_FIELD_WIDTH },
     { DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_DLY_CRDT_FIELD_SHIFT },
     0,
@@ -3360,9 +3284,10 @@ const ru_reg_rec DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_REG =
     "EGRESS_QM_DELAY_CREDIT Register",
     "These registers hold the available credit for the Re-Order to sent PDs to the QM via Delay Q.\n\n\n",
 #endif
+    32,
     { DSPTCHR_EGRS_QUEUES_EGRS_DLY_QM_CRDT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     364,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3387,7 +3312,6 @@ const ru_field_rec DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_NON_DLY_CRDT_FIELD =
     "The amount of free credits the re-order can utilize to send PDs to the QM\n",
 #endif
     { DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_NON_DLY_CRDT_FIELD_MASK },
-    0,
     { DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_NON_DLY_CRDT_FIELD_WIDTH },
     { DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_NON_DLY_CRDT_FIELD_SHIFT },
     0,
@@ -3412,9 +3336,10 @@ const ru_reg_rec DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_REG =
     "EGRESS_QM_NON_DELAY_CREDIT Register",
     "These registers hold the available credit for the Re-Order to sent PDs to the QM via Non-Delay Q.\n\n\n",
 #endif
+    32,
     { DSPTCHR_EGRS_QUEUES_EGRS_NON_DLY_QM_CRDT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     365,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3439,7 +3364,6 @@ const ru_field_rec DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_TOTAL_EGRS_SIZE_FIELD =
     "Accumulates all buffers that are marked as egress (after dispatch and before sending to QM)\n",
 #endif
     { DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_TOTAL_EGRS_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_TOTAL_EGRS_SIZE_FIELD_WIDTH },
     { DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_TOTAL_EGRS_SIZE_FIELD_SHIFT },
     0,
@@ -3464,9 +3388,10 @@ const ru_reg_rec DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_REG =
     "TOTAL_EGRESS_SIZE Register",
     "Size of all egress queues. affected from PDs sent to dispatch and from multicast connect\n\n",
 #endif
+    32,
     { DSPTCHR_EGRS_QUEUES_TOTAL_Q_EGRS_SIZE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     366,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -3491,7 +3416,6 @@ const ru_field_rec DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_Q_EGRS_SIZE_FIELD =
     "Accumulates all buffers that are marked as egress (after dispatch and before sending to QM)\n",
 #endif
     { DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_Q_EGRS_SIZE_FIELD_MASK },
-    0,
     { DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_Q_EGRS_SIZE_FIELD_WIDTH },
     { DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_Q_EGRS_SIZE_FIELD_SHIFT },
     0,
@@ -3516,9 +3440,10 @@ const ru_reg_rec DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_REG =
     "Q_EGRESS_SIZE 0..31 Register",
     "Size of all egress queues. affected from PDs sent to dispatch and from multicast connect\n\n",
 #endif
+    32,
     { DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_REG_OFFSET },
-    DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_REG_RAM_CNT,
-    4,
+    { DSPTCHR_EGRS_QUEUES_PER_Q_EGRS_SIZE_REG_RAM_CNT, 4 },
+    { 0, 0 },
     367,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3543,7 +3468,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q0_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q0_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q0_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q0_FIELD_SHIFT },
     0,
@@ -3563,7 +3487,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q1_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q1_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q1_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q1_FIELD_SHIFT },
     0,
@@ -3583,7 +3506,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q2_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q2_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q2_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q2_FIELD_SHIFT },
     0,
@@ -3603,7 +3525,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q3_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q3_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q3_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q3_FIELD_SHIFT },
     0,
@@ -3623,7 +3544,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q4_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q4_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q4_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q4_FIELD_SHIFT },
     0,
@@ -3643,7 +3563,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q5_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q5_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q5_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q5_FIELD_SHIFT },
     0,
@@ -3663,7 +3582,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q6_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q6_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q6_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q6_FIELD_SHIFT },
     0,
@@ -3683,7 +3601,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q7_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q7_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q7_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q7_FIELD_SHIFT },
     0,
@@ -3703,7 +3620,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q8_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q8_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q8_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q8_FIELD_SHIFT },
     0,
@@ -3723,7 +3639,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q9_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q9_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q9_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q9_FIELD_SHIFT },
     0,
@@ -3743,7 +3658,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q10_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q10_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q10_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q10_FIELD_SHIFT },
     0,
@@ -3763,7 +3677,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q11_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q11_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q11_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q11_FIELD_SHIFT },
     0,
@@ -3783,7 +3696,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q12_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q12_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q12_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q12_FIELD_SHIFT },
     0,
@@ -3803,7 +3715,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q13_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q13_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q13_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q13_FIELD_SHIFT },
     0,
@@ -3823,7 +3734,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q14_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q14_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q14_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q14_FIELD_SHIFT },
     0,
@@ -3843,7 +3753,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q15_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q15_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q15_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q15_FIELD_SHIFT },
     0,
@@ -3863,7 +3772,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q16_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q16_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q16_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q16_FIELD_SHIFT },
     0,
@@ -3883,7 +3791,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q17_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q17_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q17_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q17_FIELD_SHIFT },
     0,
@@ -3903,7 +3810,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q18_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q18_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q18_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q18_FIELD_SHIFT },
     0,
@@ -3923,7 +3829,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q19_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q19_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q19_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q19_FIELD_SHIFT },
     0,
@@ -3943,7 +3848,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q20_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q20_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q20_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q20_FIELD_SHIFT },
     0,
@@ -3963,7 +3867,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q21_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q21_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q21_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q21_FIELD_SHIFT },
     0,
@@ -3983,7 +3886,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q22_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q22_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q22_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q22_FIELD_SHIFT },
     0,
@@ -4003,7 +3905,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q23_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q23_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q23_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q23_FIELD_SHIFT },
     0,
@@ -4023,7 +3924,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q24_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q24_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q24_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q24_FIELD_SHIFT },
     0,
@@ -4043,7 +3943,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q25_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q25_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q25_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q25_FIELD_SHIFT },
     0,
@@ -4063,7 +3962,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q26_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q26_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q26_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q26_FIELD_SHIFT },
     0,
@@ -4083,7 +3981,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q27_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q27_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q27_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q27_FIELD_SHIFT },
     0,
@@ -4103,7 +4000,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q28_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q28_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q28_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q28_FIELD_SHIFT },
     0,
@@ -4123,7 +4019,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q29_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q29_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q29_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q29_FIELD_SHIFT },
     0,
@@ -4143,7 +4038,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q30_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q30_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q30_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q30_FIELD_SHIFT },
     0,
@@ -4163,7 +4057,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q31_FIELD =
     "wakeup request pending\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q31_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q31_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_Q31_FIELD_SHIFT },
     0,
@@ -4219,9 +4112,10 @@ const ru_reg_rec DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_REG =
     "WAKEUP_REQUEST Register",
     "Bit per queue, wakeup request from RNR to a specific Q. Once a wakeup request message is sent to dsptchr it will be latched until the amount of credits pass a threshold\n",
 #endif
+    32,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_REQ_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     368,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4246,7 +4140,6 @@ const ru_field_rec DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_WKUP_THRSHLD_FIELD =
     "Wakeup threshold. Once number of Guaranteed buffer count crosses the threshold and there is a pending wakeup request, the dispatcher will issue a wakeup message to the appropriate runner according to a predefind address configuration\n",
 #endif
     { DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_WKUP_THRSHLD_FIELD_MASK },
-    0,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_WKUP_THRSHLD_FIELD_WIDTH },
     { DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_WKUP_THRSHLD_FIELD_SHIFT },
     4,
@@ -4271,9 +4164,10 @@ const ru_reg_rec DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_REG =
     "WAKEUP_THRESHOLD Register",
     "Wakeup Thresholds in which to indicate RNR\n",
 #endif
+    32,
     { DSPTCHR_WAKEUP_CONTROL_WKUP_THRSHLD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     369,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4298,7 +4192,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_Q_CRDT_FIELD =
     "availabe credits in bytes. Q will not be permitted to dispatch PDs if credit levels are below zero\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_Q_CRDT_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_Q_CRDT_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_Q_CRDT_FIELD_SHIFT },
     0,
@@ -4318,7 +4211,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_NGTV_FIELD =
     "Bit will be enabled if credit levels are below zero. 2 compliment\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_NGTV_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_NGTV_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_NGTV_FIELD_SHIFT },
     0,
@@ -4338,7 +4230,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_QUNTUM_FIELD =
     "Quantum size. Should be configured according to Q rate. in Bytes\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_QUNTUM_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_QUNTUM_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_QUNTUM_FIELD_SHIFT },
     0,
@@ -4365,9 +4256,10 @@ const ru_reg_rec DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_REG =
     "SCHEDULING_Q_INFO 0..31 Register",
     "DWRR info per Q. including amount of credits per Q. If Q has below zero credits and Quantum size\n",
 #endif
+    32,
     { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_REG_OFFSET },
-    DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_REG_RAM_CNT,
-    4,
+    { DSPTCHR_DISPTCH_SCHEDULING_DWRR_INFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     370,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -4392,7 +4284,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q0_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q0_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q0_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q0_FIELD_SHIFT },
     0,
@@ -4412,7 +4303,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q1_FIELD =
     "Valid Credits.\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q1_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q1_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q1_FIELD_SHIFT },
     0,
@@ -4432,7 +4322,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q2_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q2_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q2_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q2_FIELD_SHIFT },
     0,
@@ -4452,7 +4341,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q3_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q3_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q3_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q3_FIELD_SHIFT },
     0,
@@ -4472,7 +4360,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q4_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q4_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q4_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q4_FIELD_SHIFT },
     0,
@@ -4492,7 +4379,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q5_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q5_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q5_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q5_FIELD_SHIFT },
     0,
@@ -4512,7 +4398,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q6_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q6_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q6_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q6_FIELD_SHIFT },
     0,
@@ -4532,7 +4417,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q7_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q7_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q7_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q7_FIELD_SHIFT },
     0,
@@ -4552,7 +4436,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q8_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q8_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q8_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q8_FIELD_SHIFT },
     0,
@@ -4572,7 +4455,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q9_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q9_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q9_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q9_FIELD_SHIFT },
     0,
@@ -4592,7 +4474,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q10_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q10_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q10_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q10_FIELD_SHIFT },
     0,
@@ -4612,7 +4493,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q11_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q11_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q11_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q11_FIELD_SHIFT },
     0,
@@ -4632,7 +4512,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q12_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q12_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q12_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q12_FIELD_SHIFT },
     0,
@@ -4652,7 +4531,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q13_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q13_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q13_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q13_FIELD_SHIFT },
     0,
@@ -4672,7 +4550,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q14_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q14_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q14_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q14_FIELD_SHIFT },
     0,
@@ -4692,7 +4569,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q15_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q15_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q15_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q15_FIELD_SHIFT },
     0,
@@ -4712,7 +4588,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q16_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q16_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q16_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q16_FIELD_SHIFT },
     0,
@@ -4732,7 +4607,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q17_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q17_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q17_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q17_FIELD_SHIFT },
     0,
@@ -4752,7 +4626,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q18_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q18_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q18_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q18_FIELD_SHIFT },
     0,
@@ -4772,7 +4645,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q19_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q19_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q19_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q19_FIELD_SHIFT },
     0,
@@ -4792,7 +4664,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q20_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q20_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q20_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q20_FIELD_SHIFT },
     0,
@@ -4812,7 +4683,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q21_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q21_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q21_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q21_FIELD_SHIFT },
     0,
@@ -4832,7 +4702,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q22_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q22_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q22_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q22_FIELD_SHIFT },
     0,
@@ -4852,7 +4721,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q23_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q23_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q23_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q23_FIELD_SHIFT },
     0,
@@ -4872,7 +4740,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q24_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q24_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q24_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q24_FIELD_SHIFT },
     0,
@@ -4892,7 +4759,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q25_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q25_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q25_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q25_FIELD_SHIFT },
     0,
@@ -4912,7 +4778,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q26_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q26_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q26_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q26_FIELD_SHIFT },
     0,
@@ -4932,7 +4797,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q27_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q27_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q27_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q27_FIELD_SHIFT },
     0,
@@ -4952,7 +4816,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q28_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q28_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q28_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q28_FIELD_SHIFT },
     0,
@@ -4972,7 +4835,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q29_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q29_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q29_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q29_FIELD_SHIFT },
     0,
@@ -4992,7 +4854,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q30_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q30_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q30_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q30_FIELD_SHIFT },
     0,
@@ -5012,7 +4873,6 @@ const ru_field_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q31_FIELD =
     "Valid Credits\n",
 #endif
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q31_FIELD_MASK },
-    0,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q31_FIELD_WIDTH },
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_Q31_FIELD_SHIFT },
     0,
@@ -5068,9 +4928,10 @@ const ru_reg_rec DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_REG =
     "VALID_QUEUES Register",
     "Queues with credits above zero. This will allow for the Q to participate in the scheduling round\n",
 #endif
+    32,
     { DSPTCHR_DISPTCH_SCHEDULING_VLD_CRDT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     371,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5095,7 +4956,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_LB_CFG_LB_MODE_FIELD =
     "RoundRobin = 0\nStrictPriority = 1\n\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_LB_CFG_LB_MODE_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_LB_CFG_LB_MODE_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_LB_CFG_LB_MODE_FIELD_SHIFT },
     0,
@@ -5115,7 +4975,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_LB_CFG_SP_THRSHLD_FIELD =
     "Configures the threshold in which the LB mechanism opens activates a new RNR\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_LB_CFG_SP_THRSHLD_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_LB_CFG_SP_THRSHLD_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_LB_CFG_SP_THRSHLD_FIELD_SHIFT },
     0,
@@ -5141,9 +5000,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_LB_CFG_REG =
     "LB_CONFIG Register",
     "Selects which Load Balancing mechanism to use\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_LB_CFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     372,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5168,7 +5028,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR0_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR0_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR0_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR0_FIELD_SHIFT },
     65535,
@@ -5188,7 +5047,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR1_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR1_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR1_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_RNR1_FIELD_SHIFT },
     65535,
@@ -5214,9 +5072,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_REG =
     "FREE_TASKS_RNR_0_1 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 0\nTasks 16..32 Belong to RNR 1\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_0_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     373,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5241,7 +5100,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR2_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR2_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR2_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR2_FIELD_SHIFT },
     65535,
@@ -5261,7 +5119,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR3_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR3_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR3_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_RNR3_FIELD_SHIFT },
     65535,
@@ -5287,9 +5144,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_REG =
     "FREE_TASKS_RNR_2_3 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 2\nTasks 16..32 Belong to RNR 3\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_2_3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     374,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5314,7 +5172,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR4_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR4_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR4_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR4_FIELD_SHIFT },
     65535,
@@ -5334,7 +5191,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR5_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR5_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR5_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_RNR5_FIELD_SHIFT },
     65535,
@@ -5360,9 +5216,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_REG =
     "FREE_TASKS_RNR_4_5 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 4\nTasks 16..32 Belong to RNR 5\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_4_5_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     375,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5387,7 +5244,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR6_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR6_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR6_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR6_FIELD_SHIFT },
     65535,
@@ -5407,7 +5263,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR7_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR7_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR7_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_RNR7_FIELD_SHIFT },
     65535,
@@ -5433,9 +5288,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_REG =
     "FREE_TASKS_RNR_6_7 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 6\nTasks 16..32 Belong to RNR 7\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_6_7_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     376,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5460,7 +5316,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR8_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR8_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR8_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR8_FIELD_SHIFT },
     65535,
@@ -5480,7 +5335,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR9_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR9_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR9_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_RNR9_FIELD_SHIFT },
     65535,
@@ -5506,9 +5360,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_REG =
     "FREE_TASKS_RNR_8_9 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 8\nTasks 16..32 Belong to RNR 9\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_8_9_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     377,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5533,7 +5388,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR10_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR10_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR10_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR10_FIELD_SHIFT },
     65535,
@@ -5553,7 +5407,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR11_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR11_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR11_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_RNR11_FIELD_SHIFT },
     65535,
@@ -5579,9 +5432,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_REG =
     "FREE_TASKS_RNR_10_11 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 10\nTasks 16..32 Belong to RNR 11\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_10_11_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     378,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5606,7 +5460,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR12_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR12_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR12_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR12_FIELD_SHIFT },
     65535,
@@ -5626,7 +5479,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR13_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR13_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR13_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_RNR13_FIELD_SHIFT },
     65535,
@@ -5652,9 +5504,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_REG =
     "FREE_TASKS_RNR_12_13 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 12\nTasks 16..32 Belong to RNR 13\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_12_13_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     379,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5679,7 +5532,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR14_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR14_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR14_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR14_FIELD_SHIFT },
     65535,
@@ -5699,7 +5551,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR15_FIELD =
     "Each bit indicats which task is Free for dispatch\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR15_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR15_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_RNR15_FIELD_SHIFT },
     65535,
@@ -5725,9 +5576,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_REG =
     "FREE_TASKS_RNR_14_15 Register",
     "Each bit indicates if the Task is Free for dispatch:\n\nTasks  0..15 belong to RNR 14\nTasks 16..32 Belong to RNR 15\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_FREE_TASK_14_15_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     380,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5752,7 +5604,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK0_FIELD =
     "Can be Task 0/8/16...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK0_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK0_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK0_FIELD_SHIFT },
     0,
@@ -5772,7 +5623,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK1_FIELD =
     "Can be Task 1/9/17...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK1_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK1_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK1_FIELD_SHIFT },
     0,
@@ -5792,7 +5642,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK2_FIELD =
     "Can be Task 2/10/18...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK2_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK2_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK2_FIELD_SHIFT },
     0,
@@ -5812,7 +5661,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK3_FIELD =
     "Can be Task 3/11/19...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK3_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK3_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK3_FIELD_SHIFT },
     0,
@@ -5832,7 +5680,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK4_FIELD =
     "Can be Task 4/12/20...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK4_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK4_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK4_FIELD_SHIFT },
     0,
@@ -5852,7 +5699,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK5_FIELD =
     "Can be Task 5/13/21...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK5_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK5_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK5_FIELD_SHIFT },
     0,
@@ -5872,7 +5718,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK6_FIELD =
     "Can be Task 6/14/22...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK6_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK6_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK6_FIELD_SHIFT },
     0,
@@ -5892,7 +5737,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK7_FIELD =
     "Can be Task 7/15/23...\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK7_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK7_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_TSK7_FIELD_SHIFT },
     0,
@@ -5924,9 +5768,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_REG =
     "TASK_TO_RG_MAPPING 0..31 Register",
     "This ram is used to map each task to which group does it belong to.\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_REG_OFFSET },
-    DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_REG_RAM_CNT,
-    4,
+    { DSPTCHR_LOAD_BALANCING_TSK_TO_RG_MAPPING_REG_RAM_CNT, 4 },
+    { 0, 0 },
     381,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5951,7 +5796,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_0_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_0_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_0_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_0_FIELD_SHIFT },
     0,
@@ -5971,7 +5815,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_1_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_1_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_1_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_1_FIELD_SHIFT },
     0,
@@ -5991,7 +5834,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_2_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_2_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_2_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_2_FIELD_SHIFT },
     0,
@@ -6011,7 +5853,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_3_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_3_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_3_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_TSK_CNT_RG_3_FIELD_SHIFT },
     0,
@@ -6039,9 +5880,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_REG =
     "RG_AVAILABLE_TASK_0_3 Register",
     "Available tasks in all runners related to a RNR Group. In case value is zero there are no tasks available for this RNR Group for dispatch hence it should be excluded from the next RNR Group selection\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_0_3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     382,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6066,7 +5908,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_4_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_4_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_4_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_4_FIELD_SHIFT },
     0,
@@ -6086,7 +5927,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_5_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_5_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_5_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_5_FIELD_SHIFT },
     0,
@@ -6106,7 +5946,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_6_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_6_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_6_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_6_FIELD_SHIFT },
     0,
@@ -6126,7 +5965,6 @@ const ru_field_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_7_FIELD =
     "Counter the amount of available (free) tasks in a RNR Group\n",
 #endif
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_7_FIELD_MASK },
-    0,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_7_FIELD_WIDTH },
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_TSK_CNT_RG_7_FIELD_SHIFT },
     0,
@@ -6154,9 +5992,10 @@ const ru_reg_rec DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_REG =
     "RG_AVAILABLE_TASK_4_7 Register",
     "Available tasks in all runners related to a RNR Group. In case value is zero there are no tasks available for this RNR Group for dispatch hence it should be excluded from the next RNR Group selection\n",
 #endif
+    32,
     { DSPTCHR_LOAD_BALANCING_RG_AVLABL_TSK_4_7_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     383,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6181,7 +6020,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_RETURN_BUF_FI
     "Buffer returned to Fll\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_RETURN_BUF_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_RETURN_BUF_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_RETURN_BUF_FIELD_SHIFT },
     0,
@@ -6201,7 +6039,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_CNT_DRP_FIELD
     "Drop PD counted\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_CNT_DRP_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_CNT_DRP_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_CNT_DRP_FIELD_SHIFT },
     0,
@@ -6221,7 +6058,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_UNKNWN_MSG_FIELD 
     "Unknown message entered the dispatcher\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_UNKNWN_MSG_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_UNKNWN_MSG_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_UNKNWN_MSG_FIELD_SHIFT },
     0,
@@ -6241,7 +6077,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_OVERFLOW_FIEL
     "Number of buffers returned to FLL exceeds the pre-defined allocated buffer amount (due to linked list bug)\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_OVERFLOW_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_OVERFLOW_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_OVERFLOW_FIELD_SHIFT },
     0,
@@ -6261,7 +6096,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_NEG_FIELD =
     "Number of buffers returned to FLL decreased under zero and reached a negative amount (due to linked list bug)\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_NEG_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_NEG_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_FLL_NEG_FIELD_SHIFT },
     0,
@@ -6290,9 +6124,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_REG =
     "INTERRUPT_STATUS_REGISTER Register",
     "This register contains the current active TM interrupts. Each asserted bit represents an active interrupt source. The interrupt remains active until the software clears it by writing 1 to the corresponding bit.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     384,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6317,7 +6152,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_ISM_FIELD =
     "Status Masked of corresponding interrupt source in the ISR\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_ISM_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_ISM_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_ISM_FIELD_SHIFT },
     0,
@@ -6342,9 +6176,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_REG =
     "INTERRUPT_STATUS_MASKED_REGISTER Register",
     "This register provides only the  enabled interrupts for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ISM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     385,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -6369,7 +6204,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_IEM_FIELD =
     "Each bit in the mask controls the corresponding interrupt source in the IER\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_IEM_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_IEM_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_IEM_FIELD_SHIFT },
     0,
@@ -6394,9 +6228,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_REG =
     "INTERRUPT_ENABLE_REGISTER Register",
     "This register provides an enable mask for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_IER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     386,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6421,7 +6256,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_IST_FIELD =
     "Each bit in the mask tests the corresponding interrupt source in the ISR\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_IST_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_IST_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_IST_FIELD_SHIFT },
     0,
@@ -6446,9 +6280,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_REG =
     "INTERRUPT_TEST_REGISTER Register",
     "This register enables testing by simulating interrupt sources. When the software sets a bit in the ITR, the corresponding bit in the ISR shows an active interrupt. The interrupt remains active until software clears the bit in the ITR\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_0_ITR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     387,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -6473,7 +6308,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST0_INT_FIELD 
     "New Entry added to Destination queue 0\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST0_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST0_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST0_INT_FIELD_SHIFT },
     0,
@@ -6493,7 +6327,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST1_INT_FIELD 
     "New Entry added to Destination queue 1\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST1_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST1_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST1_INT_FIELD_SHIFT },
     0,
@@ -6513,7 +6346,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST2_INT_FIELD 
     "New Entry added to Destination queue 2\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST2_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST2_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST2_INT_FIELD_SHIFT },
     0,
@@ -6533,7 +6365,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST3_INT_FIELD 
     "New Entry added to Destination queue 3\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST3_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST3_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST3_INT_FIELD_SHIFT },
     0,
@@ -6553,7 +6384,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST4_INT_FIELD 
     "New Entry added to Destination queue 4\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST4_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST4_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST4_INT_FIELD_SHIFT },
     0,
@@ -6573,7 +6403,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST5_INT_FIELD 
     "New Entry added to Destination queue 5\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST5_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST5_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST5_INT_FIELD_SHIFT },
     0,
@@ -6593,7 +6422,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST6_INT_FIELD 
     "New Entry added to Destination queue 6\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST6_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST6_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST6_INT_FIELD_SHIFT },
     0,
@@ -6613,7 +6441,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST7_INT_FIELD 
     "New Entry added to Destination queue 7\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST7_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST7_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST7_INT_FIELD_SHIFT },
     0,
@@ -6633,7 +6460,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST8_INT_FIELD 
     "New Entry added to Destination queue 8\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST8_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST8_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST8_INT_FIELD_SHIFT },
     0,
@@ -6653,7 +6479,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST9_INT_FIELD 
     "New Entry added to Destination queue 9\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST9_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST9_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST9_INT_FIELD_SHIFT },
     0,
@@ -6673,7 +6498,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST10_INT_FIELD
     "New Entry added to Destination queue 10\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST10_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST10_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST10_INT_FIELD_SHIFT },
     0,
@@ -6693,7 +6517,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST11_INT_FIELD
     "New Entry added to Destination queue 11\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST11_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST11_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST11_INT_FIELD_SHIFT },
     0,
@@ -6713,7 +6536,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST12_INT_FIELD
     "New Entry added to Destination queue 12\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST12_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST12_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST12_INT_FIELD_SHIFT },
     0,
@@ -6733,7 +6555,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST13_INT_FIELD
     "New Entry added to Destination queue 13\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST13_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST13_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST13_INT_FIELD_SHIFT },
     0,
@@ -6753,7 +6574,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST14_INT_FIELD
     "New Entry added to Destination queue 14\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST14_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST14_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST14_INT_FIELD_SHIFT },
     0,
@@ -6773,7 +6593,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST15_INT_FIELD
     "New Entry added to Destination queue 15\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST15_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST15_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST15_INT_FIELD_SHIFT },
     0,
@@ -6793,7 +6612,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST16_INT_FIELD
     "New Entry added to Destination queue 16\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST16_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST16_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST16_INT_FIELD_SHIFT },
     0,
@@ -6813,7 +6631,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST17_INT_FIELD
     "New Entry added to Destination queue 17\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST17_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST17_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST17_INT_FIELD_SHIFT },
     0,
@@ -6833,7 +6650,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST18_INT_FIELD
     "New Entry added to Destination queue 18\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST18_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST18_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST18_INT_FIELD_SHIFT },
     0,
@@ -6853,7 +6669,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST19_INT_FIELD
     "New Entry added to Destination queue 19\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST19_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST19_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST19_INT_FIELD_SHIFT },
     0,
@@ -6873,7 +6688,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST20_INT_FIELD
     "New Entry added to Destination queue 20\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST20_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST20_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST20_INT_FIELD_SHIFT },
     0,
@@ -6893,7 +6707,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST21_INT_FIELD
     "New Entry added to Destination queue 21\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST21_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST21_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST21_INT_FIELD_SHIFT },
     0,
@@ -6913,7 +6726,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST22_INT_FIELD
     "New Entry added to Destination queue 22\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST22_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST22_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST22_INT_FIELD_SHIFT },
     0,
@@ -6933,7 +6745,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST23_INT_FIELD
     "New Entry added to Destination queue 23\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST23_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST23_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST23_INT_FIELD_SHIFT },
     0,
@@ -6953,7 +6764,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST24_INT_FIELD
     "New Entry added to Destination queue 24\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST24_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST24_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST24_INT_FIELD_SHIFT },
     0,
@@ -6973,7 +6783,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST25_INT_FIELD
     "New Entry added to Destination queue 25\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST25_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST25_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST25_INT_FIELD_SHIFT },
     0,
@@ -6993,7 +6802,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST26_INT_FIELD
     "New Entry added to Destination queue 26\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST26_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST26_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST26_INT_FIELD_SHIFT },
     0,
@@ -7013,7 +6821,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST27_INT_FIELD
     "New Entry added to Destination queue 27\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST27_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST27_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST27_INT_FIELD_SHIFT },
     0,
@@ -7033,7 +6840,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST28_INT_FIELD
     "New Entry added to Destination queue 28\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST28_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST28_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST28_INT_FIELD_SHIFT },
     0,
@@ -7053,7 +6859,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST29_INT_FIELD
     "New Entry added to Destination queue 29\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST29_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST29_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST29_INT_FIELD_SHIFT },
     0,
@@ -7073,7 +6878,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST30_INT_FIELD
     "New Entry added to Destination queue 30\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST30_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST30_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST30_INT_FIELD_SHIFT },
     0,
@@ -7093,7 +6897,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST31_INT_FIELD
     "New Entry added to Destination queue 31\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST31_INT_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST31_INT_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_QDEST31_INT_FIELD_SHIFT },
     0,
@@ -7149,9 +6952,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_REG =
     "INTERRUPT_STATUS_REGISTER Register",
     "This register contains the current active TM interrupts. Each asserted bit represents an active interrupt source. The interrupt remains active until the software clears it by writing 1 to the corresponding bit.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     388,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7176,7 +6980,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_ISM_FIELD =
     "Status Masked of corresponding interrupt source in the ISR\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_ISM_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_ISM_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_ISM_FIELD_SHIFT },
     0,
@@ -7201,9 +7004,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_REG =
     "INTERRUPT_STATUS_MASKED_REGISTER Register",
     "This register provides only the  enabled interrupts for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ISM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     389,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7228,7 +7032,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_IEM_FIELD =
     "Each bit in the mask controls the corresponding interrupt source in the IER\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_IEM_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_IEM_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_IEM_FIELD_SHIFT },
     0,
@@ -7253,9 +7056,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_REG =
     "INTERRUPT_ENABLE_REGISTER Register",
     "This register provides an enable mask for each of the interrupt sources depicted in the ISR register.\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_IER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     390,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7280,7 +7084,6 @@ const ru_field_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_IST_FIELD =
     "Each bit in the mask tests the corresponding interrupt source in the ISR\n",
 #endif
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_IST_FIELD_MASK },
-    0,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_IST_FIELD_WIDTH },
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_IST_FIELD_SHIFT },
     0,
@@ -7305,9 +7108,10 @@ const ru_reg_rec DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_REG =
     "INTERRUPT_TEST_REGISTER Register",
     "This register enables testing by simulating interrupt sources. When the software sets a bit in the ITR, the corresponding bit in the ISR shows an active interrupt. The interrupt remains active until software clears the bit in the ITR\n",
 #endif
+    32,
     { DSPTCHR_DSPTCHER_REORDR_TOP_INTR_CTRL_1_ITR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     391,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7332,7 +7136,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_EN_BYP_FIELD =
     "Enable bypass mode\n",
 #endif
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_EN_BYP_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_EN_BYP_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_EN_BYP_FIELD_SHIFT },
     0,
@@ -7352,7 +7155,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_NON_DLY_FIELD =
     "What BBID to use for NON_DELAY Q when in Bypass mode\n",
 #endif
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_NON_DLY_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_NON_DLY_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_NON_DLY_FIELD_SHIFT },
     0,
@@ -7372,7 +7174,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_DLY_FIELD =
     "What BBID to use for DELAY Q when in Bypass mode\n",
 #endif
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_DLY_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_DLY_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_BBID_DLY_FIELD_SHIFT },
     0,
@@ -7399,9 +7200,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_REG =
     "DEBUG_BYPASS_CONTROL Register",
     "Debug Bypass control\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_BYPSS_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     392,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7426,7 +7228,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_0_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_0_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_0_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_0_FIELD_SHIFT },
     0,
@@ -7446,7 +7247,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_1_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_1_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_1_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_1_FIELD_SHIFT },
     0,
@@ -7466,7 +7266,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_2_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_2_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_2_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_2_FIELD_SHIFT },
     0,
@@ -7486,7 +7285,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_3_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_3_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_3_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_3_FIELD_SHIFT },
     0,
@@ -7506,7 +7304,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_4_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_4_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_4_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_4_FIELD_SHIFT },
     0,
@@ -7526,7 +7323,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_5_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_5_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_5_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_5_FIELD_SHIFT },
     0,
@@ -7546,7 +7342,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_6_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_6_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_6_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_6_FIELD_SHIFT },
     0,
@@ -7566,7 +7361,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_7_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_7_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_7_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_TSK_CNT_RNR_7_FIELD_SHIFT },
     0,
@@ -7598,9 +7392,10 @@ const ru_reg_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_REG =
     "TASK_COUNTER_0_7 Register",
     "Counts the amount of active Tasks in RNR\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_0_7_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     393,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7625,7 +7420,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_8_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_8_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_8_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_8_FIELD_SHIFT },
     0,
@@ -7645,7 +7439,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_9_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_9_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_9_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_9_FIELD_SHIFT },
     0,
@@ -7665,7 +7458,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_10_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_10_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_10_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_10_FIELD_SHIFT },
     0,
@@ -7685,7 +7477,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_11_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_11_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_11_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_11_FIELD_SHIFT },
     0,
@@ -7705,7 +7496,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_12_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_12_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_12_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_12_FIELD_SHIFT },
     0,
@@ -7725,7 +7515,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_13_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_13_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_13_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_13_FIELD_SHIFT },
     0,
@@ -7745,7 +7534,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_14_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_14_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_14_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_14_FIELD_SHIFT },
     0,
@@ -7765,7 +7553,6 @@ const ru_field_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_15_FIELD =
     "Counter the amount of active tasks\n",
 #endif
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_15_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_15_FIELD_WIDTH },
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_TSK_CNT_RNR_15_FIELD_SHIFT },
     0,
@@ -7797,9 +7584,10 @@ const ru_reg_rec DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_REG =
     "TASK_COUNTER_8_15 Register",
     "Counts the amount of active Tasks in RNR\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_GLBL_TSK_CNT_8_15_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     394,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7824,7 +7612,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_BUS_CNTRL_DBG_SEL_FIELD =
     "Selects with vector to output\n",
 #endif
     { DSPTCHR_DEBUG_DBG_BUS_CNTRL_DBG_SEL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_BUS_CNTRL_DBG_SEL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_BUS_CNTRL_DBG_SEL_FIELD_SHIFT },
     0,
@@ -7849,9 +7636,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_BUS_CNTRL_REG =
     "DEBUG_BUS_CONTROL Register",
     "Debug bus control which vector to output to the top level\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_BUS_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     395,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -7876,7 +7664,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_0_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_0_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_0_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_0_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -7901,9 +7688,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_0_REG =
     "DEBUG_VEC_0 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     396,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7928,7 +7716,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_1_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_1_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_1_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_1_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -7953,9 +7740,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_1_REG =
     "DEBUG_VEC_1 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     397,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -7980,7 +7768,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_2_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_2_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_2_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_2_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8005,9 +7792,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_2_REG =
     "DEBUG_VEC_2 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     398,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8032,7 +7820,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_3_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_3_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_3_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_3_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8057,9 +7844,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_3_REG =
     "DEBUG_VEC_3 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_3_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     399,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8084,7 +7872,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_4_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_4_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_4_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_4_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8109,9 +7896,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_4_REG =
     "DEBUG_VEC_4 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_4_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     400,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8136,7 +7924,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_5_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_5_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_5_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_5_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8161,9 +7948,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_5_REG =
     "DEBUG_VEC_5 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_5_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     401,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8188,7 +7976,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_6_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_6_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_6_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_6_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8213,9 +8000,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_6_REG =
     "DEBUG_VEC_6 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_6_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     402,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8240,7 +8028,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_7_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_7_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_7_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_7_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8265,9 +8052,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_7_REG =
     "DEBUG_VEC_7 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_7_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     403,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8292,7 +8080,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_8_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_8_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_8_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_8_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8317,9 +8104,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_8_REG =
     "DEBUG_VEC_8 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_8_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     404,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8344,7 +8132,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_9_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_9_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_9_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_9_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8369,9 +8156,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_9_REG =
     "DEBUG_VEC_9 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_9_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     405,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8396,7 +8184,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_10_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_10_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_10_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_10_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8421,9 +8208,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_10_REG =
     "DEBUG_VEC_10 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_10_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     406,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8448,7 +8236,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_11_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_11_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_11_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_11_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8473,9 +8260,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_11_REG =
     "DEBUG_VEC_11 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_11_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     407,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8500,7 +8288,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_12_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_12_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_12_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_12_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8525,9 +8312,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_12_REG =
     "DEBUG_VEC_12 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_12_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     408,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8552,7 +8340,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_13_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_13_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_13_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_13_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8577,9 +8364,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_13_REG =
     "DEBUG_VEC_13 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_13_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     409,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8604,7 +8392,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_14_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_14_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_14_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_14_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8629,9 +8416,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_14_REG =
     "DEBUG_VEC_14 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_14_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     410,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8656,7 +8444,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_15_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_15_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_15_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_15_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8681,9 +8468,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_15_REG =
     "DEBUG_VEC_15 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_15_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     411,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8708,7 +8496,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_16_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_16_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_16_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_16_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8733,9 +8520,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_16_REG =
     "DEBUG_VEC_16 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_16_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     412,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8760,7 +8548,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_17_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_17_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_17_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_17_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8785,9 +8572,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_17_REG =
     "DEBUG_VEC_17 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_17_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     413,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8812,7 +8600,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_18_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_18_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_18_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_18_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8837,9 +8624,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_18_REG =
     "DEBUG_VEC_18 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_18_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     414,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8864,7 +8652,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_19_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_19_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_19_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_19_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8889,9 +8676,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_19_REG =
     "DEBUG_VEC_19 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_19_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     415,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8916,7 +8704,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_20_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_20_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_20_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_20_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8941,9 +8728,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_20_REG =
     "DEBUG_VEC_20 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_20_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     416,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -8968,7 +8756,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_21_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_21_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_21_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_21_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -8993,9 +8780,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_21_REG =
     "DEBUG_VEC_21 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_21_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     417,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9020,7 +8808,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_22_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_22_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_22_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_22_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -9045,9 +8832,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_22_REG =
     "DEBUG_VEC_22 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_22_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     418,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9072,7 +8860,6 @@ const ru_field_rec DSPTCHR_DEBUG_DBG_VEC_23_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_DBG_VEC_23_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_DBG_VEC_23_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_DBG_VEC_23_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -9097,9 +8884,10 @@ const ru_reg_rec DSPTCHR_DEBUG_DBG_VEC_23_REG =
     "DEBUG_VEC_23 Register",
     "Debug vector mapped to registers\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_DBG_VEC_23_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     419,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9124,7 +8912,6 @@ const ru_field_rec DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_MODE_FIELD =
     "Selects mode to log\n",
 #endif
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_MODE_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_MODE_FIELD_WIDTH },
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_MODE_FIELD_SHIFT },
     0,
@@ -9144,7 +8931,6 @@ const ru_field_rec DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_EN_CNTRS_FIELD =
     "Enable statistics\n",
 #endif
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_EN_CNTRS_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_EN_CNTRS_FIELD_WIDTH },
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_EN_CNTRS_FIELD_SHIFT },
     0,
@@ -9164,7 +8950,6 @@ const ru_field_rec DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_CLR_CNTRS_FIELD =
     "Clears all counters\n",
 #endif
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_CLR_CNTRS_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_CLR_CNTRS_FIELD_WIDTH },
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_CLR_CNTRS_FIELD_SHIFT },
     0,
@@ -9184,7 +8969,6 @@ const ru_field_rec DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_RNR_SEL_FIELD =
     "Selects RNR to log\n",
 #endif
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_RNR_SEL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_RNR_SEL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_DBG_RNR_SEL_FIELD_SHIFT },
     0,
@@ -9212,9 +8996,10 @@ const ru_reg_rec DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_REG =
     "DEBUG_STATISTICS_CONTROL Register",
     "Controls which information to log\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_STATISTICS_DBG_STTSTCS_CTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     420,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9239,7 +9024,6 @@ const ru_field_rec DSPTCHR_DEBUG_STATISTICS_DBG_CNT_DBG_VEC_VAL_FIELD =
     "Debug bus vector value\n",
 #endif
     { DSPTCHR_DEBUG_STATISTICS_DBG_CNT_DBG_VEC_VAL_FIELD_MASK },
-    0,
     { DSPTCHR_DEBUG_STATISTICS_DBG_CNT_DBG_VEC_VAL_FIELD_WIDTH },
     { DSPTCHR_DEBUG_STATISTICS_DBG_CNT_DBG_VEC_VAL_FIELD_SHIFT },
     0,
@@ -9264,9 +9048,10 @@ const ru_reg_rec DSPTCHR_DEBUG_STATISTICS_DBG_CNT_REG =
     "DEBUG_COUNT 0..31 Register",
     "Debug counter\n",
 #endif
+    32,
     { DSPTCHR_DEBUG_STATISTICS_DBG_CNT_REG_OFFSET },
-    DSPTCHR_DEBUG_STATISTICS_DBG_CNT_REG_RAM_CNT,
-    4,
+    { DSPTCHR_DEBUG_STATISTICS_DBG_CNT_REG_RAM_CNT, 4 },
+    { 0, 0 },
     421,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9291,7 +9076,6 @@ const ru_field_rec DSPTCHR_QDES_HEAD_HEAD_FIELD =
     "Pointer to the first BD in the link list of this queue.\n",
 #endif
     { DSPTCHR_QDES_HEAD_HEAD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_HEAD_HEAD_FIELD_WIDTH },
     { DSPTCHR_QDES_HEAD_HEAD_FIELD_SHIFT },
     0,
@@ -9316,9 +9100,10 @@ const ru_reg_rec DSPTCHR_QDES_HEAD_REG =
     "HEAD Register",
     "Pointer to the first BD in the link list of this queue.\n",
 #endif
-    { DSPTCHR_QDES_HEAD_REG_OFFSET },
-    DSPTCHR_QDES_HEAD_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_HEAD_REG_OFFSET },
+    { DSPTCHR_QDES_HEAD_REG_RAM_CNT, 32 },
+    { 0, 0 },
     422,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9343,7 +9128,6 @@ const ru_field_rec DSPTCHR_QDES_BFOUT_BFOUT_FIELD =
     "32 bit wrap around counter. Counts number of packets that left this queue since start of queue activity.\n",
 #endif
     { DSPTCHR_QDES_BFOUT_BFOUT_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_BFOUT_BFOUT_FIELD_WIDTH },
     { DSPTCHR_QDES_BFOUT_BFOUT_FIELD_SHIFT },
     0,
@@ -9368,9 +9152,10 @@ const ru_reg_rec DSPTCHR_QDES_BFOUT_REG =
     "BFOUT Register",
     "32 bit wrap around counter. Counts number of packets that left this queue since start of queue activity.\n",
 #endif
-    { DSPTCHR_QDES_BFOUT_REG_OFFSET },
-    DSPTCHR_QDES_BFOUT_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_BFOUT_REG_OFFSET },
+    { DSPTCHR_QDES_BFOUT_REG_RAM_CNT, 32 },
+    { 0, 0 },
     423,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9395,7 +9180,6 @@ const ru_field_rec DSPTCHR_QDES_BUFIN_BUFIN_FIELD =
     "32 bit wrap around counter. Counts number of packets that entered this queue since start of queue activity.\n",
 #endif
     { DSPTCHR_QDES_BUFIN_BUFIN_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_BUFIN_BUFIN_FIELD_WIDTH },
     { DSPTCHR_QDES_BUFIN_BUFIN_FIELD_SHIFT },
     0,
@@ -9420,9 +9204,10 @@ const ru_reg_rec DSPTCHR_QDES_BUFIN_REG =
     "BUFIN Register",
     "32 bit wrap around counter. Counts number of packets that entered this queue since start of queue activity.\n",
 #endif
-    { DSPTCHR_QDES_BUFIN_REG_OFFSET },
-    DSPTCHR_QDES_BUFIN_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_BUFIN_REG_OFFSET },
+    { DSPTCHR_QDES_BUFIN_REG_RAM_CNT, 32 },
+    { 0, 0 },
     424,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9447,7 +9232,6 @@ const ru_field_rec DSPTCHR_QDES_TAIL_TAIL_FIELD =
     "Pointer to the last BD in the linked list of this queue.\n",
 #endif
     { DSPTCHR_QDES_TAIL_TAIL_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_TAIL_TAIL_FIELD_WIDTH },
     { DSPTCHR_QDES_TAIL_TAIL_FIELD_SHIFT },
     0,
@@ -9472,9 +9256,10 @@ const ru_reg_rec DSPTCHR_QDES_TAIL_REG =
     "TAIL Register",
     "Pointer to the last BD in the linked list of this queue.\n",
 #endif
-    { DSPTCHR_QDES_TAIL_REG_OFFSET },
-    DSPTCHR_QDES_TAIL_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_TAIL_REG_OFFSET },
+    { DSPTCHR_QDES_TAIL_REG_RAM_CNT, 32 },
+    { 0, 0 },
     425,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9499,7 +9284,6 @@ const ru_field_rec DSPTCHR_QDES_FBDNULL_FBDNULL_FIELD =
     "If this bit is set then the first BD attached to this Q is a null BD. In this case, its Data Pointer field is not valid, but its Next BD pointer field is valid. When it is set, the NullBD field for this queue is not valid.\n",
 #endif
     { DSPTCHR_QDES_FBDNULL_FBDNULL_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_FBDNULL_FBDNULL_FIELD_WIDTH },
     { DSPTCHR_QDES_FBDNULL_FBDNULL_FIELD_SHIFT },
     0,
@@ -9524,9 +9308,10 @@ const ru_reg_rec DSPTCHR_QDES_FBDNULL_REG =
     "FBDNULL Register",
     "If this bit is set then the first BD attached to this Q is a null BD. In this case, its Data Pointer field is not valid, but its Next BD pointer field is valid. When it is set, the NullBD field for this queue is not valid.\n",
 #endif
-    { DSPTCHR_QDES_FBDNULL_REG_OFFSET },
-    DSPTCHR_QDES_FBDNULL_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_FBDNULL_REG_OFFSET },
+    { DSPTCHR_QDES_FBDNULL_REG_RAM_CNT, 32 },
+    { 0, 0 },
     426,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9551,7 +9336,6 @@ const ru_field_rec DSPTCHR_QDES_NULLBD_NULLBD_FIELD =
     "32 bits index of a Null BD that belongs to this queue. Both the data buffer pointer and the next BD field are non valid. The pointer defines a memory allocation for a BD that might be used or not.\n",
 #endif
     { DSPTCHR_QDES_NULLBD_NULLBD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_NULLBD_NULLBD_FIELD_WIDTH },
     { DSPTCHR_QDES_NULLBD_NULLBD_FIELD_SHIFT },
     0,
@@ -9576,9 +9360,10 @@ const ru_reg_rec DSPTCHR_QDES_NULLBD_REG =
     "NULLBD Register",
     "32 bits index of a Null BD that belongs to this queue. Both the data buffer pointer and the next BD field are non valid. The pointer defines a memory allocation for a BD that might be used or not.\n",
 #endif
-    { DSPTCHR_QDES_NULLBD_REG_OFFSET },
-    DSPTCHR_QDES_NULLBD_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_NULLBD_REG_OFFSET },
+    { DSPTCHR_QDES_NULLBD_REG_RAM_CNT, 32 },
+    { 0, 0 },
     427,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9603,7 +9388,6 @@ const ru_field_rec DSPTCHR_QDES_BUFAVAIL_BUFAVAIL_FIELD =
     "number of entries available in queue.\nbufin - bfout\n",
 #endif
     { DSPTCHR_QDES_BUFAVAIL_BUFAVAIL_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_BUFAVAIL_BUFAVAIL_FIELD_WIDTH },
     { DSPTCHR_QDES_BUFAVAIL_BUFAVAIL_FIELD_SHIFT },
     0,
@@ -9628,9 +9412,10 @@ const ru_reg_rec DSPTCHR_QDES_BUFAVAIL_REG =
     "BUFAVAIL Register",
     "number of entries available in queue.\nbufin - bfout\n",
 #endif
-    { DSPTCHR_QDES_BUFAVAIL_REG_OFFSET },
-    DSPTCHR_QDES_BUFAVAIL_REG_RAM_CNT,
     32,
+    { DSPTCHR_QDES_BUFAVAIL_REG_OFFSET },
+    { DSPTCHR_QDES_BUFAVAIL_REG_RAM_CNT, 32 },
+    { 0, 0 },
     428,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -9655,7 +9440,6 @@ const ru_field_rec DSPTCHR_QDES_REG_Q_HEAD_HEAD_FIELD =
     "Q HEAD\n",
 #endif
     { DSPTCHR_QDES_REG_Q_HEAD_HEAD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_Q_HEAD_HEAD_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_Q_HEAD_HEAD_FIELD_SHIFT },
     0,
@@ -9680,9 +9464,10 @@ const ru_reg_rec DSPTCHR_QDES_REG_Q_HEAD_REG =
     "QUEUE_HEAD 0..31 Register",
     "Q Head Buffer, Used for the dispatching logic\n",
 #endif
+    32,
     { DSPTCHR_QDES_REG_Q_HEAD_REG_OFFSET },
-    DSPTCHR_QDES_REG_Q_HEAD_REG_RAM_CNT,
-    4,
+    { DSPTCHR_QDES_REG_Q_HEAD_REG_RAM_CNT, 4 },
+    { 0, 0 },
     429,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9707,7 +9492,6 @@ const ru_field_rec DSPTCHR_QDES_REG_VIQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD =
     "Q head valid. Each bit indicates for a specific VIQ if the head is valid or not\n",
 #endif
     { DSPTCHR_QDES_REG_VIQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_VIQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_VIQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_SHIFT },
     0,
@@ -9732,9 +9516,10 @@ const ru_reg_rec DSPTCHR_QDES_REG_VIQ_HEAD_VLD_REG =
     "VIQ_HEAD_VALID Register",
     "This register will hold the for each VIQ if the Head of the Q is valid or not.\nThese Queues are for Dispatch\n\n",
 #endif
+    32,
     { DSPTCHR_QDES_REG_VIQ_HEAD_VLD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     430,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9759,7 +9544,6 @@ const ru_field_rec DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_CHRNCY_VLD_FIELD =
     "Q Coherency counter is valid. Each bit indicates for a specific VIQ if the there is more than one coherency message for that Q. meaning the head of the VIQ can be dispatched\n\n",
 #endif
     { DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_CHRNCY_VLD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_CHRNCY_VLD_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_CHRNCY_VLD_FIELD_SHIFT },
     0,
@@ -9784,9 +9568,10 @@ const ru_reg_rec DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_REG =
     "VIQ_COHERENCY_VALID Register",
     "This register will hold for each VIQ if the Coherency counter is larger than zero.\n\n",
 #endif
+    32,
     { DSPTCHR_QDES_REG_VIQ_CHRNCY_VLD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     431,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9811,7 +9596,6 @@ const ru_field_rec DSPTCHR_QDES_REG_VEQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD =
     "Q head valid. Each bit indicates for a specific VIQ if the head is valid or not\n",
 #endif
     { DSPTCHR_QDES_REG_VEQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_VEQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_VEQ_HEAD_VLD_VIQ_HEAD_VLD_FIELD_SHIFT },
     0,
@@ -9836,9 +9620,10 @@ const ru_reg_rec DSPTCHR_QDES_REG_VEQ_HEAD_VLD_REG =
     "VEQ_HEAD_VALID Register",
     "This register will hold the for each VEQ if the Head of the Q is valid or not\nThese Queues are for ReOrder\n",
 #endif
+    32,
     { DSPTCHR_QDES_REG_VEQ_HEAD_VLD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     432,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9863,7 +9648,6 @@ const ru_field_rec DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_USE_BUF_AVL_FIELD =
     "Should buf_avail in the QDES affect poping from head of linked list\n",
 #endif
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_USE_BUF_AVL_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_USE_BUF_AVL_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_USE_BUF_AVL_FIELD_SHIFT },
     1,
@@ -9883,7 +9667,6 @@ const ru_field_rec DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_DEC_BUFOUT_WHEN_MLTCST_FI
     "Should buf_avail in the QDES affect poping from head of linked list\n",
 #endif
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_DEC_BUFOUT_WHEN_MLTCST_FIELD_MASK },
-    0,
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_DEC_BUFOUT_WHEN_MLTCST_FIELD_WIDTH },
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_DEC_BUFOUT_WHEN_MLTCST_FIELD_SHIFT },
     1,
@@ -9909,9 +9692,10 @@ const ru_reg_rec DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_REG =
     "QDES_BUF_AVAIL_CONTROL Register",
     "Todays implementation does not require that QDES available buffer be different than zero. so this register controls whether or not to it should affect poping from the QDES or not\n",
 #endif
+    32,
     { DSPTCHR_QDES_REG_QDES_BUF_AVL_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     433,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9936,7 +9720,6 @@ const ru_field_rec DSPTCHR_FLLDES_HEAD_HEAD_FIELD =
     "Pointer to the first BD in the link list of this queue.\n",
 #endif
     { DSPTCHR_FLLDES_HEAD_HEAD_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_HEAD_HEAD_FIELD_WIDTH },
     { DSPTCHR_FLLDES_HEAD_HEAD_FIELD_SHIFT },
     0,
@@ -9961,9 +9744,10 @@ const ru_reg_rec DSPTCHR_FLLDES_HEAD_REG =
     "HEAD Register",
     "Pointer to the first BD in the link list of this queue.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_HEAD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     434,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -9988,7 +9772,6 @@ const ru_field_rec DSPTCHR_FLLDES_BFOUT_COUNT_FIELD =
     "32 bit wrap around counter. Counts number of entries that left this queue since start of queue activity.\n",
 #endif
     { DSPTCHR_FLLDES_BFOUT_COUNT_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_BFOUT_COUNT_FIELD_WIDTH },
     { DSPTCHR_FLLDES_BFOUT_COUNT_FIELD_SHIFT },
     0,
@@ -10013,9 +9796,10 @@ const ru_reg_rec DSPTCHR_FLLDES_BFOUT_REG =
     "BFOUT Register",
     "32 bit wrap around counter. Counts number of entries that left this queue since start of queue activity.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_BFOUT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     435,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10040,7 +9824,6 @@ const ru_field_rec DSPTCHR_FLLDES_BFIN_BFIN_FIELD =
     "32 bit wrap around counter. Counts number of entries that entered this queue since start of queue activity.\n",
 #endif
     { DSPTCHR_FLLDES_BFIN_BFIN_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_BFIN_BFIN_FIELD_WIDTH },
     { DSPTCHR_FLLDES_BFIN_BFIN_FIELD_SHIFT },
     0,
@@ -10065,9 +9848,10 @@ const ru_reg_rec DSPTCHR_FLLDES_BFIN_REG =
     "BFIN Register",
     "32 bit wrap around counter. Counts number of entries that entered this queue since start of queue activity.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_BFIN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     436,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10092,7 +9876,6 @@ const ru_field_rec DSPTCHR_FLLDES_TAIL_TAIL_FIELD =
     "Pointer to the last BD in the linked list of this queue.\n",
 #endif
     { DSPTCHR_FLLDES_TAIL_TAIL_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_TAIL_TAIL_FIELD_WIDTH },
     { DSPTCHR_FLLDES_TAIL_TAIL_FIELD_SHIFT },
     0,
@@ -10117,9 +9900,10 @@ const ru_reg_rec DSPTCHR_FLLDES_TAIL_REG =
     "TAIL Register",
     "Pointer to the last BD in the linked list of this queue.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_TAIL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     437,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10144,7 +9928,6 @@ const ru_field_rec DSPTCHR_FLLDES_FLLDROP_DRPCNT_FIELD =
     "32 bit counter that counts the number of packets arrived when there is no free BD in the FLL.\n",
 #endif
     { DSPTCHR_FLLDES_FLLDROP_DRPCNT_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_FLLDROP_DRPCNT_FIELD_WIDTH },
     { DSPTCHR_FLLDES_FLLDROP_DRPCNT_FIELD_SHIFT },
     0,
@@ -10169,9 +9952,10 @@ const ru_reg_rec DSPTCHR_FLLDES_FLLDROP_REG =
     "FLLDROP Register",
     "32 bit counter that counts the number of packets arrived when there is no free BD in the FLL.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_FLLDROP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     438,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10196,7 +9980,6 @@ const ru_field_rec DSPTCHR_FLLDES_LTINT_MINBUF_FIELD =
     "Low threshold Interrupt. When number of bytes reach this level, then an interrupt is generated to the Host.\n",
 #endif
     { DSPTCHR_FLLDES_LTINT_MINBUF_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_LTINT_MINBUF_FIELD_WIDTH },
     { DSPTCHR_FLLDES_LTINT_MINBUF_FIELD_SHIFT },
     0,
@@ -10221,9 +10004,10 @@ const ru_reg_rec DSPTCHR_FLLDES_LTINT_REG =
     "LTINT Register",
     "Low threshold Interrupt. When number of bytes reach this level, then an interrupt is generated to the Host.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_LTINT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     439,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10248,7 +10032,6 @@ const ru_field_rec DSPTCHR_FLLDES_BUFAVAIL_BUFAVAIL_FIELD =
     "number of entries available in queue.\nbufin - bfout\n",
 #endif
     { DSPTCHR_FLLDES_BUFAVAIL_BUFAVAIL_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_BUFAVAIL_BUFAVAIL_FIELD_WIDTH },
     { DSPTCHR_FLLDES_BUFAVAIL_BUFAVAIL_FIELD_SHIFT },
     0,
@@ -10273,9 +10056,10 @@ const ru_reg_rec DSPTCHR_FLLDES_BUFAVAIL_REG =
     "BUFAVAIL Register",
     "number of entries available in queue.\nbufin - bfout\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_BUFAVAIL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     440,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -10300,7 +10084,6 @@ const ru_field_rec DSPTCHR_FLLDES_FREEMIN_FREEMIN_FIELD =
     "minum value of free BD recorded\n",
 #endif
     { DSPTCHR_FLLDES_FREEMIN_FREEMIN_FIELD_MASK },
-    0,
     { DSPTCHR_FLLDES_FREEMIN_FREEMIN_FIELD_WIDTH },
     { DSPTCHR_FLLDES_FREEMIN_FREEMIN_FIELD_SHIFT },
     0,
@@ -10325,9 +10108,10 @@ const ru_reg_rec DSPTCHR_FLLDES_FREEMIN_REG =
     "FREEMIN Register",
     "Save the MIN size of free BD in the system that has been recorded during work.\n",
 #endif
+    32,
     { DSPTCHR_FLLDES_FREEMIN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     441,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -10352,7 +10136,6 @@ const ru_field_rec DSPTCHR_BDRAM_NEXT_DATA_DATA_FIELD =
     "Data Buffer entry\n",
 #endif
     { DSPTCHR_BDRAM_NEXT_DATA_DATA_FIELD_MASK },
-    0,
     { DSPTCHR_BDRAM_NEXT_DATA_DATA_FIELD_WIDTH },
     { DSPTCHR_BDRAM_NEXT_DATA_DATA_FIELD_SHIFT },
     0,
@@ -10377,9 +10160,10 @@ const ru_reg_rec DSPTCHR_BDRAM_NEXT_DATA_REG =
     "BD 0..1023 Register",
     "This Memory holds the Buffer Descriptor (BD) entries.\n",
 #endif
+    32,
     { DSPTCHR_BDRAM_NEXT_DATA_REG_OFFSET },
-    DSPTCHR_BDRAM_NEXT_DATA_REG_RAM_CNT,
-    4,
+    { DSPTCHR_BDRAM_NEXT_DATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     442,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10404,7 +10188,6 @@ const ru_field_rec DSPTCHR_BDRAM_PREV_DATA_DATA_FIELD =
     "Data Buffer entry\n",
 #endif
     { DSPTCHR_BDRAM_PREV_DATA_DATA_FIELD_MASK },
-    0,
     { DSPTCHR_BDRAM_PREV_DATA_DATA_FIELD_WIDTH },
     { DSPTCHR_BDRAM_PREV_DATA_DATA_FIELD_SHIFT },
     0,
@@ -10429,9 +10212,10 @@ const ru_reg_rec DSPTCHR_BDRAM_PREV_DATA_REG =
     "BD 0..1023 Register",
     "This Memory holds the Buffer Descriptor (BD) entries.\n",
 #endif
+    32,
     { DSPTCHR_BDRAM_PREV_DATA_REG_OFFSET },
-    DSPTCHR_BDRAM_PREV_DATA_REG_RAM_CNT,
-    4,
+    { DSPTCHR_BDRAM_PREV_DATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     443,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10456,7 +10240,6 @@ const ru_field_rec DSPTCHR_PDRAM_DATA_DATA_FIELD =
     "Data Buffer entry\n",
 #endif
     { DSPTCHR_PDRAM_DATA_DATA_FIELD_MASK },
-    0,
     { DSPTCHR_PDRAM_DATA_DATA_FIELD_WIDTH },
     { DSPTCHR_PDRAM_DATA_DATA_FIELD_SHIFT },
     0,
@@ -10481,9 +10264,10 @@ const ru_reg_rec DSPTCHR_PDRAM_DATA_REG =
     "PDRAM 0..4095 Register",
     "This memory holds the Packet descriptors.\n",
 #endif
+    32,
     { DSPTCHR_PDRAM_DATA_REG_OFFSET },
-    DSPTCHR_PDRAM_DATA_REG_RAM_CNT,
-    4,
+    { DSPTCHR_PDRAM_DATA_REG_RAM_CNT, 4 },
+    { 0, 0 },
     444,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -10620,8 +10404,11 @@ static const ru_reg_rec *DSPTCHR_REGS[] =
 const ru_block_rec DSPTCHR_BLOCK =
 {
     "DSPTCHR",
-    DSPTCHR_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x0000C000 },
+#endif
+    { DSPTCHR_ADDRS },
+    { 1 },
     114,
     DSPTCHR_REGS,
 };

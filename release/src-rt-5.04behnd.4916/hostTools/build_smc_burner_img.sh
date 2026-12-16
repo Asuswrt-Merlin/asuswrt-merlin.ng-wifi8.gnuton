@@ -5,6 +5,7 @@ help () {
     echo "            -p          profile name as it is in make PROFILE parameter"
     echo "            -f          flash type: emmc, nand128 or nand256"
     echo "            -e          uboot env source file"
+    echo "            -E          create encrypted LUNs"
     echo "            -r          ext4 or squashfs, in case of NAND could be omitted to produce bootstrap image without FS"
     echo "            -b          board id to be added to environment, optional"
     echo "            -v          explain what is being done"
@@ -35,7 +36,14 @@ fdump () {
         padcount=$((padsize - filesize))
         < /dev/zero tr '\000' '\377' | head -c "$padcount" 1>> $output
     fi
+    if [ "$verbose" != "" ]; then
+        x=$( printf "%06x" $(stat -c "%s" $output) )
+        y=$( printf "%06x" $current )
+        echo "$output size after adding $2: 0x$x cur=0x$y" 
+    fi
 }
+
+encrypted=""
 
 create_ini () {
 cat <<EOF > $profile/bcm${profile}_dyn_burn.ini
@@ -43,14 +51,16 @@ cat <<EOF > $profile/bcm${profile}_dyn_burn.ini
 image=$profile/bcm${profile}_uboot_linux.itb
 lun_id=3
 lun_name=bootfs1
+${encrypted}
 [04-lun]
 image=$rootfs
 lun_id=4
 lun_name=rootfs1
+${encrypted}
 EOF
 }
 
-while getopts "hvp:f:e:b:r:" options; do
+while getopts "hvEp:f:e:b:r:" options; do
     case "${options}" in
         p)
             profile=${OPTARG}
@@ -60,6 +70,9 @@ while getopts "hvp:f:e:b:r:" options; do
             ;;
         e)
             env=${OPTARG}
+            ;;
+        E)
+            encrypted="encrypted=yes"
             ;;
         b)
             bid=${OPTARG}
@@ -80,15 +93,24 @@ cd `dirname -- "$0"`/../targets
 
 if [[ $profile == *"68880"* ]]; then
     chip=68880B0
+    nl=false
+elif [[ $profile == *"68375"* ]]; then
+    chip=68375B0
+    nl=true
 elif [[ $profile == *"6837"* ]]; then
     chip=6837A0
+    nl=false
 else
     echo "ERROR: wrong profile '$profile'"
     exit 1
 fi
 
 BL_MAX=0x040000
-OS_MAX=0x1A0000
+if [[ $nl == true ]]; then
+    OS_MAX=0x500000
+else
+    OS_MAX=0x1A0000
+fi
 ENV_MAX=0x004008
 MEM_MAX=0x100000
 TPL_MAX=0x100000
@@ -97,11 +119,16 @@ current=0
 if [[ $ftype == *"emmc"* ]]; then
     DYN_MAX=0x10000000
     BL_PAD=0x040000
-    OS_PAD=0x1A0000
     ENV_PAD=0x020000
     MEM_PAD=0x100000
     TPL_PAD=0x340000
-    DYN_START=0x480000 
+    if [[ $nl == true ]]; then
+        OS_PAD=0xA00000
+        DYN_START=0xE80000 
+    else
+        OS_PAD=0x1A0000
+        DYN_START=0x480000 
+    fi
     output=$profile/bcm${profile}_emmc_boot_partition.bin
     if [[ $rfs == *"ex"* ]]; then
         output2=$profile/bcm${profile}_emmc_user_partition_ext4.bin
@@ -130,7 +157,12 @@ else
     PKG_MAX=0x8000000
     if [[ $ftype == *"nand1"* ]]; then
         BL_PAD=0x060000
-        OS_PAD=0x400000
+        if [[ $nl == true ]]; then
+            echo "ERROR: 128KB erase block NAND not supported yet'"
+            exit 1
+        else
+            OS_PAD=0x400000
+        fi
         ENV_PAD=0x040000
         MEM_PAD=0x120000
         TPL_PAD=0x360000
@@ -138,7 +170,11 @@ else
         echo "Building NAND flash image $msg(128KB erase blocksize)..."
     elif [[ $ftype == *"nand2"* ]]; then
         BL_PAD=0x080000
-        OS_PAD=0x500000
+        if [[ $nl == true ]]; then
+            OS_PAD=0xb80000
+        else
+            OS_PAD=0x500000
+        fi
         ENV_PAD=0x080000
         MEM_PAD=0x140000
         TPL_PAD=0x3C0000
@@ -175,7 +211,9 @@ fi
 
 fdump $BL_PAD smc/smc_bootl-$chip.prodkey.hsm_signed.flash $BL_MAX
 fdump $BL_PAD smc/smc_bootl-$chip.prodkey.hsm_signed.flash $BL_MAX
-fdump $OS_PAD smc/smc_os-$chip.bin.prodkey.hsm_signed.flash $OS_MAX
+if [[ $nl == false ]]; then
+    fdump $OS_PAD smc/smc_os-$chip.bin.prodkey.hsm_signed.flash $OS_MAX
+fi
 
 if [ "$output2" != "" ]; then
     echo "Created $output image"
@@ -186,6 +224,9 @@ if [ "$output2" != "" ]; then
     fi
 fi
 
+if [[ $nl == true ]]; then
+    fdump $OS_PAD smc/smc_os-$chip.bin.prodkey.hsm_signed.flash $OS_MAX
+fi
 fdump $ENV_PAD $profile/env.bin $ENV_MAX
 fdump $ENV_PAD $profile/env.bin $ENV_MAX
 fdump $MEM_PAD $profile/bcm${profile}_meminit_lun.bin $MEM_MAX 

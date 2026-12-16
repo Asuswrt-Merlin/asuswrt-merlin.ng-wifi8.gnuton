@@ -429,7 +429,7 @@ err_code_t merlin16_shortfin_prbs_chk_en_toggle(srds_access_t *sa__) {
     return ERR_CODE_NONE;
 }
 
-err_code_t merlin16_shortfin_display_detailed_prbs_state_hdr(void) {
+err_code_t merlin16_shortfin_display_detailed_prbs_state_hdr(srds_access_t *sa__) {
     EFUN_PRINTF(("\nPRBS DETAILED DISPLAY :\n"));
 
 /* Comment out display of PRBS burst error if BLACKHAWK */

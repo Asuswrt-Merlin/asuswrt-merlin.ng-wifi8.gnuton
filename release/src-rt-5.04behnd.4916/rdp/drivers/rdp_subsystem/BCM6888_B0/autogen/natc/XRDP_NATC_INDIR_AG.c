@@ -44,7 +44,6 @@ const ru_field_rec NATC_INDIR_ADDR_REG_NATC_ENTRY_FIELD =
     "NAT Cache Entry number.\n",
 #endif
     { NATC_INDIR_ADDR_REG_NATC_ENTRY_FIELD_MASK },
-    0,
     { NATC_INDIR_ADDR_REG_NATC_ENTRY_FIELD_WIDTH },
     { NATC_INDIR_ADDR_REG_NATC_ENTRY_FIELD_SHIFT },
     0,
@@ -64,7 +63,6 @@ const ru_field_rec NATC_INDIR_ADDR_REG_W_R_FIELD =
     "NAT Cache Memory and Statics Memory Transaction.1 : NAT Cache Memory and Statics Memory Write.0 : NAT Cache Memory and Statics Memory Read.\n",
 #endif
     { NATC_INDIR_ADDR_REG_W_R_FIELD_MASK },
-    0,
     { NATC_INDIR_ADDR_REG_W_R_FIELD_WIDTH },
     { NATC_INDIR_ADDR_REG_W_R_FIELD_SHIFT },
     0,
@@ -90,9 +88,10 @@ const ru_reg_rec NATC_INDIR_ADDR_REG_REG =
     "NATC Indirect Address Register",
     "",
 #endif
+    32,
     { NATC_INDIR_ADDR_REG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     622,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -117,7 +116,6 @@ const ru_field_rec NATC_INDIR_DATA_REG_DATA_FIELD =
     "Indirect register access data register, bits[31:0].-------------------------------------------------------For NAT Cache nd Statics Memory write operation,first, write all the data to Indirect Data Registers[N-1:0],N is number of words including key, result, hit count and byte count.Indirect Data Register[1:0] are for Statics Memory.Indirect Data register[0] is for hit count and 4 lsb of byte count.Indirect Data register[0] bits 27:0 are 28-bit hit count.Indirect Data register[0] bits 31:28 are 4 lsb of 36-bit byte count.Indirect Data Register[1] is for 32 msb of 36-bit byte count.{Indirect Data Register[1], Indirect Data register[0][31:28]} is the 36-bit byte count.indirect Data register [N-1:2] are for NAT Cache Memory (key and result), key is first,followed by result, followed by {ddr_miss, nat_ddr_bin, nat_tbl}then followed by a write to Indirect Address Register to set upNAT Cache Entry Number and W_R bit to 1, this will initiate the write operation.--------------------------------------------------------For NAT Cache Memory and statics Memory read operation,first, write to Indirect Address Register to set upNAT Cache Entry Number and W_R bit to 0, this will initiate the read operation.the read data from NAT Cache Memory and statics Memory will be loaded into Indirect Data Registers[N-1:0].then followed by read from Indirect Data Registers[N-1:0] for all data.\n",
 #endif
     { NATC_INDIR_DATA_REG_DATA_FIELD_MASK },
-    0,
     { NATC_INDIR_DATA_REG_DATA_FIELD_WIDTH },
     { NATC_INDIR_DATA_REG_DATA_FIELD_SHIFT },
     0,
@@ -142,9 +140,10 @@ const ru_reg_rec NATC_INDIR_DATA_REG_REG =
     "MATC Indirect Data Register",
     "",
 #endif
+    32,
     { NATC_INDIR_DATA_REG_REG_OFFSET },
-    NATC_INDIR_DATA_REG_REG_RAM_CNT,
-    4,
+    { NATC_INDIR_DATA_REG_REG_RAM_CNT, 4 },
+    { 0, 0 },
     623,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -169,7 +168,6 @@ const ru_field_rec NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_FLOW_CNTR_ENTRY_FIEL
     "Flow counter address.\n",
 #endif
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_FLOW_CNTR_ENTRY_FIELD_MASK },
-    0,
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_FLOW_CNTR_ENTRY_FIELD_WIDTH },
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_FLOW_CNTR_ENTRY_FIELD_SHIFT },
     0,
@@ -189,7 +187,6 @@ const ru_field_rec NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_W_R_FIELD =
     "Flow counter Transaction.1 : Flow counter write.0 : Flow counter read.\n",
 #endif
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_W_R_FIELD_MASK },
-    0,
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_W_R_FIELD_WIDTH },
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_W_R_FIELD_SHIFT },
     0,
@@ -215,9 +212,10 @@ const ru_reg_rec NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_REG =
     "NATC Flow Counter Indirect Address Register",
     "",
 #endif
+    32,
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_ADDR_REG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     624,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -242,7 +240,6 @@ const ru_field_rec NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_DATA_FIELD =
     "Flow Counter indirect register access data register, bits[31:0].-------------------------------------------------------For Flow Counter write operation,first, write all the data to Flow Counter Indirect Data Registers[1:0],Flow Counter Indirect Data register[0] is for flow Counter hit count and 4 lsb of Flow Counter byte count.Flow Counter Indirect Data register[0] bits 27:0 are 28-bit Flow Counter hit count.Flow Counter Indirect Data register[0] bits 31:28 are 4 lsb of 36-bit Flow Counter byte count.Flow Counter Indirect Data Register[1] is for 32 msb of 36-bit Flow Counter byte count.{Flow Counter Indirect Data Register[1], Flow Counter Indirect Data register[0][31:28]} is the 36-bit Flow Counter byte count.then followed by a write to Flow Counter Indirect Address Register to set upFlow Counter adress and W_R bit to 1, this will initiate the write operation.--------------------------------------------------------For Flow Counter read operation,first, write to Flow Counter Indirect Address Register to set upFlow Counter address and W_R bit to 0, this will initiate the read operation.the read data from Flow Counter will be loaded into Flow Counter Indirect Data Registers[1:0].then followed by read from Flow Counter Indirect Data Registers[1:0] for all data.\n",
 #endif
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_DATA_FIELD_MASK },
-    0,
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_DATA_FIELD_WIDTH },
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_DATA_FIELD_SHIFT },
     0,
@@ -267,9 +264,10 @@ const ru_reg_rec NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_REG =
     "MATC Flow Counter Indirect Data Register",
     "",
 #endif
+    32,
     { NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_REG_OFFSET },
-    NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_REG_RAM_CNT,
-    4,
+    { NATC_INDIR_NATC_FLOW_CNTR_INDIR_DATA_REG_REG_RAM_CNT, 4 },
+    { 0, 0 },
     625,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -296,8 +294,11 @@ static const ru_reg_rec *NATC_INDIR_REGS[] =
 const ru_block_rec NATC_INDIR_BLOCK =
 {
     "NATC_INDIR",
-    NATC_INDIR_ADDRS,
-    1,
+#if RU_INCLUDE_SIZE
+    { 0x000000D8 },
+#endif
+    { NATC_INDIR_ADDRS },
+    { 1 },
     4,
     NATC_INDIR_REGS,
 };

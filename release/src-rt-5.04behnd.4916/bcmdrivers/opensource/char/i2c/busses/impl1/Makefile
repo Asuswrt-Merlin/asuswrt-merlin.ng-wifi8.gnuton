@@ -7,7 +7,7 @@ ifeq ($(findstring _$(strip $(BRCM_CHIP))_,_63178_),)
 obj-$(CONFIG_BCM_I2C_BUS) += i2c_bcm6xxx.o
 endif
 
-EXTRA_CFLAGS += -Werror
+ccflags-y += -Werror
  
 clean:
 	rm -f core *.o *.a *.s .*.cmd *.ko

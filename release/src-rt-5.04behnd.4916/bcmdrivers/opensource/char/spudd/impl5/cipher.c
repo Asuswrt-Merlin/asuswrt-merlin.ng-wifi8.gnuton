@@ -20,7 +20,7 @@ Boston, MA 02111-1307, USA.
 
 :>
 */
-
+//#define DEBUG
 #include <linux/err.h>
 #include <linux/module.h>
 #include <linux/init.h>
@@ -79,6 +79,7 @@ extern u32 flexrm_ops_in_transit(int chan);
 extern void flexrm_register_offload_callback (spu_offload_cbk callback);
 extern int flexrm_spu_and_rings_on(void);
 extern int flexrm_spu_and_rings_shutdown(void);
+extern void flexrm_spu_set_session_cnt_ref(const atomic_t *session_cnt);
 extern SPU_PWR_STATUS flexrm_pwr_status_get(void);
 
 ssize_t static_pwr_get(struct device *d, struct device_attribute *attr, char *buf);
@@ -159,11 +160,15 @@ static char BCMHEADER[] = { 0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x28 };
  */
 static inline int try_spu_and_dma_runtime_on(int ret)
 {
+#if !defined(SPU_PWRCTL_DISABLE)
 	if (unlikely((1 == atomic_read(&iproc_priv.session_count)) && 
 				iproc_priv.spu.spu_and_dma_runtime_on))
 		ret = iproc_priv.spu.spu_and_dma_runtime_on();
 
 	return ret;
+#else
+	return 0;
+#endif
 }
 
 /**
@@ -171,10 +176,12 @@ static inline int try_spu_and_dma_runtime_on(int ret)
  */
 static inline void try_spu_and_dma_runtime_off(void)
 {
+#if !defined(SPU_PWRCTL_DISABLE)
 	if (unlikely((0 == atomic_read(&iproc_priv.spu.static_pwr)) &&
 				(0 == atomic_read(&iproc_priv.session_count)) &&
 				(iproc_priv.spu.spu_and_dma_runtime_off)))
 		iproc_priv.spu.spu_and_dma_runtime_off();
+#endif
 }
 #if (defined(CONFIG_BCM_PDC) || defined(CONFIG_BCM_PDC_MODULE))
 static int pdc_dma_dev_runtime_on (void)
@@ -185,6 +192,15 @@ static int pdc_dma_dev_runtime_off(void)
 {
 	return 0;
 }
+/**
+ * @brief 
+ * @note dummy
+ * @param  session_cnt
+ */
+static void pdc_set_session_cnt(const atomic_t *session_cnt __attribute__((unused)))
+{
+	return;
+}
 #elif (defined(CONFIG_BCM_FLEXRM) || defined(CONFIG_BCM_FLEXRM_MODULE))
 /**
  * @brief turns SPU power on, configures the latter and turns related DMA rings on
@@ -192,9 +208,13 @@ static int pdc_dma_dev_runtime_off(void)
  */
 static int spu_dma_dev_runtime_on(void)
 {
+#if !defined(SPU_PWRCTL_DISABLE)
 	int rc;
 	rc = flexrm_spu_and_rings_on();
 	return rc;
+#else
+	return 0;
+#endif
 }
 
 /**
@@ -203,8 +223,19 @@ static int spu_dma_dev_runtime_on(void)
  */
 static int spu_dma_dev_runtime_off(void)
 {
+#if !defined(SPU_PWRCTL_DISABLE)
 	flexrm_spu_and_rings_shutdown();
+#endif
 	return 0;
+}
+/**
+ * @brief 
+ * @param session_cnt 
+ */
+void spu_set_session_cnt(const atomic_t *session_cnt);
+void spu_set_session_cnt(const atomic_t *session_cnt)
+{
+	flexrm_spu_set_session_cnt_ref(session_cnt);
 }
 /**
  * @brief gets current SPU static power mode status
@@ -251,7 +282,7 @@ ssize_t static_pwr_set(struct device *d __attribute__((unused)),
 			/* if disable - update the parameter,
 			 * if enable - try to set the SPU on and only then (after success) make an update */
 			if ((!enable) ||
-				(enable && iproc_priv.spu.spu_and_dma_runtime_on &&
+				(iproc_priv.spu.spu_and_dma_runtime_on &&
 				(0 == (ret = iproc_priv.spu.spu_and_dma_runtime_on()))))
 				atomic_set(&iproc_priv.spu.static_pwr, enable);
 			break;
@@ -593,6 +624,7 @@ static int handle_ablkcipher_req(struct iproc_reqctx_s *rctx)
 	if (err)
 		return err;
 
+	/* coverity[callee_ptr_arith] ignored: mssg->type ensures using mssg safely as an array */
 	err = spu->spu_send_data(ctx->chan_idx, mssg);
 	if (unlikely(err < 0)) {
 		atomic_inc(&iproc_priv.chan_send_fail);
@@ -924,8 +956,9 @@ static int handle_skcipher_req(struct iproc_reqctx_s *rctx)
 	if (stat_pad_len)
 		rx_frag_num++;
 	pad_len = stat_pad_len;
-	if (pad_len) {
+	if (pad_len && stat_pad_len < 4) {
 		tx_frag_num++;
+		/* coverity[overrun-buffer-arg] ignored: stat_pad_len could only be 0, 1, 2 or 3 */
 		spu->spu_request_pad(rctx->msg_buf.spu_req_pad, 0,
 				     0, ctx->auth.alg, ctx->auth.mode,
 				     rctx->total_sent, stat_pad_len);
@@ -971,6 +1004,7 @@ static int handle_skcipher_req(struct iproc_reqctx_s *rctx)
 	if (err)
 		return err;
 
+	/* coverity[callee_ptr_arith] ignored: mssg->type ensures using mssg safely as an array */
 	err = spu->spu_send_data(ctx->chan_idx, mssg);
 	if (unlikely(err < 0)) {
 		atomic_inc(&iproc_priv.chan_send_fail);
@@ -1419,6 +1453,7 @@ static int handle_ahash_req(struct iproc_reqctx_s *rctx)
 	if (err)
 		return err;
 
+	/* coverity[callee_ptr_arith] ignored: mssg->type ensures using mssg safely as an array */
 	err = spu->spu_send_data(ctx->chan_idx, mssg);
 	if (unlikely(err < 0)) {
 		atomic_inc(&iproc_priv.chan_send_fail);
@@ -1639,6 +1674,11 @@ static int spu_aead_rx_sg_create(struct bcmspu_message *mssg,
 		 * Don't write directly to req->dst, because SPU may pad the
 		 * assoc data in the response
 		 */
+		if (unlikely(assoc_buf_len > sizeof(rctx->msg_buf.a.resp_aad))) {
+			pr_err("%s(): assoc_buf_len %u exceeds resp_aad buffer size %zu",
+					__func__, assoc_buf_len, sizeof(rctx->msg_buf.a.resp_aad));
+			return -EINVAL;
+		}
 		memset(rctx->msg_buf.a.resp_aad, 0, assoc_buf_len);
 		sg_set_buf(sg++, rctx->msg_buf.a.resp_aad, assoc_buf_len);
 	}
@@ -1802,6 +1842,7 @@ static int spu_aead_tx_sg_create(struct bcmspu_message *mssg,
 	return 0;
 }
 
+extern int handle_aead_req(struct iproc_reqctx_s *rctx);
 /**
  * handle_aead_req() - Submit a SPU request message for the next chunk of the
  * current AEAD request.
@@ -1839,6 +1880,7 @@ int handle_aead_req(struct iproc_reqctx_s *rctx)
 	bool incl_icv = false;
 	unsigned int digestsize = ctx->digestsize;
 	u32 assoc_offset = 0;
+	int dst_nents;
 
 	/* number of entries in src and dst sg. Always includes SPU msg header.
 	 */
@@ -2011,8 +2053,9 @@ int handle_aead_req(struct iproc_reqctx_s *rctx)
 	if (stat_pad_len)
 		rx_frag_num++;
 	pad_len = aead_parms.data_pad_len + stat_pad_len;
-	if (pad_len) {
+	if (pad_len && stat_pad_len < 4) {
 		tx_frag_num++;
+		/* coverity[overrun-buffer-arg] ignored: stat_pad_len could only be 0, 1, 2 or 3 */
 		spu->spu_request_pad(rctx->msg_buf.spu_req_pad,
 				     aead_parms.data_pad_len, 0,
 				     ctx->auth.alg, ctx->auth.mode,
@@ -2038,22 +2081,21 @@ int handle_aead_req(struct iproc_reqctx_s *rctx)
 	 */
 	rx_frag_num++;
 
-	if (((ctx->cipher.mode == CIPHER_MODE_GCM) ||
-	     (ctx->cipher.mode == CIPHER_MODE_CCM)) && !rctx->is_encrypt) {
+	if (!rctx->is_encrypt) {
 		/*
-		 * Input is ciphertxt plus ICV, but ICV not incl
-		 * in output.
+		 * Input is ciphertxt plus ICV, but ICV not included in output.
 		 */
 		resp_len -= ctx->digestsize;
-		if (resp_len == 0)
-			/* no rx frags to catch output data */
-			rx_frag_num -= rctx->dst_nents;
-	} else if (!rctx->is_encrypt) {
-		resp_len -= ctx->digestsize;
+		dst_nents = spu_sg_count(rctx->dst_sg, rctx->dst_skip, resp_len);
+		rx_frag_num -= rctx->dst_nents;
+		rx_frag_num += dst_nents;
 	}
 
 	INIT_LIST_HEAD(&mssg->list);
 	mssg->error = 0;
+	if (unlikely(stat_pad_len > 3))
+		return -EINVAL;
+	/* coverity[overrun-call] ignored: stat_pad_len could only be 0, 1, 2 or 3 */
 	err = spu_aead_rx_sg_create(mssg, rctx, rx_frag_num,
 				    aead_parms.assoc_size,
 				    aead_parms.ret_iv_len, resp_len, digestsize,
@@ -2077,6 +2119,7 @@ int handle_aead_req(struct iproc_reqctx_s *rctx)
 	if (err)
 		return err;
 
+	/* coverity[callee_ptr_arith] ignored: mssg->type ensures using mssg safely as an array */
 	err = spu->spu_send_data(ctx->chan_idx, mssg);
 	if (unlikely(err < 0)) {
 		atomic_inc(&iproc_priv.chan_send_fail);
@@ -2088,6 +2131,7 @@ int handle_aead_req(struct iproc_reqctx_s *rctx)
 	return -EINPROGRESS;
 }
 
+extern void handle_aead_resp(struct iproc_reqctx_s *rctx);
 /**
  * handle_aead_resp() - Process a SPU response message for an AEAD request.
  * @rctx:  Crypto request context
@@ -2182,13 +2226,17 @@ static void finish_req(struct iproc_reqctx_s *rctx, int err)
 	spu_chunk_cleanup(rctx);
 
 	if (areq) {
-                /* areq->complete may invoke gro_cells_receive
-                   and calling gro_cells_receive requires disabling
-                   bottom half first */
-                local_bh_disable();
+		/* areq->complete may invoke gro_cells_receive
+		 * and calling gro_cells_receive requires disabling bottom half first
+		 */
+		local_bh_disable();
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 		areq->complete(areq, err);
-                local_bh_enable();
-        }
+#else
+		areq->complete(areq->data, err);
+#endif
+		local_bh_enable();
+	}
 }
 
 /**
@@ -2656,7 +2704,9 @@ static int ahash_init(struct ahash_request *req)
 			goto err_hash;
 		}
 		ctx->shash->tfm = hash;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5,15,0))
 		ctx->shash->flags = req->base.flags;
+#endif
 
 		/* Set the key using data we already have from setkey */
 		if (ctx->authkeylen > 0) {
@@ -3353,11 +3403,18 @@ static int aead_enqueue(struct aead_request *req, bool is_encrypt)
 #if defined(CONFIG_BLOG)
 	if (blog_enable && (req->base.flags & CRYPTO_TFM_REQ_MAY_BLOG) &&
 	    rctx->is_encrypt) {
-		if (spu_blog_emit_aead_us(rctx, 0)) {
+		err = spu_blog_emit_aead_us(rctx, 0);
+		if (err == 1) {
 			/* packet handled in the accelerated path
 			 * and result will be returned asynchronously */
-			spu_chunk_cleanup(rctx);
+			/* request memory (both skb tmp memory and 
+			 * crypto req memory) has been freed */
 			return -EINPROGRESS;
+		} else if (err == -1) {
+			/* IPsec tunnel is offloaded but the packet failed to be
+			 * inserted to the offload engine, free the request */
+			spu_chunk_cleanup(rctx);
+			return -EFAULT;
 		}
 	} 
 #endif
@@ -3762,9 +3819,6 @@ static int aead_esn_enqueue(struct aead_request *req, bool is_encrypt)
 		 * output data and ICV, if encrypt. So initialize dst_sg
 		 * to point beyond assoc len offset.
 		 */
-		printk("not handled yet\n");
-		return -EINVAL;
-
 		if (spu_sg_at_offset(req->dst, rctx->assoc_len, &rctx->dst_sg,
 				     &rctx->dst_skip) < 0) {
 			pr_err("%s() Error: Unable to find start of dst data\n",
@@ -3825,11 +3879,18 @@ static int aead_esn_enqueue(struct aead_request *req, bool is_encrypt)
 #if defined(CONFIG_BLOG)
 	if (blog_enable && (req->base.flags & CRYPTO_TFM_REQ_MAY_BLOG) &&
 	    rctx->is_encrypt) {
-		if (spu_blog_emit_aead_us(rctx, 1)) {
+		err = spu_blog_emit_aead_us(rctx, 0);
+		if (err == 1) {
 			/* packet handled in the accelerated path
 			 * and result will be returned asynchronously */
-			spu_chunk_cleanup(rctx);
+			/* request memory (both skb tmp memory and 
+			 * crypto req memory) has been freed */
 			return -EINPROGRESS;
+		} else if (err == -1) {
+			/* IPsec tunnel is offloaded but the packet failed to be
+			 * inserted to the offload engine, free the request */
+			spu_chunk_cleanup(rctx);
+			return -EFAULT;
 		}
 	} 
 #endif
@@ -4563,7 +4624,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(md5),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-md5-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-md5-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4590,7 +4651,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha1),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-sha1-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-sha1-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4617,7 +4678,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha224),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-sha224-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-sha224-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4644,7 +4705,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha256),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-sha256-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-sha256-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4671,7 +4732,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha384),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-sha384-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-sha384-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4698,7 +4759,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha512),ecb(cipher_null))",
-			.cra_driver_name = "authenc-hmac-sha512-ecb-null-iproc",
+			.cra_driver_name = "authencesn-hmac-sha512-ecb-null-iproc",
 #if !defined(CONFIG_BCM_SPU2_MODULO4_SUPPORT)
 			.cra_blocksize = 8,
 #else
@@ -4725,7 +4786,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(md5),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-md5-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-md5-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4748,7 +4809,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha1),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-sha1-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-sha1-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4771,7 +4832,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha224),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-sha224-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-sha224-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4794,7 +4855,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha256),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-sha256-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-sha256-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4817,7 +4878,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha384),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-sha384-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-sha384-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4840,7 +4901,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha512),cbc(aes))",
-			.cra_driver_name = "authenc-hmac-sha512-cbc-aes-iproc",
+			.cra_driver_name = "authencesn-hmac-sha512-cbc-aes-iproc",
 			.cra_blocksize = AES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4863,7 +4924,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(md5),cbc(des))",
-			.cra_driver_name = "authenc-hmac-md5-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-md5-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4886,7 +4947,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha1),cbc(des))",
-			.cra_driver_name = "authenc-hmac-sha1-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-sha1-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4909,7 +4970,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha224),cbc(des))",
-			.cra_driver_name = "authenc-hmac-sha224-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-sha224-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4932,7 +4993,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha256),cbc(des))",
-			.cra_driver_name = "authenc-hmac-sha256-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-sha256-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4955,7 +5016,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha384),cbc(des))",
-			.cra_driver_name = "authenc-hmac-sha384-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-sha384-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -4978,7 +5039,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha512),cbc(des))",
-			.cra_driver_name = "authenc-hmac-sha512-cbc-des-iproc",
+			.cra_driver_name = "authencesn-hmac-sha512-cbc-des-iproc",
 			.cra_blocksize = DES_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5001,7 +5062,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(md5),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-md5-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-md5-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5024,7 +5085,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha1),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-sha1-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-sha1-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5047,7 +5108,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha224),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-sha224-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-sha224-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5070,7 +5131,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha256),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-sha256-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-sha256-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5093,7 +5154,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha384),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-sha384-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-sha384-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -5116,7 +5177,7 @@ static struct iproc_alg_s driver_algs[] = {
 	 .alg.aead = {
 		 .base = {
 			.cra_name = "authencesn(hmac(sha512),cbc(des3_ede))",
-			.cra_driver_name = "authenc-hmac-sha512-cbc-des3-iproc",
+			.cra_driver_name = "authencesn-hmac-sha512-cbc-des3-iproc",
 			.cra_blocksize = DES3_EDE_BLOCK_SIZE,
 			.cra_flags = CRYPTO_ALG_NEED_FALLBACK | CRYPTO_ALG_ASYNC | CRYPTO_ALG_ESN
 		 },
@@ -6100,7 +6161,9 @@ static int aead_cra_init(struct crypto_aead *aead)
 			}
 		}
 	}
-
+#if defined(CONFIG_BLOG)
+	INIT_LIST_HEAD(&ctx->entry);
+#endif
 	return err;
 }
 
@@ -6147,6 +6210,9 @@ static void spu_functions_register(struct device *dev,
 				   enum spu_spu_subtype spu_subtype)
 {
 	struct spu_hw *spu = &iproc_priv.spu;
+#if (defined(CONFIG_BCM_FLEXRM) || defined(CONFIG_BCM_FLEXRM_MODULE))
+    int error;
+#endif
 
 	if (spu_type == SPU_TYPE_SPUM) {
 		dev_dbg(dev, "Registering SPUM functions");
@@ -6214,14 +6280,25 @@ static void spu_functions_register(struct device *dev,
 	spu->spu_get_max_channel = pdc_get_max_channel;
 	spu->spu_and_dma_runtime_on =  pdc_dma_dev_runtime_on;
 	spu->spu_and_dma_runtime_off = pdc_dma_dev_runtime_off;	
+	spu->spu_set_session_cnt = pdc_set_session_cnt;
 #elif (defined(CONFIG_BCM_FLEXRM) || defined(CONFIG_BCM_FLEXRM_MODULE))
 	spu->spu_send_data = flexrm_send_data;
 	spu->spu_select_channel = flexrm_select_channel;
 	spu->spu_get_max_channel = flexrm_get_max_channel;
 	spu->spu_and_dma_runtime_on = spu_dma_dev_runtime_on;
 	spu->spu_and_dma_runtime_off = spu_dma_dev_runtime_off;
+	spu->spu_set_session_cnt = spu_set_session_cnt;
+	error =  sysfs_create_file(&dev->kobj, &static_pwr_attribute.attr);
+	if (error)
+	{
+		pr_debug("failed to create the static_pwr_attribute file for dev \n");
+	}
 
-	sysfs_create_file(&dev->kobj, &static_pwr_attribute.attr);
+#if defined(CONFIG_BCM_SPU2_TEST_VEC)
+	error = spu2_output_test_construct();
+	if (error)
+		pr_debug("spu2 output test initialization failed\n");
+#endif
 #endif
 }
 
@@ -6231,6 +6308,7 @@ static void spu_counters_init(void)
 	int j;
 
 	atomic_set(&iproc_priv.session_count, 0);
+	iproc_priv.spu.spu_set_session_cnt(&iproc_priv.session_count);
 	atomic_set(&iproc_priv.stream_count, 0);
 	atomic_set(&iproc_priv.next_chan, (int)iproc_priv.spu.num_chan);
 	atomic64_set(&iproc_priv.bytes_in, 0);
@@ -6558,7 +6636,17 @@ static int spu_register_ahash(struct iproc_alg_s *driver_alg)
 	hash->halg.base.cra_init = ahash_cra_init;
 	hash->halg.base.cra_exit = ahash_cra_exit;
 	hash->halg.base.cra_flags = CRYPTO_ALG_ASYNC;
-	hash->halg.statesize = sizeof(struct spu_hash_export_s);
+	switch (driver_alg->auth_info.alg) {
+	case HASH_ALG_SHA3_224:
+	case HASH_ALG_SHA3_256:
+	case HASH_ALG_SHA3_384:
+	case HASH_ALG_SHA3_512:
+		hash->halg.statesize = sizeof(struct sha3_state); // to pass crypto selftest
+		break;
+	default:
+		hash->halg.statesize = sizeof(struct spu_hash_export_s);
+		break;
+	}
 
 	if (driver_alg->auth_info.mode != HASH_MODE_HMAC) {
 		hash->init = ahash_init;
@@ -6780,7 +6868,7 @@ static int bcm_spu_probe(struct platform_device *pdev)
 			     &iproc_priv);
 
 #ifdef CONFIG_BCM_GLB_COHERENCY
-	err = dma_set_coherent_mask(dev, DMA_BIT_MASK(64));
+	err = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(64));
 	if (err < 0) {
 		dev_err(dev, "dma_set_coherent_mask failure %d.\n", err);
 		goto failure;	
@@ -6819,9 +6907,16 @@ static int bcm_spu_probe(struct platform_device *pdev)
 	if (err < 0)
 		goto fail_reg;
 
+#if defined(SPU_PWRCTL_DISABLE)
+	/* power control of the HW block is not enabled, power on the block regardless */
+	flexrm_spu_and_rings_on();
+#endif
 	return 0;
 
 fail_reg:
+#if defined(CONFIG_BLOG)
+	spu_blog_unregister();
+#endif
 	spu_free_debugfs();
 failure:
 	dev_err(dev, "%s failed with error %d.\n", __func__, err);
@@ -6831,7 +6926,11 @@ failure:
 	return err;
 }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 static int bcm_spu_remove(struct platform_device *pdev)
+#else
+static void bcm_spu_remove(struct platform_device *pdev)
+#endif
 {
 	int i;
 	struct device *dev = &pdev->dev;
@@ -6881,7 +6980,10 @@ static int bcm_spu_remove(struct platform_device *pdev)
 #if (defined(CONFIG_BCM_FLEXRM) || defined(CONFIG_BCM_FLEXRM_MODULE))
 	sysfs_remove_file(&dev->kobj, &static_pwr_attribute.attr);
 #endif
+	iproc_priv.spu.spu_set_session_cnt(NULL);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0))
 	return 0;
+#endif
 }
 
 /* ===== Kernel Module API ===== */

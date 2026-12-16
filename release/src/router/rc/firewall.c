@@ -9562,9 +9562,6 @@ add_mswan:
 	add_mtppp_rules(logaccept, logdrop);
 #endif
 
-#ifdef RTCONFIG_OPENVPN
-	ovpn_run_fw_scripts();
-#endif
 	/* Assuming wan interface doesn't change */
 	reload_upnp();
 

@@ -5,8 +5,9 @@ use Getopt::Long;
 use warnings;
 use strict;
 use constant {
-    BCM_TAG_FIT_HDR_SIGNATURE => 0x46495453, # FITS
-    BCM_TAG_FIT_HDR_PUBKEY => 0x46495450,    # FITP
+    BCM_TAG_FIT_HDR_SIGNATURE => 0x46495453,  # FITS
+    BCM_TAG_FIT_HDR_PUBKEY => 0x46495450,     # FITP
+    BCM_TAG_FIT_HDR_ENCRYPTION => 0x46495445, # FITE
 };
 
 my $hex;
@@ -16,8 +17,13 @@ my $pub;
 my @sigfiles;
 my @append;
 my $sig;
+my $key_hint_cypher;
+my $key_hint_sign;
+my $encrypted_hdr;
 
-GetOptions( "append=s",\@append, "hex", \$hex, "padding=i", \$padding, "signature=s", \@sigfiles, "pubkey=s", \@pubfiles) or die();
+GetOptions( "append=s",\@append, "hex", \$hex, "padding=i", \$padding, "signature=s", \@sigfiles,
+    "pubkey=s", \@pubfiles, "key_hint_cypher=s", \$key_hint_cypher, "key_hint_sign=s", \$key_hint_sign,
+    "encrypted_hdr=s", \$encrypted_hdr) or die();
 @append = split(/,/,join(',',@append));
 
 local $/;
@@ -52,6 +58,19 @@ foreach my $pubfile (@pubfiles) {
    $wptr += length($pub);
 }
 
+if ($key_hint_cypher && $key_hint_sign && $encrypted_hdr) {
+    open(E,"<$encrypted_hdr") or die("$encrypted_hdr open failed");
+    my $enc = <E>;
+    close(E);
+
+    my $enc_len = length($enc);
+    my $header = pack('NNa4a4', BCM_TAG_FIT_HDR_ENCRYPTION, $enc_len, $key_hint_cypher, $key_hint_sign);
+    my $unenc_start = $len + 16 + ($enc_len - $len); # Compensate for the 16 bytes header and the AES encryption padding
+    my $new = $header . $enc . substr($img, $unenc_start);
+    $img = $new;
+    $wptr = length($header) + $enc_len; # Update write pointer to position after encrypted header
+}
+
 foreach my $sigfile (@sigfiles) {
    open(S,"<$sigfile") or die("$sigfile open failed");
    $sig = pack('V',BCM_TAG_FIT_HDR_SIGNATURE) . <S>;
@@ -63,7 +82,7 @@ foreach my $sigfile (@sigfiles) {
    $wptr += length($sig);
 }
 
-if (@sigfiles) {
+if (@sigfiles || $encrypted_hdr) {
    open(O,">$ifile") or die("$ifile open for write failed");
    print O $img;
    close(O);

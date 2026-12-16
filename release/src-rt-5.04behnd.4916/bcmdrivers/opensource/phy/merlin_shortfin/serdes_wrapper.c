@@ -36,21 +36,33 @@
 #include "common/srds_api_err_code.h"
 #include "merlin16_shortfin_interface.h"
 
+#ifdef SRDS_API_ALL_FUNCTIONS_HAVE_ACCESS_STRUCT
+err_code_t merlin16_shortfin_delay_ms(srds_access_t *sa__, uint32_t delay_ms)
+#else
 err_code_t merlin16_shortfin_delay_ms(uint32_t delay_ms)
+#endif
 {
     mdelay(delay_ms);
 
     return ERR_CODE_NONE;
 }
 
+#ifdef SRDS_API_ALL_FUNCTIONS_HAVE_ACCESS_STRUCT
+err_code_t merlin16_shortfin_delay_us(srds_access_t *sa__, uint32_t delay_us)
+#else
 err_code_t merlin16_shortfin_delay_us(uint32_t delay_us)
+#endif
 {
     udelay(delay_us);
 
     return ERR_CODE_NONE;
 }
 
+#ifdef SRDS_API_ALL_FUNCTIONS_HAVE_ACCESS_STRUCT
+err_code_t merlin16_shortfin_delay_ns(srds_access_t *sa__, uint16_t delay_ns)
+#else
 err_code_t merlin16_shortfin_delay_ns(uint16_t delay_ns)
+#endif
 {
     ndelay(delay_ns);
 

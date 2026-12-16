@@ -39,6 +39,7 @@ EXPORT_SYMBOL(f_rdpa_tcont_drv);
  * order to create a tcont object.
  * \return tcont type handle
  */
+bdmf_type_handle rdpa_tcont_drv(void);
 bdmf_type_handle rdpa_tcont_drv(void)
 {
    if (!f_rdpa_tcont_drv)
@@ -58,6 +59,7 @@ EXPORT_SYMBOL(f_rdpa_tcont_get);
  * \param[out] tcont_obj    Object handle
  * \return    0=OK or error <0
  */
+int rdpa_tcont_get(bdmf_number index_, bdmf_object_handle *tcont_obj);
 int rdpa_tcont_get(bdmf_number index_, bdmf_object_handle *tcont_obj)
 {
    if (!f_rdpa_tcont_get)

@@ -44,7 +44,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBCFG_SDMABBID_FIELD =
     "SDMA BB ID. This ID defines the BB ID of the SDMA that the BBH communicates with.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SDMABBID_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SDMABBID_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SDMABBID_FIELD_SHIFT },
     0,
@@ -64,7 +63,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBCFG_DISPBBID_FIELD =
     "Dispatcher BB ID. This ID defines the BB ID of the Dispatcher that the BBH communicates with.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_DISPBBID_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_DISPBBID_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_DISPBBID_FIELD_SHIFT },
     0,
@@ -84,7 +82,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBCFG_SBPMBBID_FIELD =
     "SBPM BB ID. This ID defines the BB ID of the SBPM that the BBH communicates with.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SBPMBBID_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SBPMBBID_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_SBPMBBID_FIELD_SHIFT },
     0,
@@ -104,7 +101,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBCFG_RNRBBID_FIELD =
     "Runner BB ID. This ID defines the BB ID of the Runner (TM Runner) that the BBH communicates with.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_RNRBBID_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_RNRBBID_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_RNRBBID_FIELD_SHIFT },
     0,
@@ -132,9 +128,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_BBCFG_REG =
     "BROADBUS_CONFIGURATION Register",
     "Each BBH unit has its own position on the BB tree. The BB defines the Route address for the specific unit.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_BBCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     22,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -159,7 +156,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_NORMALVIQ_FIELD =
     "Defines the Dispatchers Virtual Ingress Queue for normal packets\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_NORMALVIQ_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_NORMALVIQ_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_NORMALVIQ_FIELD_SHIFT },
     0,
@@ -179,7 +175,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_EXCLVIQ_FIELD =
     "Defines the Dispatchers Virtual Ingress Queue for exclusive packets\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_EXCLVIQ_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_EXCLVIQ_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_EXCLVIQ_FIELD_SHIFT },
     0,
@@ -205,9 +200,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_REG =
     "DISPATCHER_FLOW Register",
     "For every reassembled packet in the PSRAM the BBH writes a packet descriptor (PD) into the Dispatcher. The PDs are arranged using a link list in the Dispatcher. The Dispatcher has 32 virtual queues (ingress queues) and the BBH may be assigned to each of the 32 virtual queues of the Dispatcher\nThis register defines virtual queue for normal and exclusive packets.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_DISPVIQ_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     23,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -232,7 +228,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_PATTERNDATALSB_FI
     "Pattern Data[31:0]\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_PATTERNDATALSB_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_PATTERNDATALSB_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_PATTERNDATALSB_FIELD_SHIFT },
     0,
@@ -257,9 +252,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_REG =
     "PATTERN_RECOGNITION_DATA_LSB Register",
     "The BBH may direct a packet into the Dispatchers exclusive VIQ (Virtual Ingress Queue) according to a match in the pattern recognition.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATALSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     24,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -284,7 +280,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_PATTERNDATAMSB_FI
     "Pattern Data[63:32]\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_PATTERNDATAMSB_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_PATTERNDATAMSB_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_PATTERNDATAMSB_FIELD_SHIFT },
     0,
@@ -309,9 +304,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_REG =
     "PATTERN_RECOGNITION_DATA_MSB Register",
     "The BBH may direct a packet into the Dispatchers exclusive VIQ (Virtual Ingress Queue) according to a match in the pattern recognition.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNDATAMSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     25,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -336,7 +332,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_PATTERNMASKLSB_FI
     "Pattern mask[31:0]\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_PATTERNMASKLSB_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_PATTERNMASKLSB_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_PATTERNMASKLSB_FIELD_SHIFT },
     0,
@@ -361,9 +356,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_REG =
     "PATTERN_RECOGNITION_MASK_LSB Register",
     "The BBH may direct a packet into the Dispatchers exclusive VIQ (Virtual Ingress Queue) according to a match in the pattern recognition.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKLSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     26,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -388,7 +384,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_PATTERNMASKMSB_FI
     "Pattern Mask[63:32]\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_PATTERNMASKMSB_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_PATTERNMASKMSB_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_PATTERNMASKMSB_FIELD_SHIFT },
     0,
@@ -413,9 +408,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_REG =
     "PATTERN_RECOGNITION_MASK_MSB Register",
     "The BBH may direct a packet into the Dispatchers exclusive VIQ (Virtual Ingress Queue) according to a match in the pattern recognition.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PATTERNMASKMSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     27,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -440,7 +436,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PLOAMEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PLOAMEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PLOAMEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PLOAMEN_FIELD_SHIFT },
     0,
@@ -460,7 +455,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PRI3EN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PRI3EN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PRI3EN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PRI3EN_FIELD_SHIFT },
     0,
@@ -480,7 +474,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PAUSEEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PAUSEEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PAUSEEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PAUSEEN_FIELD_SHIFT },
     0,
@@ -500,7 +493,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PFCEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PFCEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PFCEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PFCEN_FIELD_SHIFT },
     0,
@@ -520,7 +512,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_CTRLEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_CTRLEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_CTRLEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_CTRLEN_FIELD_SHIFT },
     0,
@@ -540,7 +531,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_MULTEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_MULTEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_MULTEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_MULTEN_FIELD_SHIFT },
     0,
@@ -560,7 +550,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_OAMEN_FIELD =
     "Direct this packet type to Exclusive VIQ in the Dispatcher\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_OAMEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_OAMEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_OAMEN_FIELD_SHIFT },
     0,
@@ -580,7 +569,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTENOFFSET_FIELD =
     "Defines the pattern recognition offset within the packet. Offset is 8 bytes resolution\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTENOFFSET_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTENOFFSET_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTENOFFSET_FIELD_SHIFT },
     0,
@@ -600,7 +588,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTERNEN_FIELD =
     "Must be enabled if pattern recognition is used\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTERNEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTERNEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_PATTERNEN_FIELD_SHIFT },
     0,
@@ -620,7 +607,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_EXCEN_FIELD =
     "Must be enabled if Exclusive VIQ is used\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_EXCEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_EXCEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_EXCEN_FIELD_SHIFT },
     0,
@@ -640,7 +626,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_DISNORMALCHECK_FIELD =
     "If asserted, Exclusive queue is determined only according to the information from the MAC (EPON OAM or GPON PLOAM/OMCI)\nNo support for pattern match or multicast identification in this mode\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_DISNORMALCHECK_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_DISNORMALCHECK_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_DISNORMALCHECK_FIELD_SHIFT },
     0,
@@ -675,9 +660,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_REG =
     "EXCLUSIVE_QUEUE_CFG Register",
     "The BBH may direct a packet into the Dispatchers exclusive VIQ (Virtual Ingress Queue) according to special packet types (e.g. pause).\nThis register enables this function\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_EXCLQCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     28,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -702,7 +688,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DATABASE_FIELD =
     "The Data FIFO base address within the SDMA address space.\nThe address is in chunk resolution (128 bytes).\nThe value should be identical to the relevant configuration in the SDMA.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DATABASE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DATABASE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DATABASE_FIELD_SHIFT },
     0,
@@ -722,7 +707,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DESCBASE_FIELD =
     "The Descriptor FIFO base address within the SDMA address space.\nThe address is in chunk descriptor resolution (8 bytes).\nThe value  should be identical to the relevant configuration in the SDMA.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DESCBASE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DESCBASE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_DESCBASE_FIELD_SHIFT },
     0,
@@ -748,9 +732,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_REG =
     "SDMA_ADDRESS_CONFIGURATION Register",
     "The BBH reassembles the incoming data in the SRAM. The Data is written into the SRAM using the SDMA. The data is organized in a configurable number of chunks of 128 bytes.\nThe BBH arranges the written data in the SDMA in these chunks. It arranges the data in a predefined address space in the SDMA memory and manages the chunks in a cyclic FIFO style.\nFor every write chunk the BBH writes a write descriptor. The write descriptors are arranged in a predefined space in the SDMA memory and managed in a cyclic FIFO style as well.\nThis register defines the Data and descriptors base addresses.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_SDMAADDR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     29,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -775,7 +760,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SDMACFG_NUMOFCD_FIELD =
     "Defines the size of the Chunk descripors FIFO in the DMA.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_NUMOFCD_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_NUMOFCD_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_NUMOFCD_FIELD_SHIFT },
     16,
@@ -795,7 +779,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SDMACFG_EXCLTH_FIELD =
     "This field defines the number of occupied write chunks for dropping normal or high priority packets.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_EXCLTH_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_EXCLTH_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_EXCLTH_FIELD_SHIFT },
     8,
@@ -815,7 +798,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SDMACFG_COHERENCYEN_FIELD =
     "BBH has two methods to keep coherency:\n1. Write reply for last chunk only\n2. Write reply for each chunk\n\n1 - enables the first method\n0 - enables the second method\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_COHERENCYEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_COHERENCYEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_COHERENCYEN_FIELD_SHIFT },
     0,
@@ -842,9 +824,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_SDMACFG_REG =
     "SDMA_CONFIGURATION Register",
     "The BBH reassembles the incoming data in the SRAM. The Data is written into the SRAM using the SDMA. The data is organized in a configurable number of chunks of 128 bytes.\nThe BBH arranges the written data in the SDMA in these chunks. It arranges the data in a predefined address space in the SDMA memory and manages the chunks in a cyclic FIFO style.\nFor every write chunk the BBH writes a write descriptor. The write descriptors are arranged in a predefined space in the SDMA memory and managed in a cyclic FIFO style as well.\n\nThe BBH handles the congestion over the SDMA write chunks according to 2 priorities (low + high, exclusive). This field defines the number of occupied write chunks for dropping normal or high priority packets. If the number of occupied chunk is lower than this threshold, then all packets are passed. If the number of occupied chunk is equal or higher than this threshold, then only exclusive priority packets are passed.\n\nThis register defines the Data and descriptors FIFO sizes and the exclusive threshold.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_SDMACFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     30,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -869,7 +852,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT0_FIELD =
     "Packets shorter than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT0_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT0_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT0_FIELD_SHIFT },
     16,
@@ -889,7 +871,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT1_FIELD =
     "Packets shorter than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT1_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT1_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT1_FIELD_SHIFT },
     16,
@@ -909,7 +890,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT2_FIELD =
     "Packets shorter than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT2_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT2_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT2_FIELD_SHIFT },
     16,
@@ -929,7 +909,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT3_FIELD =
     "Packets shorter than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT3_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT3_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_MINPKT3_FIELD_SHIFT },
     16,
@@ -957,9 +936,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MINPKT0_REG =
     "MINIMUM_PACKET_SIZE Register",
     "There are 4 global configuration for Minimum packet size. Each flow can get one out of these 4 global configurations.\nPackets shorter than this threshold will be discarded.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKT0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     31,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -984,7 +964,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT0_FIELD =
     "Packets longer than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT0_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT0_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT0_FIELD_SHIFT },
     16383,
@@ -1004,7 +983,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT1_FIELD =
     "Packets longer than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT1_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT1_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_MAXPKT1_FIELD_SHIFT },
     16383,
@@ -1030,9 +1008,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_REG =
     "MAXIMUM_PACKET_SIZE_0 Register",
     "There are 4 global configuration for Maximum packet size. Each flow can get one out of these 4 global configurations.\nPackets longer than this threshold will be discarded.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     32,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1057,7 +1036,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT2_FIELD =
     "Packets longer than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT2_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT2_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT2_FIELD_SHIFT },
     16383,
@@ -1077,7 +1055,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT3_FIELD =
     "Packets longer than this threshold will be discarded.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT3_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT3_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_MAXPKT3_FIELD_SHIFT },
     16383,
@@ -1103,9 +1080,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_REG =
     "MAXIMUM_PACKET_SIZE_1 Register",
     "There are 4 global configuration for Maximum packet size. Each flow can get one out of these 4 global configurations.\nPackets longer than this threshold will be discarded.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKT1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     33,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1130,7 +1108,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_SOPOFFSET_FIELD =
     "The SOP offset in bytes.\nAllowed values: 0-127.\nThis value should match the relevant configuration in the Runner block.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_SOPOFFSET_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_SOPOFFSET_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_SOPOFFSET_FIELD_SHIFT },
     18,
@@ -1155,9 +1132,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_REG =
     "SOP_OFFSET Register",
     "The BBH writes the packets into the PSRAM. The start of data offset is configurable. This register defines the SOP (start of packet) offset.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_SOPOFFSET_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     34,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1182,7 +1160,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_TIMER_FIELD =
     "Timer value before de-asserting the flow control indication.\nThe duration of the time is determined according to the BBH clock frequency.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_TIMER_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_TIMER_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_TIMER_FIELD_SHIFT },
     4096,
@@ -1202,7 +1179,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_DISPDROPDIS_FIELD =
     "Disable dropping packets due to no space in the Dispatcher.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_DISPDROPDIS_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_DISPDROPDIS_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_DISPDROPDIS_FIELD_SHIFT },
     0,
@@ -1222,7 +1198,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SDMADROPDIS_FIELD =
     "Disable dropping packets due to no space in the SDMA.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SDMADROPDIS_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SDMADROPDIS_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SDMADROPDIS_FIELD_SHIFT },
     0,
@@ -1242,7 +1217,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SBPMDROPDIS_FIELD =
     "Disable dropping packets due to no space in the SBPM.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SBPMDROPDIS_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SBPMDROPDIS_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_SBPMDROPDIS_FIELD_SHIFT },
     0,
@@ -1262,7 +1236,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCFORCE_FIELD =
     "Asserting this bit will force a flow control indication towards the MAC\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCFORCE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCFORCE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCFORCE_FIELD_SHIFT },
     0,
@@ -1282,7 +1255,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCRNREN_FIELD =
     "Enables Runner to send flow control messages\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCRNREN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCRNREN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCRNREN_FIELD_SHIFT },
     0,
@@ -1302,7 +1274,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCQMEN_FIELD =
     "Enables QM to send flow control messages\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCQMEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCQMEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_FCQMEN_FIELD_SHIFT },
     0,
@@ -1333,9 +1304,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_REG =
     "FLOW_CONTROL_CONFIGURATION Register",
     "The BBH RX may assert the flow control indication towards the Ethernet MAC, signaling that the system is congested. As long as this signal is asserted, the MAC will keep the link-partner in Xoff state.\nBoth Runner and QM may send a BB message to control the flow control. A static configuration determines if the flow control is managed by FW, QM or both.\nFW message triggers a timer. When the timer expires, the BBH will de-assert the flow control indication.\nQM may send Xoff and Xon messages.\nThis register also disable BBH packet drop due to no space in the SDMA, SBPM or Dispatcher.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_FLOWCTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     35,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1360,7 +1332,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_CRCOMITDIS_FIELD =
     "Disable CRC omitting.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_CRCOMITDIS_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_CRCOMITDIS_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_CRCOMITDIS_FIELD_SHIFT },
     0,
@@ -1385,9 +1356,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_REG =
     "CRC_OMIT_DISABLE Register",
     "The BBH omits the 4 CRC bytes of the packet for all packets except PLOAMs and OMCI (marked as exclusive priority).\nThe configuration will disable this functionality.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_CRCOMITDIS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     36,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1412,7 +1384,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_ENABLE_PKTEN_FIELD =
     "When de-asserted, the BBH will not read new fragment/packet from the MAC.\nThe BBH will Gracefully enable/disable (on fragment boundary for N/X/GPON/2 and on packet boundary for the rest)\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_PKTEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_PKTEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_PKTEN_FIELD_SHIFT },
     0,
@@ -1432,7 +1403,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_ENABLE_SBPMEN_FIELD =
     "When de-asserted, the BBH will not pre-fetch SBPM buffers\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_SBPMEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_SBPMEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_SBPMEN_FIELD_SHIFT },
     0,
@@ -1458,9 +1428,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_ENABLE_REG =
     "BBH_ENABLE Register",
     "Controls the BBH enable configuration\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_ENABLE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     37,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1485,7 +1456,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_G9991EN_ENABLE_FIELD =
     "Enable G999.1\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_ENABLE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_ENABLE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_ENABLE_FIELD_SHIFT },
     0,
@@ -1505,7 +1475,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_G9991EN_BYTES4_7ENABLE_FIELD =
     "Enable G999.1 transfer of bytes 4-7 instead of bytes 0-3\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_BYTES4_7ENABLE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_BYTES4_7ENABLE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_BYTES4_7ENABLE_FIELD_SHIFT },
     0,
@@ -1531,9 +1500,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_G9991EN_REG =
     "G999_1_ENABLE Register",
     "When asserted, G999.1 fragments are received by the BBH.\nThe BBH will pass the G999.1 header in the PD instead of the 1588 time-stamp.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_G9991EN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     38,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1558,7 +1528,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_FLOWTH_FIELD =
     "According to this threshold:\nFlows 32 - th will have set 0 configurations.\nFlows (th+1) - 255 will have set 1 configurations.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_FLOWTH_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_FLOWTH_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_FLOWTH_FIELD_SHIFT },
     32,
@@ -1583,9 +1552,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_REG =
     "PER_FLOW_THRESHOLD Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines X.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWTH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     39,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1610,7 +1580,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL0_FIELD =
     "Set 0 of the general configuration.\nSelects between 4 global minimum packet size.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL0_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL0_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL0_FIELD_SHIFT },
     0,
@@ -1630,7 +1599,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL0_FIELD =
     "Set 0 of the general configuration.\nSelects between 4 global maximum packet size.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL0_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL0_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL0_FIELD_SHIFT },
     0,
@@ -1650,7 +1618,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL1_FIELD =
     "Set 1 of the general configuration.\nSelects between 4 global minimum packet size.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL1_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL1_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MINPKTSEL1_FIELD_SHIFT },
     0,
@@ -1670,7 +1637,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL1_FIELD =
     "Set 1 of the general configuration.\nSelects between 4 global maximum packet size.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL1_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL1_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_MAXPKTSEL1_FIELD_SHIFT },
     0,
@@ -1698,9 +1664,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_REG =
     "PER_FLOW_SETS Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines the configurations sets.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PERFLOWSETS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     40,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1725,7 +1692,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_MINPKTSEL_FIELD =
     "Selects one of the 4 global configurations for minimum packet size.\nBits {2n, 2n+1} refers to flow n.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_MINPKTSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_MINPKTSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_MINPKTSEL_FIELD_SHIFT },
     0,
@@ -1750,9 +1716,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_REG =
     "MINIMUM_PACKET_SELECT_0 Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines the minimum packet size for flows 0-15.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     41,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1777,7 +1744,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_MINPKTSEL_FIELD =
     "Selects one of the 4 global configurations for minimum packet size.\nBits {2n, 2n+1} refers to flow n+16.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_MINPKTSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_MINPKTSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_MINPKTSEL_FIELD_SHIFT },
     0,
@@ -1802,9 +1768,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_REG =
     "MINIMUM_PACKET_SELECT_1 Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines the minimum packet size for flows 16-31.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MINPKTSEL1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     42,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1829,7 +1796,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_MAXPKTSEL_FIELD =
     "Selects one of the 4 global configurations for maximum packet size.\nBits {2n, 2n+1} refers to flow n.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_MAXPKTSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_MAXPKTSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_MAXPKTSEL_FIELD_SHIFT },
     0,
@@ -1854,9 +1820,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_REG =
     "MAXIMUM_PACKET_SELECT_0 Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines the maximum packet size for flows 0-15.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     43,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1881,7 +1848,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_MAXPKTSEL_FIELD =
     "Selects one of the 4 global configurations for maximum packet size.\nBits {2n, 2n+1} refers to flow n+16.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_MAXPKTSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_MAXPKTSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_MAXPKTSEL_FIELD_SHIFT },
     0,
@@ -1906,9 +1872,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_REG =
     "MAXIMUM_PACKET_SELECT_1 Register",
     "The DS has 256 flows. Minimum packet size (2 bits) and Maximum packet size (2 bits) are configured per flow.\nFlows 0-31 will have full configurations. Flows 32-X and flows (X+1)-255 will have global set of configurations.\nX is configurable.\nThis register defines the maximum packet size for flows 16-31.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MAXPKTSEL1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     44,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -1933,7 +1900,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACMODE_FIELD =
     "Relevant for PON BBH only.\nDistinguish between GPON (GPON, XGPON, NGPON2) to EPON (EPON, 10GEPON):\n0: N/X/GPON/2\n1: 10G/EPON\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACMODE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACMODE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACMODE_FIELD_SHIFT },
     0,
@@ -1953,7 +1919,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_GPONMODE_FIELD =
     "Relevant for GPON BBH only.\nDistinguish between GPON and XGPON (XGPON, NGPON2):\n0: GPON\n1: N/X/GPON/2\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_GPONMODE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_GPONMODE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_GPONMODE_FIELD_SHIFT },
     0,
@@ -1973,7 +1938,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACVDSL_FIELD =
     "Relevant for VDSL BBH only.\nDistinguish between VDSL and non VDSL:\n0: Non VDSL\n1: VDSL\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACVDSL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACVDSL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACVDSL_FIELD_SHIFT },
     0,
@@ -1993,7 +1957,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWANEN_FIELD =
     "This configuration enables a global configuration per BBH to determine the WAN/LAN bit in the PD according to Mac_is_WAN.\nIf disabled (default), The WAN/LAN bit in the PD is set to 1 (LAN) for Ethernet ports and to 0 (WAN) for non-Ethernet ports.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWANEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWANEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWANEN_FIELD_SHIFT },
     0,
@@ -2013,7 +1976,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWAN_FIELD =
     "Determine the WAN/LAN bit in the PD.\nIf the feature is enabled and the value is asserted (==1) => WAN_LAN == 0\nEnabled by Mac_is_WAN_EN.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWAN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWAN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_MACISWAN_FIELD_SHIFT },
     1,
@@ -2042,9 +2004,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MACMODE_REG =
     "MAC_MODE Register",
     "When the BBH functions as a PON BBH, this bit selects between N/X/GPON/2 and 10G/EPON functionality\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MACMODE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     45,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2069,7 +2032,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_MAXREQ_FIELD =
     "Configure max on the fly requests to SBPM\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_MAXREQ_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_MAXREQ_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_MAXREQ_FIELD_SHIFT },
     15,
@@ -2089,7 +2051,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_PRIDROPEN_FIELD =
     "This feature enables SBPM drop according to priority.\n2 bits according to SBPM congestion message: EXC low and EXC high\n1 configuration bit in BBH defines which of the SBPM indications are used (CNGSEL). 0 = SBPM EXC low; 1 = SBPM EXC high\n\nThe following is added to the drop condition:\nSBPM_congestion = CNGSEL ? SBPM EXC high : SBPM EXC low\ndrop if (packet priority != (GPON PLOAM or GPON EXC or EPON OAM) and SBPM_congestion)\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_PRIDROPEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_PRIDROPEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_PRIDROPEN_FIELD_SHIFT },
     0,
@@ -2109,7 +2070,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_CNGSEL_FIELD =
     "Defines which of the SBPM indications are used. 0 = SBPM EXC low; 1 = SBPM EXC high\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_CNGSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_CNGSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_CNGSEL_FIELD_SHIFT },
     0,
@@ -2136,9 +2096,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_REG =
     "SBPM_CFG Register",
     "Configure max on the fly requests to SBPM\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_SBPMCFG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     46,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2163,7 +2124,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INBUFRST_FIELD =
     "Writing 1 to this register will reset the input buffer.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INBUFRST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INBUFRST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INBUFRST_FIELD_SHIFT },
     0,
@@ -2183,7 +2143,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_BURSTBUFRST_FIELD =
     "Writing 1 to this register will reset the Burst buffer.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_BURSTBUFRST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_BURSTBUFRST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_BURSTBUFRST_FIELD_SHIFT },
     0,
@@ -2203,7 +2162,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INGRESSCNTXT_FIELD =
     "Writing 1 to this register will reset the ingress context.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INGRESSCNTXT_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INGRESSCNTXT_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_INGRESSCNTXT_FIELD_SHIFT },
     0,
@@ -2223,7 +2181,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CMDFIFORST_FIELD =
     "Writing 1 to this register will reset the IH buffer enable.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CMDFIFORST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CMDFIFORST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CMDFIFORST_FIELD_SHIFT },
     0,
@@ -2243,7 +2200,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SBPMFIFORST_FIELD =
     "Writing 1 to this register will reset the SBPM FIFO.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SBPMFIFORST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SBPMFIFORST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SBPMFIFORST_FIELD_SHIFT },
     0,
@@ -2263,7 +2219,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_COHERENCYFIFORST_FIELD 
     "Writing 1 to this register will reset the coherency FIFO.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_COHERENCYFIFORST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_COHERENCYFIFORST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_COHERENCYFIFORST_FIELD_SHIFT },
     0,
@@ -2283,7 +2238,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CNTXTRST_FIELD =
     "Writing 1 to this register will reset the reassembly context table.\nThe reset is done immediately. Reading this register will always return 0.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CNTXTRST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CNTXTRST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_CNTXTRST_FIELD_SHIFT },
     0,
@@ -2303,7 +2257,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SDMARST_FIELD =
     "Writing 1 to this register will reset the SDMA write pointer.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SDMARST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SDMARST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_SDMARST_FIELD_SHIFT },
     0,
@@ -2323,7 +2276,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPNORMAL_FIELD =
     "Writing 1 to this register will reset the dispatcher normal credits to a configurable value DISPCREDIT.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPNORMAL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPNORMAL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPNORMAL_FIELD_SHIFT },
     0,
@@ -2343,7 +2295,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPEXCLUSIVE_FIELD =
     "Writing 1 to this register will reset the dispatcher exclusive credits to a configurable value DISPCREDIT.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPEXCLUSIVE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPEXCLUSIVE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPEXCLUSIVE_FIELD_SHIFT },
     0,
@@ -2363,7 +2314,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_UPLDFIFORST_FIELD =
     "Writing 1 to this register will reset the UPLD FIFO.\nFor a reset operation the SW should assert and then de-assert this bit.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_UPLDFIFORST_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_UPLDFIFORST_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_UPLDFIFORST_FIELD_SHIFT },
     0,
@@ -2383,7 +2333,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPCREDIT_FIELD =
     "The field is used for both DISPNORMAL and DISPEXCLUSIVE reset bit.\nSetting DISPNORMAL and/or DISPEXCLUSIVE will init the relevant credit counter according to this field.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPCREDIT_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPCREDIT_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_DISPCREDIT_FIELD_SHIFT },
     0,
@@ -2419,9 +2368,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_REG =
     "RX_RESET_COMMAND Register",
     "This register enable reset of internal units (for WA perposes).\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_RXRSTRST_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     47,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2446,7 +2396,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_RXDBGSEL_FIELD =
     "Selects one out of 10 possible debug vectors\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_RXDBGSEL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_RXDBGSEL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_RXDBGSEL_FIELD_SHIFT },
     0,
@@ -2471,9 +2420,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_REG =
     "RX_DEBUG_SELECT Register",
     "Selects one out of 10 possible debug vectors\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_RXDBGSEL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     48,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2498,7 +2448,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_ID_2OVERWR_F
     "This field contains the users BB id for override\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_ID_2OVERWR_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_ID_2OVERWR_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_ID_2OVERWR_FIELD_SHIFT },
     0,
@@ -2518,7 +2467,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_RA_FI
     "The new RA\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_RA_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_RA_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_RA_FIELD_SHIFT },
     0,
@@ -2538,7 +2486,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_EN_FI
     "the overwr mechanism will be used only if this bit is active (1).\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_EN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_EN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_OVERWR_EN_FIELD_SHIFT },
     0,
@@ -2565,9 +2512,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_REG =
     "BBH_RX_RADDR_DECODER Register",
     "This register enables changing the route address for a specified BB ID\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_BBHRX_RADDR_DECODER_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     49,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2592,7 +2540,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_NONETH_FLOWID_FIELD =
     "Non Ethernet flow ID\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_FLOWID_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_FLOWID_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_FLOWID_FIELD_SHIFT },
     0,
@@ -2612,7 +2559,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_NONETH_ENABLE_FIELD =
     "When asserted, CRC errors will not be counted for that flow.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_ENABLE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_ENABLE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_ENABLE_FIELD_SHIFT },
     0,
@@ -2638,9 +2584,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_NONETH_REG =
     "NON_ETHERNET_FLOW Register",
     "There an option to disable CRC error counting for this flow.\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_NONETH_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     50,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2665,7 +2612,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_BYPASS_CLK_GATE_F
     "If set to 1b1 will disable the clock gate logic such to always enable the clock\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_BYPASS_CLK_GATE_FIELD_SHIFT },
     1,
@@ -2685,7 +2631,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_TIMER_VAL_FIELD =
     "For how long should the clock stay active once all conditions for clock disable are met.\n\n\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_TIMER_VAL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_TIMER_VAL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_TIMER_VAL_FIELD_SHIFT },
     15,
@@ -2705,7 +2650,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIE
     "Enables the keep alive logic which will periodically enable the clock to assure that no deadlock of clock being removed completely will occur\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_EN_FIELD_SHIFT },
     0,
@@ -2725,7 +2669,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL
     "If the KEEP alive option is enabled the field will determine for how many cycles should the clock be active\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_INTRVL_FIELD_SHIFT },
     2,
@@ -2745,7 +2688,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FI
     "If the KEEP alive option is enabled this field will determine for how many cycles should the clock be disabled (minus the KEEP_ALIVE_INTERVAL)\n\nSo KEEP_ALIVE_CYCLE must be larger than KEEP_ALIVE_INTERVAL.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_KEEP_ALIVE_CYC_FIELD_SHIFT },
     15,
@@ -2774,9 +2716,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_REG =
     "CLOCK_GATE_CONTROL Register",
     "Clock Gate control register including timer config and bypass control\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_CLK_GATE_CNTRL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     51,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2801,7 +2744,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_RUNNERADDR_FIELD =
     "Defines the target address in the TM Runner, to which the PFC vector should be written.\nAddress is in 8-bytes resolution.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_RUNNERADDR_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_RUNNERADDR_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_RUNNERADDR_FIELD_SHIFT },
     0,
@@ -2821,7 +2763,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_PFCEN_FIELD =
     "Enables BBH RX PFC.\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_PFCEN_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_PFCEN_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_PFCEN_FIELD_SHIFT },
     0,
@@ -2847,9 +2788,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_REG =
     "PFC_CONTROL Register",
     "UNIMAC handles PFC. It notifies BBH using a dedicated strobe and 8 bits vector. BBH updates a dedicated SRAM memory vector for TX-Task to monitor (target Runner and data memory address are configurable)\nThis vector (8-bits/priority) is per BBH.\nSetting/Clearing this vector is done by BBH (as per XON/XOFF PFC frames).\n\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_PFCCONTROL_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     52,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2874,7 +2816,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_DISABLE_FIELD =
     "Disables EPON type sequence error fix\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_DISABLE_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_DISABLE_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_DISABLE_FIELD_SHIFT },
     0,
@@ -2899,9 +2840,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_REG =
     "EPON_SEQUENCE_ERROR_DIS Register",
     "Disables a fix for EPON type error in case of MAC RX FIFO overrun or in case of soft reset\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_EPONSEQDIS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     53,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2926,7 +2868,6 @@ const ru_field_rec BBH_RX_GENERAL_CONFIGURATION_MACFLOW_MACFLOW_FIELD =
     "Configured FW value for MAC flow field in the PD (previously was BB ID)\n",
 #endif
     { BBH_RX_GENERAL_CONFIGURATION_MACFLOW_MACFLOW_FIELD_MASK },
-    0,
     { BBH_RX_GENERAL_CONFIGURATION_MACFLOW_MACFLOW_FIELD_WIDTH },
     { BBH_RX_GENERAL_CONFIGURATION_MACFLOW_MACFLOW_FIELD_SHIFT },
     0,
@@ -2951,9 +2892,10 @@ const ru_reg_rec BBH_RX_GENERAL_CONFIGURATION_MACFLOW_REG =
     "MAC_FLOW_CONFIG Register",
     "Configured FW value for MAC flow field in the PD (previously was BB ID)\n",
 #endif
+    32,
     { BBH_RX_GENERAL_CONFIGURATION_MACFLOW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     54,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -2978,7 +2920,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_INPKT_INPKT_FIELD =
     "This counter counts the number of incoming good packets.\n",
 #endif
     { BBH_RX_PM_COUNTERS_INPKT_INPKT_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_INPKT_INPKT_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_INPKT_INPKT_FIELD_SHIFT },
     0,
@@ -3003,9 +2944,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_INPKT_REG =
     "INCOMING_PACKETS Register",
     "This counter counts the number of incoming good packets.\nIt counts the packets from all flows together.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_INPKT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     55,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3030,7 +2972,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_THIRDFLOW_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_THIRDFLOW_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_THIRDFLOW_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_THIRDFLOW_PMVALUE_FIELD_SHIFT },
     0,
@@ -3055,9 +2996,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_THIRDFLOW_REG =
     "THIRD_FLOW_ERROR Register",
     "This counter counts the packets drop due to Third flow error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_THIRDFLOW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     56,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3082,7 +3024,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_SOPASOP_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_SOPASOP_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_SOPASOP_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_SOPASOP_PMVALUE_FIELD_SHIFT },
     0,
@@ -3107,9 +3048,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_SOPASOP_REG =
     "SOP_AFTER_SOP_ERROR Register",
     "This counter counts the packets drop due to SOP after SOP error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_SOPASOP_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     57,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3134,7 +3076,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_TOOSHORT_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_TOOSHORT_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_TOOSHORT_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_TOOSHORT_PMVALUE_FIELD_SHIFT },
     0,
@@ -3159,9 +3100,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_TOOSHORT_REG =
     "TOO_SHORT_ERROR Register",
     "This counter counts the packets drop due to Too short error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_TOOSHORT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     58,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3186,7 +3128,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_TOOLONG_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_TOOLONG_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_TOOLONG_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_TOOLONG_PMVALUE_FIELD_SHIFT },
     0,
@@ -3211,9 +3152,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_TOOLONG_REG =
     "TOO_LONG_ERROR Register",
     "This counter counts the packets drop due to Too long error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_TOOLONG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     59,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3238,7 +3180,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_CRCERROR_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_CRCERROR_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_CRCERROR_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_CRCERROR_PMVALUE_FIELD_SHIFT },
     0,
@@ -3263,9 +3204,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_CRCERROR_REG =
     "CRC_ERROR Register",
     "This counter counts the packets drop due to CRC error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_CRCERROR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     60,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3290,7 +3232,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_ENCRYPTERROR_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_ENCRYPTERROR_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_ENCRYPTERROR_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_ENCRYPTERROR_PMVALUE_FIELD_SHIFT },
     0,
@@ -3315,9 +3256,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_ENCRYPTERROR_REG =
     "ENCRYPTION_ERROR Register",
     "This counter counts the packets drop due to XGPON encryption error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_ENCRYPTERROR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     61,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3342,7 +3284,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_DISPCONG_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_DISPCONG_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_DISPCONG_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_DISPCONG_PMVALUE_FIELD_SHIFT },
     0,
@@ -3367,9 +3308,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_DISPCONG_REG =
     "DISPATCHER_CONGESTION_ERROR Register",
     "This counter counts the packets drop due to Dispatcher congestion error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_DISPCONG_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     62,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3394,7 +3336,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_NOSBPMSBN_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_NOSBPMSBN_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_NOSBPMSBN_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_NOSBPMSBN_PMVALUE_FIELD_SHIFT },
     0,
@@ -3419,9 +3360,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_NOSBPMSBN_REG =
     "NO_SBPM_SBN_ERROR Register",
     "This counter counts the packets drop due to NO SBPM SBN error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_NOSBPMSBN_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     63,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3446,7 +3388,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_NOSDMACD_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_NOSDMACD_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_NOSDMACD_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_NOSDMACD_PMVALUE_FIELD_SHIFT },
     0,
@@ -3471,9 +3412,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_NOSDMACD_REG =
     "NO_SDMA_CD_ERROR Register",
     "This counter counts the packets drop due to No SDMA CD error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_NOSDMACD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     64,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3498,7 +3440,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_INPLOAM_INPLOAM_FIELD =
     "This counter counts the number of incoming PLOAMs.\n",
 #endif
     { BBH_RX_PM_COUNTERS_INPLOAM_INPLOAM_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_INPLOAM_INPLOAM_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_INPLOAM_INPLOAM_FIELD_SHIFT },
     0,
@@ -3523,9 +3464,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_INPLOAM_REG =
     "INCOMING_PLOAM Register",
     "This counter counts the number of incoming good PLOAMs.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_INPLOAM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     65,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3550,7 +3492,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_CRCERRORPLOAM_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_CRCERRORPLOAM_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_CRCERRORPLOAM_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_CRCERRORPLOAM_PMVALUE_FIELD_SHIFT },
     0,
@@ -3575,9 +3516,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_CRCERRORPLOAM_REG =
     "CRC_PLOAM_ERROR Register",
     "This counter counts the PLOAMs drop due to CRC error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_CRCERRORPLOAM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     66,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3602,7 +3544,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_DISPCONGPLOAM_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_DISPCONGPLOAM_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_DISPCONGPLOAM_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_DISPCONGPLOAM_PMVALUE_FIELD_SHIFT },
     0,
@@ -3627,9 +3568,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_DISPCONGPLOAM_REG =
     "DISPATCHER_CONGESTION_PLOAM_ERROR Register",
     "This counter counts the packets drop due to Dispatcher congestion error for PLOAM.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_DISPCONGPLOAM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     67,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3654,7 +3596,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_PMVALUE_FIELD_SHIFT },
     0,
@@ -3679,9 +3620,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_REG =
     "NO_SBPM_SBN_PLOAM_ERROR Register",
     "This counter counts the PLOAMs drop due to No SBPM SBN error.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_NOSBPMSBNPLOAM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     68,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3706,7 +3648,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_PMVALUE_FIELD_SHIFT },
     0,
@@ -3731,9 +3672,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_REG =
     "NO_SDMA_CD_PLOAM_ERROR Register",
     "This counter counts the packets drop due to No SDMA CD error for PLOAMs.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_NOSDMACDPLOAM_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     69,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3758,7 +3700,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_EPONTYPERROR_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_EPONTYPERROR_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_EPONTYPERROR_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_EPONTYPERROR_PMVALUE_FIELD_SHIFT },
     0,
@@ -3783,9 +3724,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_EPONTYPERROR_REG =
     "EPON_TYPE_ERROR Register",
     "This counter counts the events of EPON type sequence which is wrong, meaning no sop after header, or sop/header in the middle of packet (before eop).\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_EPONTYPERROR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     70,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3810,7 +3752,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_RUNTERROR_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_RUNTERROR_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_RUNTERROR_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_RUNTERROR_PMVALUE_FIELD_SHIFT },
     0,
@@ -3835,9 +3776,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_RUNTERROR_REG =
     "RUNT_ERROR Register",
     "This counter counts the number of RUNT packets received from the XLMAC.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_RUNTERROR_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     71,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3862,7 +3804,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_INBYTE_INBYTE_FIELD =
     "This counter counts the number of incoming good bytes.\n",
 #endif
     { BBH_RX_PM_COUNTERS_INBYTE_INBYTE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_INBYTE_INBYTE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_INBYTE_INBYTE_FIELD_SHIFT },
     0,
@@ -3887,9 +3828,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_INBYTE_REG =
     "INCOMING_BYTES Register",
     "This counter counts the number of incoming good bytes.\nIt counts the bytes from all flows together.\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_INBYTE_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     72,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3914,7 +3856,6 @@ const ru_field_rec BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_PMVALUE_FIELD =
     "PM counter value.\n",
 #endif
     { BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_PMVALUE_FIELD_MASK },
-    0,
     { BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_PMVALUE_FIELD_WIDTH },
     { BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_PMVALUE_FIELD_SHIFT },
     0,
@@ -3939,9 +3880,10 @@ const ru_reg_rec BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_REG =
     "FLOW_NOT_COUNTED Register",
     "This counter counts the number of WAN flow packets, which are not counted per flow, due to 2 reasons:\n1. Flow >= 130\n2. Pre counter FIFO full\nThis counter is cleared when read and freezes when reaches the maximum value.\n",
 #endif
+    32,
     { BBH_RX_PM_COUNTERS_FLOWNOTCOUNTED_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     73,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -3966,7 +3908,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0LSB_INREASS_FIELD =
     "In reassembly.\nNot relevant for Ethernet.\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0LSB_INREASS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0LSB_INREASS_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0LSB_INREASS_FIELD_SHIFT },
     0,
@@ -3986,7 +3927,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0LSB_FLOWID_FIELD =
     "Flow ID\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0LSB_FLOWID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0LSB_FLOWID_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0LSB_FLOWID_FIELD_SHIFT },
     0,
@@ -4006,7 +3946,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0LSB_CUROFFSET_FIELD =
     "Current offset\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0LSB_CUROFFSET_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0LSB_CUROFFSET_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0LSB_CUROFFSET_FIELD_SHIFT },
     0,
@@ -4033,9 +3972,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX0LSB_REG =
     "CONTEXT_0_LSB Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX0LSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     74,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4060,7 +4000,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0MSB_CURBN_FIELD =
     "Current BN\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0MSB_CURBN_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0MSB_CURBN_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0MSB_CURBN_FIELD_SHIFT },
     0,
@@ -4080,7 +4019,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0MSB_FIRSTBN_FIELD =
     "First BN\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0MSB_FIRSTBN_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0MSB_FIRSTBN_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0MSB_FIRSTBN_FIELD_SHIFT },
     0,
@@ -4106,9 +4044,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX0MSB_REG =
     "CONTEXT_0_MSB Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX0MSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     75,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4133,7 +4072,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1LSB_INREASS_FIELD =
     "In reassembly.\nNot relevant for Ethernet.\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1LSB_INREASS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1LSB_INREASS_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1LSB_INREASS_FIELD_SHIFT },
     0,
@@ -4153,7 +4091,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1LSB_FLOWID_FIELD =
     "Flow ID\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1LSB_FLOWID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1LSB_FLOWID_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1LSB_FLOWID_FIELD_SHIFT },
     0,
@@ -4173,7 +4110,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1LSB_CUROFFSET_FIELD =
     "Current offset\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1LSB_CUROFFSET_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1LSB_CUROFFSET_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1LSB_CUROFFSET_FIELD_SHIFT },
     0,
@@ -4200,9 +4136,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX1LSB_REG =
     "CONTEXT_1_LSB Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX1LSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     76,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4227,7 +4164,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1MSB_CURBN_FIELD =
     "Current BN\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1MSB_CURBN_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1MSB_CURBN_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1MSB_CURBN_FIELD_SHIFT },
     0,
@@ -4247,7 +4183,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1MSB_FIRSTBN_FIELD =
     "First BN\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1MSB_FIRSTBN_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1MSB_FIRSTBN_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1MSB_FIRSTBN_FIELD_SHIFT },
     0,
@@ -4273,9 +4208,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX1MSB_REG =
     "CONTEXT_1_MSB Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX1MSB_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     77,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4300,7 +4236,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0INGRESS_INREASS_FIELD =
     "In reassembly.\nNot relevant for Ethernet.\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0INGRESS_INREASS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_INREASS_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0INGRESS_INREASS_FIELD_SHIFT },
     0,
@@ -4320,7 +4255,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0INGRESS_SOP_FIELD =
     "SOP\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0INGRESS_SOP_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_SOP_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0INGRESS_SOP_FIELD_SHIFT },
     0,
@@ -4340,7 +4274,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0INGRESS_PRIORITY_FIELD =
     "Priority\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0INGRESS_PRIORITY_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_PRIORITY_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0INGRESS_PRIORITY_FIELD_SHIFT },
     0,
@@ -4360,7 +4293,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0INGRESS_FLOWID_FIELD =
     "Flow ID\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0INGRESS_FLOWID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_FLOWID_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0INGRESS_FLOWID_FIELD_SHIFT },
     0,
@@ -4380,7 +4312,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX0INGRESS_CUROFFSET_FIELD =
     "Current offset\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX0INGRESS_CUROFFSET_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_CUROFFSET_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX0INGRESS_CUROFFSET_FIELD_SHIFT },
     0,
@@ -4409,9 +4340,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX0INGRESS_REG =
     "INGRESS_CONTEXT_0 Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX0INGRESS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     78,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4436,7 +4368,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1INGRESS_INREASS_FIELD =
     "In reassembly.\nNot relevant for Ethernet.\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1INGRESS_INREASS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_INREASS_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1INGRESS_INREASS_FIELD_SHIFT },
     0,
@@ -4456,7 +4387,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1INGRESS_SOP_FIELD =
     "SOP\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1INGRESS_SOP_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_SOP_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1INGRESS_SOP_FIELD_SHIFT },
     0,
@@ -4476,7 +4406,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1INGRESS_PRIORITY_FIELD =
     "Priority\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1INGRESS_PRIORITY_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_PRIORITY_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1INGRESS_PRIORITY_FIELD_SHIFT },
     0,
@@ -4496,7 +4425,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1INGRESS_FLOWID_FIELD =
     "Flow ID\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1INGRESS_FLOWID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_FLOWID_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1INGRESS_FLOWID_FIELD_SHIFT },
     0,
@@ -4516,7 +4444,6 @@ const ru_field_rec BBH_RX_DEBUG_CNTXTX1INGRESS_CUROFFSET_FIELD =
     "Current offset\n",
 #endif
     { BBH_RX_DEBUG_CNTXTX1INGRESS_CUROFFSET_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_CUROFFSET_FIELD_WIDTH },
     { BBH_RX_DEBUG_CNTXTX1INGRESS_CUROFFSET_FIELD_SHIFT },
     0,
@@ -4545,9 +4472,10 @@ const ru_reg_rec BBH_RX_DEBUG_CNTXTX1INGRESS_REG =
     "INGRESS_CONTEXT_1 Register",
     "In the case of GPON peripheral, DS flows may arrive interleaved. The BBH supports parallel reassembly of up to two interleaved flows (out of 256). For the reassembly process the BBH stores a double flow context.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CNTXTX1INGRESS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     79,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4572,7 +4500,6 @@ const ru_field_rec BBH_RX_DEBUG_IBUW_UW_FIELD =
     "Used words\n",
 #endif
     { BBH_RX_DEBUG_IBUW_UW_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_IBUW_UW_FIELD_WIDTH },
     { BBH_RX_DEBUG_IBUW_UW_FIELD_SHIFT },
     0,
@@ -4597,9 +4524,10 @@ const ru_reg_rec BBH_RX_DEBUG_IBUW_REG =
     "INPUT_BUF_USED_WORDS Register",
     "Input buf used words\n",
 #endif
+    32,
     { BBH_RX_DEBUG_IBUW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     80,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4624,7 +4552,6 @@ const ru_field_rec BBH_RX_DEBUG_BBUW_UW_FIELD =
     "Used words\n",
 #endif
     { BBH_RX_DEBUG_BBUW_UW_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_BBUW_UW_FIELD_WIDTH },
     { BBH_RX_DEBUG_BBUW_UW_FIELD_SHIFT },
     0,
@@ -4649,9 +4576,10 @@ const ru_reg_rec BBH_RX_DEBUG_BBUW_REG =
     "BURST_BUF_USED_WORDS Register",
     "Burst buf used words\n",
 #endif
+    32,
     { BBH_RX_DEBUG_BBUW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     81,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4676,7 +4604,6 @@ const ru_field_rec BBH_RX_DEBUG_CFUW_UW_FIELD =
     "Used words\n",
 #endif
     { BBH_RX_DEBUG_CFUW_UW_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CFUW_UW_FIELD_WIDTH },
     { BBH_RX_DEBUG_CFUW_UW_FIELD_SHIFT },
     0,
@@ -4701,9 +4628,10 @@ const ru_reg_rec BBH_RX_DEBUG_CFUW_REG =
     "COHERENCY_FIFO_USED_WORDS Register",
     "Coherency FIFO used words\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CFUW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     82,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4728,7 +4656,6 @@ const ru_field_rec BBH_RX_DEBUG_ACKCNT_SDMA_FIELD =
     "SDMA ACK counter\n",
 #endif
     { BBH_RX_DEBUG_ACKCNT_SDMA_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_ACKCNT_SDMA_FIELD_WIDTH },
     { BBH_RX_DEBUG_ACKCNT_SDMA_FIELD_SHIFT },
     0,
@@ -4748,7 +4675,6 @@ const ru_field_rec BBH_RX_DEBUG_ACKCNT_CONNECT_FIELD =
     "Connect ACK counter\n",
 #endif
     { BBH_RX_DEBUG_ACKCNT_CONNECT_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_ACKCNT_CONNECT_FIELD_WIDTH },
     { BBH_RX_DEBUG_ACKCNT_CONNECT_FIELD_SHIFT },
     0,
@@ -4774,9 +4700,10 @@ const ru_reg_rec BBH_RX_DEBUG_ACKCNT_REG =
     "ACK_COUNTERS Register",
     "The register reflects 2 ACK counters:\nSDMA\nCONNECT\n",
 #endif
+    32,
     { BBH_RX_DEBUG_ACKCNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     83,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4801,7 +4728,6 @@ const ru_field_rec BBH_RX_DEBUG_COHERENCYCNT_NORMAL_FIELD =
     "Normal\n",
 #endif
     { BBH_RX_DEBUG_COHERENCYCNT_NORMAL_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_COHERENCYCNT_NORMAL_FIELD_WIDTH },
     { BBH_RX_DEBUG_COHERENCYCNT_NORMAL_FIELD_SHIFT },
     0,
@@ -4821,7 +4747,6 @@ const ru_field_rec BBH_RX_DEBUG_COHERENCYCNT_EXCLUSIVE_FIELD =
     "Exclusive\n",
 #endif
     { BBH_RX_DEBUG_COHERENCYCNT_EXCLUSIVE_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_COHERENCYCNT_EXCLUSIVE_FIELD_WIDTH },
     { BBH_RX_DEBUG_COHERENCYCNT_EXCLUSIVE_FIELD_SHIFT },
     0,
@@ -4847,9 +4772,10 @@ const ru_reg_rec BBH_RX_DEBUG_COHERENCYCNT_REG =
     "COHERENCY_COUNTERS Register",
     "The register 2 pending coherency counters:\nNormal\nExclusive\n",
 #endif
+    32,
     { BBH_RX_DEBUG_COHERENCYCNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     84,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4874,7 +4800,6 @@ const ru_field_rec BBH_RX_DEBUG_DBGVEC_DBGVEC_FIELD =
     "selected debug vector\n",
 #endif
     { BBH_RX_DEBUG_DBGVEC_DBGVEC_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_DBGVEC_DBGVEC_FIELD_WIDTH },
     { BBH_RX_DEBUG_DBGVEC_DBGVEC_FIELD_SHIFT },
     69632,
@@ -4899,9 +4824,10 @@ const ru_reg_rec BBH_RX_DEBUG_DBGVEC_REG =
     "DEBUG_VECTOR Register",
     "selected debug vector\n",
 #endif
+    32,
     { BBH_RX_DEBUG_DBGVEC_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     85,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4926,7 +4852,6 @@ const ru_field_rec BBH_RX_DEBUG_UFUW_UW_FIELD =
     "Used words\n",
 #endif
     { BBH_RX_DEBUG_UFUW_UW_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_UFUW_UW_FIELD_WIDTH },
     { BBH_RX_DEBUG_UFUW_UW_FIELD_SHIFT },
     0,
@@ -4951,9 +4876,10 @@ const ru_reg_rec BBH_RX_DEBUG_UFUW_REG =
     "UPLOAD_FIFO_USED_WORDS Register",
     "Upload FIFO used words\n",
 #endif
+    32,
     { BBH_RX_DEBUG_UFUW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     86,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -4978,7 +4904,6 @@ const ru_field_rec BBH_RX_DEBUG_CREDITCNT_NORMAL_FIELD =
     "Normal\n",
 #endif
     { BBH_RX_DEBUG_CREDITCNT_NORMAL_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CREDITCNT_NORMAL_FIELD_WIDTH },
     { BBH_RX_DEBUG_CREDITCNT_NORMAL_FIELD_SHIFT },
     0,
@@ -4998,7 +4923,6 @@ const ru_field_rec BBH_RX_DEBUG_CREDITCNT_EXCLUSIVE_FIELD =
     "Exclusive\n",
 #endif
     { BBH_RX_DEBUG_CREDITCNT_EXCLUSIVE_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CREDITCNT_EXCLUSIVE_FIELD_WIDTH },
     { BBH_RX_DEBUG_CREDITCNT_EXCLUSIVE_FIELD_SHIFT },
     0,
@@ -5024,9 +4948,10 @@ const ru_reg_rec BBH_RX_DEBUG_CREDITCNT_REG =
     "CREDIT_COUNTERS Register",
     "This register holds 2 credit counters:\nNormal\nExclusive\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CREDITCNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     87,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5051,7 +4976,6 @@ const ru_field_rec BBH_RX_DEBUG_SDMACNT_UCD_FIELD =
     "Used CDs\n",
 #endif
     { BBH_RX_DEBUG_SDMACNT_UCD_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_SDMACNT_UCD_FIELD_WIDTH },
     { BBH_RX_DEBUG_SDMACNT_UCD_FIELD_SHIFT },
     0,
@@ -5076,9 +5000,10 @@ const ru_reg_rec BBH_RX_DEBUG_SDMACNT_REG =
     "USED_SDMA_CD_CNT Register",
     "Number of used SDMA CDs\n",
 #endif
+    32,
     { BBH_RX_DEBUG_SDMACNT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     88,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5103,7 +5028,6 @@ const ru_field_rec BBH_RX_DEBUG_CMFUW_UW_FIELD =
     "Used words\n",
 #endif
     { BBH_RX_DEBUG_CMFUW_UW_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CMFUW_UW_FIELD_WIDTH },
     { BBH_RX_DEBUG_CMFUW_UW_FIELD_SHIFT },
     0,
@@ -5128,9 +5052,10 @@ const ru_reg_rec BBH_RX_DEBUG_CMFUW_REG =
     "CMD_FIFO_USED_WORDS Register",
     "CMD FIFO used words\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CMFUW_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     89,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5155,7 +5080,6 @@ const ru_field_rec BBH_RX_DEBUG_SBNFIFO_BNENTRY_FIELD =
     "BN\n",
 #endif
     { BBH_RX_DEBUG_SBNFIFO_BNENTRY_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_SBNFIFO_BNENTRY_FIELD_WIDTH },
     { BBH_RX_DEBUG_SBNFIFO_BNENTRY_FIELD_SHIFT },
     0,
@@ -5175,7 +5099,6 @@ const ru_field_rec BBH_RX_DEBUG_SBNFIFO_VALID_FIELD =
     "SBN is Valid\n",
 #endif
     { BBH_RX_DEBUG_SBNFIFO_VALID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_SBNFIFO_VALID_FIELD_WIDTH },
     { BBH_RX_DEBUG_SBNFIFO_VALID_FIELD_SHIFT },
     0,
@@ -5201,9 +5124,10 @@ const ru_reg_rec BBH_RX_DEBUG_SBNFIFO_REG =
     "SRAM_BN_FIFO 0..15 Register",
     "The BBH RX hold a FIFO with 16 BN.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_SBNFIFO_REG_OFFSET },
-    BBH_RX_DEBUG_SBNFIFO_REG_RAM_CNT,
-    4,
+    { BBH_RX_DEBUG_SBNFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     90,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5228,7 +5152,6 @@ const ru_field_rec BBH_RX_DEBUG_CMDFIFO_CMDENTRY_FIELD =
     "CMD\n",
 #endif
     { BBH_RX_DEBUG_CMDFIFO_CMDENTRY_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_CMDFIFO_CMDENTRY_FIELD_WIDTH },
     { BBH_RX_DEBUG_CMDFIFO_CMDENTRY_FIELD_SHIFT },
     0,
@@ -5253,9 +5176,10 @@ const ru_reg_rec BBH_RX_DEBUG_CMDFIFO_REG =
     "CMD_FIFO 0..3 Register",
     "The BBH RX hold a FIFO with 8 command.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_CMDFIFO_REG_OFFSET },
-    BBH_RX_DEBUG_CMDFIFO_REG_RAM_CNT,
-    4,
+    { BBH_RX_DEBUG_CMDFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     91,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5280,7 +5204,6 @@ const ru_field_rec BBH_RX_DEBUG_SBNRECYCLEFIFO_BNENTRY_FIELD =
     "BN\n",
 #endif
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_BNENTRY_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_BNENTRY_FIELD_WIDTH },
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_BNENTRY_FIELD_SHIFT },
     0,
@@ -5300,7 +5223,6 @@ const ru_field_rec BBH_RX_DEBUG_SBNRECYCLEFIFO_VALID_FIELD =
     "SBN is Valid\n",
 #endif
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_VALID_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_VALID_FIELD_WIDTH },
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_VALID_FIELD_SHIFT },
     0,
@@ -5326,9 +5248,10 @@ const ru_reg_rec BBH_RX_DEBUG_SBNRECYCLEFIFO_REG =
     "SRAM_BN_RECYCLE_FIFO 0..1 Register",
     "The BBH RX hold a recycle FIFO with up to 2 BN.\n",
 #endif
+    32,
     { BBH_RX_DEBUG_SBNRECYCLEFIFO_REG_OFFSET },
-    BBH_RX_DEBUG_SBNRECYCLEFIFO_REG_RAM_CNT,
-    4,
+    { BBH_RX_DEBUG_SBNRECYCLEFIFO_REG_RAM_CNT, 4 },
+    { 0, 0 },
     92,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5353,7 +5276,6 @@ const ru_field_rec BBH_RX_DEBUG_COHERENCYCNT2_CDSENT_FIELD =
     "CD sent\n",
 #endif
     { BBH_RX_DEBUG_COHERENCYCNT2_CDSENT_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_COHERENCYCNT2_CDSENT_FIELD_WIDTH },
     { BBH_RX_DEBUG_COHERENCYCNT2_CDSENT_FIELD_SHIFT },
     0,
@@ -5373,7 +5295,6 @@ const ru_field_rec BBH_RX_DEBUG_COHERENCYCNT2_ACKRECEIVED_FIELD =
     "EOP ACK received\n",
 #endif
     { BBH_RX_DEBUG_COHERENCYCNT2_ACKRECEIVED_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_COHERENCYCNT2_ACKRECEIVED_FIELD_WIDTH },
     { BBH_RX_DEBUG_COHERENCYCNT2_ACKRECEIVED_FIELD_SHIFT },
     0,
@@ -5399,9 +5320,10 @@ const ru_reg_rec BBH_RX_DEBUG_COHERENCYCNT2_REG =
     "COHERENCY_COUNTERS_METHOD2 Register",
     "Read of 4 coherency counters:\nCD CMD sent (1 per flow)\nEOP ACK received (1 per flow)\n",
 #endif
+    32,
     { BBH_RX_DEBUG_COHERENCYCNT2_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     93,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5426,7 +5348,6 @@ const ru_field_rec BBH_RX_DEBUG_DROPSTATUS_DISPSTATUS_FIELD =
     "Dispatcher drop due to coherency FIFO full.\nWriting 1 to this bit clears it\n\n",
 #endif
     { BBH_RX_DEBUG_DROPSTATUS_DISPSTATUS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_DROPSTATUS_DISPSTATUS_FIELD_WIDTH },
     { BBH_RX_DEBUG_DROPSTATUS_DISPSTATUS_FIELD_SHIFT },
     0,
@@ -5446,7 +5367,6 @@ const ru_field_rec BBH_RX_DEBUG_DROPSTATUS_SDMASTATUS_FIELD =
     "SDMA drop due to coherency method 2 counters over 63 (dec).\nWriting 1 to this bit clears it\n",
 #endif
     { BBH_RX_DEBUG_DROPSTATUS_SDMASTATUS_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_DROPSTATUS_SDMASTATUS_FIELD_WIDTH },
     { BBH_RX_DEBUG_DROPSTATUS_SDMASTATUS_FIELD_SHIFT },
     0,
@@ -5466,7 +5386,6 @@ const ru_field_rec BBH_RX_DEBUG_DROPSTATUS_FLOWEXCEED_FIELD =
     "Asserted when flow >= 130\nWriting 1 to this bit clears it\n\n",
 #endif
     { BBH_RX_DEBUG_DROPSTATUS_FLOWEXCEED_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_DROPSTATUS_FLOWEXCEED_FIELD_WIDTH },
     { BBH_RX_DEBUG_DROPSTATUS_FLOWEXCEED_FIELD_SHIFT },
     0,
@@ -5486,7 +5405,6 @@ const ru_field_rec BBH_RX_DEBUG_DROPSTATUS_FLOWFULL_FIELD =
     "Asserted when flow drop pre-fifo in full.\nWriting 1 to this bit clears it\n\n",
 #endif
     { BBH_RX_DEBUG_DROPSTATUS_FLOWFULL_FIELD_MASK },
-    0,
     { BBH_RX_DEBUG_DROPSTATUS_FLOWFULL_FIELD_WIDTH },
     { BBH_RX_DEBUG_DROPSTATUS_FLOWFULL_FIELD_SHIFT },
     0,
@@ -5514,9 +5432,10 @@ const ru_reg_rec BBH_RX_DEBUG_DROPSTATUS_REG =
     "SPECIAL_DROP_STATUS Register",
     "Information of the following:\n- Dispatcher drop due to coherency FIFO full\n- SDMA drop due to coherency method 2 counters over 63 (dec)\n\n",
 #endif
+    32,
     { BBH_RX_DEBUG_DROPSTATUS_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     94,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5541,7 +5460,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INIT_FIELD =
     "when asserted, the HW will start initializing the counters with value of 0. Should not be done during traffic.\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INIT_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INIT_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INIT_FIELD_SHIFT },
     0,
@@ -5561,7 +5479,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INITDONE_FIELD =
     "Asserted by the HW, this bit indicates the HW finished initializing the counters with value of 0.\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INITDONE_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INITDONE_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_INITDONE_FIELD_SHIFT },
     0,
@@ -5587,9 +5504,10 @@ const ru_reg_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_REG =
     "GEM_COUNTERS_INIT Register",
     "init configuration\n",
 #endif
+    32,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRINIT_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     95,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5614,7 +5532,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RDADDRESS_FIELD =
     "the counter to be read\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RDADDRESS_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RDADDRESS_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RDADDRESS_FIELD_SHIFT },
     0,
@@ -5634,7 +5551,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RD_FIELD =
     "rd\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RD_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RD_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_RD_FIELD_SHIFT },
     0,
@@ -5660,9 +5576,10 @@ const ru_reg_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_REG =
     "GEM_COUNTERS_RD Register",
     "the GEM counters are a set of 130 dual counters. each pair contains 28bit packet counter and 36 bits of bytes counter. The pair is always being read together.\nThe counters are read clear.\n",
 #endif
+    32,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     96,
 #if RU_INCLUDE_ACCESS
     ru_access_rw,
@@ -5687,7 +5604,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_RDDATA_FIELD =
     "read data:\npkts count 27:0, byte cnt 35:32\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_RDDATA_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_RDDATA_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_RDDATA_FIELD_SHIFT },
     0,
@@ -5712,9 +5628,10 @@ const ru_reg_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_REG =
     "GEM_COUTERS_READ_DATA_0 Register",
     "upper 32 bits of the pair:\n{pkt count [27:0], byte count [35:32]}\n",
 #endif
+    32,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD0_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     97,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5739,7 +5656,6 @@ const ru_field_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_RDDATA_FIELD =
     "read data:\nbyte cnt 31:0\n",
 #endif
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_RDDATA_FIELD_MASK },
-    0,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_RDDATA_FIELD_WIDTH },
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_RDDATA_FIELD_SHIFT },
     0,
@@ -5764,9 +5680,10 @@ const ru_reg_rec BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_REG =
     "GEM_COUTERS_READ_DATA_1 Register",
     "lower 32 bits of the pair:\nbyte count [31:0]\n",
 #endif
+    32,
     { BBH_RX_WAN_FLOW_COUNTERS_GEMCTRRD1_REG_OFFSET },
-    0,
-    0,
+    { 0, 0 },
+    { 0, 0 },
     98,
 #if RU_INCLUDE_ACCESS
     ru_access_read,
@@ -5879,8 +5796,11 @@ static const ru_reg_rec *BBH_RX_REGS[] =
 const ru_block_rec BBH_RX_BLOCK =
 {
     "BBH_RX",
-    BBH_RX_ADDRS,
-    14,
+#if RU_INCLUDE_SIZE
+    { 0x00000310 },
+#endif
+    { BBH_RX_ADDRS },
+    { 14 },
     77,
     BBH_RX_REGS,
 };

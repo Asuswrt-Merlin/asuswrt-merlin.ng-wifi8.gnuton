@@ -31,76 +31,70 @@
 #define __BCM_UBUS4_ID_H__
 
 
-#if IS_BCMCHIP(47622)
+#if defined(CONFIG_BCM947622)
 #include "ubus/47622_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(4912)
+#if defined(CONFIG_BCM94912)
 #include "ubus/4912_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(63146)
+#if defined(CONFIG_BCM963146)
 #include "ubus/63146_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(63158)
+#if defined(CONFIG_BCM963158)
 #include "ubus/63158_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(63178)
+#if defined(CONFIG_BCM963178)
 #include "ubus/63178_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6756)
+#if defined(CONFIG_BCM96756)
 #include "ubus/6756_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6765)
+#if defined(CONFIG_BCM96765)
 #include "ubus/6765_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6766)
+
+#if defined(CONFIG_BCM94918)
+#include "ubus/4918_ubus4_id.h"
+#endif
+
+#if defined(CONFIG_BCM96766)
 #include "ubus/6766_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6764)
+#if defined(CONFIG_BCM96776)
+#include "ubus/6776_ubus4_id.h"
+#endif
+
+
+#if defined(CONFIG_BCM96764)
 #include "ubus/6764_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6813)
+#if defined(CONFIG_BCM96813)
 #include "ubus/6813_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6846)
-#include "ubus/6846_ubus4_id.h"
-#endif
-
-#if IS_BCMCHIP(6855)
+#if defined(CONFIG_BCM96855)
 #include "ubus/6855_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6856)
+#if defined(CONFIG_BCM96856)
 #include "ubus/6856_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 #include "ubus/6858_ubus4_id.h"
 #endif
 
-#if IS_BCMCHIP(6878)
-#include "ubus/6878_ubus4_id.h"
-#endif
-
-#if IS_BCMCHIP(6888)
+#if defined(CONFIG_BCM96888)
 #include "ubus/6888_ubus4_id.h"
-#endif
-
-#if IS_BCMCHIP(68880)
-#include "ubus/68880_ubus4_id.h"
-#endif
-
-#if IS_BCMCHIP(6837)
-#include "ubus/6837_ubus4_id.h"
 #endif
 
 #endif

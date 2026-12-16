@@ -36,12 +36,16 @@ written consent.
 #include "pmc_ethtop.h"
 
 static char *name[] = {
+#if defined(CONFIG_BCM968880) || defined (CONFIG_BCM96837)
+    [ETHTOP_COMMON] = "mdio",
+#else
     [ETHTOP_COMMON] = "ethtop",
-    [ETHTOP_MDIO] = "mdio",
-    [ETHTOP_QGPHY] = "qgphy",
+#endif
     [ETHTOP_XPORT0] = "xport0",
     [ETHTOP_XPORT1] = "xport1",
+#if defined(CONFIG_BCM968880) || defined (CONFIG_BCM96837)
     [ETHTOP_XPORT2] = "xport2",
+#endif
 };
 
 int pmc_ethtop_power_up(eth_block_t block_id)

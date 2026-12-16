@@ -30,10 +30,6 @@
 #ifndef __BCM_UBUS4_H__
 #define __BCM_UBUS4_H__
 
-#ifndef IS_BCMCHIP
-#define IS_BCMCHIP(num) (defined(_BCM9##num##_)||defined(CONFIG_BCM9##num)|| defined(CONFIG_BCM##num))
-#endif
-
 #include "bcm_ubus4_id.h"
 
 #ifdef CONFIG_BCM_GLB_COHERENCY
@@ -56,6 +52,7 @@
 #define DECODE_CFG_PORT_ID_SHIFT    0
 #define DECODE_CFG_CTRL_CACHE_SEL_SHIFT 4
 #define DECODE_CFG_CTRL_CACHE_SEL_MASK  (0x3<<DECODE_CFG_CTRL_CACHE_SEL_SHIFT)
+#define DECODE_CFG_CTRL_CD_MASK    0xf
 
 #define DECODE_CFG_ENABLE_OFF       (0 << DECODE_CFG_ENABLE_SHIFT)
 
@@ -69,11 +66,11 @@
 #define DECODE_CFG_CTRL_CACHE_SEL_CFG_REG (0x2<<DECODE_CFG_CTRL_CACHE_SEL_SHIFT)
 
 
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 int ubus_master_set_rte_addr(int master_port_id, int port, int val);
 #endif
 
-#if IS_BCMCHIP(6846) || IS_BCMCHIP(6856) || IS_BCMCHIP(6855) || IS_BCMCHIP(6888)
+#if defined(CONFIG_BCM96856) || defined(CONFIG_BCM96855) || defined(CONFIG_BCM96888)
 extern unsigned int g_board_size_power_of_2;
 #endif
 
@@ -84,18 +81,15 @@ int log2_32 (unsigned long long value);
 int ubus_master_set_token_credits(int master_port_id, int token, int credits);
 void ubus_deregister_port(int ucbid);
 void ubus_register_port(int ucbid);
-int ubus_master_decode_cfg_set_ctrl(int master_port_id, unsigned int val);
-#if IS_BCMCHIP(63158) || IS_BCMCHIP(6858)
+int ubus_master_decode_cfg_set_ctrl_cd(int master_port_id, unsigned int val);
+#if defined(CONFIG_BCM963158) || defined(CONFIG_BCM96858)
 void apply_ubus_credit_each_master(int master);
 #endif
-#if IS_BCMCHIP(6858)
+#if defined(CONFIG_BCM96858)
 void ubus_master_rte_cfg(void);
 #endif
-#if IS_BCMCHIP(63178)
+#if defined(CONFIG_BCM963178)
 void configure_ubus_sar_reg_decode(void);
 #endif
 void ubus_master_cpu_enable_axi_write_cache(int enable);
-#if IS_BCMCHIP(6878)
-void configure_ubus_biu_fpm_decode(void);
-#endif
 #endif

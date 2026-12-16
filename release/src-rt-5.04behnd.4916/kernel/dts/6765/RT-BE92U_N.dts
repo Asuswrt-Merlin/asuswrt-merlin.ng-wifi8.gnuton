@@ -188,6 +188,7 @@
 /*       - Skip if no GPIO regulators in use                          */
 /**********************************************************************/
 #define PCIE0_REG_GPIO    3    /* PCIE1_PWR_CTRL for vreg_pcie1 node */
+#define PCIE0_REG_POLARITY GPIO_ACTIVE_HIGH
 
 #include "../bcm_wlan_regulator.dtsi"
 

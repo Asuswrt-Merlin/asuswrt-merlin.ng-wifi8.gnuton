@@ -766,7 +766,7 @@ static void __drv_bbh_tx_cli_occupancy_dump(bdmf_session_handle session, int q_i
 }
 
 #if defined(BCM63158)
-#define COMPILE_TIME_ASSERT(cond)       ({ __attribute__((unused)) int dummy = 1/(cond); })
+#define COMPILE_TIME_ASSERT(cond)       ({ __attribute__((unused)) int dummy_unused_1 = 1/(cond); })
 
 static inline int rdd_us_channel_offset_tcont_in_range(uint32_t i)
 {
@@ -990,7 +990,7 @@ int drv_bbh_tx_config_clock_autogate(bdmf_boolean auto_gate, uint8_t timer_val, 
      bbh_tx_common_configurations_clk_gate_cntrl bbh_tx_ctrl;
      uint8_t block_id = 0;
 
-     for (block_id = 0; block_id < RU_BLK(BBH_TX).addr_count; block_id++)
+     for (block_id = 0; block_id < RU_BLK(BBH_TX).addr_count[0]; block_id++)
      {
          ag_drv_bbh_tx_common_configurations_clk_gate_cntrl_get(block_id, &bbh_tx_ctrl);
          bbh_tx_ctrl.bypass_clk_gate = auto_gate ? 0 : 1;

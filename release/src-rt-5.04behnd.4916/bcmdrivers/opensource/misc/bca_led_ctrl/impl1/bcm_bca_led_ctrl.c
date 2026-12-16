@@ -31,6 +31,8 @@
 #include <linux/leds.h>
 #include <linux/of_device.h>
 #include <linux/of_address.h>
+#include <linux/of_platform.h>
+#include <linux/platform_device.h>
 #include <linux/module.h>
 #include <linux/version.h>
 
@@ -63,6 +65,14 @@ struct bcm_bca_led_ctrl {
 };
 
 static struct bcm_bca_led_ctrl *bca_led = NULL;
+
+int bca_led_set_flash_rate(unsigned int led_num, unsigned int value);
+int bca_led_set_brightness(unsigned int led_num, unsigned int value);
+int bca_led_get_brightness(unsigned int led_num, bool is_hw, unsigned int *value);
+int bca_hw_led_set_value(unsigned int led_num, unsigned int value);
+int bca_led_set_value(unsigned int led_num, unsigned int value);
+int bca_led_setup_parallel(unsigned int led_num, int polarity, int is_hw);
+int bca_led_setup_serial(unsigned int led_num, unsigned int polarity, unsigned int is_hw);
 
 static const struct of_device_id bca_led_ctrl_of_match[] = {
 	{ .compatible = "brcm,bca-leds-ctrl", },

@@ -40,6 +40,7 @@
 #define _BCMATMAPI_H_
 
 //define CONFIG_ATM_EOP_MONITORING
+#include <bcmxtmcfg.h>
 
 #if defined(__cplusplus)
 extern "C" {
@@ -590,14 +591,6 @@ typedef struct AtmVccStatistics
 // ATM_INTERFACE_LINK_INFO contains fields for the physical link that the
 // ATM interface is using.
 #define ID_ATM_INTERFACE_LINK_INFO          1
-typedef struct AtmInterfaceLinkInfo
-{
-    UINT32 ulStructureId;
-    UINT32 ulLinkState;
-    UINT32 ulLineRate;
-    UINT32 ulReserved[2];
-} ATM_INTERFACE_LINK_INFO, *PATM_INTERFACE_LINK_INFO;
-
 
 // AN_INTF_CHANGE_PARMS contains notification fields that passed to an
 // application callback function when the ATM interface goes up or down.
@@ -769,7 +762,6 @@ typedef struct ATM_DMA_BD
 
 BCMATM_STATUS BcmAtm_Initialize( PATM_INITIALIZATION_PARMS pInitValues );
 BCMATM_STATUS BcmAtm_Uninitialize( void );
-BCMATM_STATUS BcmAtm_GetInterfaceId( UINT8 ucPhyPort, UINT32 *pulInterfaceId );
 BCMATM_STATUS BcmAtm_GetPriorityPacketGroup(UINT32 ulGroupNumber,
     PATM_PRIORITY_PACKET_ENTRY pPriorityPackets, UINT32 *pulPriorityPacketsSize);
 BCMATM_STATUS BcmAtm_SetPriorityPacketGroup(UINT32 ulGroupNumber,
@@ -791,8 +783,6 @@ BCMATM_STATUS BcmAtm_GetInterfaceStatistics( UINT32 ulInterfaceId,
     PATM_INTERFACE_STATS pStatistics, UINT32 ulReset );
 BCMATM_STATUS BcmAtm_GetVccStatistics( PATM_VCC_ADDR pVccAddr, PATM_VCC_STATS
     pVccStatistics, UINT32 ulReset );
-BCMATM_STATUS BcmAtm_SetInterfaceLinkInfo( UINT32 ulInterfaceId,
-    PATM_INTERFACE_LINK_INFO pInterfaceCfg );
 BCMATM_STATUS BcmAtm_SetNotifyCallback( FN_NOTIFY_CB pFnNotifyCb );
 BCMATM_STATUS BcmAtm_ResetNotifyCallback( FN_NOTIFY_CB pFnNotifyCb );
 BCMATM_STATUS BcmAtm_AttachVcc( PATM_VCC_ADDR pVccAddr, PATM_VCC_ATTACH_PARMS
