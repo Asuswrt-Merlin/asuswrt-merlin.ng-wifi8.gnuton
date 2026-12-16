@@ -4326,6 +4326,9 @@ ifneq ($(BCM_EXTFDIMAGE_PATH),)
 	install -d $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
 ifneq ($(wildcard $(SRCBASE_DHD)/dongle/bin/*),)
 	cp -r $(SRCBASE_DHD)/dongle/bin/* $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
+	# The .exe files are unstripped debug ELF images; only the .bin firmware
+	# images are needed on the router. Excluding them saves >200 MB uncompressed.
+	find $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH) -type f -name 'rtecdc.exe*' -delete
 	@for d in $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)/*/release; do \
 		[ -d "$$d" ] || continue; \
 		if [ ! -e "$$d/rtecdc.bin" ]; then \
@@ -10203,9 +10206,9 @@ aaews-install:
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) -s $(INSTALLDIR)/wb/usr/sbin/mastiff)
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/wb/usr/lib/libstdc++.so.6
 else
-	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/wb/usr/lib/libstdc++.so.6
 endif
 else ifeq ($(RTCONFIG_REALTEK),y)
 	install -D $(LIBDIR)/librt.so.0 $(TARGETDIR)/lib/librt.so.0
