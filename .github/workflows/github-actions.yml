@@ -47,7 +47,6 @@ jobs:
           run: |
             set -euo pipefail
             entries=(
-              '{"model":"gt-be19000ai","asset":"GT-BE19000AI","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false}'
               '{"model":"gt-bn98","asset":"GT-BN98","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false,"toolchain":"bcm-hnd-ax-5.15.sh"}'
             )
 
@@ -69,7 +68,7 @@ jobs:
                 fi
               done
               if [ "${#selected[@]}" -eq 0 ]; then
-                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-be19000ai, gt-bn98."
+                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-bn98."
                 exit 1
               fi
               entries=("${selected[@]}")
