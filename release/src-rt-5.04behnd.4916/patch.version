@@ -1,0 +1,18 @@
+--- # YAML format
+reference: '$File: //depot/CommEngine/patches/CustomBranches/Asustek/6.4.0/patch.version $'
+changelist: '$Change: 628701 $'
+version: '6'
+release: '4'
+extraversion: '0'
+
+platforms_in_use:
+# one row per platform starting with hiphen+space e.g. - 68375
+- 4916
+
+patches:
+# one row per patch starting with hiphen+space e.g.:
+- {csp: CSxx, ref: RNxx, chg: CLxx} # Mandatory Comment
+- {csp: CS00012455534, ref: SWBCACPE-73532, chg: CL606842} # [Runner][GEN6] Egress queue can get disabled when switching from a rate limiting configuration to no rate limiting
+- {csp: CS00012465661, ref: SWBCACPE-70869, chg: CL618623} # [4916 SVQ] With same svq setting, queue ID for Runner accelerated traffic and non-Runner accelerated traffic is inverted
+- {csp: CS00012465661, ref: SWBCACPE-75277, chg: CL618624} # [L2TP over IPSec] router hangs when service queues are configured
+- {csp: CS00012475728, ref: SWBCACPE-76823, chg: CL628696} # [Serdes][XGPHY] Master-Slave Link handling unreliable
