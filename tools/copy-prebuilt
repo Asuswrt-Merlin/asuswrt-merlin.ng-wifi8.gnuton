@@ -302,7 +302,7 @@ then
 	done
 
 	# Must be done first, since we will add hnd_extra files later on
-	rsync -a --del release/src-rt-5.04behnd.4916/router-sysdep/ $REPO/release/src-rt-5.04behnd.4916/router-sysdep.$BUILD_NAME_LC --exclude "stress/Makefile" --exclude "wlc_types.h" --exclude "*.orig"
+	rsync -a --del release/src-rt-5.04behnd.4916/router-sysdep/ $REPO/release/src-rt-5.04behnd.4916/router-sysdep.$BUILD_NAME_LC --exclude "*.orig"
 
 	# Prebuilt kernel driver objects supplied by the GPL drop for wifi8 models.
 	HND_EXTRA_SRC="release/src-rt-5.04behnd.4916/router-sysdep/hnd_extra/prebuilt"
