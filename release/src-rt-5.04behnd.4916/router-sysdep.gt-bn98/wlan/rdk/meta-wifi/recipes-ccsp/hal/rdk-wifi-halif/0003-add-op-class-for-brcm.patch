@@ -1,0 +1,12 @@
+diff --git a/include/wifi_hal_radio.h b/include/wifi_hal_radio.h
+index 985847f..c841d61 100644
+--- a/include/wifi_hal_radio.h
++++ b/include/wifi_hal_radio.h
+@@ -145,6 +145,7 @@ typedef struct
+     BOOL enable;                /**< Whether the radio is enabled. */
+     wifi_freq_bands_t band;    /**< The radio frequency band. */
+     BOOL autoChannelEnabled;     /**< Whether auto channel selection is enabled. */
++    UINT op_class;              /**< fill for op_class filed for brcm. */
+     UINT channel;               /**< The radio primary channel. */
+     UINT numSecondaryChannels;  /**< The number of secondary channels in the list. */
+     UINT channelSecondary[MAXNUMSECONDARYCHANNELS]; /**< The list of secondary radio channels. */

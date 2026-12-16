@@ -1,0 +1,6 @@
+OSS_REFERENCE_Name: obuspa
+OSS_REFERENCE_Version: 10.0.7
+OSS_REFERENCE_License: MIT
+OSS_REFERENCE_DownloadURL: git clone https://code.broadband-forum.org/scm/obuspa/obuspa.git (commit d537699)
+OSS_REFERENCE_BroadcomURL: 
+OSS_Broadcom_RelativePath: ./obuspa-10.0.7.tar.gz
