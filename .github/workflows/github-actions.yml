@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: "Model id to build (e.g. gt-be19000ai). Leave empty to build all models."
+        description: "Model id to build (e.g. gt-bn96x). Leave empty to build all models."
         required: false
         default: ""
         type: string
@@ -38,7 +38,7 @@ jobs:
       steps:
         # Matrix cannot be used in a job-level "if", so filter the entries
         # here. An empty input builds everything; model=<id> selects only the
-        # matching entry (for example gt-be19000ai).
+        # matching entry (for example gt-bn96x).
         - name: Select matrix entries
           id: matrix
           env:
@@ -46,7 +46,7 @@ jobs:
           run: |
             set -euo pipefail
             entries=(
-              '{"model":"gt-be19000ai","asset":"GT-BE19000AI","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false}'
+              '{"model":"gt-bn96x","asset":"GT-BN96X","sdk":"src-rt-5.04behnd.4916","ui":"default","skip":false,"toolchain":"bcm-hnd-ax-5.15.sh"}'
             )
 
             # Every entry must be valid JSON and carry the packaging model used
@@ -67,7 +67,7 @@ jobs:
                 fi
               done
               if [ "${#selected[@]}" -eq 0 ]; then
-                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-be19000ai."
+                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: gt-bn96x."
                 exit 1
               fi
               entries=("${selected[@]}")
@@ -92,6 +92,7 @@ jobs:
           MERLINUPDATE: "y"
           MODEL: ${{ matrix.cfg.model }}
           SDK: ${{ matrix.cfg.sdk }}
+          TOOLCHAIN_ENV: ${{ matrix.cfg.toolchain }}
           UI: ${{ matrix.cfg.ui }}
           SKIP_BUILD: ${{ matrix.cfg.skip }}
           GIT_REPO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.clone_url || format('{0}/{1}.git', github.server_url, github.repository) }}
@@ -182,7 +183,9 @@ jobs:
             echo "----- Files in dir: $(pwd) -----"
             ls -alh
             echo "----- Setting toolchains for ${SDK} -----"
-            if [[ ${SDK} == "src-rt-5.04axhnd.675x" ]]; then
+            if [[ -n "${TOOLCHAIN_ENV:-}" ]]; then
+              source "/home/docker/envs/${TOOLCHAIN_ENV}"
+            elif [[ ${SDK} == "src-rt-5.04axhnd.675x" ]]; then
               source /home/docker/envs/bcm-hnd-ax-4.19.sh
             elif [[ ${SDK} == "src-rt-5.02axhnd.675x" ]]; then
               source /home/docker/envs/bcm-hnd.sh
@@ -375,7 +378,7 @@ jobs:
           uses: softprops/action-gh-release@v3
           with:
             tag_name: ${{ env.version }}
-            body_path: ${{ github.workspace }}/release-gt-be19000ai-default/CHANGELOG
+            body_path: ${{ github.workspace }}/release-gt-bn96x-default/CHANGELOG
             draft: true
             prerelease: ${{ env.prerelease }}
             files: |
@@ -431,7 +434,8 @@ jobs:
             # not. This keeps repeated runs idempotent and never advertises a
             # model for which this release has no image.
             for entry in \
-              "gt-be19000ai:GT-BE19000AI"
+              "gt-be19000ai:GT-BE19000AI" \
+              "gt-bn96x:GT-BN96X"
             do
               model="${entry%%:*}"
               name="${entry#*:}"
@@ -444,7 +448,7 @@ jobs:
             mv "${TMP_MANIFEST}" "${MANIFEST}"
             cat "${MANIFEST}"
 
-            CHANGELOG_FILE="release-gt-be19000ai-default/CHANGELOG"
+            CHANGELOG_FILE="release-gt-bn96x-default/CHANGELOG"
             if [ ! -f "${CHANGELOG_FILE}" ]; then
               CHANGELOG_FILE="$(find . -maxdepth 2 -type f -name CHANGELOG -print -quit)"
             fi
