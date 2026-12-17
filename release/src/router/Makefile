@@ -19,20 +19,8 @@ endif
 ifeq ($(origin HND_ROUTER_BE), undefined)
 export HND_ROUTER_BE := $(if $(shell pwd | grep -e 'src-rt-[^/]*behnd'),y,)
 endif
-ifeq ($(origin HND_ROUTER_AX_675X), undefined)
-export HND_ROUTER_AX_675X := $(if $(shell pwd | grep -e 'src-rt-5.02[^/]*axhnd.675x'),y,)
-endif
-ifeq ($(origin HND_ROUTER_AX_6756), undefined)
-export HND_ROUTER_AX_6756 := $(if $(shell pwd | grep -e 'src-rt-5.04[^/]*axhnd.675x'),y,)
-endif
 ifeq ($(origin HND_ROUTER_BE_4916), undefined)
 export HND_ROUTER_BE_4916 := $(if $(shell pwd | grep -e 'src-rt-5.04[^/]*behnd.4916'),y,)
-endif
-ifeq ($(origin HND_ROUTER_AX_6710), undefined)
-export HND_ROUTER_AX_6710 := $(if $(shell pwd | grep -e 'src-rt-5.02[^/]*p1axhnd.675x'),y,)
-endif
-ifeq ($(origin BCM_502L07P2), undefined)
-export BCM_502L07P2 := $(if $(shell pwd | grep -e 'src-rt-5.02L.07p2[^/]*axhnd'),y,)
 endif
 
 ifeq ($(HND_ROUTER),y)
@@ -304,7 +292,7 @@ export OLD_SRC=$(SRCBASE)/../../src
 export BUILD_MFG := 0
 export EX7 := _7
 else ifeq ($(HND_ROUTER_AX),y)
-export BCMSRC=src-rt-5.02axhnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export BCMEX :=
@@ -314,7 +302,7 @@ export LIBNL_PLT := arm
 export LIBNL_BUILD := i386-pc-linux-gnu
 export DONGLE_SRC := $(shell if [ -d "$(BUILD_DIR)/bcmdrivers/broadcom/net/wl/bcm9$(BRCM_CHIP)/43684" ]; then echo 43684; else echo main; fi)
 else ifeq ($(HND_ROUTER_BE),y)
-export BCMSRC=src-rt-5.02axhnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export BCMEX :=
@@ -324,7 +312,7 @@ export LIBNL_PLT := arm
 export LIBNL_BUILD := i386-pc-linux-gnu
 export DONGLE_SRC := $(shell if [ -d "$(BUILD_DIR)/bcmdrivers/broadcom/net/wl/bcm9$(BRCM_CHIP)/43684" ]; then echo 43684; else echo main; fi)
 else ifeq ($(HND_ROUTER),y)
-export BCMSRC=src-rt-5.02hnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export EX7 := _94908hnd

@@ -184,12 +184,6 @@ jobs:
             echo "----- Setting toolchains for ${SDK} -----"
             if [[ -n "${TOOLCHAIN_ENV:-}" ]]; then
               source "/home/docker/envs/${TOOLCHAIN_ENV}"
-            elif [[ ${SDK} == "src-rt-5.04axhnd.675x" ]]; then
-              source /home/docker/envs/bcm-hnd-ax-4.19.sh
-            elif [[ ${SDK} == "src-rt-5.02axhnd.675x" ]]; then
-              source /home/docker/envs/bcm-hnd.sh
-            elif [[ ${SDK} == "src-rt-5.02axhnd" ]]; then
-              source /home/docker/envs/bcm-hnd.sh
             elif [[ ${SDK} == "src-rt-5.04behnd.4916" ]]; then
               source /home/docker/envs/bcm-hnd-ax-4.19be_soft.sh
             else
