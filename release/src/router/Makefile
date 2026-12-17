@@ -9576,9 +9576,6 @@ btconfig-install:
 ifeq ($(HND_ROUTER_AX),y)
 	install -D btconfig/btconfig $(TARGETDIR)/usr/bin/btconfig
 endif
-ifeq ($(RTCONFIG_LANTIQ),y)
-	install -D btconfig/prebuild/lantiq/btconfig $(TARGETDIR)/usr/bin/btconfig
-endif
 
 lm-sensors-master:
 	cd lm-sensors-master; make clean; make all
