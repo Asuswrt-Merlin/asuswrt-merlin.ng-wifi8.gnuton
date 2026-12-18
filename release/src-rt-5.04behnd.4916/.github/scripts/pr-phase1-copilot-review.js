@@ -30,7 +30,6 @@ const SIGNIFICANT_CHANGE_LINES = 50;
 
 const REPO_FILE_SCOPE = {
   "asuswrt-src-rt-5.04behnd.4916": null, // null = no filter, everything in scope
-  "asuswrt-src-rt-5.04axhnd.675x": null,
   "asuswrt-src": ["release/src/router/rc/", "release/src/router/shared/"],
 };
 

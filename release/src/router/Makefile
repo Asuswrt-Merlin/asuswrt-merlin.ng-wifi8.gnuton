@@ -19,20 +19,8 @@ endif
 ifeq ($(origin HND_ROUTER_BE), undefined)
 export HND_ROUTER_BE := $(if $(shell pwd | grep -e 'src-rt-[^/]*behnd'),y,)
 endif
-ifeq ($(origin HND_ROUTER_AX_675X), undefined)
-export HND_ROUTER_AX_675X := $(if $(shell pwd | grep -e 'src-rt-5.02[^/]*axhnd.675x'),y,)
-endif
-ifeq ($(origin HND_ROUTER_AX_6756), undefined)
-export HND_ROUTER_AX_6756 := $(if $(shell pwd | grep -e 'src-rt-5.04[^/]*axhnd.675x'),y,)
-endif
 ifeq ($(origin HND_ROUTER_BE_4916), undefined)
 export HND_ROUTER_BE_4916 := $(if $(shell pwd | grep -e 'src-rt-5.04[^/]*behnd.4916'),y,)
-endif
-ifeq ($(origin HND_ROUTER_AX_6710), undefined)
-export HND_ROUTER_AX_6710 := $(if $(shell pwd | grep -e 'src-rt-5.02[^/]*p1axhnd.675x'),y,)
-endif
-ifeq ($(origin BCM_502L07P2), undefined)
-export BCM_502L07P2 := $(if $(shell pwd | grep -e 'src-rt-5.02L.07p2[^/]*axhnd'),y,)
 endif
 
 ifeq ($(HND_ROUTER),y)
@@ -304,7 +292,7 @@ export OLD_SRC=$(SRCBASE)/../../src
 export BUILD_MFG := 0
 export EX7 := _7
 else ifeq ($(HND_ROUTER_AX),y)
-export BCMSRC=src-rt-5.02axhnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export BCMEX :=
@@ -314,7 +302,7 @@ export LIBNL_PLT := arm
 export LIBNL_BUILD := i386-pc-linux-gnu
 export DONGLE_SRC := $(shell if [ -d "$(BUILD_DIR)/bcmdrivers/broadcom/net/wl/bcm9$(BRCM_CHIP)/43684" ]; then echo 43684; else echo main; fi)
 else ifeq ($(HND_ROUTER_BE),y)
-export BCMSRC=src-rt-5.02axhnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export BCMEX :=
@@ -324,7 +312,7 @@ export LIBNL_PLT := arm
 export LIBNL_BUILD := i386-pc-linux-gnu
 export DONGLE_SRC := $(shell if [ -d "$(BUILD_DIR)/bcmdrivers/broadcom/net/wl/bcm9$(BRCM_CHIP)/43684" ]; then echo 43684; else echo main; fi)
 else ifeq ($(HND_ROUTER),y)
-export BCMSRC=src-rt-5.02hnd
+export BCMSRC=src-rt-5.04behnd.4916
 export OLD_SRC=$(HND_SRC)/../src
 export BUILD_MFG := 0
 export EX7 := _94908hnd
@@ -4326,6 +4314,9 @@ ifneq ($(BCM_EXTFDIMAGE_PATH),)
 	install -d $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
 ifneq ($(wildcard $(SRCBASE_DHD)/dongle/bin/*),)
 	cp -r $(SRCBASE_DHD)/dongle/bin/* $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)
+	# The .exe files are unstripped debug ELF images; only the .bin firmware
+	# images are needed on the router. Excluding them saves >200 MB uncompressed.
+	find $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH) -type f -name 'rtecdc.exe*' -delete
 	@for d in $(INSTALLDIR)/rom/rom$(BCM_EXTFDIMAGE_PATH)/*/release; do \
 		[ -d "$$d" ] || continue; \
 		if [ ! -e "$$d/rtecdc.bin" ]; then \
@@ -4898,16 +4889,16 @@ iptables-1.8.11-clean:
 	@rm -f iptables-1.8.11/Makefile
 
 miniupnpd/config.h: shared/version.h
-	cd miniupnpd && ./configure --vendorcfg --leasefile --portinuse $(if $(RTCONFIG_AURASYNC),--aurasync,) $(if $(RTCONFIG_GEFORCENOW),--nvgfn) --iptablespath=$(TOP)/$(IPTABLES)
+	cd miniupnpd && ./configure --vendorcfg --leasefile --portinuse $(if $(RTCONFIG_AURASYNC),--aurasync,) $(if $(RTCONFIG_GEFORCENOW),--nvgfn) --iptablespath=$(TOP)/$(IPTABLES) --disable-pppconn
 
-miniupnpd: $(IPTABLES) miniupnpd/config.h
+miniupnpd: $(IPTABLES) e2fsprogs miniupnpd/config.h
 	@$(SEP)
 	PKG_CONFIG=false ARCH=$(PLATFORM_ARCH) \
 	$(MAKE) -C $@ -f Makefile \
 		IPTABLESPATH=$(TOP)/$(IPTABLES) \
-		EXTRACFLAGS="-Os $(EXTRACFLAGS) -idirafter$(KERNEL_HEADER_DIR) $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)), -I$(TOP)/shared) -ffunction-sections -fdata-sections $(if $(RTCONFIG_AUPNPC),-DASUSWRT)" \
-		LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections -L$(IPTC_LIBDIR)" \
-		LDLIBS="-Wl,--as-needed $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib -lethctl)) -lrt $(IPTC_LIBS) $(if $(RTCONFIG_HND_ROUTER),-L$(TOP_PLATFORM)/wlcsm$(EXHND) -lwlcsm)"
+		EXTRACFLAGS="-Os $(EXTRACFLAGS) -idirafter$(KERNEL_HEADER_DIR) $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)), -I$(TOP)/shared) -ffunction-sections -fdata-sections $(if $(RTCONFIG_AUPNPC),-DASUSWRT) -I$(TOP)/e2fsprogs/lib" \
+		LDFLAGS="$(EXTRALDFLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections -L$(IPTC_LIBDIR) -L$(TOP)/e2fsprogs/lib" \
+		LDLIBS="-Wl,--as-needed $(if $(or $(RTCONFIG_AURASYNC), $(RTCONFIG_GEFORCENOW)),-L$(TOP)/shared -lshared -L$(TOP_PLATFORM)/nvram$(BCMEX)$(EX7) -lnvram $(if $(BCM_502L07P2),-L$(TOP_PLATFORM)/ethctl_lib -lethctl)) -luuid -lrt $(IPTC_LIBS) $(if $(RTCONFIG_HND_ROUTER),-L$(TOP_PLATFORM)/wlcsm$(EXHND) -lwlcsm)"
 
 miniupnpd-clean:
 	-@$(MAKE) -C miniupnpd -f Makefile clean
@@ -9585,9 +9576,6 @@ btconfig-install:
 ifeq ($(HND_ROUTER_AX),y)
 	install -D btconfig/btconfig $(TARGETDIR)/usr/bin/btconfig
 endif
-ifeq ($(RTCONFIG_LANTIQ),y)
-	install -D btconfig/prebuild/lantiq/btconfig $(TARGETDIR)/usr/bin/btconfig
-endif
 
 lm-sensors-master:
 	cd lm-sensors-master; make clean; make all
@@ -10203,9 +10191,9 @@ aaews-install:
 	$(if $(RTCONFIG_DEBUG),,$(STRIP) -s $(INSTALLDIR)/wb/usr/sbin/mastiff)
 ifeq ($(RTCONFIG_BCMARM),y)
 ifeq ($(HND_ROUTER),y)
-	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(TOOLCHAIN)/$(TOOLCHAIN_ARCH_TYPE)/lib${LIB_ARCH}/libstdc++.so.6 $(INSTALLDIR)/wb/usr/lib/libstdc++.so.6
 else
-	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/ftpclient/usr/lib/libstdc++.so.6
+	install -D $(shell dirname $(shell which $(CXX)))/../arm-brcm-linux-uclibcgnueabi/lib/libstdc++.so.6 $(INSTALLDIR)/wb/usr/lib/libstdc++.so.6
 endif
 else ifeq ($(RTCONFIG_REALTEK),y)
 	install -D $(LIBDIR)/librt.so.0 $(TARGETDIR)/lib/librt.so.0

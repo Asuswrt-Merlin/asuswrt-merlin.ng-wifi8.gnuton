@@ -1,0 +1,243 @@
+diff -Naur obuspa_orig/src/core/usp_broker.c obuspa_new/src/core/usp_broker.c
+--- obuspa_orig/src/core/usp_broker.c	2025-08-19 12:58:49.219183927 -0700
++++ obuspa_new/src/core/usp_broker.c	2025-08-19 13:20:33.903407414 -0700
+@@ -61,6 +61,12 @@
+ #include "group_get_vector.h"
+ #include "se_cache.h"
+ 
++#ifdef BDK_USP
++#include "dm_trans.h"
++#include "group_add_vector.h"
++#include "bdk_usp.h"
++#endif
++
+ #ifndef REMOVE_USP_BROKER
+ 
+ //------------------------------------------------------------------------------
+@@ -297,6 +303,13 @@
+ void GetAllPathsForOptimizedUspService(dm_node_t *node, str_vector_t usp_service_paths[], int usp_remaining_depth[], str_vector_t *non_usp_service_params, int_vector_t *non_usp_service_group_ids, combined_role_t *combined_role, int depth_remaining);
+ int HandleWatchNotification(Usp__Notify *notify, usp_service_t *us);
+ 
++#ifdef BDK_USP
++//call vendor code to add a USP service instance
++int vendorAddUspServiceInstance(usp_service_t *us);
++int vendorRemoveUspServiceInstance(usp_service_t *us);
++//call vendor code to update read only parameters
++int vendorForceUpdateUspServiceInstance(usp_service_t *us);
++#endif
+ 
+ /*********************************************************************//**
+ **
+@@ -315,6 +328,7 @@
+     usp_service_t *us;
+     int err = USP_ERR_OK;
+ 
++#ifndef BDK_USP    
+     // Register Device.UspServices object
+     err |= USP_REGISTER_Object(DEVICE_SERVICE_ROOT ".{i}", USP_HOOK_DenyAddInstance, NULL, NULL,
+                                                            USP_HOOK_DenyDeleteInstance, NULL, NULL);
+@@ -330,7 +344,8 @@
+     // Register unique key for table
+     char *unique_keys[] = { "EndpointID" };
+     err |= USP_REGISTER_Object_UniqueKey("Device.USPServices.USPService.{i}", unique_keys, NUM_ELEM(unique_keys));
+-
++#endif //BDK_USP
++    
+     // Exit if any errors occurred
+     if (err != USP_ERR_OK)
+     {
+@@ -474,8 +489,9 @@
+ void USP_BROKER_HandleUspServiceDisconnect(char *endpoint_id, uds_path_t path_type)
+ {
+     usp_service_t *us;
++#ifndef BDK_USP    
+     char path[MAX_DM_PATH];
+-
++#endif
+     // Exit if we don't know anything about this endpoint
+     us = FindUspServiceByEndpoint(endpoint_id);
+     if (us == NULL)
+@@ -510,9 +526,13 @@
+         // Mark the group_id allocated to this USP Service as not-in-use
+         DeregisterBrokerVendorHooks(us);
+ 
++#ifdef BDK_USP
++        vendorRemoveUspServiceInstance(us);
++#else        
+         // Inform the data model, that this entry in the USP Service table has been deleted
+         USP_SNPRINTF(path, sizeof(path), "%s.%d", DEVICE_SERVICE_ROOT, us->instance);
+         DATA_MODEL_NotifyInstanceDeleted(path);
++#endif
+ 
+         // Finally free the USP Service, as all state related to it in the rest of the system has been undone
+         FreeUspService(us);
+@@ -647,6 +667,12 @@
+         usp__msg__free_unpacked(resp, pbuf_allocator);
+     }
+ 
++#ifdef BDK_USP
++    // regardless of accepted_paths, force vendor update of usp parameters
++    // call vendor hook to force update (these are all read only): endpointID, protocol,
++    // registered paths and isController
++    vendorForceUpdateUspServiceInstance(us);
++#endif    
+     // If any paths were accepted, then kick off a query to get the supported data model of the registered paths
+     if (accepted_paths.num_entries > 0)
+     {
+@@ -2606,6 +2632,13 @@
+     USP_ASSERT((group_id >= 0) && (group_id < NUM_ELEM(group_id_to_usp_service)));
+     group_id_to_usp_service[group_id] = us;
+ 
++#ifdef BDK_USP
++    us->instance = vendorAddUspServiceInstance(us);
++    if (us->instance == 0)
++    {
++        USP_ERR_SetMessage("%s: Vendor is unable to create a USP service", __FUNCTION__);
++    }
++#endif        
+     // Mark the group_id as 'in-use' in the data model by registering group vendor hooks for it
+     RegisterBrokerVendorHooks(us);
+ 
+@@ -8279,4 +8312,142 @@
+ }
+ #endif
+ 
++#ifdef BDK_USP
++//call vendor code to add a USP service instance
++int vendorAddUspServiceInstance(usp_service_t *us)
++{
++    int instance = 0;
++    group_add_vector_t gav;
++    group_add_entry_t *gae;
++    int err;
++    dm_trans_vector_t trans;
++
++    err = DM_TRANS_Start(&trans);
++    if (err != USP_ERR_OK)
++    {
++        return instance;
++    }
++
++    GROUP_ADD_VECTOR_Init(&gav);
++    GROUP_ADD_VECTOR_AddObjectToCreate(&gav,DEVICE_SERVICE_ROOT,DEVICE_SERVICE_ROOT,GROUP_ID_USP);
++    gae = &gav.vector[0];        
++    err = GROUP_ADD_VECTOR_CreateObject(gae, INTERNAL_ROLE);
++    if (err == USP_ERR_OK)
++    {
++        instance = gae->instance;
++        DM_TRANS_Commit();        
++    }
++    else
++    {
++        printf("Vendor is unable to create a USP service, err %d\n",err);
++    }
++    GROUP_ADD_VECTOR_Destroy(&gav);
++    return (instance);
++}
++
++int vendorRemoveUspServiceInstance(usp_service_t *us)
++{
++    int err;
++    dm_trans_vector_t trans;
++    char fullpath[MAX_DM_PATH] = {0};
++
++    err = DM_TRANS_Start(&trans);
++    if (err != USP_ERR_OK)
++    {
++        return err;
++    }
++
++    USP_SNPRINTF(fullpath, sizeof(fullpath), "Device.USPServices.USPService.%d.", us->instance);
++    DATA_MODEL_DeleteInstance(fullpath, 0);
++    if (err == USP_ERR_OK)
++    {
++        err = DM_TRANS_Commit();        
++    }
++    else
++    {
++        printf("Vendor is unable to remove a USP service, err %d\n",err);
++    }
++    return (err);
++}
++
++// update the read only parameters of a USP service
++int vendorForceUpdateUspServiceInstance(usp_service_t *us)
++{
++    kv_vector_t params = {0};
++    kv_pair_t *kv = NULL;
++    char fullpath[MAX_DM_PATH] = {0};
++    unsigned *param_types = NULL;
++    dm_set_group_cb_t vendorCb;
++    int failure_index = -1;
++    mtp_protocol_t protocol;
++    int i;
++    dm_trans_vector_t trans;    
++    int err;
++    
++    err = DM_TRANS_Start(&trans);
++    if (err != USP_ERR_OK)
++    {
++        return err;
++    }
++    
++    /* compose a kv_vector_t array to set, there is no need to check for error since 
++     * this is a known object.   Setting EndpointID, Protocol, DataModelPath and HasController.
++     */
++    params.num_entries = 4;
++    params.vector = USP_MALLOC((params.num_entries) * sizeof(kv_pair_t));
++    param_types = USP_MALLOC((params.num_entries) * sizeof(unsigned));
++    
++    kv = &params.vector[0];
++    USP_SNPRINTF(fullpath,sizeof(fullpath),"Device.USPServices.USPService.%d.EndpointID",us->instance);
++    kv->key = USP_STRDUP(fullpath);
++    kv->value = USP_STRDUP(us->endpoint_id);
++    param_types[0] = DM_STRING;
++
++    kv = &params.vector[1];
++    USP_SNPRINTF(fullpath,sizeof(fullpath),"Device.USPServices.USPService.%d.Protocol",us->instance);
++    kv->key = USP_STRDUP(fullpath);
++    protocol = (us->controller_mtp.protocol != kMtpProtocol_None) ? us->controller_mtp.protocol : us->agent_mtp.protocol;
++    kv->value = USP_STRDUP(DEVICE_MTP_EnumToString(protocol));
++    param_types[1] = DM_STRING;
++    
++    kv = &params.vector[2];
++    USP_SNPRINTF(fullpath,sizeof(fullpath),"Device.USPServices.USPService.%d.DataModelPaths",us->instance);
++    kv->key = USP_STRDUP(fullpath);
++    kv->value = USP_STRDUP(STR_VECTOR_ToList(&us->registered_paths));
++    param_types[2] = DM_STRING;
++    
++    kv = &params.vector[3];
++    USP_SNPRINTF(fullpath,sizeof(fullpath),"Device.USPServices.USPService.%d.HasController",us->instance);
++    kv->key = USP_STRDUP(fullpath);
++    kv->value = USP_STRDUP(TEXT_UTILS_BoolToString(us->has_controller));
++    param_types[3] = DM_BOOL;
++
++    /* call vendor function to set */
++    vendorCb = vendor_hook_callbacks.vendor_force_set_params;
++    if (vendorCb != NULL)
++    {
++        vendorCb(GROUP_ID_USP,&params,param_types,&failure_index);
++        if (failure_index > 0)
++        {
++            printf("ERROR: force setting read only param of USP service fails, failed index %d\n",failure_index);
++            err = USP_ERR_INTERNAL_ERROR;
++        }
++        else
++        {
++            err = DM_TRANS_Commit();        
++        }
++    }
++    for (i= 0; i < params.num_entries; i++)
++    {
++        kv = &params.vector[i];
++        USP_FREE(kv->key);
++        USP_FREE(kv->value);
++    }
++    USP_FREE(params.vector);
++    USP_FREE(param_types);
++    return (err);
++}
++
++#endif //BDK_USP
++
+ #endif // REMOVE_USP_BROKER

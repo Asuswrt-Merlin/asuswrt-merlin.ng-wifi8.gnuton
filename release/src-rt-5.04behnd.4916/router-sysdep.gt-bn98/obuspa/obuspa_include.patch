@@ -1,0 +1,51 @@
+diff -Naur obuspa_orig/src/include/usp_err_codes.h obuspa_new/src/include/usp_err_codes.h 
+--- obuspa_orig/src/include/usp_err_codes.h	2025-06-17 16:33:56.096639400 -0700
++++ obuspa_new/src/include/usp_err_codes.h	2025-06-18 14:24:04.441234008 -0700
+@@ -98,6 +98,7 @@
+ #define USP_ERR_SESS_CONTEXT_NOT_ALLOWED  7106       // Use of Session Context is not allowed or not supported
+ 
+ // Vendor defined error codes
+-// These use codes 7800-7999. Currently USP Agent core does not define any codes in this range.
++// These use codes 7800-7999
++#define USP_ERR_UNAVAILABLE_ROLE          7800       // BDK_USP Unavailable Role fault code
+ 
+ #endif
+diff -Naur obuspa_orig/src/include/vendor_api.h obuspa_new/src/include/vendor_api.h 
+--- obuspa_orig/src/include/vendor_api.h	2025-06-17 16:33:56.096639400 -0700
++++ obuspa_new/src/include/vendor_api.h	2025-08-04 16:14:20.972169384 -0700
+@@ -55,5 +55,20 @@
+ int VENDOR_GetFactoryResetParams(kv_vector_t *kvv);
+ #endif
+ 
++#ifdef BDK_USP
++int vendorRegisterOpLocalAgent(void);
++int vendorRegisterOpController(void);
++int vendorRegisterOpCtrust(void);
++int vendorRegisterOpMqtt(void);
++int vendorRegisterOpIpDiag(void);
++int vendorRegisterOpDslDiag(void);
++int vendorRegisterOpFirmware(void);
++int vendorRegisterOpConfigFile(void);
++int vendorRegisterOpModsw(void);
++
++int vendorRegisterEventBulkdata(void);
++int vendorRegisterEventWiFi(void);
++#endif  /* BDK_USP */
++
+ #endif
+ 
+diff -Naur obuspa_orig/src/include/usp_api.h obuspa_new/src/include/usp_api.h 
+--- obuspa_orig/src/include/usp_api.h	2025-06-17 16:33:56.096639400 -0700
++++ obuspa_new/src/include/usp_api.h	2025-06-18 12:27:59.503681347 -0700
+@@ -407,6 +407,11 @@
+     modify_firmware_updated_cb_t            modify_firmware_updated_cb;
+     can_mtp_connect_cb_t                    can_mtp_connect_cb;
+ 
++#ifdef BDK_USP
++#ifndef REMOVE_USP_SERVICE
++    dm_set_group_cb_t                       vendor_force_set_params;
++#endif    
++#endif    
+ } vendor_hook_cb_t;
+ 
+ //-------------------------------------------------------------------------

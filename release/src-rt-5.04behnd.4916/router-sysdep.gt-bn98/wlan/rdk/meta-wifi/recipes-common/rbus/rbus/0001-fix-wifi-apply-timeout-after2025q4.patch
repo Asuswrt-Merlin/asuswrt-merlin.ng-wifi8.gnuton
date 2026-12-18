@@ -1,0 +1,92 @@
+diff --git a/src/rbus/rbus.c b/src/rbus/rbus.c
+index 787e7a7..583e0b9 100644
+--- a/src/rbus/rbus.c
++++ b/src/rbus/rbus.c
+@@ -28,6 +28,8 @@
+ #include <rbuscore.h>
+ #include <rbus_session_mgr.h>
+ #include <rbus.h>
++#include <limits.h>
++#include <regex.h>
+ #include "rbus_buffer.h"
+ #include "rbus_element.h"
+ #include "rtString.h"
+@@ -3974,6 +3976,60 @@ rbusError_t rbus_getStr (rbusHandle_t handle, char const* paramName, char** para
+     return rbus_getByType(handle, paramName, paramVal, RBUS_STRING);
+ }
+ 
++#define RBUS_WIFI_APPLY_TIMEOUT_ENV "/proc/environment/rbus_wifi_apply_timeout"
++#define RBUS_WIFI_APPLY_TIMEOUT_DEFAULT 120 /* seconds */
++
++typedef struct _rbus_component_timeout {
++    char *reg_match; /*component's regex match string */
++    char *environment_name;
++    int  default_timeout; /* In seconds */
++} RBUS_COMPONENT_TIMEOUT;
++
++/* Component matching table */
++RBUS_COMPONENT_TIMEOUT g_components_timeout[] = {
++    { "^Device\\.WiFi\\.Radio\\.[1-9]\\.X_CISCO_COM_ApplySetting$", RBUS_WIFI_APPLY_TIMEOUT_ENV, 120 },
++};
++
++#define RBUS_COMPENT_TIMEOUT_SIZE ((int)(sizeof(g_components_timeout)/sizeof(RBUS_COMPONENT_TIMEOUT)))
++
++/* return component timeout in ms */
++uint32_t rbus_getComponentTimeout(const char *name)
++{
++    uint32_t timeout = 0;
++    regex_t regex;
++    char *endptr;
++    unsigned long ul_value;
++
++    for (int i = 0; i < RBUS_COMPENT_TIMEOUT_SIZE; ++i) {
++        if (!regcomp(&regex, g_components_timeout[i].reg_match, REG_EXTENDED) &&
++                !regexec(&regex,name, 0, NULL, 0)) {
++            if (g_components_timeout[i].environment_name != NULL) {
++                FILE *ev_file = fopen(g_components_timeout[i].environment_name, "r");
++                if (ev_file)
++                {
++                    char buffer[64]={0};
++                    size_t bytes_read = fread(buffer, 1, sizeof(buffer), ev_file);
++                    if (bytes_read > 0)
++                    {
++                         ul_value=strtoul(buffer, &endptr, 10);
++                         if (*endptr == '\0' && ul_value <= UINT_MAX) {
++                             timeout=(uint32_t)ul_value;
++                         }
++                    }
++                    fclose(ev_file);
++                }
++            }
++            regfree(&regex);
++
++            if (timeout == 0) {
++                timeout = g_components_timeout[i].default_timeout;
++            }
++            break;
++        }
++    }
++    return timeout * 1000;
++}
++
+ rbusError_t _setInternal(rbusHandle_t handle, char const* name, rbusValue_t value, rbusSetOptions_t* opts, uint32_t timeout)
+ {
+     rbusError_t errorcode = RBUS_ERROR_INVALID_INPUT;
+@@ -3981,6 +4037,7 @@ rbusError_t _setInternal(rbusHandle_t handle, char const* name, rbusValue_t valu
+     VERIFY_HANDLE(handle);
+     rbusMessage setRequest, setResponse;
+     struct _rbusHandle* handleInfo = (struct _rbusHandle*) handle;
++    uint32_t component_set_timeout = rbus_getComponentTimeout(name);
+ 
+     VERIFY_NULL(handle);
+     VERIFY_NULL(name);
+@@ -4026,6 +4083,9 @@ rbusError_t _setInternal(rbusHandle_t handle, char const* name, rbusValue_t valu
+     if (timeout == 0)
+         timeout = rbusHandle_FetchSetTimeout(handle);
+ 
++    if (timeout < component_set_timeout)
++        timeout = component_set_timeout;
++
+     if((err = rbus_invokeRemoteMethod2(myConn, name, METHOD_SETPARAMETERVALUES, setRequest, timeout, &setResponse)) != RBUSCORE_SUCCESS)
+     {
+         RBUSLOG_ERROR("%s for %s failed with error: %s", __FUNCTION__, name, rbusCoreErrorToString(err));

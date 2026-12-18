@@ -1,0 +1,95 @@
+##
+# Configure coalescing time interval for WLAN interfaces
+# $1 restore command file
+function configure_time_interval_coalescing() {
+    # Default to /tmp/pwr_reset if no restore command file provided
+    [ -z "$1" ] && restore_command_file=/tmp/pwr_reset || restore_command_file=$1
+    # Process WLAN interfaces for coalescing control
+    wls=$(ifconfig | grep wl | cut -d' ' -f 1)
+    for wl in $wls; do
+        # Extract the numerical index from the interface name (e.g., wl0 -> 0, wl1 -> 1)
+        # Ensure it's an integer, not a fraction
+        index=$(echo $wl | sed 's/wl//' | grep -E '^[0-9]+$')
+
+        # Skip if index extraction failed or is not a valid integer
+        [ -z "$index" ] && continue
+
+        # Get current coalescing settings
+        coalescing_output=$(bs /b/e dhd_helper/radio_idx=$index int_coalescing_timeout 2>/dev/null)
+        cmd_status=$?
+
+        # Check if command execution succeeded and output is not empty
+        if [ $cmd_status -ne 0 ] || [ -z "$coalescing_output" ]; then
+            # If no coalescing output (non dhd interface), skip to next interface.
+            continue
+        fi
+
+        # Parse int_coalescing_timeout (extract the number after "int_coalescing_timeout : ")
+        int_coalescing_timeout=$(echo "$coalescing_output" | grep "int_coalescing_timeout" | sed 's/.*int_coalescing_timeout[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/')
+
+        # Default to 1 if parsing failed
+        [ -z "$int_coalescing_timeout" ] && int_coalescing_timeout=1
+
+        # Set coalescing timeout threshold to 1ms
+        bs /b/c dhd_helper/radio_idx=$index int_coalescing_timeout=10 2>/dev/null
+
+        # Save reset command to /tmp/pwr_reset: bs /b/c dhd_helper/radio_idx=$index int_coalescing_timeout=$int_coalescing_timeout 
+        echo "bs /b/c dhd_helper/radio_idx=$index int_coalescing_timeout=$int_coalescing_timeout" >> $restore_command_file
+    done
+    return 0
+}
+##
+# Configure scaling governor
+# $1 cpu index
+# $2 scaling governor candidate
+# $3 restore command file
+function configure_scaling_governor() {
+    # Default to CPU 0 if no cpu index provided
+    [ -z "$1" ] && index=0 || index=$1
+    # Default to ondemand if no governor provided
+    [ -z "$2" ] && governor_candidate=ondemand || governor_candidate=$2
+    # Default to /tmp/pwr_reset if no restore command file provided
+    [ -z "$3" ] && restore_command_file=/tmp/pwr_reset || restore_command_file=$3
+
+    # Get the available governors list for validation
+    governors=$(cat /sys/devices/system/cpu/cpu$index/cpufreq/scaling_available_governors)
+    # Find the governor in the available governors list
+    for governor in $governors; do
+        if [ "$governor" == "$governor_candidate" ]; then
+            scaling_governor=$governor_candidate
+            break
+        fi
+    done
+    # Validate the governor is available
+    if [ ! -z "$scaling_governor" ]; then
+        echo "echo `cat /sys/devices/system/cpu/cpu$index/cpufreq/scaling_governor` > /sys/devices/system/cpu/cpu$index/cpufreq/scaling_governor" >> $restore_command_file
+        echo $scaling_governor > /sys/devices/system/cpu/cpu$index/cpufreq/scaling_governor
+    else
+        echo "No available scaling governor for CPU $index found!"
+        return 1
+    fi
+    return 0
+}
+
+#### M A I N ####
+if [ -f /tmp/pwr_reset ]; then
+    echo "Already in low power mode!"
+    exit 0
+fi
+
+touch /tmp/pwr_reset
+chmod a+x /tmp/pwr_reset
+
+# Configure time interval coalescing for WLAN interfaces
+configure_time_interval_coalescing /tmp/pwr_reset
+
+# Launch idlepwrd
+IDLEPWCTRL_PID=$(ps | grep idlepwrd | grep -v grep | cut -f 2 -d " ")
+if [ -z "$IDLEPWCTRL_PID" ]; then
+    idlepwrd &> /tmp/idlepwrd.log &
+    IDLEPWCTRL_PID=$!
+    echo "kill $IDLEPWCTRL_PID" >> /tmp/pwr_reset
+fi
+
+# Configure scaling governor for CPU 0
+configure_scaling_governor "0" "$1" "/tmp/pwr_reset"

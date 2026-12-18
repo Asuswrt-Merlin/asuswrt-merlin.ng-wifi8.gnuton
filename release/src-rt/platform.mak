@@ -1,8 +1,47 @@
 -include $(SRCBASE)/router/.config
 
+ifeq ($(HND_ROUTER_BE_4916),y)
+-include $(HND_SRC)/sdk_profile.mak
+endif
+
+ifeq ($(HND_ROUTER),y)
+TOOLCHAIN_ARCH_TYPE := arm-buildroot-linux-gnueabi
+# TOOLCHAIN_PREFIX := arm-buildroot-linux-gnueabi-
+TOOLCHAIN_FOLDER := arm-buildroot-linux-gnueabi-
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ifeq ($(PROFILE_KARCH),armhfp)
+TOOLCHAIN_ARCH_TYPE := arm-buildroot-linux-gnueabihf
+# TOOLCHAIN_PREFIX := arm-buildroot-linux-gnueabihf-
+TOOLCHAIN_FOLDER := arm-buildroot-linux-gnueabihf-
+TOOLCHAIN_ARCH_TYPE:= arm-buildroot-linux-gnueabihf
+TOOLCHAIN_TOLDER := crosstools-arm_hf-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41
+endif
+ifeq ($(PROFILE_KARCH),aarch64)
+TOOLCHAIN_ARCH_TYPE := arm-buildroot-linux-gnueabihf
+# TOOLCHAIN_PREFIX := arm-buildroot-linux-gnueabihf-
+TOOLCHAIN_FOLDER := arm-buildroot-linux-gnueabihf-
+TOOLCHAIN_ARCH_TYPE:= arm-buildroot-linux-gnueabihf
+TOOLCHAIN_TOLDER := crosstools-arm_hf-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41
+endif
+endif
+endif
+
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ifeq ($(PROFILE_KARCH),aarch64)
+TOOLCHAIN_ARCH_TYPE := aarch64-buildroot-linux-gnu
+# TOOLCHAIN_PREFIX := aarch64-buildroot-linux-gnu-
+TOOLCHAIN_FOLDER := aarch64-buildroot-linux-gnu-
+TOOLCHAIN_TOLDER := crosstools-aarch64-gcc-13.2-linux-5.15-glibc-2.38-binutils-2.41
+endif
+endif
+
 ifeq ($(HND_ROUTER),y)
 ifeq ($(or $(HND_ROUTER_AX_6756),$(HND_ROUTER_BE_4916)),y)
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+export LINUXDIR := $(SRCBASE)/kernel/linux-5.15
+else
 export LINUXDIR := $(SRCBASE)/kernel/linux-4.19
+endif
 else
 export LINUXDIR := $(SRCBASE)/kernel/linux-4.1
 endif
@@ -26,6 +65,13 @@ export EXTRACFLAGS := -DBCMWPA2 -DBCMARM -fno-delete-null-pointer-checks -marm
  endif
 endif
 
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+ifeq ($(PROFILE_KARCH),aarch64)
+export PRIVATE_EXTRACFLAGS := $(BRCM_COMMON_CFLAGS) -DHND_ROUTER -DLINUX26 -DLINUX_2_6_36 -DCONFIG_BCMWL5
+export EXTRACFLAGS := -DHND_ROUTER -DCONFIG_BCMWL5
+endif
+endif
+
  ifeq ($(HND_ROUTER),y)
  ifeq ($(HND_ROUTER_AX),y)
 export PLATFORM_ARCH := arm-glibc
@@ -42,12 +88,21 @@ export CONFIGURE_64 := ./configure LD=$(CROSS_COMPILE)ld --host=aarch64-buildroo
 export HOSTCONFIG_64 := linux-aarch64 -DL_ENDIAN -march=armv8-a -fomit-frame-pointer -mabi=lp64 -ffixed-r8 -D__ARM_ARCH_8A__
 endif
 else ifeq ($(HND_ROUTER_BE_4916),y) # ifeq ($(HND_ROUTER_AX_6756),y), BE_4916
+ifneq (,$(filter $(ASUSWRT_BRCM_SDK_VERSION),WIFI7_SDK_20250506 WIFI8_SDK_20251126 WIFI8_SDK_20260204 WIFI8_SDK_20260402 WIFI8_SDK_20260601 WIFI8_SDK_20260804))
+export CROSS_COMPILE := /opt/toolchains/$(TOOLCHAIN_TOLDER)/usr/bin/$(TOOLCHAIN_ARCH_TYPE)-
+export CROSS_COMPILER := $(CROSS_COMPILE)
+export CONFIGURE := ./configure LD=$(CROSS_COMPILE)ld --host=$(TOOLCHAIN_ARCH_TYPE)
+export TOOLS := /opt/toolchains/$(TOOLCHAIN_TOLDER)
+export TOP_PLATFORM := $(SRCBASE)/router-sysdep
+export ARCH := arm
+else # not WIFI7_SDK_20250506 and not WIFI8_SDK_20251126 and not WIFI8_SDK_20260204 and not WIFI8_SDK_20260402 and not WIFI8_SDK_20260601 and not WIFI8_SDK_20260804
 export CROSS_COMPILE := /opt/toolchains/crosstools-arm_softfp-gcc-10.3-linux-4.19-glibc-2.32-binutils-2.36.1/usr/bin/arm-buildroot-linux-gnueabi-
 export CROSS_COMPILER := $(CROSS_COMPILE)
 export CONFIGURE := ./configure LD=$(CROSS_COMPILE)ld --host=arm-buildroot-linux-gnueabi
 export TOOLS := /opt/toolchains/crosstools-arm_softfp-gcc-10.3-linux-4.19-glibc-2.32-binutils-2.36.1
 export TOP_PLATFORM := $(SRCBASE)/router-sysdep
 export ARCH := arm
+endif
 else # ifeq ($(HND_ROUTER_AX_6756),y), not 6756, not 4916
 export CROSS_COMPILE := /opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin/arm-buildroot-linux-gnueabi-
 export CROSS_COMPILER := $(CROSS_COMPILE)
@@ -59,11 +114,7 @@ endif
 endif # ifeq ($(HND_ROUTER_AX_6756),y)
 ifneq ($(HND_ROUTER_BE_4916),y) # ifeq ($(HND_ROUTER_AX),y), not BE_4916
 $(info nothere-01)
-ifneq ($(findstring $(BRCM_CHIP),4908 4912),)
-export HOSTCONFIG := linux-armv4 -DL_ENDIAN -march=armv8-a -fomit-frame-pointer -mabi=aapcs-linux -marm -ffixed-r8 -msoft-float -D__ARM_ARCH_8A__
-else
 export HOSTCONFIG := linux-armv4 -DL_ENDIAN -march=armv7-a -fomit-frame-pointer -mabi=aapcs-linux -marm -ffixed-r8 -msoft-float -D__ARM_ARCH_7A__
-endif
 export TOP_PLATFORM := $(SRCBASE)/router-sysdep
 export BCMEX :=
 export ARCH := arm
@@ -129,7 +180,7 @@ export CROSS_COMPILE := mipsel-uclibc-
 export CROSS_COMPILER := $(CROSS_COMPILE)
 export READELF := mipsel-linux-readelf
 export CONFIGURE := ./configure --host=mipsel-linux --build=$(BUILD)
-export HOSTCONFIG := linux-mips32
+export HOSTCONFIG := linux-mipsel
 export ARCH := mips
 export HOST := mipsel-linux
 export TOOLS := $(SRCBASE)/../../tools/brcm/hndtools-mipsel-linux
@@ -421,9 +472,9 @@ define platformKernelConfig
 		elif [ "$(BCM_7114)" = "y" ]; then \
 			if [ -d $(SRCBASE)/router/wl_arm_7114/prebuilt ]; then \
 				mkdir -p $(SRCBASE)/../dhd/src/dhd/linux ; \
-				cp $(SRCBASE)/router/wl_arm_7114/prebuilt/$(BUILD_NAME)/dhd.o $(SRCBASE)/../dhd/src/dhd/linux ; \
+				cp $(SRCBASE)/router/wl_arm_7114/prebuilt/dhd.o $(SRCBASE)/../dhd/src/dhd/linux ; \
 				mkdir -p $(SRCBASE)/../dhd24/src/dhd/linux ; \
-				cp $(SRCBASE)/router/wl_arm_7114/prebuilt/$(BUILD_NAME)/dhd24.o $(SRCBASE)/../dhd24/src/dhd/linux ; \
+				cp $(SRCBASE)/router/wl_arm_7114/prebuilt/dhd24.o $(SRCBASE)/../dhd24/src/dhd/linux ; \
 			fi; \
 			if [ -d $(SRCBASE)/router/et_arm_7114/prebuilt ]; then \
 				mkdir -p $(SRCBASE)/et/linux ; \
@@ -485,6 +536,14 @@ define platformKernelConfig
 					mkdir -p $(HND_SRC)/bcmdrivers/opensource/char/map/impl1 ; \
 				fi; \
 				mkdir -p $(HND_SRC)/rdp/projects/WL4908/target/bdmf ; \
+				if [ "$(HND_ROUTER_BE_4916)" = "y" ]; then \
+					mkdir -p $(HND_SRC)/rdp/projects/BCM6813/target/bdmf ; \
+					mkdir -p $(HND_SRC)/rdp/projects/BCM6813/target/rdpa ; \
+					mkdir -p $(HND_SRC)/rdp/projects/BCM6813/target/rdpa_gpl ; \
+					mkdir -p $(HND_SRC)/rdp/projects/BCM6813/target/rdpa_user ; \
+					mkdir -p $(HND_SRC)/rdp/drivers/rdpa_gpl/include ; \
+					(cd rdp/projects/BCM6813/target/rdpa_gpl; rm -rf include; ln -sf ../../../../../rdp/drivers/rdpa_gpl/include include); \
+				fi; \
 				mkdir -p $(HND_SRC)/rdp/projects/WL4908/target/rdpa ; \
 				mkdir -p $(HND_SRC)/rdp/projects/WL4908/target/rdpa_gpl ; \
 				mkdir -p $(HND_SRC)/rdp/projects/WL4908/target/rdpa_user ; \
@@ -499,20 +558,17 @@ define platformKernelConfig
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/ivi_map.h $(HND_SRC)/bcmdrivers/opensource/char/map/impl1/ ; \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/ivi_config.h $(HND_SRC)/bcmdrivers/opensource/char/map/impl1/ ; \
 				fi; \
-				if [ "$(BRCM_CHIP)" = "6813" ]; then \
-					mkdir -p $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa ; \
-					mkdir -p $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa_gpl ; \
-					mkdir -p $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa_user ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bdmf.o $(HND_SRC)/rdp/drivers/bdmf/bdmf$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa.o $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa/rdpa$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_gpl.o $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa_gpl/rdpa_gpl$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_usr.o $(HND_SRC)/rdp/projects/BCM$(BRCM_CHIP)/target/rdpa_user/rdpa_usr$(PRBM_EXT).o ; \
-				else \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bdmf.o $(HND_SRC)/rdp/projects/WL4908/target/bdmf/bdmf$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa/rdpa$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_gpl.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa_gpl/rdpa_gpl$(PRBM_EXT).o ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_usr.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa_user/rdpa_usr$(PRBM_EXT).o ; \
+				if [ "$(HND_ROUTER_BE_4916)" = "y" ]; then \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bdmf.o $(HND_SRC)/rdp/projects/BCM6813/target/bdmf/bdmf$(PRBM_EXT).o ; \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa.o $(HND_SRC)/rdp/projects/BCM6813/target/rdpa/rdpa$(PRBM_EXT).o ; \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_gpl.o $(HND_SRC)/rdp/projects/BCM6813/target/rdpa_gpl/rdpa_gpl$(PRBM_EXT).o ; \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_usr.o $(HND_SRC)/rdp/projects/BCM6813/target/rdpa_user/rdpa_usr$(PRBM_EXT).o ; \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_score.h $(HND_SRC)/rdp/drivers/rdpa_gpl/include/ ; \
 				fi; \
+				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bdmf.o $(HND_SRC)/rdp/projects/WL4908/target/bdmf/bdmf$(PRBM_EXT).o ; \
+				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa/rdpa$(PRBM_EXT).o ; \
+				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_gpl.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa_gpl/rdpa_gpl$(PRBM_EXT).o ; \
+				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_usr.o $(HND_SRC)/rdp/projects/WL4908/target/rdpa_user/rdpa_usr$(PRBM_EXT).o ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/unimac_drv_impl1.o $(HND_SRC)/shared/opensource/drv/unimac/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/mac_drv_unimac.o $(HND_SRC)/shared/opensource/drv/phys/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm_misc_hw_init_impl6.o $(HND_SRC)/shared/opensource/drivers/ ; \
@@ -532,9 +588,6 @@ define platformKernelConfig
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/nciexLinuxETH.o $(HND_SRC)/bcmdrivers/broadcom/char/tms/impl1/nciexLinuxETH$(PRBM_EXT).o ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmvlan.o $(HND_SRC)/bcmdrivers/broadcom/char/vlan/impl1/bcmvlan$(PRBM_EXT).o ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/wlcsm.o $(HND_SRC)/bcmdrivers/broadcom/char/wlcsm_ext/impl1/wlcsm$(PRBM_EXT).o ; \
-				if [ -f $(TOP_PLATFORM)/hnd_extra/prebuilt/rtl8372.o ]; then \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rtl8372.o $(LINUXDIR)/drivers/char/rtl8372/ ; \
-				fi; \
 				if [ "$(DSL_BCM)" = "y" ]; then \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/adsldd.o $(HND_SRC)/bcmdrivers/broadcom/char/adsl/impl1/adsldd$(PRBM_EXT).o ; \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/adsl_phy.bin $(HND_SRC)/bcmdrivers/broadcom/char/adsl/impl1/adsl_phy.bin ; \
@@ -544,21 +597,6 @@ define platformKernelConfig
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/archer.o $(HND_SRC)/bcmdrivers/broadcom/char/archer/impl1/archer$(PRBM_EXT).o ; \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmlibs.o $(HND_SRC)/bcmdrivers/broadcom/char/bcmlibs/impl1/bcmlibs$(PRBM_EXT).o ; \
 				fi; \
-				if [ "$(HND_ROUTER_AX_6756)" = "y" ] || [ $(CUR_CHIP_PROFILE) = "6765" ] ; then \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmlibs.o $(HND_SRC)/bcmdrivers/broadcom/char/bcmlibs/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm_bpm.o $(HND_SRC)/bcmdrivers/broadcom/char/bpm/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/chipinfo.o $(HND_SRC)/bcmdrivers/broadcom/char/chipinfo/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/cmdlist.o $(HND_SRC)/bcmdrivers/broadcom/char/cmdlist/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm_ingqos.o $(HND_SRC)/bcmdrivers/broadcom/char/ingqos/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/otp.o $(HND_SRC)/bcmdrivers/broadcom/char/otp/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/pktflow.o $(HND_SRC)/bcmdrivers/broadcom/char/pktflow/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/pktrunner.o $(HND_SRC)/bcmdrivers/broadcom/char/pktrunner/impl2/ ;\
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/pwrmngtd.o $(HND_SRC)/bcmdrivers/broadcom/char/pwrmngt/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmvlan.o $(HND_SRC)/bcmdrivers/broadcom/char/vlan/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/wlcsm.o $(HND_SRC)/bcmdrivers/broadcom/char/wlcsm_ext/impl1/ ; \
-					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm_license.o $(HND_SRC)/bcmdrivers/broadcom/char/license/impl1/ ; \
-				fi; \
-				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm_mpm.o $(HND_SRC)/bcmdrivers/broadcom/char/mpm/impl1/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm63xx_flash.o $(HND_SRC)/bcmdrivers/opensource/char/board/bcm963xx/impl1/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm63xx_gpio.o $(HND_SRC)/bcmdrivers/opensource/char/board/bcm963xx/impl1/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm63xx_led.o $(HND_SRC)/bcmdrivers/opensource/char/board/bcm963xx/impl1/ ; \
@@ -588,6 +626,10 @@ define platformKernelConfig
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/rdpa_mw.o $(HND_SRC)/bcmdrivers/opensource/char/rdpa_mw/impl1/rdpa_mw$(PRBM_EXT).o ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcm63xx_cons.o $(HND_SRC)/bcmdrivers/opensource/char/serial/impl1/bcm63xx_cons$(PRBM_EXT).o ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmspu.o $(HND_SRC)/bcmdrivers/opensource/char/spudd/impl4/bcmspu$(PRBM_EXT).o ; \
+				if [ "$(HND_ROUTER_BE_4916)" = "y" ]; then \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/bcmspu.o $(HND_SRC)/bcmdrivers/opensource/char/spudd/impl5/bcmspu$(PRBM_EXT).o ; \
+					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/spu_offload_xrdp.o $(HND_SRC)/bcmdrivers/opensource/char/spudd/impl5/spu_offload_xrdp$(PRBM_EXT).o ; \
+				fi; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/clk_rst.o $(HND_SRC)/shared/opensource/pmc/impl1/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/pmc_drv.o $(HND_SRC)/shared/opensource/pmc/impl1/ ; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/pmc_fpm.o $(HND_SRC)/shared/opensource/pmc/impl1/ ; \
@@ -634,10 +676,10 @@ define platformKernelConfig
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/sfp_i2c.o $(HND_SRC)/bcmdrivers/opensource/char/i2c/chips/impl1/sfp_i2c.o ; \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/wl.o $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/src/wl/linux/prebuilt/wl.o ; \
 					cp $(TOP_PLATFORM)/hnd_extra/prebuilt/wl.o $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/src/wl/linux/prebuilt/wl_apsta.o ; \
-					if [ "$(VISUALIZATION)" = "y" ]; then \
+					if [ "$(BUILD_NAME)" = "GT-AC2900" ] || [ "$(BUILD_NAME)" = "GT-AC5300" ]; then \
 						mkdir -p $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/apps/visualization/prebuilt/installbin/bin ; \
-						cp $(TOP_PLATFORM)/hnd_extra/prebuilt/$(BUILD_NAME)/vis-datacollector $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/apps/visualization/prebuilt/installbin/bin ; \
-						cp $(TOP_PLATFORM)/hnd_extra/prebuilt/$(BUILD_NAME)/vis-dcon $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/apps/visualization/prebuilt/installbin/bin ; \
+						cp $(TOP_PLATFORM)/hnd_extra/prebuilt/vis-datacollector $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/apps/visualization/prebuilt/installbin/bin ; \
+						cp $(TOP_PLATFORM)/hnd_extra/prebuilt/vis-dcon $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/apps/visualization/prebuilt/installbin/bin ; \
 					fi; \
 				fi; \
 				cp $(TOP_PLATFORM)/hnd_extra/prebuilt/avs.o $(HND_SRC)/bcmdrivers/broadcom/net/wl/bcm9$(BCM_CHIP)/main/components/avs/src/avs.o ; \
@@ -660,9 +702,9 @@ define platformKernelConfig
 					cp -f $(SRCBASE)/wl/sysdeps/default/clm/src/wlc_clm_data.c $(SRCBASE)/wl/clm/src/. ; \
 				fi; \
 			fi; \
-			if [ -d $(SRCBASE)/router/wl_arm/prebuilt/$(BUILD_NAME) ]; then \
+			if [ -d $(SRCBASE)/router/wl_arm/prebuilt ]; then \
 				mkdir $(SRCBASE)/wl/linux ; \
-				cp $(SRCBASE)/router/wl_arm/prebuilt/$(BUILD_NAME)/wl*.o $(SRCBASE)/wl/linux ; \
+				cp $(SRCBASE)/router/wl_arm/prebuilt/wl*.o $(SRCBASE)/wl/linux ; \
 			fi; \
 			if [ -d $(SRCBASE)/router/et_arm/prebuilt ]; then \
 				mkdir -p $(SRCBASE)/et/linux ; \
@@ -690,6 +732,3 @@ define platformKernelConfig
 	fi; \
 	)
 endef
-
-#export PARALLEL_BUILD :=
-export PARALLEL_BUILD := -j$(shell grep -c '^processor' /proc/cpuinfo)

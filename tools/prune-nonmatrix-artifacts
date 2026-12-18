@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Check or prune artifacts that do not belong to the GitHub build matrix.
+
+The build matrix in .github/workflows/github-actions.yml is the source of truth.
+This script finds legacy SDK directories and model-specific build artifacts that
+belong to models outside that matrix.
+
+Usage:
+    tools/prune-nonmatrix-artifacts --check
+    tools/prune-nonmatrix-artifacts --apply
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+WORKFLOW_PATH = Path(".github/workflows/github-actions.yml")
+
+# Non-model subdirectories that are shared by multiple models.
+GENERIC_PREBUILD_DIRS = {"arm-glibc", "default", "installbin"}
+
+# Model-specific directories whose suffix is the lowercase model name:
+#   router-sysdep.gt-bn98
+#   bootloaders/obj.gt-bn98
+MODEL_TREE_PREFIXES = ("router-sysdep.", "obj.")
+
+
+class PruneError(RuntimeError):
+    pass
+
+
+def git(args: list[str], root: Path, *, capture: bool = False) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=root,
+        check=False,
+        text=True,
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def repo_root(explicit: str | None) -> Path:
+    if explicit:
+        root = Path(explicit).resolve()
+        if not (root / ".git").exists():
+            raise PruneError(f"Not a git repository: {root}")
+        return root
+
+    result = git(["rev-parse", "--show-toplevel"], Path.cwd(), capture=True)
+    if result.returncode == 0 and result.stdout.strip():
+        return Path(result.stdout.strip()).resolve()
+
+    root = Path(__file__).resolve().parents[1]
+    if not (root / ".git").exists():
+        raise PruneError("Cannot locate git repository root")
+    return root
+
+
+def load_matrix(root: Path) -> tuple[set[str], set[str], set[str]]:
+    workflow = root / WORKFLOW_PATH
+    if not workflow.is_file():
+        raise PruneError(f"Workflow not found: {WORKFLOW_PATH}")
+
+    entries: list[dict[str, object]] = []
+    for line in workflow.read_text(encoding="utf-8", errors="replace").splitlines():
+        if '"model"' not in line or '"sdk"' not in line:
+            continue
+        start = line.find("{")
+        end = line.rfind("}")
+        if start < 0 or end <= start:
+            continue
+        try:
+            entry = json.loads(line[start : end + 1])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(entry, dict) and entry.get("model") and entry.get("sdk"):
+            entries.append(entry)
+
+    if not entries:
+        raise PruneError(f"No build matrix entries found in {WORKFLOW_PATH}")
+
+    models: set[str] = set()
+    sdks: set[str] = set()
+    for entry in entries:
+        model = str(entry["model"]).strip()
+        asset = str(entry.get("asset") or model).strip()
+        sdk = str(entry["sdk"]).strip()
+        if model:
+            models.add(model.casefold())
+        if asset:
+            models.add(asset.casefold())
+        if sdk:
+            sdks.add(sdk)
+
+    if not models or not sdks:
+        raise PruneError(f"Incomplete build matrix entries in {WORKFLOW_PATH}")
+
+    return models, sdks, find_allowed_chips(root, models, sdks)
+
+
+def find_allowed_chips(root: Path, models: set[str], sdks: set[str]) -> set[str]:
+    """Derive the chip numbers selected by the matrix model target profiles."""
+    chips: set[str] = set()
+    profile_names = tuple(models)
+
+    for sdk in sorted(sdks):
+        targets = root / "release" / sdk / "targets"
+        if not targets.is_dir():
+            raise PruneError(f"SDK target directory not found: release/{sdk}/targets")
+        for profile in targets.rglob("*"):
+            if not profile.is_file():
+                continue
+            name = profile.name.casefold()
+            if not any(name.endswith(f".{profile_name}") for profile_name in profile_names):
+                continue
+            text = profile.read_text(encoding="utf-8", errors="replace")
+            for match in re.finditer(
+                r'^\s*BRCM_CHIP\s*=\s*"?([0-9A-Za-z_]+)"?\s*$', text, re.MULTILINE
+            ):
+                chips.add(match.group(1))
+
+    if not chips:
+        raise PruneError("Could not derive BRCM_CHIP for any build matrix model")
+
+    return chips
+
+
+def is_allowed_model_name(name: str, models: set[str]) -> bool:
+    return name.casefold() in models
+
+
+def is_in_allowed_model_tree(rel_parts: tuple[str, ...], models: set[str]) -> bool:
+    for part in rel_parts:
+        folded = part.casefold()
+        if folded in models:
+            return True
+        for prefix in MODEL_TREE_PREFIXES:
+            if folded.startswith(prefix) and folded[len(prefix) :] in models:
+                return True
+    return False
+
+
+def discover(root: Path, models: set[str], sdks: set[str], chips: set[str]) -> list[Path]:
+    release = root / "release"
+    if not release.is_dir():
+        raise PruneError("release directory not found")
+
+    candidates: set[Path] = set()
+
+    for current, dirnames, _filenames in os.walk(release, topdown=True):
+        current_path = Path(current)
+        rel_current = current_path.relative_to(root)
+        current_name = current_path.name
+
+        # Legacy SDK trees under release/src-rt-*.
+        if current_path == release:
+            for name in list(dirnames):
+                if name.startswith("src-rt-") and name not in sdks:
+                    candidates.add(Path("release") / name)
+                    dirnames.remove(name)
+
+        # Model-specific trees.
+        if current_name == "bootloaders":
+            for name in list(dirnames):
+                if name.startswith("obj.") and name[len("obj.") :].casefold() not in models:
+                    candidates.add(rel_current / name)
+                    dirnames.remove(name)
+
+        if current_name == "dongle/sysdeps" or rel_current.as_posix().endswith("dongle/sysdeps"):
+            for name in list(dirnames):
+                if name != "default" and not is_allowed_model_name(name, models):
+                    candidates.add(rel_current / name)
+                    dirnames.remove(name)
+
+        for name in list(dirnames):
+            if not name.startswith("router-sysdep."):
+                continue
+            suffix = name[len("router-sysdep.") :].casefold()
+            if suffix not in models:
+                candidates.add(rel_current / name)
+                dirnames.remove(name)
+
+        # Model-specific prebuild/prebuilt subdirectories.
+        if current_name in {"prebuild", "prebuilt"} and not is_in_allowed_model_tree(
+            rel_current.parts[:-1], models
+        ):
+            for name in list(dirnames):
+                if is_allowed_model_name(name, models):
+                    continue
+                if name in GENERIC_PREBUILD_DIRS:
+                    continue
+                if name in chips:
+                    continue
+                candidates.add(rel_current / name)
+                dirnames.remove(name)
+
+    return sorted(candidates)
+
+
+def prune(root: Path, candidates: list[Path]) -> None:
+    for rel in candidates:
+        absolute = root / rel
+        git(["rm", "-q", "-f", "-r", "--ignore-unmatch", "--", rel.as_posix()], root)
+        if os.path.lexists(absolute):
+            if absolute.is_dir() and not absolute.is_symlink():
+                shutil.rmtree(absolute)
+            else:
+                absolute.unlink()
+        # Stage deletions for files that were not tracked/conflicted yet.
+        git(["add", "-A", "--", rel.as_posix()], root)
+        print(f"removed {rel.as_posix()}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Check or delete legacy SDKs and prebuilt/model directories that are "
+            "not referenced by the GitHub build matrix."
+        )
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="report unwanted directories and exit non-zero (default)",
+    )
+    mode.add_argument(
+        "--apply",
+        action="store_true",
+        help="delete unwanted directories and stage the deletions",
+    )
+    parser.add_argument(
+        "--root",
+        metavar="PATH",
+        help="repository root (defaults to current git repository)",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        root = repo_root(args.root)
+        models, sdks, chips = load_matrix(root)
+        candidates = discover(root, models, sdks, chips)
+    except PruneError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.apply:
+        if not candidates:
+            print("No non-matrix artifacts found.")
+            return 0
+        prune(root, candidates)
+        print(f"Removed {len(candidates)} non-matrix director{'y' if len(candidates) == 1 else 'ies'}.")
+        return 0
+
+    if candidates:
+        print(
+            f"Found {len(candidates)} non-matrix director"
+            f"{'y' if len(candidates) == 1 else 'ies'}:",
+            file=sys.stderr,
+        )
+        for rel in candidates:
+            print(f"  {rel.as_posix()}", file=sys.stderr)
+        print("Run with --apply to remove them.", file=sys.stderr)
+        return 1
+
+    print("No non-matrix artifacts found.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

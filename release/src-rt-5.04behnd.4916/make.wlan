@@ -27,16 +27,18 @@ export BUILD_RDKWIFI
 export RDK_BUILD
 
 export BUILD_BCM_WLMLO
+export BUILD_BCM_WLUHR
 export BUILD_BCM_WLAUX
 
 ifneq ($(strip $(BUILD_RDK_ONEWIFI)),)
-export EXTRA_CFLAGS += -DRDKB_ONE_WIFI
-export USR_CFLAGS += -DRDKB_ONE_WIFI
+export EXTRA_CFLAGS += -DRDKB_ONE_WIFI -DRDKB_ONE_WIFI_PROD
+export USR_CFLAGS += -DRDKB_ONE_WIFI -DRDKB_ONE_WIFI_PROD
 export RDKB_ONE_WIFI=y
 endif
 
 ifneq ($(strip $(BUILD_RDKWIFI)),)
 export USR_CFLAGS += -DBCA_CPEROUTER_RDKWIFI
+export WL_CMWIFI_DIR = $(ALLSRCBASE)/cmwifi
 endif
 
 ifneq ($(strip $(BUILD_BCM_WLAN_DPDCTL)),)
@@ -48,13 +50,23 @@ endif
 ifneq ($(strip $(RDK_BUILD)),)
 export RDKB=y
 export EXTRA_CFLAGS += -DRDKB -DBCA_CPEROUTER_RDK
-export USR_CFLAGS += -DRDKB -DBCA_CPEROUTER_RDK
+export USR_CFLAGS += -DRDKB -DBCA_CPEROUTER_RDK  -DWPA3_PERSONAL_TRANSITION_AKM24_SUPPORTED
 export RDKB_CFLAGS += -I${RDKB_BCALINUX_SYSROOT}/usr/include/json-c -I${RDKB_BCALINUX_SYSROOT}/usr/include/libnl3
 export EXTRA_CFLAGS += $(RDKB_CFLAGS)
 endif
 
-ifneq ($(strip $(BUILD_LIBNL)),)
+# Add architecture-specific machine flags from make.common (BRCM_ARCH_CFLAGS)
+# This is needed for wpa_supplicant/hostapd and other router components that use
+# pthread with atomic operations, which generate ARMv7 barrier instructions
+# (dmb ish, dmb ishst) that require proper -march flags
+export USR_CFLAGS += $(BRCM_ARCH_CFLAGS)
+
+ifneq ($(strip $(BUILD_LIBNL))$(strip $(BCM_COND_HAVE_LIBNL)),)
 export BCA_CPEROUTER_LIBNL=y
+endif
+
+ifneq ($(strip $(BUILD_LIBJSONC))$(strip $(BCM_COND_HAVE_LIBJSONC)),)
+export BCA_CPEROUTER_LIBJSONC=y
 endif
 
 HNDCOMP_RDIR = main/components/router-sysdep
@@ -68,11 +80,6 @@ ifneq ($(strip $(BUILD_BCM_WLAN_REMOVE_INTERNAL_DEBUG)),)
 export NO_BCMINTERNAL = 1
 export NO_BCMDBG = 1
 endif
-
-ifneq ($(strip $(BUILD_UBUS_CAPT_WLAN)),)
-export UBUS_CAPT_WLAN = 1
-endif
-
 endif # For either wlan driver or userspace
 
 ifneq ($(strip $(BUILD_43602NIC)),)
@@ -97,8 +104,12 @@ BUILD_DHD_MONITOR=y
 endif
 # Mainly for the UTF hook point. There is security risk, never enable it with real product.
 ifneq ($(strip $(BUILD_BCM_WLAN_ENGR_DANGEROUS)),)
-BRCM_ENGR_ONLY=1
+export BRCM_ENGR_ONLY=1
 endif
 export BCM_QOSMGMT_REL = 2
 export BCM_MSCS_IMPL_VER = 2
+
+ifneq ($(strip $(BUILD_NF_TABLES)),)
+export BUILD_NF_TABLES=y
+endif
 endif # For wlan userspace
