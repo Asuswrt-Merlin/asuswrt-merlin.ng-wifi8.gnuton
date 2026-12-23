@@ -2622,6 +2622,14 @@ afcData = {
 				url = "https://" + _node_info.ip + ":" + header_info.port + "/" + _page;
 			}
 		}
+		// 帶入目前 UI 的 color，讓 node 端（經 re_page.html 承載）渲染成一致的深/淺色。
+		// theme 由 node 依自身機型決定，不隨 URL 帶入。
+		var _color = "";
+		try{ _color = (window.top.document.documentElement.getAttribute("data-asuswrt-color")) || ""; }catch(e){}
+		if(!_color) _color = document.documentElement.getAttribute("data-asuswrt-color") || "";
+		if(_color){
+			url += (url.indexOf("?") != -1 ? "&" : "?") + "color=" + encodeURIComponent(_color);
+		}
 		return url;
 	},
 	"aimesh_get_node_wifi_band" : function(_node_info){

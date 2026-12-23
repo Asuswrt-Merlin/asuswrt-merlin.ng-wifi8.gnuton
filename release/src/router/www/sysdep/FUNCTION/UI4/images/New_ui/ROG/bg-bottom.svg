@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_圖層_1" data-name="圖層_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 958.54 712.82">
+  <defs>
+    <style>
+      .st0 {
+        fill: #8c8f90;
+      }
+
+      .st1 {
+        opacity: .45;
+      }
+    </style>
+  </defs>
+  <g class="st1">
+    <rect class="st0" x="585.62" y="699.25" width="1.3" height="3.46"/>
+    <rect class="st0" x="566.68" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="547.73" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="528.78" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="509.84" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="490.89" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="471.94" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="453" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="434.05" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="415.1" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="396.16" y="699.25" width="1.3" height="3.46"/>
+    <rect class="st0" x="377.21" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="358.26" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="339.32" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="320.37" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="301.42" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="282.48" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="263.53" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="244.58" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="225.64" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="206.69" y="699.25" width="1.3" height="3.46"/>
+    <rect class="st0" x="17.23" y="699.25" width="1.3" height="3.46"/>
+    <rect class="st0" x="187.74" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="168.8" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="149.85" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="130.91" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="111.96" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="93.01" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="74.07" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="55.12" y="700.12" width="1.3" height="1.73"/>
+    <rect class="st0" x="36.17" y="700.12" width="1.3" height="1.73"/>
+  </g>
+  <g class="st1">
+    <polygon class="st0" points="958.54 712.82 895.5 712.82 895.5 711.52 957.24 711.52 957.24 649.77 958.54 649.77 958.54 712.82"/>
+  </g>
+  <g class="st1">
+    <path class="st0" d="M749.19,702.61h-132.48v-9.87h132.48v9.87ZM617.33,702h131.26v-8.66h-131.26v8.66Z"/>
+    <rect class="st0" x="618.52" y="694.79" width="49.14" height="5.75"/>
+    <rect class="st0" x="669.85" y="694.79" width="12.71" height="5.75"/>
+    <rect class="st0" x="684.73" y="694.79" width="12.71" height="5.75"/>
+    <rect class="st0" x="699.6" y="694.79" width="12.71" height="5.75"/>
+    <rect class="st0" x="714.47" y="694.79" width="12.71" height="5.75"/>
+    <rect class="st0" x="741.99" y="694.79" width=".97" height="5.75"/>
+    <path class="st0" d="M765.37,693.24v8.86h-10.36v-8.86h10.36M765.98,692.63h-11.58v10.07h11.58v-10.07h0Z"/>
+  </g>
+</svg>

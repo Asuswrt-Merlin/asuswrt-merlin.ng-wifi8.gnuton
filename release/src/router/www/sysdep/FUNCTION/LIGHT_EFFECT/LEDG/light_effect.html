@@ -1,5 +1,81 @@
 ﻿<head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<script>
+window.wrtInheritParentTheme = function wrtInheritParentTheme() {
+	try {
+		if (!window.parent || window.parent === window) return false;
+		var parentHtml = window.parent.document.documentElement;
+		var html = document.documentElement;
+		html.classList.add("aura-in-parent");
+		["data-asuswrt-color", "data-asuswrt-theme", "data-asuswrt-style"].forEach(function (attr) {
+			var value = parentHtml.getAttribute(attr);
+			if (value) html.setAttribute(attr, value);
+			else html.removeAttribute(attr);
+		});
+		return true;
+	} catch (e) {
+		return false;
+	}
+};
+// The native APP appends &current_theme=asus|rog|tuf|proart|business and
+// &current_color=light|dark. Same vocabulary and validation as index.html, applied here
+// before the stylesheets so the requested theme paints first.
+window.wrtApplyUrlTheme = function wrtApplyUrlTheme() {
+	var VALID_THEMES = ["asus", "rog", "tuf", "proart", "business"];
+	var VALID_COLORS = ["light", "dark"];
+	var applied = {};
+	try {
+		var html = document.documentElement;
+		// These attributes only drive the UI4 token stylesheets, so they belong on <html>
+		// only when UI4 is supported. isSupport() comes from a script that loads after
+		// this one, so the first pass (before the stylesheets, for the initial paint)
+		// applies unconditionally; every later pass can check, and clears the attributes
+		// on a non-UI4 device.
+		if (typeof isSupport === "function" && !isSupport("UI4")) {
+			html.removeAttribute("data-asuswrt-theme");
+			html.removeAttribute("data-asuswrt-color");
+			window.wrtUrlThemeOverride = applied;
+			return applied;
+		}
+		var params = new URLSearchParams(window.location.search);
+		var theme = (params.get("current_theme") || "").toLowerCase();
+		var color = (params.get("current_color") || "").toLowerCase();
+		if (VALID_THEMES.indexOf(theme) !== -1) {
+			html.setAttribute("data-asuswrt-theme", theme);
+			applied.theme = theme;
+		}
+		if (VALID_COLORS.indexOf(color) !== -1) {
+			html.setAttribute("data-asuswrt-color", color);
+			applied.color = color;
+		}
+	} catch (e) {
+	}
+	// Exposed so later code can tell an explicit APP choice from an inherited one.
+	window.wrtUrlThemeOverride = applied;
+	return applied;
+};
+
+// One entry point for both sources: inherit the shell's theme when embedded, then let
+// explicit URL parameters win — the APP states them deliberately, and the inherit pass
+// clears any attribute the parent does not carry, so the order matters.
+window.wrtApplyTheme = function wrtApplyTheme() {
+	if (typeof window.wrtInheritParentTheme === "function") window.wrtInheritParentTheme();
+	return window.wrtApplyUrlTheme();
+};
+window.wrtApplyTheme();
+</script>
+<style>
+html.aura-in-parent,
+html.aura-in-parent body {
+	background-color: transparent;
+}
+html.aura-in-parent[data-asuswrt-color="dark"] {
+	color-scheme: dark;
+}
+html.aura-in-parent[data-asuswrt-color="light"] {
+	color-scheme: light;
+}
+</style>
 <link rel="stylesheet" type="text/css" href="/light_effect/light_effect.css" />
 <link rel="stylesheet" type="text/css" href="/light_effect/light_effect_sysdep.css" />
 <script type="text/javascript" src="/js/jquery.js"></script>
@@ -47,7 +123,14 @@ $(function(){
 		return "";
 	};
 
-	theme = getUrlParameter("current_theme").toLowerCase();
+	function getSafeTheme(paramName, allowedValues = ['WHITE', 'ROG', 'TUF', '']) {
+		let rawValue = getUrlParameter(paramName);
+		if (!rawValue) return "";
+		let safePrefix = rawValue.toUpperCase().match(/^[A-Z0-9_]*/)[0];
+		return allowedValues.includes(safePrefix) ? safePrefix : "";
+	}
+
+	theme = getSafeTheme("current_theme").toLowerCase();
 	if (isSupport("UI4")) {
 		$('link').last().after('<link rel="stylesheet" type="text/css" href="/light_effect/light_effect_v4.css">');
 	} else if (theme == "white" || theme == "rog") {
@@ -62,9 +145,21 @@ $(function(){
 		$('<script />', { type : 'text/javascript', src : "/js/ledScheduler.js"}).appendTo('head');
 	}
 	if(isSupport("UI4")) {
-		const color = top.document.documentElement.getAttribute("data-asuswrt-color");
-		if (color === 'light' && $('link[href*="/light_effect/light_effect_white.css"]').length === 0) {
-			$('link').last().after('<link rel="stylesheet" type="text/css" href="/light_effect/light_effect_white.css">');
+		if (typeof window.wrtApplyTheme === "function") window.wrtApplyTheme();
+		syncAuraColorStyles(document.documentElement.getAttribute("data-asuswrt-color"));
+		try {
+			if (window.parent && window.parent !== window) {
+				if (window._auraParentThemeObs) window._auraParentThemeObs.disconnect();
+				window._auraParentThemeObs = new MutationObserver(function () {
+					if (typeof window.wrtApplyTheme === "function") window.wrtApplyTheme();
+					syncAuraColorStyles(document.documentElement.getAttribute("data-asuswrt-color"));
+				});
+				window._auraParentThemeObs.observe(window.parent.document.documentElement, {
+					attributes: true,
+					attributeFilter: ["data-asuswrt-color", "data-asuswrt-theme", "data-asuswrt-style"]
+				});
+			}
+		} catch (e) {
 		}
 		if ($('link[href*="/css/color-table.css"]').length === 0) {
 			$('link').last().after('<link rel="stylesheet" type="text/css" href="/css/color-table.css">');
@@ -140,24 +235,19 @@ if(support_night_mode){
 const supportAuraNightSched = (() => {
 	return support_night_mode && isSupport("AURA_NIGHT_SCHED");
 })();
-function initial_led_control() {
-	try {
-		if (window.parent && window.parent !== window) {
-			const parentDoc = window.parent.document;
-			const parentHtml = parentDoc.documentElement || parentDoc.querySelector('html');
-			if (parentHtml) {
-				var currentHtml = document.documentElement || document.querySelector('html');
-				var themeAttrs = ['data-asuswrt-color', 'data-asuswrt-theme', 'data-asuswrt-style'];
-				themeAttrs.forEach(function(attr) {
-					var value = parentHtml.getAttribute(attr);
-					if (value) {
-						currentHtml.setAttribute(attr, value);
-					}
-				});
-			}
+function syncAuraColorStyles(color) {
+	var $white = $('link[href*="/light_effect/light_effect_white.css"]');
+	if (color === "light") {
+		if ($white.length === 0) {
+			$('link').last().after('<link rel="stylesheet" type="text/css" href="/light_effect/light_effect_white.css">');
 		}
-	} catch (e) {
-		console.log('Cannot inherit theme attributes from parent:', e.message);
+	} else {
+		$white.remove();
+	}
+}
+function initial_led_control() {
+	if (typeof window.wrtApplyTheme === "function") {
+		window.wrtApplyTheme();
 	}
 
 	if(!support_night_mode){
@@ -985,7 +1075,9 @@ function rgbToLeft(_rgb) {
 }
 const support_gradient_effect = (()=>{
 	if(model_info.productid == "GT-AXE16000" || model_info.productid == "GT-AX11000_PRO" || model_info.productid == "GT10" ||
-		model_info.productid == "GT-BE98" || model_info.productid == "GT-BE98_PRO" || model_info.productid == "GT-BE96" || model_info.productid == "GT-BE19000" || model_info.productid == "GT-BE19000AI"){
+		model_info.productid == "GT-BE19000" || model_info.productid == "GT-BE19000AI" ||
+		(typeof GT_BE_SERIES !== "undefined" && GT_BE_SERIES.includes(model_info.productid)) ||
+		(typeof GT_BE19000AI_SERIES !== "undefined" && GT_BE19000AI_SERIES.includes(model_info.productid))){
 		return true;
 	}
 	else{
@@ -1241,7 +1333,13 @@ top.addEventListener('ledSchedulerClosed', function() {
 			<div id="default_set"><#Setting_factorydefault_value#></div>
 		</div>
 	</div>
-	<div class="all_led_off">LEDs are currently disabled - please re-enable them to be able to use AuraRGB.</div>
+	<div class="all_led_off"><#AURA_enable_notice_1#><br><br><#InternetSpeed_More_Info#>: <a id="faq_turnOnLED">FAQ</a></div>
+	<script>
+		$("#faq_turnOnLED")
+			.attr("target", "_blank")
+			.attr("href", faq_href)
+			.addClass("faq-link");
+	</script>
 </div>
 
 <div class="light_effect_bg" id="antenna_bg" mode_group="antenna">

@@ -224,7 +224,7 @@ select::-webkit-scrollbar-track{
 	position: relative;
 }
 .FormTable_table td span{
-	color: var(--wrt-text-success, #FFCC00);
+	color: var(--wrt-badge-warning-color, #FFCC00);
 }
 .FormTable_table thead td{
 	font-size:12px;
@@ -1083,6 +1083,56 @@ color:#FFFFFF;
 margin-left:5px;
 margin-bottom:10px;
 font-weight: bolder;
+}
+
+/* Keep legacy settings dialogs inside the UI4 iframe viewport. */
+body .contentM_connection {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	margin: 0;
+	transform: translate(-50%, -50%);
+	width: calc(100% - 32px);
+	max-width: 650px;
+	max-height: calc(100vh - 32px);
+	padding: 16px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	box-sizing: border-box;
+	background-color: var(--surface-panel, #1f2023);
+	border: 1px solid var(--border-default, #3a3d42);
+	border-radius: 8px;
+	box-shadow:
+		0 0 0 100vmax rgba(0, 0, 0, 0.55),
+		0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body .contentM_connection > table,
+body .contentM_connection .splitLine {
+	width: 100% !important;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+body .contentM_connection .formfonttitle {
+	display: block;
+	margin: 0;
+	color: var(--wrt-text-primary, #fff);
+	line-height: 1.5;
+}
+
+body .contentM_connection > div[style*="text-align:center"] {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 12px;
+	width: 100% !important;
+}
+
+body .contentM_connection > div[style*="text-align:center"] .button_gen {
+	flex: 1 1 140px;
+	max-width: 180px;
+	margin: 0;
 }
 
 .formfontcontent{

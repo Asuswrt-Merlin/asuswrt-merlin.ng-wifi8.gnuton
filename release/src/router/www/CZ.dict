@@ -26,9 +26,9 @@ AiMesh_Node_desc2=Přejděte laskavě na stránku AiMeshnastavení vašeho stáv
 AiMesh_Notice1=Provedené změny nastavení bezdrátového připojení budou mít negativní vliv na vaši síť!
 AiMesh_Add_Another_Node_confirm=Chcete přidat další uzel?
 AiMesh_Add_Another_Node=Přidat další uzel
-AiMesh_Adding_Node=Přidávání uzlu AiMesh....
-AiMesh_Node_joining=Uzel se připojuje k síti....
-AiMesh_Node_activating=Aktivace vaší mesh sítě....
+AiMesh_Adding_Node=Přidávání uzlu AiMesh...
+AiMesh_Node_joining=Uzel se připojuje k síti...
+AiMesh_Node_activating=Aktivace vaší mesh sítě...
 AiMesh_backhaul_band_5GHz-2_desc1=is now used as dedicated WiFi backhaul under AiMesh mode.
 AiMesh_backhaul_band_5GHz-2_desc11=%@ je nyní používán jako vyhrazený WiFi backhaul v režimu AiMesh.
 AiMesh_backhaul_band_5GHz-2_desc2=Podrobná bezdrátová nastavení najdete v nabídce <span class="faq-link" onclick="parent.location.href=\'/Advanced_Wireless_Content.asp\'">zde</span>.
@@ -84,7 +84,7 @@ AiMesh_Topology_Line_Wired_Normal=Drátové připojení s normální kvalitou p�
 AiMesh_Topology_FAQ_old=Podrobnější informace o novém grafickém uživatelském rozhraní AirMesh najdete v těchto odpovědích na časté dotazy.
 AiMesh_Topology_FAQ=Podrobnější informace o novém grafickém uživatelském rozhraní AirMesh najdete v těchto odpovědích na <a id="Intro_AiMesh">časté dotazy</a>.
 AiMesh_Topology_inst_FAQ_old=Pokyny k nastavení systému AiMesh naleznete v tomto FAQ.
-AiMesh_Topology_inst_FAQ=Pokyny k nastavení systému AiMesh naleznete v tomto <a id='connect_line_info_faq'>FAQ</a>
+AiMesh_Topology_inst_FAQ=Pokyny k nastavení systému AiMesh naleznete v tomto <a id='connect_line_info_faq'>FAQ</a>.
 AiMesh_OB_hint=Pro optimální výkon doporučujeme použít novější model pro váš uzel. Použití starších zařízení může omezit celkovou stabilitu a rychlost sítě AiMesh.
 AiMesh_Add_Anyway=Přidat přesto
 AiMesh_Proceed_Anyway=Pokračovat přesto
@@ -2710,6 +2710,7 @@ Gear_Accelerator=Akcelerátor příslušenství
 Gear_Accelerator_desc=Priority herního zařízení
 Gear_Accelerator_desc1=Stanovte priority herních zařízení pro maximální zážitek z hraní.
 Gear_Accelerator_List=Seznam herních zařízení
+Gear_Accelerator_confirm=Chcete-li povolit %@, hardwarová akcelerace bude vypnuta, což může snížit rychlost sítě. Chcete pokračovat?
 Game_Ark_Devices_identification=Identifikace herních zařízení
 Game_Ark_Devices_identification_desc=Identifikace herních zařízení inteligentně upřednostňuje síťový provoz pro vaše připojená zařízení.
 Game_Ark_First_desc=GameFirst V je dodáván se základními deskami, notebooky a stolními počítači ROG a optimalizuje síťový provoz pro online PC hraní.
@@ -3438,6 +3439,7 @@ Notification_Item=Položka oznámení
 Notification_security_update=Oznámení o aktualizaci zabezpečení
 Notification_security_desc=Sledujte tento protokol, abyste byli informováni o změnách zabezpečení systému, které mohou ovlivnit vaši síť.
 Now=Nyní
+NPCA_help=NPCA (přístup k neprimárnímu kanálu) umožňuje přístupovému bodu používat sekundární dílčí kanály, když je primární kanál zaneprázdněn, a pomáhá tak zajistit stabilní připojení. Výhody se vztahují pouze na klienty WiFi 8 a novější.
 number_of_client=Počet klientů
 NSlookup_help=Přejděte na <a href="https://iplookup.asus.com/nslookup.php" target="_blank" style="font-family:Lucida Console;text-decoration:underline;">https://iplookup.asus.com/nslookup.php</a> a vyhledejte statickou adresu pro použití službou ASUS DDNS.
 OCN_Virt_Conn=OCN Virtual Connect

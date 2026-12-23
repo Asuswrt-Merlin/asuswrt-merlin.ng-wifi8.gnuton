@@ -2186,7 +2186,8 @@ input:hover{
 	width: 55% !important;
 }
 .hover_pop_hint_bg.prefer_ap_icon,
-.hover_pop_hint_bg.conn_priority_icon{
+.hover_pop_hint_bg.conn_priority_icon,
+.hover_pop_hint_bg.channel_plan_icon{
 	left: initial;
 	right: 50px;
 }

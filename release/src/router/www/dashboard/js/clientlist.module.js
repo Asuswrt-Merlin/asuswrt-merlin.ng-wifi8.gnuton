@@ -598,7 +598,7 @@ export class ClientList {
                     dpiDevice: (thisClient.dpiDevice == "undefined") ? "" : thisClient.dpiDevice,
                     vendor: thisClient.vendor,
                     rssi: parseInt(thisClient.rssi),
-                    isWL: parseInt(thisClient.isWL),
+                    isWL: parseInt(thisClient.isWL) || 0, // MB source may omit this field; fall back to 0 (wired) to avoid NaN
                     is_wireless: (thisClient.isWL > 0) ? 1 : 0,
                     sdn_idx: parseInt(thisClient.sdn_idx),
                     wlAuth: thisClient.wlAuth == "" ? "" : thisClient.wlAuth,
@@ -748,7 +748,7 @@ export class ClientList {
                         nickName: thisClientNickName,
                         vendor: thisClient.vendor.trim(),
                         is_wireless: parseInt(thisClient.wireless) > 0 ? 1 : 0,
-                        isWL: parseInt(thisClient.wireless),
+                        isWL: parseInt(thisClient.wireless) || 0, // MB source may omit this field; fall back to 0 (wired) to avoid NaN
                         from: thisClient.from,
                         ROG: (thisClient.ROG == "1"),
                         isUserUploadImg: this.uploadIconList.some(value => value.toUpperCase().includes(thisClient.mac.replace(/\:/g, "").toUpperCase())),
@@ -985,9 +985,9 @@ export class ClientListTable {
                                 <div class="segmented_picker_option active" data-value="all">
                                     <div class="block_filter_name"><#All#> (${ClientList.listClients(0, this.statusShow).length})</div>
                                 </div>
-                                <div class="segmented_picker_option" data-value="wireless">
+                                ${(this.isSwMode('mb') || this.isSwMode('ew')) ? '' : `<div class="segmented_picker_option" data-value="wireless">
                                     <div class="block_filter_name"><#tm_wireless#> (${ClientList.listOnlineWirelessClients(this.statusShow).length})</div>
-                                </div>
+                                </div>`}
                                 <div class="segmented_picker_option" data-value="wire">
                                     <div class="block_filter_name"><#tm_wired#> (${ClientList.listOnlineWireClients(this.statusShow).length})</div>
                                 </div>
@@ -1107,6 +1107,9 @@ export class ClientListTable {
 
         this.renderClientsInfo();
 
+        // MB / Express Way (ew) has only wired clients: hide wireless-only columns (conn-type icon, Connected AP, PHY Rate, RSSI, Access Time).
+        const hideWireless = this.isSwMode('mb') || this.isSwMode('ew');
+
         const columns = [
             {
                 id: 'connStatus',
@@ -1125,6 +1128,7 @@ export class ClientListTable {
                 sortable: false,
                 searchable: false,
                 data: 'isWL',
+                visible: !hideWireless, // hidden in MB/EW (no wireless clients)
                 render: (data, type, row) => {
                     if (!(this.isSwMode('mb') || this.isSwMode('ew'))) {
                         let rssi_t = 0;
@@ -1167,7 +1171,7 @@ export class ClientListTable {
             },
             {
                 id: 'connectedAP',
-                title: `<#Connected_AP#>`, data: 'parentApName', className: '',
+                title: `<#Connected_AP#>`, data: 'parentApName', className: '', visible: !hideWireless,
                 render: function (data, type, row) {
                     return (data === "" || typeof data === 'undefined') ? "-" : data;
                 }
@@ -1188,7 +1192,7 @@ export class ClientListTable {
             },
             {
                 id: 'phyRate',
-                title: `<#AiMesh_PHY_Rate#>`, data: null, className: '',
+                title: `<#AiMesh_PHY_Rate#>`, data: null, className: '', visible: !hideWireless,
                 render: function (data, type, row) {
                     let phyRate = "-";
                     if (!(this.isSwMode('mb') || this.isSwMode('ew'))) {
@@ -1287,6 +1291,7 @@ export class ClientListTable {
                 id: 'rssi',
                 title: `<#Quality_RSSI#>`,
                 data: 'rssi',
+                visible: !hideWireless,
                 render: function (data, type, row) {
                     if (row.isWL != 0) {
                         const mloBand = getMLOPrimaryBand(row.mlo_links);
@@ -1303,6 +1308,7 @@ export class ClientListTable {
                 title: `<#Access_Time#>`,
                 data: null,
                 name: 'access_time',
+                visible: !hideWireless,
                 className: '',
                 render: function (data, type, row) {
                     if (row.wlConnectTime == "00:00:00" || row.wlConnectTime == "") {
@@ -1356,6 +1362,14 @@ export class ClientListTable {
             const script = document.createElement('script');
             script.src = '/datatables/datatables.min.js';
             script.onload = () => {
+
+                /* Avoid DataTables' default alert() popups: some client rows may miss optional fields,
+                   so log to console instead. */
+                if (typeof DataTable !== "undefined" && DataTable.ext) {
+                    DataTable.ext.errMode = function (settings, helpPage, message) {
+                        console.warn(message);
+                    };
+                }
 
                 if (this.statusShow === 'online') {
                     this.clients = this.clients.filter(client => client.isOnline)
@@ -1703,8 +1717,15 @@ export class ClientListTable {
             this.dataTable.column('access_time:name').visible(true);
         }
 
+        // MB/EW: keep Access Time (wireless connect time) hidden regardless of the statusShow toggling above.
+        if (this.isSwMode('mb') || this.isSwMode('ew')) {
+            this.dataTable.column('access_time:name').visible(false);
+        }
+
         this.element.shadowRoot.querySelector('#interface_switch .segmented_picker_option[data-value="all"] .block_filter_name').innerText = `<#All#> (${this.clientList.listClients(0, this.statusShow).length})`
-        this.element.shadowRoot.querySelector('#interface_switch .segmented_picker_option[data-value="wireless"] .block_filter_name').innerText = `<#tm_wireless#> (${this.clientList.listOnlineWirelessClients(this.statusShow).length})`
+        // wireless filter option doesn't exist in MB/EW; null-guard the querySelector.
+        const wlFilterName = this.element.shadowRoot.querySelector('#interface_switch .segmented_picker_option[data-value="wireless"] .block_filter_name');
+        if (wlFilterName) wlFilterName.innerText = `<#tm_wireless#> (${this.clientList.listOnlineWirelessClients(this.statusShow).length})`;
         this.element.shadowRoot.querySelector('#interface_switch .segmented_picker_option[data-value="wire"] .block_filter_name').innerText = `<#tm_wired#> (${this.clientList.listOnlineWireClients(this.statusShow).length})`
 
         if (typeof this.clientFilterView !== 'undefined') {
@@ -3636,7 +3657,7 @@ export class RightPanel {
     }
 }
 
-class ClinetIconFetcher {
+export class ClinetIconFetcher {
     constructor() {
         const iconList = {
             "category": [
@@ -8290,7 +8311,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
 
 
         const shadowRoot = this.shadowRoot;
-        shadowRoot.querySelector('.modal-title').innerText = 'Change Icon';
+        shadowRoot.querySelector('.modal-title').innerText = `<#Client_Icon_change#>`;
 
         const link = document.createElement('link');
         link.rel = 'stylesheet';
@@ -8310,7 +8331,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
         searchDiv.classList.add('search');
         searchDiv.innerHTML = `
             <div class="search-icon"><i class="icon-search"></i></div>
-            <input type="text" class="search-input" placeholder="Search">`;
+            <input type="text" class="search-input" placeholder="<#CTL_search#>">`;
         toolsDiv.appendChild(searchDiv);
 
         const addIcon = document.createElement('div');
@@ -8329,7 +8350,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
         uploadDiv.classList.add('custom-upload');
         uploadDiv.innerHTML = `
                 <div class="upload-icon"><i class="icon-upload"></i></div>
-                <span>Upload image</span>
+                <span><#CTL_upload_img#></span>
                 <input type="file" class="custom-upload-file" accept="image/*" />`;
         const input = uploadDiv.querySelector('.custom-upload-file');
         input.addEventListener('change', (e) => {
@@ -8381,7 +8402,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
         });
 
         const restoreBtn = new AsuswrtButton({
-            text: 'Restore Default',
+            text: `<#CTL_restore#>`,
             className: 'btn-secondary',
             onclick: () => {
                 ClientInfoView.resetIcon();
@@ -8390,7 +8411,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
         });
 
         const closeBtn = new AsuswrtButton({
-            text: 'Cancel',
+            text: `<#CTL_Cancel#>`,
             className: 'btn-secondary',
             animation: '',
             onclick: () => {
@@ -8399,7 +8420,7 @@ export class IconSelectorPanel extends AsuswrtPopupPanel {
         });
 
         const applyBtn = new AsuswrtButton({
-            text: 'Apply',
+            text: `<#CTL_apply#>`,
             className: 'btn-primary',
             animation: 'slide',
             onclick: () => {

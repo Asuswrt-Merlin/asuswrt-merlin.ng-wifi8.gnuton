@@ -627,14 +627,22 @@ if(isSupport("UI4") && !isWebWrapper){
 
 	for(var i in rwdPageSupport){whiteList.push(rwdPageSupport[i].path)}
 
-	if (!whiteList.find(element=>currentPath.indexOf(element)!=-1) && re_mode != "1" && !noWrapper) {
+	if (!whiteList.find(element=>currentPath.indexOf(element)!=-1) && !noWrapper) {
 		const pathname = window.location.pathname;
         const filename = pathname.split('/').pop();
-        window.localStorage.setItem("page", "settings");
-        if (filename.endsWith(".asp")) {
-            top.Session.set(`settings-lastPage`, filename);
+        if (re_mode == "1") {
+            // AiMesh node：沒有完整的 index.html app 外殼，改用輕量 iframe wrapper (pages/re_page.html)
+            // 承載本頁，提供與 settings.html 相同的 web-wrapper 環境（business-white、ToggleButton、主題 token）。
+            // 用 replace 而非 href：讓本 .asp 不留在歷史，re_page 的「返回」才不會退回這裡又被重導成 loop。
+            top.location.replace("/pages/re_page.html?page=" + encodeURIComponent(filename + location.search));
         }
-        top.location.href = "/index.html";
+        else {
+            window.localStorage.setItem("page", "settings");
+            if (filename.endsWith(".asp")) {
+                top.Session.set(`settings-lastPage`, filename);
+            }
+            top.location.href = "/index.html";
+        }
 	}
 }
 var cake_support = isSupport("cake");
@@ -652,6 +660,7 @@ var band5g_support = isSupport("5G");
 var band5g2_support = isSupport("5G-2");
 var band6g_support = wl_info.band6g_support;
 var wifi7_support = isSupport("wifi7");
+var wifi8_support = isSupport("wifi8");
 var band60g_support = isSupport("wigig");
 var max_band60g_wl_bw = 10;	// 2.16 GHz
 if (based_modelid == "GT-AXY16000") {
@@ -2781,25 +2790,55 @@ function reboot(){
 	var FbState = httpApi.nvramGet(["fb_state"], true).fb_state;
 	var FbNote = `<#feedback_note5#>`;
 
+	function clearWindowTimers(targetWindow){
+		var set_timeout = null;
+		var clear_timeout = null;
+		var set_interval = null;
+		var clear_interval = null;
+
+		if(!targetWindow)
+			return;
+
+		try{
+			set_timeout = targetWindow.setTimeout;
+			clear_timeout = targetWindow.clearTimeout;
+			set_interval = targetWindow.setInterval;
+			clear_interval = targetWindow.clearInterval;
+		}
+		catch(error){
+			return;
+		}
+
+		if(typeof(set_timeout) != "function"
+		 || typeof(clear_timeout) != "function"
+		 || typeof(set_interval) != "function"
+		 || typeof(clear_interval) != "function")
+			return;
+
+		var timeout_id = set_timeout.call(targetWindow, function() {}, 0);
+		while (timeout_id--)
+			clear_timeout.call(targetWindow, timeout_id);
+		var interval_id = set_interval.call(targetWindow, function() {}, 0);
+		while (interval_id--)
+			clear_interval.call(targetWindow, interval_id);
+	}
+
 	if(FbState == "0"){
 		alert(FbNote);
 	}
 	else{
 		if(confirm("<#Main_content_Login_Item7#>")){
-			var win_time = window.setTimeout(function() {}, 0);
-			while (win_time--)
-				window.clearTimeout(win_time);
-			var win_inter = window.setInterval(function() {}, 0);
-			while (win_inter--)
-				window.clearInterval(win_inter);
+			clearWindowTimers(window);
 			var iframe_len = frames.length;
 			for(var i = 0; i < iframe_len; i += 1) {
-				var ifr_time = frames[i].window.setTimeout(function() {}, 0);
-				while (ifr_time--)
-					frames[i].window.clearTimeout(ifr_time);
-				var ifr_inter = frames[i].window.setInterval(function() {}, 0);
-				while (ifr_inter--)
-					frames[i].window.clearInterval(ifr_inter);
+				var frame_window = null;
+				try{
+					frame_window = frames[i].window;
+				}
+				catch(error){
+					frame_window = null;
+				}
+				clearWindowTimers(frame_window);
 			}
 			document.rebootForm.submit();
 		}
@@ -5442,10 +5481,9 @@ function showArkMigrationNotification(arkMigrationPromise) {
         } else if (isSupport("ai_support") == 1) {
             fetch('/set_ark_migration_done.cgi').catch(function() {});
         } else {
-			const functionList = [`<#AiProtection_filter#> (Web)`, `<#FamilyContentBlock#> (App)`, `<#Adaptive_QoS#>`];
+			const functionList = [`<#AiProtection_filter#> (Web)`, `<#FamilyContentBlock#> (App)`, `<#Adaptive_QoS#>`, `<#GB_mobile#> (App)`];
 			if(gameMode_support){
 				functionList.push(`<#Gear_Accelerator#> (Web)`)
-				functionList.push(`<#GB_mobile#> (App)`)
 			}
             var notification = new NotificationModalComponent({
                 id: 'ark_migration_notification',
@@ -5578,35 +5616,89 @@ function get_sdn_main_fh_info(){
 
 document.addEventListener('DOMContentLoaded', function() {
 	setTimeout(function(){
-		const styleSheets = document.styleSheets;
 		const retryLimit = 3;
 		const retriedStylesheets = new Map();
+		const IMPORT_RULE = 3;			// CSSRule.IMPORT_RULE
+		const MAX_IMPORT_DEPTH = 5;		// guard against circular @import
+
+		// cross-origin sheets throw on cssRules
+		function isSheetLoaded(sheet){
+			try {
+				return !!(sheet && sheet.cssRules && sheet.cssRules.length > 0);
+			} catch (e) {
+				return false;
+			}
+		}
+
+		function isPathLoaded(pathname){
+			const sheets = document.styleSheets;
+			for (let i = 0; i < sheets.length; i++) {
+				const sheet = sheets[i];
+				if (!sheet.href) continue;
+				if (new URL(sheet.href).pathname !== pathname) continue;
+				if (isSheetLoaded(sheet)) return true;
+			}
+			return false;
+		}
+
+		// imported sheets have no ownerNode, walk up to the root <link>
+		function getRootOwnerNode(sheet){
+			let cur = sheet;
+			while (cur && !cur.ownerNode) cur = cur.parentStyleSheet;
+			return cur ? cur.ownerNode : null;
+		}
+
+		function reloadStylesheet(href, baseHref, anchorNode){
+			// resolve against the importing sheet, not the document
+			const { pathname } = new URL(href, baseHref || window.location.href);
+			if (isPathLoaded(pathname)) return;
+			const retries = retriedStylesheets.get(pathname) || 0;
+			if (retries >= retryLimit) {
+				if(typeof httpApi === "object")
+					httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Retries fail: ${retryLimit}] Request: ${pathname}, Page: ${window.location.pathname}`);
+				return;
+			}
+			retriedStylesheets.set(pathname, retries + 1);
+
+			const link = document.createElement('link');
+			link.rel = 'stylesheet';
+			link.type = 'text/css';
+			link.href = pathname;
+			// @import rules precede the importer's own rules, keep cascade order
+			if (anchorNode && anchorNode.parentNode)
+				anchorNode.parentNode.insertBefore(link, anchorNode);
+			else
+				document.head.appendChild(link);
+
+			if(typeof httpApi === "object")
+				httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Append CSS again] Request: ${pathname}, Page: ${window.location.pathname}`);
+		}
+
+		// document.styleSheets excludes @import-ed sheets, walk CSSImportRule instead
+		function checkImports(sheet, depth){
+			if (depth > MAX_IMPORT_DEPTH) return;
+			let rules = null;
+			try { rules = sheet.cssRules; } catch (e) { return; }
+			if (!rules) return;
+			for (let i = 0; i < rules.length; i++) {
+				const rule = rules[i];
+				if (rule.type !== IMPORT_RULE) continue;
+				if (isSheetLoaded(rule.styleSheet))
+					checkImports(rule.styleSheet, depth + 1);
+				else	// null styleSheet means the import failed
+					reloadStylesheet(rule.href, sheet.href, getRootOwnerNode(sheet));
+			}
+		}
+
+		// copy first, the live list mutates as we insert <link>
+		const styleSheets = Array.prototype.slice.call(document.styleSheets);
 		for (let i = 0; i < styleSheets.length; i++) {
 			const stylesheet = styleSheets[i];
-			if (stylesheet.href) {
-				try {
-					if (!stylesheet.cssRules || stylesheet.cssRules.length === 0) {
-						throw new Error('CSS rules not accessible or empty');
-					}
-				} catch (e) {
-					const { pathname } = new URL(stylesheet.href);
-					const retries = retriedStylesheets.get(stylesheet.href) || 0;
-					if (retries < retryLimit) {
-						retriedStylesheets.set(stylesheet.href, retries + 1);
-						const link = document.createElement('link');
-						link.rel = 'stylesheet';
-						link.type = 'text/css';
-						link.href = pathname;
-						document.head.appendChild(link);
-						if(typeof httpApi === "object")
-							httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Append CSS again] Request: ${pathname}, Page: ${window.location.pathname}`);
-					}
-					else {
-						if(typeof httpApi === "object")
-							httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Retries fail: ${retryLimit}] Request: ${pathname}, Page: ${window.location.pathname}`);
-					}
-				}
-			}
+			if (!stylesheet.href) continue;
+			if (isSheetLoaded(stylesheet))
+				checkImports(stylesheet, 0);
+			else
+				reloadStylesheet(stylesheet.href, window.location.href, stylesheet.ownerNode);
 		}
 	}, (isWebWrapper ? 1000 : 300));
 });

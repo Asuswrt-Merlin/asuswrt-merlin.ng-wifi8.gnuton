@@ -125,7 +125,6 @@
 	color: var(--wrt-text-secondary);
 	font-size: 13px;
 	word-break: break-word;
-	height: 40%;
 	display: flex;
 	justify-content: center;
 	align-items: flex-start;

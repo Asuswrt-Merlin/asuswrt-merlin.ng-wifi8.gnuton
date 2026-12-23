@@ -8,6 +8,34 @@ export function isSwMode(mode) {
     return ui_sw_mode == String(mode).toLowerCase();
 }
 
+const ARK_FEATURE_LABELS = {
+    ark_qoe: `<#Adaptive_QoE#>`,
+    ark_limiter: `<#Bandwidth_Limiter#>`,
+    ark_log: `<#Adaptive_History#>`,
+};
+
+/**
+ * Confirms with the user before enabling Ark features that would disable
+ * hardware NAT acceleration. Reads the live `ark_feature_nat_notice` hook.
+ *
+ * @param {string|string[]} featureKey - key(s) to check, e.g. "ark_qoe" or ["ark_qoe","ark_limiter"]
+ * @returns {boolean} true if no prompt needed or the user confirmed; false if user cancelled
+ */
+export function confirmArkFeatureNatNotice(featureKey) {
+    const notice = httpApi.hookGet("ark_feature_nat_notice") || {};
+    const keys = Array.isArray(featureKey) ? featureKey : [featureKey];
+
+    if (!keys.some(k => notice[k] == "1")) return true;
+
+    const featureList = Object.keys(ARK_FEATURE_LABELS)
+        .filter(k => isSupport(k) == "1" && notice[k] == "1" && (k !== "ark_limiter" || isSupport("UI4") == "1"))
+        .map(k => ARK_FEATURE_LABELS[k])
+        .join(", ");
+
+    const confirm_string = `<#Gear_Accelerator_confirm#>`.replaceAll('%@', featureList);
+    return confirm(confirm_string);
+}
+
 /**
  * Returns an array of {ssid, wl} for all MAINFH profiles.
  * wl is the actual interface name (e.g. "wl0.1", "wl1.1").

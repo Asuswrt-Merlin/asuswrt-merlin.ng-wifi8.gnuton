@@ -241,7 +241,7 @@
                 min-height: 600px;
                 border: 0;
                 display: block;
-                padding: 0 0.75rem;
+                padding: 0 0.25rem;
             }
 
             /* Top-level blocking overlay for iframe pages (e.g. the manual
@@ -515,9 +515,9 @@
                 "menu_AiMesh",         // #AiMesh_menu → pages/aimesh.html
                 "menu_AiCloud",        // #cloud_main_menu
                 "menu_AiProtection",   // #AiProtection_HomeProtection_menu → pages/aiprotection.html
-//                "menu_TrafficAnalyzer",// #TrafficAnalyzer_Statistic_menu → pages/trafficanalyzer.html
+                "menu_TrafficAnalyzer",// #TrafficAnalyzer_Statistic_menu → pages/trafficanalyzer.html
                 "menu_Alexa_IFTTT",    // #Advanced_Smart_Home_Alexa_menu
-//                "menu_VPN"             // #Advanced_VPNServer_Content_menu → pages/vpn.html / vpns.html / vpnc.html
+                "menu_VPN"             // #Advanced_VPNServer_Content_menu → pages/vpn.html / vpns.html / vpnc.html
             ],
             // Hide individual tab URLs within a menu that is otherwise kept.
             // (Empty for now — the entries above are all whole-menu removals.)
@@ -529,7 +529,6 @@
         const excludedTabs  = new Set([...excludeTabs,  ...SETTINGS_EXTRA_FILTER.tabs]);
         // Drop excluded menus up front so `menuList` only ever holds shown-able menus.
         const menuList = allMenus.filter(m => m && !excludedMenus.has(m.index));
-            console.log(menuList)
 
         function isShownTab(t) {
             return t && t.url && t.url !== "NULL" &&
@@ -728,11 +727,48 @@
             }
         }
 
+        // ---------- Frame source aliases ----------
+        // A menu entry keeps its identity (menuTree url, Session lastPage, ?tab=… deep
+        // link, active tab matching) while the frame loads a different document.
+        //
+        // MLO: MLO.asp is a legacy wrapper whose only content is an iframe pointing at
+        // SDN/mlo.html — a self-contained RWD page. Inside this shell that wrapper buys
+        // nothing and costs a second full document: 31 requests / ~469KB, 24 of them
+        // resources already loaded here (jquery, state.js, httpApi, popup, help,
+        // require, asus_policy, business-white, fonts) plus repeated appGet.cgi and
+        // privacy-policy calls, and it delays setting the inner src by a further
+        // 1000ms on https. It also put the height behind two nested ResizeObservers,
+        // which is what WebKit reports unreliably. Load the real page directly; MLO.asp
+        // stays for the legacy standalone UI, which still needs its menu chrome.
+        // WHITE is the theme MLO.asp itself picks in wrapper mode.
+        const FRAME_SRC_ALIAS = {
+            "MLO.asp": { src: "SDN/mlo.html?current_theme=WHITE" }
+        };
+        const FRAME_ALIAS_BY_SRC = Object.fromEntries(
+            Object.entries(FRAME_SRC_ALIAS).map(([url, alias]) => [alias.src, { url, ...alias }])
+        );
+
+        function frameSrcFor(url) {
+            const alias = FRAME_SRC_ALIAS[url];
+            return alias ? alias.src : url;
+        }
+
+        function frameAliasForSrc(src) {
+            return FRAME_ALIAS_BY_SRC[(src || "").replace(/^\//, "")] || null;
+        }
+
+        // Frame src → menu url, so the menu still recognises an aliased page.
+        function frameUrlFromSrc(src) {
+            const alias = frameAliasForSrc(src);
+            return alias ? alias.url : (src || "").replace(/^\//, "");
+        }
+
         // ---------- Navigation ----------
         function navigate(url) {
             if (!url) return;
-            const current = ($('#settingsWindow').attr('src') || "").replace("/", "");
-            if (current !== url) $('#settingsWindow').attr('src', "/" + url);
+            const src = frameSrcFor(url);
+            const current = ($('#settingsWindow').attr('src') || "").replace(/^\//, "");
+            if (current !== src) $('#settingsWindow').attr('src', "/" + src);
             top.Session.set("settings-lastPage", url);
             renderSubnav(url);
             renderSelect(url);
@@ -787,7 +823,7 @@
                 settingsMenus = list.filter(isShownMenu);
 
                 // Re-render the current page (fall back to the first valid tab).
-                let cur = ($("#settingsWindow").attr("src") || "").replace(/^\//, "");
+                let cur = frameUrlFromSrc($("#settingsWindow").attr("src"));
                 if (!findMenuFor(cur)) {
                     cur = settingsMenus.length ? (visibleTabs(settingsMenus[0])[0]?.url || cur) : cur;
                 }
@@ -851,8 +887,12 @@
 			if(document.querySelector("#settingsWindow").contentWindow.document.body == null) return false;
 
 			var iframe = $("#settingsWindow").contents();
-			iframe.find(".formfonttitle").parent().addClass("p-0 m-0");
-			iframe.find(".formfonttitle").remove();
+			var outsideLegacyDialog = function(){
+				return $(this).closest(".contentM_connection").length === 0;
+			};
+			var pageTitles = iframe.find(".formfonttitle").filter(outsideLegacyDialog);
+			pageTitles.parent().addClass("p-0 m-0");
+			pageTitles.remove();
 
 			// Hide the iframe's own chrome — we provide it externally now.
 			// Important: only hide the menu's TD (not the outer table.content, which also
@@ -889,7 +929,7 @@
 			iframe.find('td[width="17"]').remove();
 			iframe.find('td[width="20"]').remove();
 			iframe.find('td[width="10"]').remove();
-			iframe.find(".splitLine").remove();
+			iframe.find(".splitLine").filter(outsideLegacyDialog).remove();
 			iframe.find(".button_gen_dis").removeClass("button_gen_dis").addClass("button_gen");
 			iframe.find(".hint-color").removeClass("hint-color").addClass("warning_desc");
 
@@ -1143,25 +1183,179 @@
 				this.element.onload = this.onLoad;
 				this.element.onerror = this.onError;
 				this.element.addEventListener('load', this.checkContent);
+				this.element.addEventListener('load', onFrameLoaded);
 			}
 		};
+
+		// Height a page shorter than the card should fill. The card is the canvas and
+		// is at least min-height (80vh) tall, so that — not the leftover viewport — is
+		// what the frame fills: at mobile widths the sub-nav stacks above the card and
+		// the shell legitimately scrolls, while the old estimate (header + padding +
+		// page title + tab strip constants) overshot the real space by 7px at desktop
+		// widths and 72px at mobile, so MLO.asp — the only page shorter than the
+		// viewport — scrolled the shell into empty space.
+		// Everything is read from the layout, so no constant can drift out of sync.
+		function availableFrameHeight(iframe) {
+			const card = iframe.closest('.settings-content-card');
+			const wrapper = iframe.parentElement;
+			if (!card || !wrapper) return 0;
+
+			const cs = getComputedStyle(card);
+			const box = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+				+ (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+
+			// Card chrome above/below the frame: the tab strip, and anything else the
+			// card grows in future.
+			const siblings = Array.from(card.children)
+				.filter(el => el !== wrapper)
+				.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+
+			return (parseFloat(cs.minHeight) || 0) - box - siblings;
+		}
+
+		function frameFooterHeight() {
+			return (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
+		}
+
+		// Height the embedded page needs, measured from the page itself. The shell used
+		// to rely purely on the page's resize message, which travels
+		// mlo.html ResizeObserver -> resize_iframe_height -> .rwd_iframe -> MLO.asp
+		// show_footer ResizeObserver -> postMessage. WebKit fires ResizeObserver
+		// unreliably for growth driven by descendants (see the notes in SDN/mlo.html and
+		// MLO.asp), so in Safari the message can arrive too small or not at all — and
+		// business-white.css gives .scaleBody `overflow-y: hidden` plus
+		// `height: 100vh !important` below 1400px, so a frame left too short does not
+		// scroll, it cuts the page off. Measuring here gives the shell its own recovery.
+		// The boxes that actually hold the page's content: the legacy .asp content table,
+		// or — for a plain RWD page such as SDN/mlo.html — the containers it grows,
+		// which are the same ones that page watches itself.
+		function contentBoxes(doc) {
+			const legacy = doc.querySelector('table.content');
+			if (legacy) return [legacy];
+
+			const modern = doc.querySelectorAll('.container, .popup_container');
+			return modern.length ? Array.from(modern) : Array.from(doc.body.children);
+		}
+
+		function measuredContentHeight(iframe) {
+			try {
+				const doc = iframe.contentDocument;
+				if (!doc || !doc.body) return 0;
+
+				// Pages are not scaled today, but a page that is (a `zoom` on its body)
+				// reports layout heights in unscaled px while rects come back scaled.
+				const zoom = parseFloat(getComputedStyle(doc.body).zoom) || 1;
+				const scrollTop = doc.documentElement.scrollTop || 0;
+				// .scaleBody pins the body to 100vh, so the body box says nothing about
+				// the content: measure the real content boxes instead.
+				const boxes = contentBoxes(doc);
+
+				let height = 0;
+				boxes.forEach(el => {
+					const rect = el.getBoundingClientRect();
+					if (!rect.height) return;
+					// Taking whichever is larger means an engine difference in how a
+					// scaled page is reflected can only leave the frame too tall (blank
+					// space), never too short (clipped content).
+					height = Math.max(height, rect.bottom + scrollTop, el.scrollHeight * zoom);
+				});
+
+				return Math.ceil(height);
+			} catch (e) {
+				return 0;
+			}
+		}
+
+		function fitSettingsWindow() {
+			const iframe = document.getElementById('settingsWindow');
+			if (!iframe) return 0;
+
+			const measured = measuredContentHeight(iframe);
+			const wanted = Math.max(measured ? measured + frameFooterHeight() : 0, reportedContentHeight);
+			// Space left for the frame, measured rather than summed from
+			// header/padding/page-title/tabstrip constants: that estimate
+			// overshot the real space (7px at desktop widths, 72px at mobile),
+			// so a page shorter than the viewport — MLO.asp is the only one —
+			// filled to more than the shell has and scrolled into empty space.
+			const windowHeight = availableFrameHeight(iframe);
+
+			iframe.style.height = `${Math.max(wanted, windowHeight)}px`;
+
+			return windowHeight;
+		}
+
+		// The page keeps settling after its load event — MLO.asp only starts loading
+		// SDN/mlo.html then, and re-reports up to 1200ms later — so re-measure past the
+		// end of that ladder instead of trusting one reading.
+		const FRAME_SETTLE_DELAYS = [200, 600, 1200, 2500];
+		let reportedContentHeight = 0;
+		let frameObserver = null;
+
+		// business-white.css — injected above, and by state.js itself in wrapper mode —
+		// hides the body until the page has been dressed. Legacy .asp pages reveal it at
+		// the end of setupBusinessUI, and frames nested inside them were revealed by its
+		// walk over child iframes. A modern page loaded directly into the shell
+		// (SDN/mlo.html) has no legacy chrome to strip, never calls setupBusinessUI, and
+		// would otherwise stay invisible: laid out, populated, and unpainted.
+		function revealModernPage(doc) {
+			try {
+				if (!doc || !doc.body) return;
+				// Legacy layout: leave it to setupBusinessUI, which reveals it only after
+				// removing the page's own menus and title.
+				if (doc.querySelector('#FormTitle, table.content')) return;
+				if (getComputedStyle(doc.body).visibility === 'hidden') {
+					doc.body.style.visibility = 'visible';
+				}
+			} catch (e) {}
+		}
+
+		function onFrameLoaded() {
+			reportedContentHeight = 0;
+			revealModernPage(this.contentDocument);
+
+
+			if (frameObserver) {
+				frameObserver.disconnect();
+				frameObserver = null;
+			}
+
+			// Set a pixel height right away: the CSS fallback is `height: 100%` of a
+			// flex item with no definite height, which WebKit resolves to auto and
+			// leaves the frame collapsed.
+			const iframe = this;
+			const settle = () => {
+				// A page that paints its own loading overlay can re-hide the body while
+				// it fetches, so keep checking alongside the height.
+				revealModernPage(iframe.contentDocument);
+				fitSettingsWindow();
+			};
+
+			settle();
+			FRAME_SETTLE_DELAYS.forEach(delay => setTimeout(settle, delay));
+
+			try {
+				const doc = this.contentDocument;
+				if (doc && doc.body && typeof ResizeObserver !== "undefined") {
+					frameObserver = new ResizeObserver(() => fitSettingsWindow());
+					contentBoxes(doc).forEach(box => frameObserver.observe(box));
+				}
+			} catch (e) {}
+		}
+
 		iframeHandler.init();
+
+		window.addEventListener('resize', fitSettingsWindow);
 
 		window.addEventListener('message', event => {
 			if (event.data.type === 'resize') {
 				const iframe = document.getElementById('settingsWindow');
 				if (iframe) {
-                    const footer = (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
-                    const iframeHeight = event.data.height + footer;
-					const remHeight = 16;
-					const headerHeight = document.querySelector('header')?.scrollHeight || 0;
-					const paddinHeight = remHeight * 2;
-					const pageTitleHeight = document.querySelector('.page-title')?.scrollHeight || 0;
-					const tabstripHeight = document.querySelector('.settings-tabstrip')?.scrollHeight || 0;
-					const footerHeight = remHeight / 2;
+					// Latest report, not a running maximum: the measurement above is the
+					// safety net for a report that is too small, so this can still follow
+					// a page that genuinely shrinks instead of keeping blank space.
+					reportedContentHeight = event.data.height + frameFooterHeight();
 
-                    const windowHeight = top.window.innerHeight - headerHeight - paddinHeight - pageTitleHeight - tabstripHeight - footerHeight;
-                    iframe.style.height = `${Math.max(iframeHeight, windowHeight)}px`;
+					const windowHeight = fitSettingsWindow();
 
 					if($("#settingsWindow").contents().find(".textarea_ssh_table")) {
 						const logMenuHeight = $("#settingsWindow").contents().find(".submenuBlock").height();

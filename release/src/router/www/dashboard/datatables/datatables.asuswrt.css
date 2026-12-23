@@ -181,6 +181,14 @@ table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before, ta
     bottom: unset;
 }
 
+table.dataTable.dtr-inline.collapsed>tbody>tr>td.dtr-control:before, table.dataTable.dtr-inline.collapsed>tbody>tr>th.dtr-control:before{
+    border-left-color: var(--wrt-text-color);
+}
+
+table.dataTable.dtr-inline.collapsed>tbody>tr.dtr-expanded>td.dtr-control:before, table.dataTable.dtr-inline.collapsed>tbody>tr.dtr-expanded>th.dtr-control:before{
+    border-top-color: var(--wrt-text-color);
+}
+
 .dt-search {
     border-radius: var(--global-radius);
     background-color: var(--wrt-input-bg);
@@ -333,4 +341,10 @@ i.icon-export-file {
 }
 div.dt-container .dt-paging .dt-paging-button {
     padding: 0.265em 0.875em;
+}
+
+/* Loading indicator: DataTables paints its dots with its own --dt-row-selected
+   (Bootstrap's default blue), which ignores the active theme. */
+div.dt-processing > div:last-child > div {
+    background: var(--bs-primary, #0d6efd);
 }

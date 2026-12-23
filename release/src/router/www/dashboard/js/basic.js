@@ -76,7 +76,7 @@ function genHeader(filter = ["logo", "router-assistant", "model-name", /*"time",
         code += `
             <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasConfiguration" aria-labelledby="offcanvasConfigurationLabel">
               <div class="offcanvas-header">
-                <h5 id="offcanvasConfigurationLabel">Configuration</h5>
+                <h5 id="offcanvasConfigurationLabel"><#Configuration#></h5>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
               </div>
               <hr class="m-0">
@@ -91,16 +91,22 @@ function genHeader(filter = ["logo", "router-assistant", "model-name", /*"time",
                     </button>
                 </div>
                 ${theme === 'rog' ? `
-                <p class="config-title">Theme</p>
+                <p class="config-title"><#Configuration_theme#></p>
                 <div role="group" class="config-toggle-button-group-root" aria-labelledby="config-style">
-                    <button class="config-toggle-button config-toggle-button-group-first" tabindex="0" type="button" value="normal" aria-pressed="false" aria-label="Normal" data-ga-event-category="style" data-ga-event-action="normal">
-                        <i role="icon" class="icon-size-24 icon-theme-normal"></i> Normal
+                    <button class="config-toggle-button config-toggle-button-group-first" tabindex="0" type="button" value="normal" aria-pressed="false" aria-label="<#Configuration_flat_theme#>" data-ga-event-category="style" data-ga-event-action="normal">
+                        <i role="icon" class="icon-size-24 icon-theme-normal"></i> <#Configuration_flat_theme#>
                     </button>
-                    <button class="config-toggle-button config-toggle-button-group-last selected" tabindex="0" type="button" value="fancy" aria-pressed="true" aria-label="Fancy" data-ga-event-category="style" data-ga-event-action="fancy">
-                        <i role="icon" class="icon-size-24 icon-theme-fancy"></i> Fancy
+                    <button class="config-toggle-button config-toggle-button-group-last selected" tabindex="0" type="button" value="fancy" aria-pressed="true" aria-label="ROG" data-ga-event-category="style" data-ga-event-action="fancy">
+                        <i role="icon" class="icon-size-24 icon-theme-fancy"></i> ROG
                     </button>
                 </div>` : ``}
-                ${(filter.includes("language"))? `<p class="config-title">Language</p>${genLanguageSelect()}`: ``}               
+                ${(filter.includes("language"))? `<p class="config-title"><#PASS_LANG#></p>${genLanguageSelect()}`: ``}
+                <div id="dashboard_config_section" class="d-none">
+                    <p class="config-title"><#menu1#></p>
+                    <button type="button" class="config-toggle-button" onclick="resetDashboardCardOrder()">
+                        <i role="icon" class="icon-size-24 icon-undo"></i> Restore Card Order
+                    </button>
+                </div>
               </div>
               <div class="offcanvas-footer border-top p-3 d-flex justify-content-around">
                 ${(filter.includes("logout")) ? genLogout() : ``}
@@ -213,7 +219,7 @@ function genHeader(filter = ["logo", "router-assistant", "model-name", /*"time",
         }
 
         const savedMode = localStorage.getItem('theme-mode-preference');
-        if (savedMode) {
+        if (savedMode && !window.__appThemeOverride?.color) {
             const savedModeButton = document.querySelector(`[aria-labelledby="config-color"] .config-toggle-button[value="${savedMode}"]`);
             if (savedModeButton) {
                 savedModeButton.click();
@@ -232,7 +238,7 @@ function genHeader(filter = ["logo", "router-assistant", "model-name", /*"time",
 function genRouterAssistant() {
     let code = "";
 	var searchIconClass = isSupport("ai_board_slm") ? "icon-AiBoard" : "icon-search";
-	var searchText = isSupport("ai_board_slm") ? "Ask Router Assistant..." : "<#CTL_search#>";
+	var searchText = isSupport("ai_board_slm") ? `<#SLM_Ask#>` : `<#CTL_search#>`;
 	
     code += `
         <div role="router-assistant" class="router-assistant-container flex-grow-1 mx-3" style="position: relative; display: flex; justify-content: center;z-index: 999;">
@@ -453,7 +459,7 @@ var menuList = [
 		divide: false,
 	},
 	{
-		name: `<#AiProtection_title_Dashboard_title#>`,
+		name: `<#menu1#>`,
 		icon: "icon-dashboard",
 		url: "dashboard",
 		clicked: false,
@@ -608,6 +614,15 @@ if (asuswrtStyle) {
     document.querySelector("html").setAttribute("data-asuswrt-style", asuswrtStyle);
 }
 
+// APP Framework passes current_theme/current_color; they take top priority
+// over nvram/model defaults (see window.__applyAppTheme in index.html).
+if (window.__appThemeOverride) {
+    if (window.__appThemeOverride.theme)
+        document.querySelector("html").setAttribute("data-asuswrt-theme", window.__appThemeOverride.theme);
+    if (window.__appThemeOverride.color)
+        document.querySelector("html").setAttribute("data-asuswrt-color", window.__appThemeOverride.color);
+}
+
 if(!isSupport("UI4")){
 	menuList = menuList.filter(function(item, index, array){
 		return (item.url != "settings") && (item.url != "QIS_wizard.htm");
@@ -657,6 +672,13 @@ if(system.currentOPMode.id != "RT"){
 			name: `<#AiProtection_title_Dashboard_title#>`,
 			icon: "icon-dashboard",
 			url: "dashboard",
+			clicked: false,
+			divide: false,
+		},
+		{
+			name: `<#statusTitle_Client#>`,
+			icon: "icon-client-list",
+			url: "clients",
 			clicked: false,
 			divide: false,
 		},
@@ -752,6 +774,15 @@ function genNavMenu() {
 
     const sidebarEl = document.querySelector("aside.sidebar");
     const navEl = sidebarEl?.querySelector("nav");
+
+    // Persist the sidebar collapsed/expanded choice across reloads (desktop only).
+    const SIDEBAR_COLLAPSED_KEY = "asus_sidebar_collapsed";
+    const setSidebarCollapsedPref = (val) => {
+        try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, val); } catch (e) {}
+    };
+    const getSidebarCollapsedPref = () => {
+        try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY); } catch (e) { return null; }
+    };
     document.querySelectorAll(".menu-header").forEach((item) => {
         item.addEventListener("click", function () {
             if (!sidebarEl) return;
@@ -767,9 +798,11 @@ function genNavMenu() {
             if (sidebarEl.classList.contains("sidebar-show")) {
                 sidebarEl.classList.remove("sidebar-show");
                 sidebarEl.classList.add("sidebar-collapse-80");
+                setSidebarCollapsedPref("1");
             } else {
                 sidebarEl.classList.remove("sidebar-collapse-80");
                 sidebarEl.classList.add("sidebar-show");
+                setSidebarCollapsedPref("0");
             }
             // 切換後同步目前側欄寬度
             setTimeout(() => {
@@ -784,18 +817,16 @@ function genNavMenu() {
     const applySidenavBreakpointState = () => {
         if (!sidebarEl) return;
         const w = window.innerWidth || document.documentElement.clientWidth;
-        if (w >= 1400) {
-            // 預設展開
-            sidebarEl.classList.add("sidebar-show");
-            sidebarEl.classList.remove("sidebar-collapse-80");
-        } else if (w >= 1200) {
-            // 預設縮寬，可展開為 300px
-            sidebarEl.classList.add("sidebar-show");
-            sidebarEl.classList.remove("sidebar-collapse-80");
-        } else if (w >= 992) {
-            // 預設展開（180px），點擊才收合為 80px
-            sidebarEl.classList.add("sidebar-show");
-            sidebarEl.classList.remove("sidebar-collapse-80");
+        if (w >= 992) {
+            // 桌面（≥992）可手動展開/收合：優先還原使用者上次的選擇（localStorage），
+            // 沒有記錄時預設展開。1400/1200/992 的寬度差異由 CSS 依 class 呈現。
+            if (getSidebarCollapsedPref() === "1") {
+                sidebarEl.classList.remove("sidebar-show");
+                sidebarEl.classList.add("sidebar-collapse-80");
+            } else {
+                sidebarEl.classList.add("sidebar-show");
+                sidebarEl.classList.remove("sidebar-collapse-80");
+            }
         } else if (w >= 768) {
             // 768px - 991.98px: 固定 80px（僅圖示），可展開為 overlay
             sidebarEl.classList.remove("sidebar-show");
@@ -1038,12 +1069,47 @@ function checkAiBoardStatusAndRedirect() {
 
 checkAiBoardStatusAndRedirect();
 
+/**
+ * Per-page cleanup registry.
+ *
+ * SPA 頁面（dashboard 等）會啟動 setInterval / 自我重排的 setTimeout poller、
+ * ResizeObserver、EthernetPortsView 之類的長生命週期物件。離開頁面時若沒有主動
+ * 停掉，這些 poller 會殘留 —— 尤其像 EthernetPortsView 這種用遞迴 setTimeout +
+ * 非同步 callback 的，pageRedirect 的「暴力清 interval」清不乾淨（in-flight 的
+ * callback 會在清除後又 _scheduleNext 一個新 timer），造成每次回到頁面就多疊一組
+ * poller，畫面被 innerHTML 重建洗版（像 Aura RGB 一直閃）。
+ *
+ * 子頁面於載入時呼叫 window.registerPageCleanup(fn) 登記卸載動作；
+ * pageRedirect 切頁前呼叫 runPageCleanup() 一次全部執行並清空。
+ */
+var __pageCleanupFns = [];
+function registerPageCleanup(fn) {
+    if (typeof fn === "function") {
+        __pageCleanupFns.push(fn);
+    }
+}
+function runPageCleanup() {
+    var fns = __pageCleanupFns;
+    __pageCleanupFns = [];
+    for (var i = 0; i < fns.length; i++) {
+        try {
+            fns[i]();
+        } catch (e) {
+            if (typeof console !== "undefined" && console.error) {
+                console.error("[runPageCleanup] cleanup fn failed:", e);
+            }
+        }
+    }
+}
+window.registerPageCleanup = registerPageCleanup;
+window.runPageCleanup = runPageCleanup;
+
 function pageRedirect(target, lastPage = "") {
 
     checkAiBoardStatusAndRedirect();
 
 	if (target !== "QIS_wizard.htm") {
-		window.localStorage.setItem("page", target)
+		window.localStorage.setItem("page", target);
 	}
 
 	if(target){
@@ -1061,42 +1127,101 @@ function pageRedirect(target, lastPage = "") {
 		location.href = "/QIS_wizard.htm";
 	}
 	else {
+		// 先跑目前頁面登記的卸載動作（停 poller / observer），再暴力清剩餘 interval。
+		// 順序很重要：runPageCleanup 會把 EthernetPortsView 等物件的 _stopped 設 true，
+		// 之後即使有 in-flight 的非同步 callback 也不會再 _scheduleNext 出新 timer。
+		runPageCleanup();
 		var interval_id = window.setInterval(function(){}, 9999);
-		for (var i = 1; i <= interval_id; i++) {if(i != sysTimeTimer)window.clearInterval(i);}
+		for (var i = 1; i <= interval_id; i++) {if(i !== sysTimeTimer && i !== top.checkAuthInterval)window.clearInterval(i);}
 		setTimeout(checkNotification, 3000);
 		$(`.nav-menu`).removeClass("menu-clicked");
 		$(`.manu-${target}`).addClass("menu-clicked");
 		$("main").load(`./pages/${target}.html`, function(){
 			setTimeout(function(){
-				const styleSheets = document.styleSheets;
 				const retryLimit = 3;
 				const retriedStylesheets = new Map();
+				const IMPORT_RULE = 3;			// CSSRule.IMPORT_RULE
+				const MAX_IMPORT_DEPTH = 5;		// guard against circular @import
+
+				// cross-origin sheets throw on cssRules
+				function isSheetLoaded(sheet){
+					try {
+						return !!(sheet && sheet.cssRules && sheet.cssRules.length > 0);
+					} catch (e) {
+						return false;
+					}
+				}
+
+				// avoids re-appending the same sheet on every page switch
+				function isPathLoaded(pathname){
+					const sheets = document.styleSheets;
+					for (let i = 0; i < sheets.length; i++) {
+						const sheet = sheets[i];
+						if (!sheet.href) continue;
+						if (new URL(sheet.href).pathname !== pathname) continue;
+						if (isSheetLoaded(sheet)) return true;
+					}
+					return false;
+				}
+
+				// imported sheets have no ownerNode, walk up to the root <link>
+				function getRootOwnerNode(sheet){
+					let cur = sheet;
+					while (cur && !cur.ownerNode) cur = cur.parentStyleSheet;
+					return cur ? cur.ownerNode : null;
+				}
+
+				function reloadStylesheet(href, baseHref, anchorNode){
+					// resolve against the importing sheet, not the document
+					const { pathname } = new URL(href, baseHref || window.location.href);
+					if (isPathLoaded(pathname)) return;
+					const retries = retriedStylesheets.get(pathname) || 0;
+					if (retries >= retryLimit) {
+						if(typeof httpApi === "object")
+							httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Retries fail: ${retryLimit}] Request: ${pathname}, Page: ${window.location.pathname}`);
+						return;
+					}
+					retriedStylesheets.set(pathname, retries + 1);
+
+					const link = document.createElement('link');
+					link.rel = 'stylesheet';
+					link.type = 'text/css';
+					link.href = pathname;
+					// @import rules precede the importer's own rules, keep cascade order
+					if (anchorNode && anchorNode.parentNode)
+						anchorNode.parentNode.insertBefore(link, anchorNode);
+					else
+						document.head.appendChild(link);
+
+					if(typeof httpApi === "object")
+						httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Append CSS again] Request: ${pathname}, Page: ${window.location.pathname}`);
+				}
+
+				// document.styleSheets excludes @import-ed sheets, walk CSSImportRule instead
+				function checkImports(sheet, depth){
+					if (depth > MAX_IMPORT_DEPTH) return;
+					let rules = null;
+					try { rules = sheet.cssRules; } catch (e) { return; }
+					if (!rules) return;
+					for (let i = 0; i < rules.length; i++) {
+						const rule = rules[i];
+						if (rule.type !== IMPORT_RULE) continue;
+						if (isSheetLoaded(rule.styleSheet))
+							checkImports(rule.styleSheet, depth + 1);
+						else	// null styleSheet means the import failed
+							reloadStylesheet(rule.href, sheet.href, getRootOwnerNode(sheet));
+					}
+				}
+
+				// copy first, the live list mutates as we insert <link>
+				const styleSheets = Array.prototype.slice.call(document.styleSheets);
 				for (let i = 0; i < styleSheets.length; i++) {
 					const stylesheet = styleSheets[i];
-					if (stylesheet.href) {
-						try {
-							if (!stylesheet.cssRules || stylesheet.cssRules.length === 0) {
-								throw new Error('CSS rules not accessible or empty');
-							}
-						} catch (e) {
-							const { pathname } = new URL(stylesheet.href);
-							const retries = retriedStylesheets.get(stylesheet.href) || 0;
-							if (retries < retryLimit) {
-								retriedStylesheets.set(stylesheet.href, retries + 1);
-								const link = document.createElement('link');
-								link.rel = 'stylesheet';
-								link.type = 'text/css';
-								link.href = pathname;
-								document.head.appendChild(link);
-								if(typeof httpApi === "object")
-									httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Append CSS again] Request: ${pathname}, Page: ${window.location.pathname}`);
-							}
-							else {
-								if(typeof httpApi === "object")
-									httpApi.log("CSS ERR_TOO_MANY_RETRIES", `[Retries fail: ${retryLimit}] Request: ${pathname}, Page: ${window.location.pathname}`);
-							}
-						}
-					}
+					if (!stylesheet.href) continue;
+					if (isSheetLoaded(stylesheet))
+						checkImports(stylesheet, 0);
+					else
+						reloadStylesheet(stylesheet.href, window.location.href, stylesheet.ownerNode);
 				}
 			}, 1000);
 		});
@@ -1141,7 +1266,7 @@ function checkNotification(){
 
 				var notificationBtn = document.querySelector('div[role="btn-notification"]');
 				if (notificationBtn) {
-					document.getElementById("notification-list").innerHTML = code;	
+					document.getElementById("notification-list").innerHTML = code;
 					notificationBtn.style.visibility = 'visible';
 				}
 			}
@@ -2511,6 +2636,11 @@ window.addEventListener('load', function() {
 			return result;
 		}
 	}
+
+	/* Expose so sibling iframes (dashboard.html, sdn.html) can ask top frame to
+	 * re-parse nvram after an SDN profile add/remove — pre_sdn_all_rl_json is
+	 * otherwise frozen at top window.load. */
+	window.pre_init_sdn_all_list = pre_init_sdn_all_list;
 
 	pre_init_sdn_all_list();
 });

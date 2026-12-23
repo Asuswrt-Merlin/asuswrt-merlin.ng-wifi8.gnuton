@@ -877,6 +877,7 @@
 <script type="module">
     import {AsuswrtWidgetLoading, ClientSelector} from "/js/component.module.js";
     import {ClientList} from '/js/clientlist.module.js';
+    import {confirmArkFeatureNatNotice} from "/js/utils.module.js";
 
     function onTabShown(tab) {
         // Logic to execute when switching tabs, e.g., DataTables adjustments
@@ -1309,6 +1310,7 @@
         // apply_btn click event
         const applyBtn = document.getElementById("applyBtn");
         applyBtn.addEventListener("click", function () {
+            if (!confirmArkFeatureNatNotice("ark_qoe")) return;
             applyQoE()
         });
 

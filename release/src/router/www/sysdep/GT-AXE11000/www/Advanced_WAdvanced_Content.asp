@@ -18,11 +18,49 @@
 	<script src="/help.js"></script>
 	<script src="/popup.js"></script>
 	<script src="/validator.js"></script>
-
 	<script language="JavaScript" type="text/javascript" src="/js/weekSchedule/weekSchedule.js"></script>
 	<script language="JavaScript" type="text/javascript" src="/form.js"></script>
 	<script language="JavaScript" type="text/javascript" src="/js/httpApi.js"></script>
 <style>
+.confirm{
+	background-color:var(--surface-panel, #191919) !important;
+	box-shadow:0 0 10px #21333E !important;
+	border:1px solid var(--border-default, #444f53) !important;
+	color:var(--text-primary, #B8B8B8) !important;
+}
+.confirm_title{
+	color:var(--text-primary, #FFF) !important;
+}
+.confirm_contentA{
+	color:var(--text-secondary, #B8B8B8) !important;
+}
+.confirm_button_gen_long_left,
+.confirm_button_gen_long_left_rog,
+.confirm_button_gen_long_left_tuf,
+.confirm_button_gen_long_right,
+.confirm_button_gen_long_right_rog,
+.confirm_button_gen_long_right_tuf{
+	color:#FFFFFF !important;
+	border:0 !important;
+	border-radius:8px !important;
+	text-shadow:1px 1px 0px rgba(0,0,0,.35) !important;
+}
+.confirm_button_gen_long_left,
+.confirm_button_gen_long_right{
+	background:rgb(var(--color-bg-btn-confirm, 18, 28, 30)) !important;
+}
+.confirm_button_gen_long_left_rog,
+.confirm_button_gen_long_right_rog{
+	background:rgb(var(--color-bg-btn-confirm, 145, 7, 31)) !important;
+}
+.confirm_button_gen_long_left_tuf,
+.confirm_button_gen_long_right_tuf{
+	background:rgb(var(--color-bg-btn-confirm, 255, 165, 35)) !important;
+}
+.business_confirm_container{
+	margin-left:0 !important;
+	justify-content:center !important;
+}
 .ui-slider {
 	position: relative;
 	text-align: left;
@@ -91,6 +129,16 @@
 	border-bottom-right-radius: 1px;
 }
 #slider .ui-slider-handle { border-color: #93E7FF; }
+.npca_hint{
+	top: -25px !important;
+	left: 50px !important;
+}
+.npca_position_relative {
+	position: relative;
+}
+.npca-all-band-text{
+    color: #FC0;
+}
 </style>
 <script>
 $(function () {
@@ -443,11 +491,8 @@ function initial(){
 			$('#turbo_qam_hint').click(function(){openHint(3,33);});
 		}
 
-		if((!Qcawifi_support && !Rawifi_support) || based_modelid == "RT-AC87U"
-		    || based_modelid == "MAP-AC1300" || based_modelid == "MAP-AC2200" || based_modelid == "VZW-AC1300" || based_modelid == "RT-AC95U"
-		    || based_modelid == "RT-AC82U" || based_modelid == "RT-AC58U" || based_modelid == "4G-AC53U" || based_modelid == "4G-AC56" || (based_modelid == "RP-AC87" && is_unit_5g(wl_unit_value) )){		// hide on Broadcom platform
-			document.getElementById("wl_plcphdr_field").style.display = "none";
-		}
+		// hide 802.11b for non-2.4 GHz unit
+		document.getElementById("wl_plcphdr_field").style.display = "none";
 	}
 	else if(is_unit_60g(wl_unit_value)){ // 60GHz up
 		inputCtrl(document.form.wl_user_rssi_option, 0);
@@ -670,9 +715,9 @@ function initial(){
 	if (!Qcawifi_support && !Rawifi_support && !Rtkwifi_support && !lantiq_support && is_unit_24g(wl_unit_value))
 		inputCtrl(document.form.wl_btc_mode, 1);
 	else
-		inputCtrl(document.form.wl_btc_mode, 0);
-	
-	/*ui_location_code Setting*/
+		inputCtrl(document.form.wl_btc_mode, 0);		
+		
+	/*ui_location_code Setting*/		
 	if(location_list_support && !cfg_ui_region_disable){
 		generate_country_selection();
 		document.getElementById('region_tr').style.display = "";
@@ -778,6 +823,7 @@ function initial(){
 		if(disable11b_support){
 			if(document.form.wl_rateset.value == "ofdm"){
 				document.form.wl_rateset_ckb.checked = true;
+				document.form.wl_plcphdr.value = "0";
 			}
 			else{
 				document.form.wl_rateset_ckb.checked = false;
@@ -808,14 +854,26 @@ function initial(){
 			document.getElementById("wl_MU_MIMO_field").style.display = "none";
 		}
 	}
-	
+
+	if(wifi8_support){
+		document.getElementById('npca_field').style.display = '';
+	}
+
+	if(wifi8_support && is_unit_6g(wl_unit_value)){
+		document.getElementById('wl_wifi_mode_field').style.display = '';
+		document.getElementById('wl_wifi_mode_text').innerHTML = getWiFi8Label("WiFi 8");
+	}
+	else{
+		document.getElementById('wl_wifi_mode_field').style.display = 'none';
+	}
+
 	if(isSupport("sdn_mainfh")){
 		$(".mainBH").hide();
 	}
 }
 
 function wl_mode_change(mode){	
-	if(is_unit_24g(wl_unit_value)) {
+	if(is_unit_24g(wl_unit_value)){
 		if(mode == '0'){
 			document.form.wl_rateset.disabled = false;
 			document.getElementById("wl_rateset_checkbox").style.display = "";
@@ -980,7 +1038,7 @@ function applyRule(){
 		}
 		
 		if(	based_modelid == "RT-AC88U" || based_modelid == "RT-AX88U" || based_modelid == "RT-AC86U" || based_modelid == "GT-AC2900" || based_modelid == "RT-AC3100" ||
-			based_modelid == "RT-AC5300" || based_modelid == "GT-AC5300" || based_modelid == "GT-AX11000" || based_modelid == "RT-AX92U" || based_modelid == "RT-AX95Q" || based_modelid == "XT8PRO" || based_modelid == "BT12" || based_modelid == "BT10" || based_modelid == "BQ16" || based_modelid == "BQ16_PRO" || based_modelid == "BM68" || based_modelid == "XT8_V2" || based_modelid == "RT-AX56_XD4" || based_modelid == "XD4PRO" || based_modelid == "CT-AX56_XD4" || based_modelid == "RT-AX58U" || based_modelid == "RT-AX58U_V2" || based_modelid == "BR63" || based_modelid == "RT-AX3000N" || based_modelid == "TUF-AX3000" || based_modelid == "TUF-AX3000_V2" || based_modelid == "TUF-AX5400" || based_modelid == "TUF-AX5400_V2" || based_modelid == "DSL-AX82U" || based_modelid == "RT-AX82U" || based_modelid == "RT-AX82U_V2" || based_modelid == "RT-AX56U" || based_modelid == "RT-AX86U" || based_modelid == "RT-AX68U" || based_modelid == "RT-AC68U_V4" || based_modelid == "GT-AXE11000" || based_modelid == "GS-AX3000" || based_modelid == "GS-AX5400" || based_modelid == "RT-AXE7800" || based_modelid == "GT10" || based_modelid == "RT-AX9000" || based_modelid == "RT-BE96U" || based_modelid == "XC5" || based_modelid == "RT-BE88U" || based_modelid == "RT-BE86U" || based_modelid == "RT-BE58U" || based_modelid == "TUF-BE3600" || based_modelid == "RT-BE58U_V2" || based_modelid == "TUF-BE3600_V2" || based_modelid == "RT-BE55" || based_modelid == "RT-BE92U" || based_modelid == "RT-BE95U" || based_modelid == "RT-BE82U" || based_modelid == "TUF-BE82" || based_modelid == "RT-BE82M" || based_modelid == "RT-BE58U_PRO" || based_modelid == "GS-BE18000" || based_modelid == "GS-BE12000" || based_modelid == "GS7_PRO" || based_modelid == "GT7"){
+			based_modelid == "RT-AC5300" || based_modelid == "GT-AC5300" || based_modelid == "GT-AX11000" || based_modelid == "RT-AX92U" || based_modelid == "RT-AX95Q" || based_modelid == "XT8PRO" || based_modelid == "BT12" || based_modelid == "BT10" || based_modelid == "BQ16" || based_modelid == "BQ16_PRO" || based_modelid == "BM68" || based_modelid == "XT8_V2" || based_modelid == "RT-AX56_XD4" || based_modelid == "XD4PRO" || based_modelid == "CT-AX56_XD4" || based_modelid == "RT-AX58U" || based_modelid == "RT-AX58U_V2" || based_modelid == "BR63" || based_modelid == "RT-AX3000N" || based_modelid == "TUF-AX3000" || based_modelid == "TUF-AX3000_V2" || based_modelid == "TUF-AX5400" || based_modelid == "TUF-AX5400_V2" || based_modelid == "DSL-AX82U" || based_modelid == "RT-AX82U" || based_modelid == "RT-AX82U_V2" || based_modelid == "RT-AX56U" || based_modelid == "RT-AX86U" || based_modelid == "RT-AX68U" || based_modelid == "RT-AC68U_V4" || based_modelid == "GT-AXE11000" || based_modelid == "GS-AX3000" || based_modelid == "GS-AX5400" || based_modelid == "RT-AXE7800" || based_modelid == "GT10" || based_modelid == "RT-AX9000" || based_modelid == "RT-BE96U" || based_modelid == "XC5" || based_modelid == "RT-BE88U" || based_modelid == "RT-BE86U" || based_modelid == "RT-BE58U" || based_modelid == "TUF-BE3600" || based_modelid == "RT-BE58U_V2" || based_modelid == "TUF-BE3600_V2" || based_modelid == "RT-BE55" || based_modelid == "RT-BE92U" || based_modelid == "RT-BE95U" || based_modelid == "RT-BE82U" || based_modelid == "TUF-BE82" || based_modelid == "RT-BE82M" || based_modelid == "RT-BE58U_PRO" || based_modelid == "GS-BE18000" || based_modelid == "GS-BE12000" || based_modelid == "GS7_PRO" || based_modelid == "GT7" || based_modelid == "GS7_PRO_MAX"){
 			document.form.action_wait.value = "10";
 		}
                 // bcm4912 models
@@ -1092,6 +1150,29 @@ function applyRule(){
 			}
 		}
 
+		// sync WiFi8 (wl_wifi_mode_x) to sibling 6GHz band (if any) and mirror to all SDN apg/apm groups
+		if(wifi8_support && is_unit_6g(wl_unit_value) && ["bn", "be"].includes(document.form.wl_wifi_mode_x.value)){
+			const wifi_mode_x_value = document.form.wl_wifi_mode_x.value;
+			const wifi_mode_postData = {"action_mode": "apply", "rc_service": "saveNvram"};
+
+			if(wl_info.band6g_2_support){
+				const unit_6g1 = get_wl_unit_by_band("6G1");
+				const unit_6g2 = get_wl_unit_by_band("6G2");
+				const other_6g_unit = (wl_unit_value == unit_6g1) ? unit_6g2 : unit_6g1;
+				wifi_mode_postData["wl" + other_6g_unit + "_wifi_mode_x"] = wifi_mode_x_value;
+			}
+
+			const max_rule_sdn = parseInt(isSupport("MaxRule_SDN")) || 0;
+			for(let apg_idx = 1; apg_idx <= max_rule_sdn - 1; apg_idx++){
+				wifi_mode_postData["apg" + apg_idx + "_wifi_mode_6g"] = wifi_mode_x_value;
+			}
+			for(let apm_idx = 1; apm_idx <= 10; apm_idx++){
+				wifi_mode_postData["apm" + apm_idx + "_wifi_mode_6g"] = wifi_mode_x_value;
+			}
+
+			httpApi.nvramSet(wifi_mode_postData);
+		}
+
 		if(location_list_support && !cfg_ui_region_disable){
 			var uiLocationCode = document.form.ui_location_code.value;
 			var locationCode = (U5_country_code && uiLocationCode == "U5") ? "AA" : uiLocationCode;
@@ -1103,18 +1184,27 @@ function applyRule(){
 		}
 
 		if(ofdma_support){
+			document.form.wl_mumimo.value = '0';
 			if(document.form.wl_ofdma.value == '3' || document.form.wl_ofdma.value == '4'){
 				document.form.wl_mumimo.value = '1';
-			} else {
-				document.form.wl_mumimo.value = '0';
-			}
+			}	
 		}
 
 		if(document.form.wl_plcphdr.value == "0"){
+			// Under the hood, the available parameter to disable wl_plcphdr is "short" instead of "0"	
 			document.form.wl_rateset.value = "ofdm";
+			document.form.wl_plcphdr.value = "short";
 		}
 		else if(document.form.wl_plcphdr.value){
 			document.form.wl_rateset.value = "default";
+		}
+
+		// For NPCA
+		if(wifi8_support) {
+			document.form.wl0_uhr_npca.value = document.form.wl_uhr_npca.value; 
+			document.form.wl1_uhr_npca.value = document.form.wl_uhr_npca.value;
+			document.form.wl2_uhr_npca.value = document.form.wl_uhr_npca.value; 
+			document.form.wl3_uhr_npca.value = document.form.wl_uhr_npca.value;
 		}
 		
 		showLoading();
@@ -1355,8 +1445,12 @@ function check_mlo_status(obj){
 			left_button_args: {},
 			right_button: "<#btn_go#>",
 			right_button_callback: function () {
-			confirm_cancel();
-				location.href = "/MLO.asp";
+				confirm_cancel();
+				if(typeof top.pageRedirect === "function"){
+					top.pageRedirect("settings", "MLO.asp");
+				} else {
+					location.href = "/MLO.asp";
+				}
 			},
 			right_button_args: {},
 			iframe: "",
@@ -1490,12 +1584,12 @@ function check_nodes_support_wireless_scheduler() {
 
 function he_frame_mode(obj) {
 	if (obj.value == '0' && (is_unit_5g(wl_unit_value) || is_unit_5g_2(wl_unit_value))) {
-		document.form.acs_dfs.value = 0;
+		document.form.acs_dfs.value = 0;		
 	}
 }
 function regen_mode(){	//please sync to initial() : //Change wireless mode help desc
 	var _nmode_x = '<% nvram_get("wl_nmode_x"); %>';
-	if(is_unit_24g(wl_unit_value)){
+	if(is_unit_24g(wl_unit_value)){		
 		_temp = ['<#Auto#>', 'N only', 'Legacy'];
 		_temp_value = ['0', '1', '2'];
 		add_options_x2(document.form.wl_nmode_x, _temp, _temp_value, _nmode_x);
@@ -1595,7 +1689,11 @@ function wifi7_mode(obj){
                 right_button: "<#btn_go#>",
                 right_button_callback: function () {
                     confirm_cancel();
-                    location.href = "/MLO.asp";
+                    if(typeof top.pageRedirect === "function"){
+                        top.pageRedirect("settings", "MLO.asp");
+                    } else {
+                        location.href = "/MLO.asp";
+                    }
                 },
                 right_button_args: {},
                 iframe: "",
@@ -1606,6 +1704,10 @@ function wifi7_mode(obj){
             });
 		}
 	}
+}
+
+function getWiFi8Label(original){
+	return is_CN ? "Next Gen WiFi" : original;
 }
 </script>
 </head>
@@ -1652,6 +1754,10 @@ function wifi7_mode(obj){
 <input type="hidden" name="wl_radius_ipaddr" value="<% nvram_get("wl_radius_ipaddr"); %>">
 <input type="hidden" name="wl_radius_key" value="<% nvram_get("wl_radius_key"); %>">
 <input type="hidden" name="wl_radius_port" value="<% nvram_get("wl_radius_port"); %>">
+<input type="hidden" name="wl0_uhr_npca" value="<% nvram_get("wl0_uhr_npca"); %>">
+<input type="hidden" name="wl1_uhr_npca" value="<% nvram_get("wl1_uhr_npca"); %>">
+<input type="hidden" name="wl2_uhr_npca" value="<% nvram_get("wl2_uhr_npca"); %>">
+<input type="hidden" name="wl3_uhr_npca" value="<% nvram_get("wl3_uhr_npca"); %>">
 <table class="content" align="center" cellpadding="0" cellspacing="0">
 	<tr>
 		<td width="17">&nbsp;</td>
@@ -1698,6 +1804,19 @@ function wifi7_mode(obj){
 							</select>			
 						</td>
 					</tr>
+					<tr id="wl_wifi_mode_field" style="display:none">
+						<th>
+							<a id="wl_wifi_mode_text" class="hintstyle">WiFi 8</a>
+						</th>
+						<td>
+							<div style="display:table-cell;vertical-align:middle">
+								<select name="wl_wifi_mode_x" class="input_option">
+									<option value="bn" <% nvram_match("wl_wifi_mode_x", "bn","selected"); %>><#WLANConfig11b_WirelessCtrl_button1name#></option>
+									<option value="be" <% nvram_match("wl_wifi_mode_x", "be","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
+								</select>
+							</div>
+						</td>
+					</tr>
 					<tr id="wl_rf_enable">
 						<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(3, 1);"><#WLANConfig11b_x_RadioEnable_itemname#></a></th>
 						<td>
@@ -1734,16 +1853,14 @@ function wifi7_mode(obj){
 					<tr id="rssiTr" class="rept ew">
 		  			<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(3, 31);"><#Roaming_assistant#></a></th>
 						<td>
-							<div style="display:table-cell;vertical-align:middle">
-								<select id="wl_user_rssi_option" class="input_option" onchange="changeRSSI(this.value);">
-									<option value="1"><#WLANConfig11b_WirelessCtrl_button1name#></option>
-									<option value="0" <% nvram_match("wl_user_rssi", "0","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
-								</select><br>
-								<span id="rssiDbm" style="color:#FFF">
-								<#Roaming_assistant_depart#>
-				  				<input type="text" maxlength="3" name="wl_user_rssi" class="short_input input_3_table" value="<% nvram_get("wl_user_rssi"); %>" autocorrect="off" autocapitalize="off"> dBm
-								</span>
-							</div>
+                            <select id="wl_user_rssi_option" class="input_option" onchange="changeRSSI(this.value);">
+                                <option value="1"><#WLANConfig11b_WirelessCtrl_button1name#></option>
+                                <option value="0" <% nvram_match("wl_user_rssi", "0","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
+                            </select><br>
+                            <span id="rssiDbm" style="color:#FFF">
+                            <#Roaming_assistant_depart#>
+                            <input type="text" maxlength="3" name="wl_user_rssi" class="short_input input_3_table" value="<% nvram_get("wl_user_rssi"); %>" autocorrect="off" autocapitalize="off"> dBm
+                            </span>
 						</td>
 					</tr>
 
@@ -1860,6 +1977,8 @@ function wifi7_mode(obj){
 						<th><a class="hintstyle" href="javascript:void(0);" onClick="openHint(3,20);"><#WLANConfig11n_PremblesType_itemname#></a></th>
 						<td>
 						<select name="wl_plcphdr" class="input_option">
+							<!-- // For HTML element we use 0 to represent "disable" -->
+							<!-- // Under the hood, the available parameter to disable wl_plcphdr is "short" -->
 							<option value="0" <% nvram_match("wl_plcphdr", "0", "selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
 							<option value="long" <% nvram_match("wl_plcphdr", "long", "selected"); %>><#WLANConfig11n_PremblesType_long#></option>
 							<option value="short" <% nvram_match("wl_plcphdr", "short", "selected"); %>><#WLANConfig11n_PremblesType_short#></option>
@@ -2068,16 +2187,29 @@ function wifi7_mode(obj){
 					<tr id="ofdma_field" style="display:none">
 						<th><a class="hintstyle"><#OFDMA_title#></a></th>
 						<td>
+                            <select name="wl_ofdma" class="input_option">
+                                <option value="0" <% nvram_match("wl_ofdma", "0","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
+                                <option value="1" <% nvram_match("wl_ofdma", "1","selected"); %>>DL OFDMA only</option>
+                                <option value="2" <% nvram_match("wl_ofdma", "2","selected"); %>>DL/UL OFDMA</option>
+                                <!--option value="4" <% nvram_match("wl_ofdma", "4","selected"); %>>DL/UL OFDMA + DL MU-MIMO</option-->
+                                <option value="3" <% nvram_match("wl_ofdma", "3","selected"); %>>DL/UL OFDMA + DL/UL MU-MIMO</option>
+                            </select>
+                            <span id="ofdma_hint" style="margin-left:4px;display:none">*Need to enable <a href="Advanced_Wireless_Content.asp" style="color:#FC0;text-decoration:underline;">802.11ax / WiFi 6 mode</a></span>
+						</td>
+					</tr>
+					<tr id="npca_field" style="display:none">
+						<th>
+							<a class="hintstyle">NPCA</a>
+							<div class="formfonttitle_help npca_position_relative"><i onclick="openHint(3,36);" class="icon_help npca_hint"></i></div>
+						</th>
+						<td>
 							<div style="display:table-cell;vertical-align:middle">
-								<select name="wl_ofdma" class="input_option">
-									<option value="0" <% nvram_match("wl_ofdma", "0","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
-									<option value="1" <% nvram_match("wl_ofdma", "1","selected"); %>>DL OFDMA only</option>
-									<option value="2" <% nvram_match("wl_ofdma", "2","selected"); %>>DL/UL OFDMA</option>
-									<!--option value="4" <% nvram_match("wl_ofdma", "4","selected"); %>>DL/UL OFDMA + DL MU-MIMO</option-->
-									<option value="3" <% nvram_match("wl_ofdma", "3","selected"); %>>DL/UL OFDMA + DL/UL MU-MIMO</option>
-								</select>
-								<span id="ofdma_hint" style="margin-left:4px;display:none">*Need to enable <a href="Advanced_Wireless_Content.asp" style="color:#FC0;text-decoration:underline;">802.11ax / WiFi 6 mode</a></span>
+								<select name="wl_uhr_npca" class="input_option">
+									<option value="0" <% nvram_match("wl_uhr_npca", "0","selected"); %>><#WLANConfig11b_WirelessCtrl_buttonname#></option>
+									<option value="1" <% nvram_match("wl_uhr_npca", "1","selected"); %>><#WLANConfig11b_WirelessCtrl_button1name#></option>
+								</select>								
 							</div>
+							<div class="npca-all-band-text"><#WLANConfig11b_x_ApplyAllBands_hint#></div>
 						</td>
 					</tr>
 					<tr id="wl_txbf_field">

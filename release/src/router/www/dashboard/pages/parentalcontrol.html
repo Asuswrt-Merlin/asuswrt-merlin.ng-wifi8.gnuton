@@ -212,12 +212,15 @@
             <button class="tab-navigation__item" data-tab="webHistory"><#Adaptive_History#></button>
         </nav>
     </div>
-    <div class="col-12 col-xxl-10 mb-3">
+    <div class="col-12 col-xxl-10 mb-1">
         <div class="card-cut-none pt-2 h-100">
+            <!-- display:block is required: an iframe is inline by default, so `margin:0 auto`
+                 never centred it (the missing 2% piled up on the right and pushed the page
+                 visibly left) and its baseline left a few px of dead space underneath. -->
             <iframe id="settingsWindow" style="
-						width: 98%;
+						display: block;
+						width: 100%;
 						height: 100vh;
-						margin: 0 auto;
 					" src=""></iframe>
         </div>
     </div>
@@ -227,9 +230,143 @@
 <script>
     (() => {
         window.webWrapper = true;
+
+        const urlParameters = new URLSearchParams(window.location.search);
+        const view = urlParameters.get("view") || "overview";
+
         var webFilterPathname = isSupport("ark_iam") ? "/AiProtection_ContentFilter.asp" : "/AiProtection_WebProtector.asp";
 
-        $("#settingsWindow").attr({src: webFilterPathname});
+        const ARK_LOG_PAGE = "/pages/ark_log.html";
+        // A measurement below this is ark_log mid-render (its table arrives by ajax,
+        // after the frame's load event), not a real page — sizing to it would collapse
+        // the frame for a moment. Legacy .asp pages report a settled height instead.
+        const FRAME_MIN_HEIGHT = 200;
+        const FRAME_GAP = 16;
+        // The frame keeps settling after load (table data, fonts, images), and its load
+        // event can fire either side of that, so re-fit a few times before relying on
+        // the observer alone.
+        const FRAME_SETTLE_DELAYS = [0, 300, 1000, 2000];
+        // Guards against a 1px inner scrollbar from sub-pixel content heights.
+        const FRAME_SLACK = 2;
+
+        // The frame is sized to what the embedded page actually needs: never taller
+        // (the shell would scroll into empty space, and inside the APP — where the
+        // whole page is the frame — it shows up as blank space under the content),
+        // never shorter (the embedded page would grow a second scrollbar).
+        //
+        // The height is measured from the embedded document (always same origin) rather
+        // than taken from its resize message: ark_log.html never sends one, and the
+        // legacy .asp pages send theirs unreliably — ParentalControl.asp sometimes not
+        // within seconds of load, adGuard_DNS.asp only before its own inner iframe
+        // finishes growing. The message is kept as an extra trigger and a lower bound.
+        let reportedContentHeight = 0;
+        let frameObserver = null;
+
+        function isArkLogLoaded() {
+            return ($("#settingsWindow").attr("src") || "").indexOf("ark_log.html") > -1;
+        }
+
+        function frameFooterHeight() {
+            return (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
+        }
+
+        function measuredContentHeight(iframe) {
+            const doc = iframe.contentDocument;
+            const body = doc && doc.body;
+            if (!body) return 0;
+
+            // Bottom edge of the body box: unlike scrollHeight it keeps the offset a
+            // collapsed top margin (.container-fluid.mt-3) adds above the content.
+            const bottom = body.getBoundingClientRect().bottom
+                + (doc.documentElement.scrollTop || 0);
+
+            return Math.ceil(Math.max(body.scrollHeight, bottom));
+        }
+
+        // Space the frame can take without pushing the shell into a scrollbar,
+        // measured inside the scroll container so it stays correct whatever the shell
+        // header, tab bar and APP chrome currently occupy.
+        function availableFrameHeight(iframe) {
+            const scroller = document.querySelector(".main-content") || document.scrollingElement;
+            if (!scroller) return 0;
+
+            // Offset inside the scroll container, independent of the current scroll position.
+            const offsetTop = iframe.getBoundingClientRect().top
+                - scroller.getBoundingClientRect().top
+                + scroller.scrollTop;
+
+            return scroller.clientHeight - offsetTop - FRAME_GAP;
+        }
+
+        function fitSettingsWindow() {
+            const iframe = document.getElementById("settingsWindow");
+            if (!iframe) return;
+
+            const content = measuredContentHeight(iframe);
+            // Still rendering (ark_log fetches its table after load, adGuard_DNS.asp
+            // reports ~15px mid-layout): keep the height set when the page was loaded.
+            if (content < FRAME_MIN_HEIGHT) return;
+
+            if (isArkLogLoaded()) {
+                // Capped at the screen: a taller frame would scroll into blank space
+                // and would centre ark_log's own position:fixed dialogs (erase confirm)
+                // in the frame box instead of the screen, i.e. off screen. Past the cap
+                // ark_log scrolls its own content.
+                iframe.style.height = `${Math.min(content + FRAME_SLACK, availableFrameHeight(iframe))}px`;
+                return;
+            }
+
+            // Legacy .asp: expand fully and let the shell scroll, which is what these
+            // pages were built for. The footer allowance is the one the resize message
+            // carries, so the frame matches what the page expects to have.
+            const footer = frameFooterHeight();
+            iframe.style.height = `${Math.max(content + footer, reportedContentHeight)}px`;
+        }
+
+        // Embedded pages keep changing height after load — ark_log on paging, filtering
+        // and when the date picker opens, the .asp pages as their tables and client
+        // lists fill in — so follow the document instead of measuring once.
+        function observeFrameHeight() {
+            const iframe = document.getElementById("settingsWindow");
+            const body = iframe && iframe.contentDocument && iframe.contentDocument.body;
+            if (!body || typeof ResizeObserver === "undefined") return;
+
+            frameObserver = new ResizeObserver(() => fitSettingsWindow());
+            frameObserver.observe(body);
+        }
+
+        function setSettingsWindowSrc(src) {
+            // Re-selecting the tab that is already showing: assigning the same src does
+            // not reload the frame, so nothing would report a height again and resetting
+            // it here would leave the frame stuck at its loading size.
+            if ($("#settingsWindow").attr("src") === src) return;
+
+            // The previous page's height must not size the next one.
+            reportedContentHeight = 0;
+            if (frameObserver) {
+                frameObserver.disconnect();
+                frameObserver = null;
+            }
+
+            const iframe = document.getElementById("settingsWindow");
+            if (iframe) {
+                // Start at the space the shell has: the page being loaded neither
+                // scrolls the shell nor collapses before it reports its real height.
+                const available = availableFrameHeight(iframe);
+                iframe.style.height = available > 0 ? `${available}px` : "100vh";
+            }
+
+            $("#settingsWindow").attr({src: src});
+        }
+
+        if (view === "ark_log") {
+            document.getElementById("parentalcontrolTabList").style.display = "none";
+            setSettingsWindowSrc(ARK_LOG_PAGE);
+        } else {
+            setSettingsWindowSrc(webFilterPathname);
+        }
+
+        window.addEventListener("resize", fitSettingsWindow);
 
         var findColorAndReplace = function (styleSheet, oldColor, newColor) {
             function hexToRgb(hex) {
@@ -351,6 +488,9 @@
         }
 
         document.getElementById('settingsWindow').onload = function () {
+            observeFrameHeight();
+            FRAME_SETTLE_DELAYS.forEach(delay => setTimeout(fitSettingsWindow, delay));
+
             if (top.loader) {
                 top.loader.hide();
                 top.loader = null;
@@ -359,29 +499,27 @@
 
         window.addEventListener('message', event => {
             if (event.data.type === 'resize') {
-                const iframe = document.getElementById('settingsWindow');
-                if (iframe) {
-                    const footer = (navigator.userAgent.match(/ASUSMultiSiteManager/) || navigator.userAgent.match(/ASUSExpertSiteManager/)) ? 100 : 20;
-                    const iframeHeight = event.data.height + footer;
-                    let headerHeight = 0;
-                    if (document.querySelector('header')) {
-                        headerHeight = document.querySelector('header').scrollHeight;
-                    }
-                    const windowHeight = top.window.innerHeight - headerHeight * 2 - footer;
-                    iframe.style.height = `${Math.max(iframeHeight, windowHeight * 1.13)}px`
-                }
+                if (isArkLogLoaded()) return;
+
+                const height = event.data.height + frameFooterHeight();
+
+                // adGuard_DNS.asp reports ~15px while its own inner iframe re-lays-out.
+                // Sizing to that collapses the frame, so keep the last settled height.
+                if (height >= FRAME_MIN_HEIGHT) reportedContentHeight = height;
+
+                fitSettingsWindow();
             }
         });
 
         function onTabShown(tab) {
             if (tab == "adGuard_DNS") {
-                $("#settingsWindow").attr({src: "/adGuard_DNS.asp"});
+                setSettingsWindowSrc("/adGuard_DNS.asp");
             } else if (tab == "parentalControl") {
-                $("#settingsWindow").attr({src: "/ParentalControl.asp"});
+                setSettingsWindowSrc("/ParentalControl.asp");
             } else if (tab == "webHistory") {
-                $("#settingsWindow").attr({src: isSupport("ark_iam") ? "/pages/ark_log.html" : "/AdaptiveQoS_WebHistory.asp"});
+                setSettingsWindowSrc(isSupport("ark_iam") ? ARK_LOG_PAGE : "/AdaptiveQoS_WebHistory.asp");
             } else {
-                $("#settingsWindow").attr({src: webFilterPathname});
+                setSettingsWindowSrc(webFilterPathname);
             }
 
             Session.set("parentalcontrol-lastPage", tab);
@@ -409,13 +547,13 @@
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', function () {
                 setTimeout(function () {
-                    initializeLastPage();
+                    if (view !== "ark_log") initializeLastPage();
                     initTabScrolling();
                 }, 500);
             });
         } else {
             setTimeout(function () {
-                initializeLastPage();
+                if (view !== "ark_log") initializeLastPage();
                 initTabScrolling();
             }, 100);
         }

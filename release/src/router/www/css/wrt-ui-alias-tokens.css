@@ -1578,3 +1578,49 @@
 	--nm-callout-fg: color-mix(in srgb, var(--text-secondary) 78%, var(--text-primary) 22%);
 	--nm-callout-border: color-mix(in srgb, var(--border-default) 64%, transparent);
 }
+
+/*
+ * DEBT 2026-07-23 · release shim（明顯債務）
+ * 僅 --wrt-* ← L0 var()；對應 color-table.css 同日 debt 區塊。
+ * 之後須以正式 alias 編譯產物取代並刪除此 shim。
+ */
+:root,
+[data-asuswrt-color="light"],
+[data-asuswrt-color="dark"] {
+	--wrt-btn-soft-primary-bg: var(--btn-soft-primary-bg);
+	--wrt-btn-soft-primary-border: var(--btn-soft-primary-border);
+	--wrt-btn-soft-primary-bg-hover: var(--btn-soft-primary-bg-hover);
+	--wrt-btn-soft-primary-border-hover: var(--btn-soft-primary-border-hover);
+	--wrt-btn-soft-primary-ink: var(--btn-soft-primary-ink);
+	--wrt-btn-soft-primary-ink-hover: var(--btn-soft-primary-ink-hover);
+
+	--wrt-btn-surface-hover-border: var(--btn-surface-hover-border);
+	--wrt-btn-surface-hover-shadow: var(--btn-surface-hover-shadow);
+	--wrt-btn-ghost-hover-bg: var(--btn-ghost-hover-bg);
+	--wrt-btn-ghost-active-bg: var(--btn-ghost-active-bg);
+
+	--wrt-button-group-segmented-track-bg: var(--button-group-segmented-track-bg);
+	--wrt-button-group-segmented-track-border: var(--button-group-segmented-track-border);
+	--wrt-button-group-segmented-item-fg: var(--button-group-segmented-item-fg);
+	--wrt-button-group-segmented-item-bg: var(--button-group-segmented-item-bg);
+	--wrt-button-group-segmented-item-hover-bg: var(--button-group-segmented-item-hover-bg);
+	--wrt-button-group-segmented-item-hover-fg: var(--button-group-segmented-item-hover-fg);
+	--wrt-button-group-segmented-item-border: transparent;
+	--wrt-button-group-segmented-item-hover-border: transparent;
+	--wrt-button-group-segmented-selected-bg: var(--button-group-segmented-selected-bg);
+	--wrt-button-group-segmented-selected-hover-bg: var(--button-group-segmented-selected-hover-bg);
+	--wrt-button-group-segmented-selected-fg: var(--button-group-segmented-selected-fg);
+	--wrt-button-group-segmented-selected-border: var(--button-group-segmented-selected-border);
+	--wrt-button-group-segmented-selected-shadow: var(--button-group-segmented-selected-shadow);
+	--wrt-button-group-segmented-item-disabled-fg: var(--button-group-segmented-item-disabled-fg);
+	--wrt-button-group-segmented-item-disabled-bg: var(--button-group-segmented-item-disabled-bg);
+	--wrt-button-group-segmented-item-disabled-border: var(--button-group-segmented-item-disabled-border);
+	--wrt-button-group-focus-ring: var(--button-group-focus-ring);
+
+	--wrt-control-border-default: var(--control-border-default, var(--border-default));
+	--wrt-control-border-subtle: var(--control-border-subtle, var(--border-subtle));
+	--wrt-btn-accent-neutral-bg: var(--tone-layer-1, rgba(0, 0, 0, 0.08));
+	/* divider：對齊 preview `--divider-border` ← control-border-subtle（勿綁 dark 的 #272a31 border-default） */
+	--wrt-divider-border: var(--divider-border, var(--wrt-control-border-subtle));
+	--wrt-divider-color: var(--divider-border, var(--wrt-control-border-subtle));
+}

@@ -1,17 +1,30 @@
 import {isSupport} from "./utils.module.js";
 
 export class WiFiInterferenceChart {
-    constructor(mac) {
+    // The compact dashboard card and the expanded modal are two independent
+    // instances of this class (openFullModal() constructs a fresh one), each
+    // with its own `interferenceEnabled` and DOM. Toggling one only wrote
+    // nvram — the other's toggle/status text never re-read it, so it went
+    // stale until the next full page load. Track every live instance so a
+    // toggle can push its new state to the others immediately.
+    static instances = new Set();
+
+    constructor(mac, options = {}) {
+        WiFiInterferenceChart.instances.add(this);
+        this.compact = !!options.compact;
         this.interferenceEnabled = false;
-        this.wifiStatus = [];
+        this.wifiDetect = [];
         this.chartData = [];
         this.interferenceData = [];
         this.interferenceCiscanData = [];
         this.dfsData = [];
         this.sysData = [];
         this.chart = null;
-        this.txopChartInstance = null;
+        this.inbandChartInstance = null;
         this.mac = mac;
+        // Set by openFullModal() when this panel's .card-header is moved into the
+        // modal header; getCachedElement() also searches it. See there for why.
+        this.liftedHeader = null;
 
         this.airiq_support = isSupport("airiq") === 1;
         this.ciscan_monitor_support = isSupport("ciscan_monitor") === 1;
@@ -24,6 +37,11 @@ export class WiFiInterferenceChart {
         this.wifiInterShow = true;
         this.nonwifiInterShow = true;
         this.dfsShow = true;
+        // InBand chart legend visibility — persisted on the instance so it survives the
+        // full chart rebuild that auto-refresh triggers (the inband chart is recreated
+        // from scratch every cycle, so reading dataset.hidden alone loses the toggle).
+        this.inbandWifiShow = true;
+        this.inbandNonwifiShow = true;
 
         // Add optimization helpers
         this.domCache = new Map(); // Cache DOM elements
@@ -63,10 +81,42 @@ export class WiFiInterferenceChart {
         }
 
         if (!this.domCache.has(selector)) {
-            const element = this.element.querySelector(selector);
+            let element = this.element.querySelector(selector);
+            // openFullModal() lifts this panel's .card-header into .modal-header,
+            // so header children resolved after that move are no longer under
+            // this.element. Keep looking inside the lifted node — never fall back
+            // to the document, since the compact card on the page behind the modal
+            // carries the same ids.
+            if (!element && this.liftedHeader) {
+                element = this.liftedHeader.matches(selector)
+                    ? this.liftedHeader
+                    : this.liftedHeader.querySelector(selector);
+            }
             this.domCache.set(selector, element);
         }
         return this.domCache.get(selector);
+    }
+
+    // Resolve the interference-detection state from nvram.
+    // The active data source follows the device capability (airiq takes
+    // precedence over ciscan_monitor, same as reGenChart/rectanglePlugin),
+    // so only the flag of that source may gate the feature. ANDing both
+    // flags kept the toggle OFF on ciscan-only devices whose airiq_enable
+    // is 0 (and vice versa).
+    resolveInterferenceEnabled(nvramValues) {
+        if (this.airiq_support) return !!nvramValues.airiq_enable;
+        if (this.ciscan_monitor_support) return !!nvramValues.ciscan_enable;
+        return false;
+    }
+
+    // Single place that mirrors this.interferenceEnabled into the DOM, so the
+    // load path and the click handler can never drift apart.
+    applyInterferenceToggleState() {
+        const toggle = this.getCachedElement("#interference_toggle");
+        if (toggle) toggle.classList.toggle("active", this.interferenceEnabled);
+
+        const statusText = this.getCachedElement("#interferenceStatusText");
+        if (statusText) statusText.classList.toggle("d-md-inline", this.interferenceEnabled);
     }
 
     // Helper method for event handler tracking
@@ -103,7 +153,7 @@ export class WiFiInterferenceChart {
 
         const selectors = [
             '#wifi_inter_chart',
-            '#txop_chart',
+            '#inband_chart',
             '#band_change .segmented_picker',
             '#range_options_btn',
             '#range_options_popup',
@@ -128,31 +178,64 @@ export class WiFiInterferenceChart {
         const origSupportedBand = order.filter(key => wlBandSeqData.hasOwnProperty(key));
         const supportedBand = [];
         for (const band of origSupportedBand) {
+            // wlUnit keeps the radio index behind this entry, which orders the
+            // radios of one frequency class when resolving per-radio diagnostic
+            // data — see getWifiDetectBandKey().
+            const wlUnit = wlBandSeqData[band].wlUnit;
             if (band.startsWith('5g') && origSupportedBand.filter(b => b.startsWith('5g')).length === 1) {
-                supportedBand.push({band: '5G', bandName: '5G1', channel: wlBandSeqData[band].channel});
+                supportedBand.push({band: '5G', bandName: '5G1', channel: wlBandSeqData[band].channel, wlUnit});
             } else if (band.startsWith('5g') && origSupportedBand.filter(b => b.startsWith('5g')).length === 2) {
                 supportedBand.push({
                     band: band.toUpperCase(),
                     bandName: band.toUpperCase(),
-                    channel: wlBandSeqData[band].channel
+                    channel: wlBandSeqData[band].channel,
+                    wlUnit
                 });
             } else if (band.startsWith('6g') && origSupportedBand.filter(b => b.startsWith('6g')).length === 1) {
-                supportedBand.push({band: '6G', bandName: '6G1', channel: wlBandSeqData[band].channel});
+                supportedBand.push({band: '6G', bandName: '6G1', channel: wlBandSeqData[band].channel, wlUnit});
             } else if (band.startsWith('6g') && origSupportedBand.filter(b => b.startsWith('6g')).length === 2) {
                 supportedBand.push({
                     band: band.toUpperCase(),
                     bandName: band.toUpperCase(),
-                    channel: wlBandSeqData[band].channel
+                    channel: wlBandSeqData[band].channel,
+                    wlUnit
                 });
             } else if (band.startsWith('2g')) {
-                supportedBand.push({band: '2G', bandName: '2G', channel: wlBandSeqData[band].channel});
+                supportedBand.push({band: '2G', bandName: '2G', channel: wlBandSeqData[band].channel, wlUnit});
             } else {
-                supportedBand.push({band: band, bandName: band, channel: wlBandSeqData[band].channel});
+                supportedBand.push({band: band, bandName: band, channel: wlBandSeqData[band].channel, wlUnit});
             }
         }
         this.showBand = supportedBand[0].band.toUpperCase();
         this.controlChannelList = supportedBand[0].channel;
         this.supportedBand = supportedBand;
+    }
+
+    // Frequency class of a band value ('5G1' / '5G2' -> '5G'). Use it wherever
+    // data is keyed by frequency instead of by radio — interference blocks keep
+    // their channels under '2G' / '5G' / '6G' only, so a raw showBand such as
+    // '5G2' finds nothing there.
+    getBandClass(band) {
+        const value = String(band || '').toUpperCase();
+        if (value.startsWith('2G')) return '2G';
+        if (value.startsWith('5G')) return '5G';
+        if (value.startsWith('6G')) return '6G';
+        return value;
+    }
+
+    // Map a showBand value ('2G' / '5G1' / '5G2' / '6G1' ...) to the band key the
+    // wifi_detect db uses. The db names the first radio of a frequency class by
+    // the bare class and appends an ordinal for every extra radio of the same
+    // class: a dual-5G model reports "5G" for wl1 and "5G1" for wl2. Collapsing
+    // showBand to the bare class made 5G-1/5G-2 (and 6G-1/6G-2) read one bucket.
+    getWifiDetectBandKey(band) {
+        const target = String(band || '').toUpperCase();
+        const bandClass = this.getBandClass(target);
+        const sameClass = (this.supportedBand || [])
+            .filter(item => this.getBandClass(item.band) === bandClass)
+            .sort((a, b) => (a.wlUnit ?? 0) - (b.wlUnit ?? 0));
+        const index = sameClass.findIndex(item => String(item.band).toUpperCase() === target);
+        return index > 0 ? `${bandClass}${index}` : bandClass;
     }
 
     // Extract band text helper
@@ -228,6 +311,9 @@ export class WiFiInterferenceChart {
     createElement() {
         const div = document.createElement('div');
         div.classList.add('wifi-channel-panel');
+        if (this.compact) {
+            div.classList.add('compact');
+        }
 
         div.innerHTML = this.getTemplate();
         this.element = div;
@@ -269,6 +355,7 @@ export class WiFiInterferenceChart {
                 option.innerHTML = `<div class="block_filter_name">${this.getBandText(band)}</div>`;
                 bandPicker.appendChild(option);
             }
+            this.buildResponsiveSelect(bandPicker);
         } else {
             console.error('Band picker element not found');
         }
@@ -351,7 +438,29 @@ export class WiFiInterferenceChart {
                     border-radius: var(--wrt-segment-item-radius);
                     box-shadow: var(--shadow-elevation10);
                 }
-                
+
+                /* Small-screen fallback: the segmented picker collapses into a native
+                   <select> below 768px (built by buildResponsiveSelect). */
+                .wifi-channel-panel .segmented_picker_select {
+                    display: none;
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    font-size: 0.8125rem;
+                    color: var(--wrt-segment-fill-active-color, var(--text-regular-color));
+                    background-color: var(--wrt-segment-fill-bg);
+                    border: 1px solid var(--wrt-segment-fill-border);
+                    border-radius: var(--wrt-segment-radius);
+                }
+                @media (max-width: 767.98px) {
+                    .wifi-channel-panel .segmented_picker {
+                        display: none;
+                    }
+                    .wifi-channel-panel .segmented_picker_select {
+                        display: block;
+                    }
+                }
+
                 .wifi-channel-panel .card-body {
                     background-color: var(--wrt-card-content-emphasis-bg);
                     position: relative;
@@ -405,7 +514,7 @@ export class WiFiInterferenceChart {
                     font-size: 13px;
                     line-height: 32px;
                     letter-spacing: 0px;
-                    color: var(--text-secondary-color);
+                    color: var(--text-secondary, var(--text-secondary-color));
                 }
                 
                 .wifi-channel-panel .timeline {
@@ -598,7 +707,7 @@ export class WiFiInterferenceChart {
                     right: 0;
                     background: var(--wrt-modal-bg);
                     border: 1px solid var(--wrt-modal-border);
-                    border-radius: var(--wrt-modal-radius);
+                    border-radius: var(--wrt-modal-border-radius);
                     min-width: 300px;
                     box-shadow: var(--shadow-elevation10);
                     z-index: 1000;
@@ -619,7 +728,7 @@ export class WiFiInterferenceChart {
                     border: none;
                     font-size: 20px;
                     cursor: pointer;
-                    color: var(--wrt-modal-text-color);
+                    color: var(--wrt-modal-color);
                     padding: 0;
                     width: 24px;
                     height: 24px;
@@ -677,10 +786,18 @@ export class WiFiInterferenceChart {
                     left: -100%;
                     width: 100%;
                     height: 100%;
-                    background: linear-gradient(90deg, transparent, rgba(var(--surface-invert-rgb),0.4), transparent);
+                    /* Sweeping glare. Use a white highlight in both themes: the old
+                       --surface-invert-rgb is white in dark but near-black in light, which
+                       turned the "shine" into a dark streak in light mode. Alpha is tuned
+                       per theme (lighter sweep on the darker badge). */
+                    background: linear-gradient(90deg, transparent, rgba(var(--white-rgb, 255, 255, 255), 0.6), transparent);
                     animation: interferenceShine 2s ease-in-out infinite;
                 }
-                
+
+                [data-asuswrt-color="dark"] .wifi-channel-panel .interference-status-text::before {
+                    background: linear-gradient(90deg, transparent, rgba(var(--white-rgb, 255, 255, 255), 0.28), transparent);
+                }
+
                 @keyframes interferenceShine {
                     0% {
                         left: -100%;
@@ -695,7 +812,7 @@ export class WiFiInterferenceChart {
                     width: 8px;
                     height: 8px;
                     border-radius: 50%;
-                    background-color: #28a745;
+                    background-color: var(--status-on, #28a745);
                     margin-right: 6px;
                     animation: statusPulse 1.5s ease-in-out infinite;
                 }
@@ -728,7 +845,7 @@ export class WiFiInterferenceChart {
                     height: 8px;
                     border-radius: 2px;
                     border: 1px solid var(--neutral-60);
-                    background: var(--color-chart-wifi-interference-medium);
+                    background: var(--color-chart-wifi-interference-medium-1);
                 }
                 .interference-status-bad {
                     width: 8px;
@@ -741,7 +858,7 @@ export class WiFiInterferenceChart {
                     height: 8px;
                     border-radius: 2px;
                     border: 1px solid var(--neutral-60);
-                    background: var(--color-chart-wifi-interference-verybad);
+                    background: var(--color-chart-wifi-interference-verybad-1);
                 }
                 
                 .channel_scan_none {
@@ -829,7 +946,7 @@ export class WiFiInterferenceChart {
                     align-items: center;
                     gap: 8px;
                     border-radius: 2px;
-                    background: var(--wrt-btn-accent-neutral-bg);
+                    background: var(--wrt-btn-emphasis-bg);
                     border: 1px solid var(--wrt-btn-accent-neutral-border);
                     cursor: pointer;
                     user-select: none;
@@ -847,6 +964,7 @@ export class WiFiInterferenceChart {
                 .legend-btn.active {
                     color: var(--wrt-btn-accent-neutral-color);
                     border: 1px solid var(--wrt-btn-accent-neutral-border);
+                    background: var(--wrt-btn-accent-neutral-bg);
                 }
                 
                 .legend-btn.active:hover {
@@ -854,14 +972,156 @@ export class WiFiInterferenceChart {
                 }
                 
                 .legend-btn.active::before {
-                    display: block;
-                    content: '✓';
-                    font-size: 16px;
-                    color: var(--text-primary);
+                    content: "";
+                    display: inline-block;
+                    width: 16px;
+                    height: 16px;
+                    background-color: var(--text-primary);
+                    -webkit-mask: var(--ic-check-stroke) no-repeat center;
+                            mask: var(--ic-check-stroke) no-repeat center;
+                    -webkit-mask-size: contain;
+                            mask-size: contain;
                 }
 
                 .ai-faq-btn {
                     cursor: pointer;
+                }
+
+                /* START: compact variant (dashboard small card) */
+                /* Stack timeline + TXOP vertically in the narrow card */
+                .wifi-channel-panel.compact .card-body > .row > [class*="col-"] {
+                    width: 100%;
+                    flex: 0 0 100%;
+                    max-width: 100%;
+                }
+                /* Reuse the horizontal-scroll timeline styling regardless of viewport width */
+                .wifi-channel-panel.compact .timeline {
+                    display: inline-flex;
+                    border: none;
+                    overflow-x: auto;
+                    overflow-y: hidden;
+                    white-space: nowrap;
+                    height: auto;
+                    max-height: none;
+                    min-height: auto;
+                    margin-left: 0;
+                    padding-left: 0;
+                    width: 100%;
+                    -webkit-overflow-scrolling: touch;
+                    gap: 12px;
+                }
+                .wifi-channel-panel.compact .timeline {
+                    padding: 2px 0;
+                    gap: 8px;
+                }
+                .wifi-channel-panel.compact .timeline .entry {
+                    width: 132px;
+                    min-width: 132px;
+                    flex-shrink: 0;
+                    margin-right: 0;
+                    margin-bottom: 0;
+                    padding: 10px 12px;
+                    border: 1px solid var(--wrt-card-surface-1-border);
+                }
+                /* The current ("現在") entry carries an extra corner badge over the
+                   timestamp, so give it more room; past entries stay compact. */
+                .wifi-channel-panel.compact .timeline .entry.now {
+                    width: 176px;
+                    min-width: 176px;
+                }
+                .wifi-channel-panel.compact .timeline .time {
+                    font-size: 11px;
+                }
+                .wifi-channel-panel.compact .timeline .channel {
+                    font-size: 12px;
+                }
+                .wifi-channel-panel.compact .timeline .now-text {
+                    font-size: 10px;
+                    padding: 2px 6px;
+                    top: 6px;
+                    right: 8px;
+                }
+                .wifi-channel-panel.compact .timeline .entry::before,
+                .wifi-channel-panel.compact .timeline .entry::after {
+                    display: none;
+                }
+                /* Tidy the band/frequency line above the timeline */
+                .wifi-channel-panel.compact .channel_plan {
+                    padding: 8px 4px 2px;
+                    gap: 8px;
+                    align-items: baseline;
+                    flex-wrap: wrap;
+                }
+                .wifi-channel-panel.compact .channel_plan .channel_plan_title {
+                    font-size: 15px;
+                    line-height: 1.3;
+                }
+                .wifi-channel-panel.compact .channel_plan .channel_plan_freq {
+                    font-size: 12px;
+                    line-height: 1.3;
+                }
+                .wifi-channel-panel.compact .channel_chart_title {
+                    font-size: 15px;
+                }
+                /* Keep the spectrum / channel-in-use section in the DOM (so genChart()
+                   finds all element IDs and Chart.js renders without a 0-size error),
+                   but move it off-screen — it lives in the full-screen modal instead. */
+                .wifi-channel-panel.compact .wifi-spectrum-offscreen {
+                    position: absolute;
+                    left: -99999px;
+                    top: 0;
+                    width: 900px;
+                    height: 400px;
+                    visibility: hidden;
+                    pointer-events: none;
+                }
+                .wifi-channel-panel.compact #inband_legend {
+                    display: none !important;
+                }
+                /* Keep the "…" options popup narrow so it stays inside the dashboard
+                   column (which has overflow-x:hidden); otherwise the band/time
+                   pickers force it wide, it overflows the column's left edge and the
+                   overhang gets clipped — exposing the neighbouring card behind it. */
+                .wifi-channel-panel.compact .range-options-popup {
+                    min-width: 240px;
+                    max-width: 280px;
+                }
+                .wifi-channel-panel.compact .range-options-popup .segmented_picker {
+                    flex-wrap: wrap;
+                }
+                .wifi-channel-panel.compact .range-options-popup .segmented_picker_option {
+                    min-width: 60px;
+                }
+                .wifi-channel-panel.compact .wifi-compact-footer {
+                    display: flex;
+                    justify-content: flex-start;
+                    background: transparent;
+                    border-top: 1px solid var(--wrt-divider-color);
+                }
+                /* 跟 dashboard.html 的 .aura-rgb-expand-btn 同一套「純圖示按鈕」樣式 */
+                .wifi-channel-panel .wifi-expand-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    background: transparent;
+                    border: 0;
+                    color: var(--text-regular-color);
+                    cursor: pointer;
+                }
+                /* END: compact variant */
+
+                /* Expanded modal: the panel's card-header is lifted into the modal
+                   header. Neutralise the card chrome so it reads as one header row. */
+                .wifi-modal-header {
+                    align-items: center;
+                    gap: 8px;
+                }
+                .wifi-modal-header .wifi-modal-cardheader {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    border: 0;
+                    padding: 0;
+                    margin: 0;
+                    background: transparent;
                 }
             </style>
             <div class="card h-100">
@@ -869,20 +1129,32 @@ export class WiFiInterferenceChart {
                     <div class="wifi-insight-card-title">WiFi Insight<i data-faq="AI_FAQ_WiFiInsight" role="icon"
                                                            class="icon icon-help-hexagon icon-size-18 ai-faq-btn"></i>
                     </div>
+                    ${this.compact ? `` : `
                     <div id="band_change" style="min-width: 180px;">
                         <div class="segmented_picker"></div>
-                    </div>
-                    <div class="d-flex align-items-center gap-1">
+                    </div>`}
+                    <div class="d-flex align-items-center gap-1 card-header-actions">
                         <div id="interferenceStatusText" class="interference-status-text d-none ${!this.airiq_support && !this.ciscan_monitor_support ? 'd-none' : ''}" >
                             <span class="status-dot"></span>
                             Interference detecting...
                         </div>
+                        ${this.compact ? `
+                        <button type="button" class="wifi-expand-btn" id="wifi_expand_btn" title="<#Dashboard_Expand#>" data-bs-toggle="tooltip" data-bs-placement="top">
+                            <i role="icon" class="icon-size-18 icon-expand"></i>
+                        </button>` : ``}
                         <div class="range-options-container">
-                        <button class="range-options-btn" id="range_options_btn">
-                            <i role="icon" class="icon-size-18 icon-more-horiz"></i>
-                        </button>
+                        <div id="range_options_btn" type="button">
+                            <i role="icon" class="icon-size-24 icon-more-horiz"></i>
+                        </div>
                         <div class="range-options-popup" id="range_options_popup" style="display: none;">
                             <div class="popup-body">
+                                ${this.compact ? `
+                                <div class="option-group">
+                                    <label class="me-2"><#Interface#></label>
+                                    <div id="band_change" style="min-width: 180px;">
+                                        <div class="segmented_picker"></div>
+                                    </div>
+                                </div>` : ``}
                                 <div class="option-group">
                                     <label class="me-2" aria-label="Time Range"><i class="icon icon-time"></i></label>
                                     <div id="range_change" class="segmented_picker">
@@ -917,7 +1189,7 @@ export class WiFiInterferenceChart {
                     </div>
                     </div>
                 </div>
-                <div class="card-body p-0 ps-2 pe-2">
+                <div class="card-body">
                     <div id="router-time-warning" class="card-body-overlay">
                         <div class="card-body-overlay-msg">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="flex-shrink:0"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
@@ -938,17 +1210,18 @@ export class WiFiInterferenceChart {
                                 <div class="col-12 px-3 py-2">
                                     <div class="channel_chart_title"><#Wifi_in_ch_Interference#></div>
                                 </div>
-                                <div class="w-100 d-flex gap-2 align-items-center justify-content-center justify-content-lg-end px-3" id="txop_legend">
+                                <div class="w-100 d-flex gap-2 align-items-center justify-content-center justify-content-lg-end px-3" id="inband_legend">
                                     </div>
                                 <div style="height: 200px;">
-                                    <canvas id="txop_chart"></canvas>
+                                    <canvas id="inband_chart"></canvas>
                                 </div>
+                                <div class="w-100 ${this.compact ? 'wifi-spectrum-offscreen' : ''}">
                                 <div class="col-12 px-3 py-2">
                                     <div id="bar-chart-title" class="channel_chart_title">${!this.airiq_support && !this.ciscan_monitor_support ? `<#Channel_In_Use#>` : `<#Wifi_specscan_Interference#>`}</div>
                                 </div>
                                 <div class="col-12 px-3">
                                     <div class="row">
-                                        <div class="col-12 col-lg-4 d-flex align-items-center mb-1">
+                                        <div class="col-12 col-xxl-4 d-flex align-items-center mb-1">
                                             <div class="d-flex gap-2 align-items-center w-100 ${!this.airiq_support && !this.ciscan_monitor_support ? `d-none` : ``}" id="interference_info">
                                                 <span class="h-100"><#Wifi_Interference#></span>
                                                 <div class="d-flex align-items-center" style="width: inherit">
@@ -973,12 +1246,13 @@ export class WiFiInterferenceChart {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-lg-8 d-flex align-items-center justify-content-center justify-content-lg-end gap-2 mb-1" id="interference_legend">
+                                        <div class="col-12 col-xxl-8 d-flex align-items-center justify-content-center justify-content-lg-end gap-2 mb-1" id="interference_legend">
                                         </div>
                                     </div>
                                 </div>
                                 <div style="height: 400px;">
                                     <canvas id="wifi_inter_chart"></canvas>
+                                </div>
                                 </div>
                             </div>
                         </div>
@@ -989,6 +1263,39 @@ export class WiFiInterferenceChart {
     }
 
     // Setup event handlers
+    // Build a native <select> mirror of a segmented_picker for the small-screen
+    // (<768px) layout. Reuses the existing option click handlers so there is no
+    // duplicated selection logic — changing the select just clicks the matching option.
+    buildResponsiveSelect(picker) {
+        if (!picker || !picker.parentElement) return null;
+        if (picker.parentElement.querySelector('.segmented_picker_select')) return null;
+
+        const select = document.createElement('select');
+        select.className = 'segmented_picker_select';
+        picker.querySelectorAll('.segmented_picker_option').forEach((opt) => {
+            const o = document.createElement('option');
+            o.value = opt.dataset.value;
+            const nameEl = opt.querySelector('.block_filter_name');
+            o.textContent = nameEl ? nameEl.textContent : opt.textContent.trim();
+            if (opt.classList.contains('active')) o.selected = true;
+            select.appendChild(o);
+        });
+
+        // select -> segmented: click the matching option (runs the real handler).
+        this.addEventHandler(select, 'change', () => {
+            const target = picker.querySelector(`.segmented_picker_option[data-value="${select.value}"]`);
+            if (target) target.click();
+        });
+        // segmented -> select: keep the select in sync when an option is chosen directly.
+        this.addEventHandler(picker, 'click', (e) => {
+            const opt = e.target.closest('.segmented_picker_option');
+            if (opt && opt.dataset.value != null) select.value = opt.dataset.value;
+        });
+
+        picker.insertAdjacentElement('afterend', select);
+        return select;
+    }
+
     setupEventHandlers() {
         // Band change event handlers
         const bandOptions = this.element.querySelectorAll("#band_change .segmented_picker_option");
@@ -1055,23 +1362,29 @@ export class WiFiInterferenceChart {
                 this.reGenChart();
             });
         }
+        this.buildResponsiveSelect(this.element.querySelector("#range_change"));
 
-        // Auto refresh toggle handler
+        // Interference detection toggle handler
         const interferenceToggle = this.getCachedElement("#interference_toggle");
         if (interferenceToggle) {
-            this.addEventHandler(interferenceToggle, 'click', (e) => {
-                e.target.classList.toggle("active");
-                this.interferenceEnabled = e.target.classList.contains("active");
-                if (this.interferenceEnabled) {
-                    this.getCachedElement("#interferenceStatusText").classList.add('d-md-inline');
-                } else {
-                    this.getCachedElement("#interferenceStatusText").classList.remove('d-md-inline');
-                }
+            this.addEventHandler(interferenceToggle, 'click', () => {
+                this.interferenceEnabled = !this.interferenceEnabled;
+                this.applyInterferenceToggleState();
+                // Both flags are written so the stored state stays consistent
+                // regardless of which one resolveInterferenceEnabled() reads.
                 httpApi.nvramSet({
                     "airiq_enable": this.interferenceEnabled ? "1" : "0",
                     "ciscan_enable": this.interferenceEnabled ? "1" : "0",
                     "action_mode": "apply",
                 });
+                // Push the new state to the other live instance (compact card
+                // <-> expanded modal) so it doesn't wait for its own next
+                // nvram fetch to catch up — see the `instances` registry note.
+                for (const other of WiFiInterferenceChart.instances) {
+                    if (other === this) continue;
+                    other.interferenceEnabled = this.interferenceEnabled;
+                    other.applyInterferenceToggleState();
+                }
             });
         }
 
@@ -1096,6 +1409,14 @@ export class WiFiInterferenceChart {
                     this.stopAutoRefresh();
                 }
             });
+        }
+
+        // Compact card: expand into a full-screen modal
+        if (this.compact) {
+            const expandBtn = this.getCachedElement("#wifi_expand_btn");
+            if (expandBtn) {
+                this.addEventHandler(expandBtn, 'click', () => this.openFullModal());
+            }
         }
 
     }
@@ -1225,8 +1546,8 @@ export class WiFiInterferenceChart {
         }
     }
 
-    generateTxopHTMLLegend() {
-        const chartInfoDiv = this.getCachedElement('#txop_legend');
+    generateInBandHTMLLegend() {
+        const chartInfoDiv = this.getCachedElement('#inband_legend');
         if (!chartInfoDiv) {
             console.warn('chart_info element not found');
             return;
@@ -1248,17 +1569,18 @@ export class WiFiInterferenceChart {
         const otherWifiLegendButton = this.createLegendButton({
             id: 'otherwifi-legend-btn',
             label: `<#OtherWifi_Interference#>`,
-            checked: this.txopChartInstance.data.datasets.find(dataset => dataset.label === `<#OtherWifi_Interference#>`)?.hidden === false,
+            checked: this.inbandWifiShow,
             icon: true,
-            fill: 'rgba(238,58,62,0.1)',
+            fill: 'rgba(238,58,62,0.5)',
             border: '1px solid #ee3a3e',
             onChange: (checked) => {
-                this.txopChartInstance.data.datasets.forEach(dataset => {
+                this.inbandWifiShow = checked;
+                this.inbandChartInstance.data.datasets.forEach(dataset => {
                     if (dataset.label === `<#OtherWifi_Interference#>`) {
                         dataset.hidden = !checked;
                     }
                 });
-                this.txopChartInstance.update();
+                this.inbandChartInstance.update();
             }
         });
 
@@ -1266,17 +1588,18 @@ export class WiFiInterferenceChart {
         const nonWifiLegendButton = this.createLegendButton({
             id: 'nonwifi-legend-btn',
             label: `<#NonWifi_Interference#>`,
-            checked: this.txopChartInstance.data.datasets.find(dataset => dataset.label === `<#NonWifi_Interference#>`)?.hidden === false,
+            checked: this.inbandNonwifiShow,
             icon: true,
-            fill: 'rgba(245,176,124, 0.1)',
+            fill: 'rgba(245,176,124, 0.5)',
             border: '1px solid #f5b07c',
             onChange: (checked) => {
-                this.txopChartInstance.data.datasets.forEach(dataset => {
+                this.inbandNonwifiShow = checked;
+                this.inbandChartInstance.data.datasets.forEach(dataset => {
                     if (dataset.label === `<#NonWifi_Interference#>`) {
                         dataset.hidden = !checked;
                     }
                 });
-                this.txopChartInstance.update();
+                this.inbandChartInstance.update();
             }
         });
         chartInfoDiv.appendChild(nonWifiLegendButton);
@@ -1284,17 +1607,17 @@ export class WiFiInterferenceChart {
         const txopLegendButton = this.createLegendButton({
             id: 'txop-legend-btn',
             label: 'TXOP',
-            checked: this.txopChartInstance.data.datasets.find(dataset => dataset.label === 'TXOP')?.hidden === false,
-            fill: 'rgba(124,162,245,0.1)',
+            checked: this.inbandChartInstance.data.datasets.find(dataset => dataset.label === 'TXOP')?.hidden === false,
+            fill: 'rgba(124,162,245,0.5)',
             border: '1px solid #7ca2f5',
             showbox: true,
             onChange: (checked) => {
-                this.txopChartInstance.data.datasets.forEach(dataset => {
+                this.inbandChartInstance.data.datasets.forEach(dataset => {
                     if (dataset.label === 'TXOP') {
                         dataset.hidden = !checked;
                     }
                 });
-                this.txopChartInstance.update();
+                this.inbandChartInstance.update();
             }
         });
         // chartInfoDiv.appendChild(txopLegendButton);
@@ -1570,7 +1893,7 @@ export class WiFiInterferenceChart {
             await this.fetchChannelData(this.mac);
             await this.genChart();
             this.isInitialized = true;
-            this.checkRouterTimeDrift();
+            // this.checkRouterTimeDrift();
 
             // Start auto refresh if enabled
             if (this.autoRefresh) {
@@ -1826,7 +2149,6 @@ export class WiFiInterferenceChart {
             // Helper function to position tooltip intelligently
             const positionTooltip = (event, tooltipEl) => {
                 const offset = 10;
-                const viewportWidth = window.innerWidth;
 
                 // Set content first to get accurate dimensions
                 tooltipEl.style.opacity = '1';
@@ -1834,16 +2156,24 @@ export class WiFiInterferenceChart {
                 // Get tooltip dimensions after content is set
                 const tooltipWidth = tooltipEl.offsetWidth;
 
-                // Check if tooltip would overflow on the right
-                if (event.pageX + offset + tooltipWidth > viewportWidth) {
-                    // Position to the left of cursor
-                    tooltipEl.style.left = (event.pageX - tooltipWidth - offset) + 'px';
+                // `left`/`top` are resolved against the tooltip's offsetParent (the
+                // nearest positioned ancestor — the .card, or the modal when expanded),
+                // not the page. Convert the viewport cursor position into that parent's
+                // coordinate space; using pageX/pageY misplaces the tooltip whenever the
+                // chart sits inside a positioned/scrolled container (e.g. the modal).
+                const parent = tooltipEl.offsetParent || document.body;
+                const prect = parent.getBoundingClientRect();
+                const localX = event.clientX - prect.left;
+                const localY = event.clientY - prect.top;
+
+                // Flip to the left of the cursor if it would overflow the viewport.
+                if (event.clientX + offset + tooltipWidth > window.innerWidth) {
+                    tooltipEl.style.left = (localX - tooltipWidth - offset) + 'px';
                 } else {
-                    // Position to the right of cursor (default)
-                    tooltipEl.style.left = (event.pageX + offset) + 'px';
+                    tooltipEl.style.left = (localX + offset) + 'px';
                 }
 
-                tooltipEl.style.top = (event.pageY + offset) + 'px';
+                tooltipEl.style.top = (localY + offset) + 'px';
             };
 
             const canvasPosition = Chart.helpers.getRelativePosition(event, this.chartInstance);
@@ -1862,8 +2192,21 @@ export class WiFiInterferenceChart {
 
             const unitHeight = Math.abs(yScale.getPixelForValue(1) - yScale.getPixelForValue(0));
 
+            // Channel-in-use, DFS and interference each hit-test their own bars at
+            // the same cursor position and can legitimately overlap (a DFS event or
+            // an interference sample both live within the wider channel-in-use bar
+            // for that channel). They used to each call `tooltipEl.innerHTML = ...`
+            // directly, so whichever section matched last silently discarded what an
+            // earlier section had already shown. Each section now fills its own
+            // named slot instead, and the slots are joined — channel-in-use first,
+            // then interference, then DFS — once all three have run, regardless of
+            // which one happened to hit-test last.
             let found = false;
-            if (this.rectanglePlugin?.legendStates?.interferenceState !== 0) {
+            let channelPart = null;
+            let interferencePart = null;
+            let dfsPart = null;
+            const legendStates = this.rectanglePlugin?.legendStates || {};
+            if (legendStates.wifi || legendStates.nonwifi) {
                 let interferenceData = [];
                 if (this.airiq_support) {
                     interferenceData = this.interferenceData;
@@ -1880,14 +2223,16 @@ export class WiFiInterferenceChart {
                         if (self.chartStartTime < d.timeStart) {
                             const xStart = xScale.getPixelForValue(d.timeStart);
                             const xEnd = xScale.getPixelForValue(d.timeEnd);
-                            let band = showBand.toUpperCase();
-                            if (band === '2G1') {
-                                band = '2G';
-                            } else if (band === '5G1') {
-                                band = '5G';
-                            }
+                            // Interference channels are keyed by frequency class,
+                            // so normalise; the exact-match list this used to
+                            // carry ('2G1'/'5G1') left '5G2', '6G1' and '6G2'
+                            // unmapped, so d.channels[...] was undefined and the
+                            // whole hover tooltip went dead on those bands.
+                            const band = self.getBandClass(showBand);
                             const channelData = d.channels[band];
-                            const max_ch = self.getBandMaxChannel(band);
+                            // Channel lists live per radio, so this one keeps the
+                            // raw showBand value.
+                            const max_ch = self.getBandMaxChannel(showBand.toUpperCase());
                             if (channelData) {
                                 for (const c of channelData) {
                                     const yCenter = yScale.getPixelForValue(yOffsets[c.channel]?.center);
@@ -1906,33 +2251,34 @@ export class WiFiInterferenceChart {
                                     if (x >= xStart && x <= xEnd && y >= yTop && y <= yBottom) {
                                         const first_wlan_util = c.first_wlan_util || 0;
                                         const first_nonwlan_util = c.first_nonwlan_util || 0;
-                                        const first_total_util = first_wlan_util + first_nonwlan_util;
-                                        const legendStates = this.rectanglePlugin?.legendStates || {};
 
                                         let tooltipContent = `
                                             ${new Date(d.timeStart).toLocaleString()} - ${new Date(d.timeEnd).toLocaleString()}<br/>
-                                            Channel: ${c.channel}<br/>
+                                            <#Channel#> ${c.channel}<br/>
                                         `;
 
-                                        if (first_total_util >= this.signalRange.min.value && legendStates.interferenceState === 3) {
-                                            if (first_wlan_util >= this.signalRange.min.value && legendStates.wifi) {
-                                                tooltipContent += `<#OtherWifi_Interference#>: ${first_wlan_util.toFixed(0)}%<br/>`;
-                                                found = true;
-                                            }
-                                            if (first_nonwlan_util >= this.signalRange.min.value && legendStates.nonwifi) {
-                                                tooltipContent += `<#NonWifi_Interference#>: ${first_nonwlan_util.toFixed(0)}%<br/>`;
-                                                found = true;
-                                            }
-                                        } else if (first_wlan_util >= this.signalRange.min.value && legendStates.wifi) {
+                                        // legendStates.wifi/nonwifi are two independent checkboxes
+                                        // (generateHTMLLegend()), so both can be on at once — check them
+                                        // independently rather than through an if/else-if chain. This used
+                                        // to gate the "show both" case on legendStates.interferenceState
+                                        // === 3, but that field is only computed once when the chart is
+                                        // built and the checkbox onChange handlers never recompute it, so
+                                        // after any single toggle it went stale and the else-if chain below
+                                        // it could only ever add one of the two lines.
+                                        let matched = false;
+                                        if (first_wlan_util >= this.signalRange.min.value && legendStates.wifi) {
                                             tooltipContent += `<#OtherWifi_Interference#>: ${first_wlan_util.toFixed(0)}%<br/>`;
-                                            found = true;
-                                        } else if (first_nonwlan_util >= this.signalRange.min.value && legendStates.nonwifi) {
+                                            matched = true;
+                                        }
+                                        if (first_nonwlan_util >= this.signalRange.min.value && legendStates.nonwifi) {
                                             tooltipContent += `<#NonWifi_Interference#>: ${first_nonwlan_util.toFixed(0)}%<br/>`;
-                                            found = true;
+                                            matched = true;
                                         }
 
-                                        tooltipEl.innerHTML = tooltipContent;
-                                        positionTooltip(event, tooltipEl);
+                                        if (matched) {
+                                            interferencePart = tooltipContent;
+                                            found = true;
+                                        }
                                         break;
                                     }
                                 }
@@ -1943,8 +2289,10 @@ export class WiFiInterferenceChart {
                 }
             }
 
-            // Check for DFS data hover
-            if (!found && this.rectanglePlugin?.legendStates?.dfs && Array.isArray(dfsChartData)) {
+            // Check for DFS data hover — no longer gated on `!found`, so it can add
+            // its own fragment alongside whatever the interference section above
+            // already pushed for the same cursor position.
+            if (legendStates.dfs && Array.isArray(dfsChartData)) {
                 for (const d of dfsChartData) {
                     if (!d || !Array.isArray(d.x) || d.x.length < 2 || typeof d.y === 'undefined') {
                         continue;
@@ -1959,12 +2307,11 @@ export class WiFiInterferenceChart {
 
                     if (x >= xStart && x <= xEnd && y >= yTop && y <= yBottom) {
                         // 顯示 DFS tooltip
-                        tooltipEl.innerHTML = `
+                        dfsPart = `
                             ${new Date(d.x[0]).toLocaleString()} - ${new Date(d.x[1]).toLocaleString()}<br/>
                             <#Channel#>: ${d.ch}<br/>
                             DFS
                         `;
-                        positionTooltip(event, tooltipEl);
                         found = true;
                         break;
                     }
@@ -1977,7 +2324,9 @@ export class WiFiInterferenceChart {
                 return;
             }
 
-            if (this.rectanglePlugin?.legendStates?.channel) {
+            // Channel-in-use — same treatment: append rather than replace, so it
+            // combines with interference/DFS fragments already pushed above.
+            if (legendStates.channel) {
                 for (const d of barData) {
                     if (!d || !Array.isArray(d.x) || d.x.length < 2 || typeof d.y === 'undefined') {
                         console.error('Invalid data point:', d);
@@ -1998,34 +2347,36 @@ export class WiFiInterferenceChart {
                             // 確保 showBand 和 getChannelFrequencyRange 存在
                             if (typeof showBand !== 'undefined' && typeof getChannelFrequencyRange === 'function') {
                                 const freq_result = getChannelFrequencyRange(showBand, d.controlChannel, d.bw);
-                                tooltipEl.innerHTML = `
+                                channelPart = `
                                 ${d.x[0].toLocaleString()}<br/>
                                 <#WiFi_Control_Channel#> ${d.controlChannel} / ${d.bw}MHz<br/>
                                 <#WiFi_Center_Channel#> ${d.centerChannel || '未知'}<br/>
                                 <#diskUtility_frenqucy#>: ${freq_result ? freq_result.startMHz : '未知'}MHz - ${freq_result ? freq_result.endMHz : '未知'}MHz<br/>
                             `;
                             } else {
-                                tooltipEl.innerHTML = `
+                                channelPart = `
                                 ${d.x[0].toLocaleString()}<br/>
                                 <#WiFi_Control_Channel#> ${d.controlChannel || '未知'} / ${d.bw || '未知'}MHz<br/>
                                 <#WiFi_Center_Channel#> ${d.centerChannel || '未知'}<br/>
                             `;
                             }
                         } else {
-                            tooltipEl.innerHTML = `
+                            channelPart = `
                                 ${d.x[0].toLocaleString()}<br/>
                                 <#WiFi_OFF#>
                             `;
                         }
 
-                        positionTooltip(event, tooltipEl);
                         found = true;
                         break;
                     }
                 }
             }
 
-            if (!found) {
+            if (found) {
+                tooltipEl.innerHTML = [channelPart, interferencePart, dfsPart].filter(Boolean).join('');
+                positionTooltip(event, tooltipEl);
+            } else {
                 tooltipEl.style.opacity = '0';
             }
         };
@@ -2296,7 +2647,7 @@ export class WiFiInterferenceChart {
                 }
             }
 
-            this.genTxopChart(airtime_data);
+            this.genInBandChart(airtime_data);
 
             const dfsChartData = dfsData.map(d => {
                 const ch = `${d.channel}`;
@@ -2388,24 +2739,23 @@ export class WiFiInterferenceChart {
                     //Interference
                     const min = self.signalRange.min.value;
                     const max = self.signalRange.max.value;
-                    interferenceData.forEach((d, index) => {
+                    interferenceData.forEach((d) => {
                         if (self.chartStartTime - 1 * 60 * 1000 < d.timeStart) {
                             const xStart = xScale.getPixelForValue(d.timeStart);
-                            let xEnd = xScale.getPixelForValue(d.timeEnd);
-                            if (index === interferenceData.length - 1) {
-                                xEnd = xScale.getPixelForValue(nowTime);
-                            }
-                            let band = showBand.toUpperCase();
-                            if (band.startsWith('2G')) {
-                                band = '2G';
-                            } else if (band.startsWith('5G')) {
-                                band = '5G';
-                            } else if (band.startsWith('6G')) {
-                                band = '6G';
-                            }
+                            // Draw the block over its own sampling window only,
+                            // trimmed at "now" so it never runs past the Now
+                            // marker. The last block used to be stretched to
+                            // nowTime unconditionally, which painted invented
+                            // interference across the whole gap after the last
+                            // sample (and disagreed with the tooltip, which has
+                            // always hit-tested against d.timeEnd).
+                            const xEnd = xScale.getPixelForValue(nowTime < d.timeEnd ? nowTime : d.timeEnd);
+                            const band = self.getBandClass(showBand);
                             if (d.channels?.[band] != null) {
                                 const channelData = d.channels[band];
-                                const max_ch = self.getBandMaxChannel(band);
+                                // Channel lists are per radio ('5G2'), unlike the
+                                // interference channels above which are per class.
+                                const max_ch = self.getBandMaxChannel(showBand.toUpperCase());
                                 channelData.forEach(c => {
 
                                     const yCenter = yScale.getPixelForValue(yOffsets[c.channel]?.center);
@@ -2846,7 +3196,10 @@ export class WiFiInterferenceChart {
                             },
                             grid: {
                                 display: true,
-                                color: 'rgba(0, 0, 0, 0.05)',
+                                color: (() => {
+                                    const v = getComputedStyle(document.documentElement).getPropertyValue('--chart-grid-rgb').trim();
+                                    return v ? `rgba(${v}, 0.30)` : 'rgba(139, 139, 139, 0.5)';
+                                })(),
                                 drawBorder: false
                             },
                             min: this.chartStartTime,
@@ -2877,7 +3230,11 @@ export class WiFiInterferenceChart {
                                 text: `<#Channel#>`
                             },
                             grid: {
-                                display: false,
+                                display: true,
+                                color: (() => {
+                                    const v = getComputedStyle(document.documentElement).getPropertyValue('--chart-grid-rgb').trim();
+                                    return v ? `rgba(${v}, 0.30)` : 'rgba(139, 139, 139, 0.5)';
+                                })(),
                                 drawBorder: false
                             },
                             stack: "channel",
@@ -2893,7 +3250,7 @@ export class WiFiInterferenceChart {
 
             // Create custom checkboxes in chart_info area
             this.generateHTMLLegend();
-            this.generateTxopHTMLLegend();
+            this.generateInBandHTMLLegend();
 
             // 自定義 hover tooltip element
             let tooltipEl = document.getElementById('chartTooltip');
@@ -3115,54 +3472,54 @@ export class WiFiInterferenceChart {
         })
     }
 
-    async genTxopChart(airtime_data) {
-        const txop_chart = this.getCachedElement('#txop_chart');
-        if (!txop_chart) {
-            console.warn('TXOP chart canvas not found');
+    async genInBandChart(airtime_data) {
+        const inband_chart = this.getCachedElement('#inband_chart');
+        if (!inband_chart) {
+            console.warn('InBand chart canvas not found');
             return;
         }
 
-        let wifiStatusBand = '2G';
-        if (this.showBand.toUpperCase().startsWith('2G')) {
-            wifiStatusBand = '2G';
-        } else if (this.showBand.toUpperCase().startsWith('5G')) {
-            wifiStatusBand = '5G';
-        } else if (this.showBand.toUpperCase().startsWith('6G')) {
-            wifiStatusBand = '6G';
-        }
-        const rawTxopData = this.wifiStatus[wifiStatusBand]?.txop_changes || [];
+        // Resolve the db key per radio, not per frequency class: collapsing
+        // '5G1'/'5G2' to '5G' made both radios read the same bucket, so their
+        // InBand charts were identical.
+        const wifiDetectBand = this.getWifiDetectBandKey(this.showBand);
+        const rawWifiDetectData = this.wifiDetect[wifiDetectBand]?.txop_changes || [];
 
-        let durationMinutes = 2;
+        // ciscan samples roughly every 180s (vs airiq's 60s), so use a wider
+        // 5-minute line-break threshold for ciscan; otherwise every normal sample
+        // exceeds the gap and the txop lines (esp. NonWifi) break into invisible
+        // isolated points.
+        let durationMinutes = (!this.airiq_support && this.ciscan_monitor_support) ? 5 : 2;
 
-        const txopData = (() => {
-            const validData = rawTxopData.map(item => {
-                // Convert timestamp string back to Date object
-                const dateObj = new Date(item.timestamp.replace(/\//g, '-').replace(' ', 'T'));
-                return {
-                    x: dateObj,
-                    y: parseFloat(item.txop) || 0
-                };
-            }).filter(item => !isNaN(item.y) && item.x instanceof Date && !isNaN(item.x.getTime()))
-                .sort((a, b) => a.x.getTime() - b.x.getTime()); // Sort by time
-
-            if (validData.length === 0) return [];
-
-            const result = [];
-            for (let i = 0; i < validData.length; i++) {
-                if (i > 0) {
-                    const timeDiff = validData[i].x.getTime() - validData[i - 1].x.getTime();
-                    // If gap is more than 120 seconds (2 minutes), insert null to break the line
-                    if (timeDiff > durationMinutes * 60 * 1000) {
-                        result.push({x: new Date(validData[i - 1].x.getTime() + 60000), y: null});
-                    }
-                }
-                result.push(validData[i]);
-            }
-            return result;
-        })();
+        // const txopData = (() => {
+        //     const validData = rawWifiDetectData.map(item => {
+        //         // Convert timestamp string back to Date object
+        //         const dateObj = new Date(item.timestamp.replace(/\//g, '-').replace(' ', 'T'));
+        //         return {
+        //             x: dateObj,
+        //             y: parseFloat(item.txop) || 0
+        //         };
+        //     }).filter(item => !isNaN(item.y) && item.x instanceof Date && !isNaN(item.x.getTime()))
+        //         .sort((a, b) => a.x.getTime() - b.x.getTime()); // Sort by time
+        //
+        //     if (validData.length === 0) return [];
+        //
+        //     const result = [];
+        //     for (let i = 0; i < validData.length; i++) {
+        //         if (i > 0) {
+        //             const timeDiff = validData[i].x.getTime() - validData[i - 1].x.getTime();
+        //             // If gap is more than 120 seconds (2 minutes), insert null to break the line
+        //             if (timeDiff > durationMinutes * 60 * 1000) {
+        //                 result.push({x: new Date(validData[i - 1].x.getTime() + 60000), y: null});
+        //             }
+        //         }
+        //         result.push(validData[i]);
+        //     }
+        //     return result;
+        // })();
 
         const obssData = (() => {
-            const validData = rawTxopData.map(item => {
+            const validData = rawWifiDetectData.map(item => {
                 // Convert timestamp string back to Date object
                 const dateObj = new Date(item.timestamp.replace(/\//g, '-').replace(' ', 'T'));
                 return {
@@ -3188,13 +3545,13 @@ export class WiFiInterferenceChart {
             return result;
         })();
 
-        const rawChannelData = airtime_data || [];
-
-        const processDataWithGaps = (data, valueField) => {
-            const validData = data.map(item => {
+        const nopktnocatData = (() => {
+            const validData = rawWifiDetectData.map(item => {
+                // Convert timestamp string back to Date object
+                const dateObj = new Date(item.timestamp.replace(/\//g, '-').replace(' ', 'T'));
                 return {
-                    x: item.event_time,
-                    y: parseFloat(item[valueField]) || 0
+                    x: dateObj,
+                    y: parseFloat(item.nopkt) + parseFloat(item.nocat) || 0
                 };
             }).filter(item => !isNaN(item.y) && item.x instanceof Date && !isNaN(item.x.getTime()))
                 .sort((a, b) => a.x.getTime() - b.x.getTime()); // Sort by time
@@ -3213,72 +3570,141 @@ export class WiFiInterferenceChart {
                 result.push(validData[i]);
             }
             return result;
-        };
+        })();
 
-        const wifiData = processDataWithGaps(rawChannelData, 'wlan_util');
-        const nonWifiData = processDataWithGaps(rawChannelData, 'nonwlan_util');
+        // const rawChannelData = airtime_data || [];
+        //
+        // const processDataWithGaps = (data, valueField) => {
+        //     const validData = data.map(item => {
+        //         return {
+        //             x: item.event_time,
+        //             y: parseFloat(item[valueField]) || 0
+        //         };
+        //     }).filter(item => !isNaN(item.y) && item.x instanceof Date && !isNaN(item.x.getTime()))
+        //         .sort((a, b) => a.x.getTime() - b.x.getTime()); // Sort by time
+        //
+        //     if (validData.length === 0) return [];
+        //
+        //     const result = [];
+        //     for (let i = 0; i < validData.length; i++) {
+        //         if (i > 0) {
+        //             const timeDiff = validData[i].x.getTime() - validData[i - 1].x.getTime();
+        //             // If gap is more than 120 seconds (2 minutes), insert null to break the line
+        //             if (timeDiff > durationMinutes * 60 * 1000) {
+        //                 result.push({x: new Date(validData[i - 1].x.getTime() + 60000), y: null});
+        //             }
+        //         }
+        //         result.push(validData[i]);
+        //     }
+        //     return result;
+        // };
 
-        // Destroy existing TXOP chart instance if it exists
-        if (this.txopChartInstance) {
+        // const wifiData = processDataWithGaps(rawChannelData, 'wlan_util');
+        // const nonWifiData = processDataWithGaps(rawChannelData, 'nonwlan_util');
+
+        // Destroy existing InBand chart instance if it exists
+        if (this.inbandChartInstance) {
             try {
-                this.txopChartInstance.destroy();
-                this.txopChartInstance = null;
+                this.inbandChartInstance.destroy();
+                this.inbandChartInstance = null;
             } catch (error) {
-                console.warn('Error destroying TXOP chart instance:', error);
+                console.warn('Error destroying InBand chart instance:', error);
             }
         }
 
-        const ctx = txop_chart.getContext('2d');
+        const ctx = inband_chart.getContext('2d');
+        /* 對齊 Traffic Analyzer app_line_chart 軸／格線色 */
+        const axisLabelColor = (() => {
+            const v = getComputedStyle(document.documentElement).getPropertyValue('--text-regular-color').trim();
+            return v || '#8b8e93';
+        })();
         const gridColor = (() => {
             const v = getComputedStyle(document.documentElement).getPropertyValue('--chart-grid-rgb').trim();
-            return v ? `rgba(${v}, 0.30)` : 'rgba(139,139,139,.5)';
+            return v ? `rgba(${v}, 0.30)` : 'rgba(139, 139, 139, 0.5)';
         })();
 
-        this.txopChartInstance = new Chart(ctx, {
+        // Vertical crosshair at the hovered x — Chart.js has no built-in line for
+        // this, so draw one on top of whatever `interaction.mode: 'index'` below
+        // has picked as the active column. getActiveElements() is populated by
+        // that same interaction mode, so the line always lines up with the point(s)
+        // the tooltip is currently describing.
+        const txopCrosshairPlugin = {
+            id: 'txop-crosshair',
+            afterDraw: (chart) => {
+                const active = chart.getActiveElements();
+                if (!active.length) return;
+                const {top, bottom} = chart.chartArea;
+                const x = active[0].element.x;
+                const c = chart.ctx;
+                c.save();
+                c.beginPath();
+                c.moveTo(x, top);
+                c.lineTo(x, bottom);
+                c.lineWidth = 1;
+                c.strokeStyle = axisLabelColor;
+                c.stroke();
+                c.restore();
+            }
+        };
+
+        this.inbandChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
-                datasets: [{
-                    label: `<#OtherWifi_Interference#>`,
-                    data: obssData,
-                    borderColor: '#ee3a3e',
-                    backgroundColor: 'rgba(238,58,62,0.1)',
-                    borderWidth: 1,
-                    pointRadius: 0,
-                    hidden: false,
-                    fill: true,
-                    tension: 0.2,
-                    yAxisID: 'stacked-y',
-                }, {
-                    label: `<#NonWifi_Interference#>`,
-                    data: nonWifiData,
-                    borderColor: '#f5b07c',
-                    backgroundColor: 'rgb(245,176,124, 0.1)',
-                    borderWidth: 1,
-                    pointRadius: 0,
-                    hidden: false,
-                    fill: true,
-                    tension: 0.2,
-                    yAxisID: 'stacked-y',
-                }, {
-                    label: 'TXOP',
-                    data: [], //txopData,
-                    borderColor: '#7ca2f5',
-                    backgroundColor: 'rgb(124,162,245,0.1)',
-                    borderWidth: 1,
-                    pointRadius: 0,
-                    hidden: false,
-                    fill: true,
-                    tension: 0.2,
-                    yAxisID: 'normal-y',
-                }
+                datasets: [
+                    {
+                        label: `<#OtherWifi_Interference#>`,
+                        data: obssData,
+                        borderColor: '#ee3a3e',
+                        backgroundColor: 'rgba(238,58,62,0.1)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        hidden: !this.inbandWifiShow,
+                        fill: true,
+                        tension: 0.2,
+                        yAxisID: 'stacked-y',
+                    }, {
+                        label: `<#NonWifi_Interference#>`,
+                        data: nopktnocatData,
+                        borderColor: '#f5b07c',
+                        backgroundColor: 'rgb(245,176,124, 0.1)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        hidden: !this.inbandNonwifiShow,
+                        fill: true,
+                        tension: 0.2,
+                        yAxisID: 'stacked-y',
+                    },
+                    // {
+                    //     label: 'TXOP',
+                    //     data: [], //txopData,
+                    //     borderColor: '#7ca2f5',
+                    //     backgroundColor: 'rgb(124,162,245,0.1)',
+                    //     borderWidth: 1,
+                    //     pointRadius: 0,
+                    //     hidden: false,
+                    //     fill: true,
+                    //     tension: 0.2,
+                    //     yAxisID: 'normal-y',
+                    // }
                 ]
             },
+            plugins: [txopCrosshairPlugin],
             options: {
                 animation: false,
                 maintainAspectRatio: false,
                 responsive: true,
+                // 'x' (was 'nearest') matches every dataset whose point falls at
+                // the hovered x (time) value, instead of only whichever single
+                // point is closest to the cursor — so TXOP/OtherWifi/NonWifi all
+                // show together for the same timestamp. 'index' looks tempting
+                // for this but matches by ARRAY POSITION, not time value; TXOP,
+                // OtherWifi and NonWifi are independently gap-filled and end up
+                // with different lengths (e.g. 1441 vs 472 points), so 'index'
+                // silently activated only one dataset. 'x' compares actual x
+                // values on the time scale, so mismatched array lengths don't
+                // matter.
                 interaction: {
-                    mode: 'nearest',
+                    mode: 'x',
                     intersect: false,
                 },
                 plugins: {
@@ -3286,7 +3712,7 @@ export class WiFiInterferenceChart {
                         display: false,
                     },
                     tooltip: {
-                        mode: 'nearest',
+                        mode: 'x',
                         intersect: false,
                         callbacks: {
                             title: function (context) {
@@ -3302,7 +3728,7 @@ export class WiFiInterferenceChart {
                     }
                 },
                 hover: {
-                    mode: 'nearest',
+                    mode: 'x',
                     intersect: false
                 },
                 scales: {
@@ -3331,6 +3757,9 @@ export class WiFiInterferenceChart {
                         },
                         min: this.chartStartTime,
                         max: this.chartEndTime,
+                        ticks: {
+                            color: axisLabelColor
+                        },
                         grid: {
                             color: gridColor
                         },
@@ -3351,6 +3780,7 @@ export class WiFiInterferenceChart {
                             display: true,
                             maxTicksLimit: 5,
                             stepSize: 25,
+                            color: axisLabelColor,
                             callback: function (value) {
                                 return value + '%';
                             }
@@ -3389,19 +3819,19 @@ export class WiFiInterferenceChart {
                 }
             }
 
-            // Destroy existing TXOP chart instance if it exists
-            if (this.txopChartInstance) {
+            // Destroy existing InBand chart instance if it exists
+            if (this.inbandChartInstance) {
                 try {
-                    this.txopChartInstance.destroy();
-                    this.txopChartInstance = null;
+                    this.inbandChartInstance.destroy();
+                    this.inbandChartInstance = null;
                 } catch (destroyError) {
-                    console.warn('Error destroying TXOP chart instance:', destroyError);
+                    console.warn('Error destroying InBand chart instance:', destroyError);
                 }
             }
 
             // Check for any Chart.js instances attached to canvases
             const chartCanvas = this.getCachedElement('#wifi_inter_chart');
-            const txopCanvas = this.getCachedElement('#txop_chart');
+            const inbandCanvas = this.getCachedElement('#inband_chart');
 
             if (chartCanvas && window.Chart && window.Chart.getChart) {
                 const existingChart = window.Chart.getChart(chartCanvas);
@@ -3410,10 +3840,10 @@ export class WiFiInterferenceChart {
                 }
             }
 
-            if (txopCanvas && window.Chart && window.Chart.getChart) {
-                const existingTxopChart = window.Chart.getChart(txopCanvas);
-                if (existingTxopChart) {
-                    existingTxopChart.destroy();
+            if (inbandCanvas && window.Chart && window.Chart.getChart) {
+                const existingInBandChart = window.Chart.getChart(inbandCanvas);
+                if (existingInBandChart) {
+                    existingInBandChart.destroy();
                 }
             }
 
@@ -3452,7 +3882,7 @@ export class WiFiInterferenceChart {
 
         const fetchConnectData = async () => {
             let allProcessedData = []; // 儲存所有取得的資料
-            const payload = ['node_type', 'band', 'old_control_chan', 'old_center_chan', 'old_bw', 'new_control_chan', 'new_center_chan', 'new_bw', 'old_rclass', 'new_rclass', 'data_time'];
+            const payload = ['node_type', 'band', 'old_control_chan', 'old_center_chan', 'old_bw', 'new_control_chan', 'new_center_chan', 'new_bw', 'old_rclass', 'new_rclass', 'data_time', 'event'];
             const fetchData = async (timeStamp) => {
                 const queryParams = {
                     db: "channel_change",
@@ -3525,7 +3955,7 @@ export class WiFiInterferenceChart {
                         'old_rclass': entry[8],
                         'new_rclass': entry[9],
                         'data_time': new Date(Number(entry[10]) * 1000),
-                        'event': entry[11] || "",
+                        'event': entry[11],
                     };
                 });
 
@@ -3653,7 +4083,7 @@ export class WiFiInterferenceChart {
             return [];
         };
 
-        const wifiDetectPayload = ['node_type', 'band', 'radio_status', 'txop', 'ifname', 'data_time', 'obss', 'is_mainfh'];
+        const wifiDetectPayload = ['node_type', 'band', 'radio_status', 'txop', 'ifname', 'data_time', 'obss', 'is_mainfh', 'nopkt', 'nocat'];
         const wifiDetectQueryParams = {
             db: "wifi_detect",
             starttime: nowTimestamp - 60 * 60 * 24,
@@ -3662,7 +4092,7 @@ export class WiFiInterferenceChart {
             filter: `node_mac>txt>${mac}>0`,
         };
         const wifiDetectQueryString = new URLSearchParams(wifiDetectQueryParams).toString();
-        const fetchWifiStatusData = fetch(`/get_diag_raw_data.cgi?${wifiDetectQueryString}`)
+        const fetchWifiDetectData = fetch(`/get_diag_raw_data.cgi?${wifiDetectQueryString}`)
             .then(res => res.text())
             .then(text => { try { return JSON.parse(text); } catch(e) { console.warn('Invalid JSON (wifiDetect):', text); return {contents: []}; } })
             .then(data => {
@@ -3677,6 +4107,8 @@ export class WiFiInterferenceChart {
                             'data_time': new Date(Number(entry[wifiDetectPayload.indexOf('data_time')]) * 1000),
                             'obss': entry[wifiDetectPayload.indexOf('obss')],
                             'is_mainfh': entry[wifiDetectPayload.indexOf('is_mainfh')] === "1",
+                            'nopkt': entry[wifiDetectPayload.indexOf('nopkt')],
+                            'nocat': entry[wifiDetectPayload.indexOf('nocat')],
                         };
                     });
                 } else {
@@ -3701,6 +4133,10 @@ export class WiFiInterferenceChart {
                 }
 
                 // 按頻段分組
+                // db band keys are per radio: the first radio of a frequency
+                // class uses the bare class ("5G") and each extra radio gets an
+                // ordinal suffix ("5G1" = second 5G radio). getWifiDetectBandKey()
+                // is what turns a showBand value into the matching key.
                 for (const entry of filteredData) {
                     if (!groupedByBand[entry.band]) {
                         groupedByBand[entry.band] = [];
@@ -3748,6 +4184,8 @@ export class WiFiInterferenceChart {
                             uniqueTimestamps.set(timestamp, {
                                 txop: entry.txop,
                                 obss: entry.obss,
+                                nopkt: entry.nopkt,
+                                nocat: entry.nocat,
                                 timestamp: timestamp,
                             });
                         }
@@ -3990,25 +4428,21 @@ export class WiFiInterferenceChart {
 
         await Promise.all([
             fetchConnectData(),
-            fetchWifiStatusData,
+            fetchWifiDetectData,
             fetchDfsData,
             fetchSysData,
             _nvram(),
             this.airiq_support ? fetchInterferenceData() : Promise.resolve(undefined),
             this.ciscan_monitor_support ? fetchInterferenceCiscanData() : Promise.resolve(undefined),
         ]).then(values => {
-            const [chartData, wifiStatus, dfsData, sysData, _nvram, interferenceData = [], interferenceCiscanData = []] = values;
+            const [chartData, wifiDetect, dfsData, sysData, _nvram, interferenceData = [], interferenceCiscanData = []] = values;
 
             this.dfsData = dfsData;
             this.sysData = sysData;
 
-            this.interferenceEnabled = (this.airiq_support || this.ciscan_monitor_support) && _nvram.airiq_enable && _nvram.ciscan_enable;
-            if (this.interferenceEnabled) {
-                this.getCachedElement("#interference_toggle").classList.add("active");
-                this.getCachedElement("#interferenceStatusText").classList.add("d-md-inline")
-            }
-
-            this.wifiStatus = wifiStatus;
+            this.interferenceEnabled = this.resolveInterferenceEnabled(_nvram);
+            this.applyInterferenceToggleState();
+            this.wifiDetect = wifiDetect;
 
             const result = [];
 
@@ -4025,7 +4459,7 @@ export class WiFiInterferenceChart {
                 }
                 const aStart = toDateISO(entry.timeStart);
                 const aEnd = toDateISO(entry.timeEnd);
-                const slices = wifiStatus[band]?.radio_status_changes || [];
+                const slices = wifiDetect[band]?.radio_status_changes || [];
                 let currentStart = aStart;
 
                 for (const slice of slices) {
@@ -4071,6 +4505,65 @@ export class WiFiInterferenceChart {
         });
     }
 
+    // Compact card → open the full WiFi Insight view in a full-screen modal.
+    // Creates a fresh, full (non-compact) instance each time, mirroring the
+    // dashboard's native Bootstrap modal pattern (showSpeedTest / addCard).
+    openFullModal() {
+        const modalEl = document.createElement('div');
+        modalEl.className = 'modal fade';
+        modalEl.innerHTML = `
+            <div class="modal-dialog modal-xl modal-xxl modal-fullscreen-lg-down">
+                <div class="modal-content">
+                    <div class="modal-header wifi-channel-panel wifi-modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body"></div>
+                </div>
+            </div>`;
+        document.body.appendChild(modalEl);
+
+        const full = new WiFiInterferenceChart(this.mac);
+        const body = modalEl.querySelector('.modal-body');
+        const modal = new bootstrap.Modal(modalEl);
+
+        // Mount the element first so it is in the DOM, but defer init() (which
+        // builds the Chart.js charts) until the modal has finished animating in —
+        // otherwise the charts are created while the container is hidden/0-width
+        // and Chart.js locks them to 0x0.
+        body.append(full.render());
+
+        // Lift the panel's own card-header up into the modal header so the title +
+        // band picker + options render as the single modal header, not a second
+        // nested header inside the body. The moved node keeps its bound handlers,
+        // and the modal-header carries `wifi-channel-panel` so the header controls
+        // keep their scoped styles.
+        const modalHeader = modalEl.querySelector('.modal-header');
+        const cardHeader = full.element.querySelector('.card-header');
+        if (cardHeader && modalHeader) {
+            cardHeader.classList.add('wifi-modal-cardheader');
+            modalHeader.insertBefore(cardHeader, modalHeader.querySelector('.btn-close'));
+            // init() runs later (on shown.bs.modal) and resolves header children
+            // such as #interferenceStatusText through getCachedElement(), which
+            // scopes to full.element — the header is no longer in there.
+            full.liftedHeader = cardHeader;
+        }
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+            full.init().catch(error => {
+                console.error('Failed to initialize full WiFi interference chart:', error);
+                body.textContent = 'Failed to load WiFi Insight';
+            });
+        }, { once: true });
+
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            try { full.close(); } catch (e) { /* already cleaned up */ }
+            modal.dispose();
+            modalEl.remove();
+        });
+
+        modal.show();
+    }
+
     render() {
         return this.element
     }
@@ -4098,14 +4591,14 @@ export class WiFiInterferenceChart {
             this.chartInstance = null;
         }
 
-        // Clean up TXOP chart instance
-        if (this.txopChartInstance) {
+        // Clean up Inband chart instance
+        if (this.inbandChartInstance) {
             try {
-                this.txopChartInstance.destroy();
+                this.inbandChartInstance.destroy();
             } catch (error) {
-                console.warn('Error destroying TXOP chart instance:', error);
+                console.warn('Error destroying InBand chart instance:', error);
             }
-            this.txopChartInstance = null;
+            this.inbandChartInstance = null;
         }
 
         // Clean up event handlers and cache
@@ -4116,6 +4609,8 @@ export class WiFiInterferenceChart {
 
         // Reset initialization flag
         this.isInitialized = false;
+
+        WiFiInterferenceChart.instances.delete(this);
     }
 }
 
@@ -4135,6 +4630,9 @@ export class EthernetPortsView {
         this.target = (typeof target === 'string') ? document.querySelector(target) : target;
         this.onHint = options.onHint || null;
         this.pollInterval = options.pollInterval || 3000;
+        // autoRefresh:false → 只在 start()/refresh() 被呼叫時抓一次，不自我重排輪詢。
+        // 供 dashboard 改成「手動 reload 按鈕才更新」使用；預設 true 維持舊行為。
+        this.autoRefresh = options.autoRefresh !== false;
         this.timer = null;
         this._stopped = false;
     }
@@ -4144,36 +4642,63 @@ export class EthernetPortsView {
         this._tick();
     }
 
+    // 手動抓一次並重繪（autoRefresh 關閉時給 reload 按鈕呼叫）。
+    // onDone：可選；reload 完成態綁定用。
+    refresh(onDone) {
+        this._stopped = false;
+        this._onRefreshDone = typeof onDone === 'function' ? onDone : null;
+        this._tick();
+    }
+
     stop() {
         this._stopped = true;
         if (this.timer) {
             clearTimeout(this.timer);
             this.timer = null;
         }
+        this._finishRefresh();
+    }
+
+    _finishRefresh() {
+        if (typeof this._onRefreshDone === 'function') {
+            const cb = this._onRefreshDone;
+            this._onRefreshDone = null;
+            try {
+                cb();
+            } catch (e) {}
+        }
     }
 
     _tick() {
-        if (this._stopped || !this.target) return;
+        if (this._stopped || !this.target) {
+            this._finishRefresh();
+            return;
+        }
         const api = window.httpApi;
         if (!api || typeof api.get_port_status_array !== 'function') {
             this._scheduleNext();
+            this._finishRefresh();
             return;
         }
         if (typeof window.isSupport === 'function' && !window.isSupport('NEW_PHYMAP')) {
             this.target.style.display = 'none';
+            this._finishRefresh();
             return;
         }
         const capMac = api.hookGet && api.hookGet('get_lan_hwaddr') ? api.hookGet('get_lan_hwaddr') : '';
         api.get_port_status_array(capMac, (port_info) => {
-            console.log('Fetched port info:', port_info);
-            if (this._stopped) return;
+            if (this._stopped) {
+                this._finishRefresh();
+                return;
+            }
             this._render(port_info || {});
             this._scheduleNext();
+            this._finishRefresh();
         });
     }
 
     _scheduleNext() {
-        if (this._stopped) return;
+        if (this._stopped || !this.autoRefresh) return;
         this.timer = setTimeout(() => this._tick(), this.pollInterval);
     }
 
@@ -4199,7 +4724,6 @@ export class EthernetPortsView {
             arr.forEach((p) => allPorts.push({ label, port: p }));
         });
 
-        console.log(allPorts)
 
         allPorts.forEach(({ label, port }) => {
             const cap = port.cap_support || {};
