@@ -26,9 +26,9 @@ AiMesh_Node_desc2=Por favor vá para a página de configurações do seu roteado
 AiMesh_Notice1=As alterações feitas as configurações sem fio afetarão a sua rede!
 AiMesh_Add_Another_Node_confirm=Deseja adicionar outro nó?
 AiMesh_Add_Another_Node=Adicionar outro nó
-AiMesh_Adding_Node=Adicionando o nó AiMesh....
-AiMesh_Node_joining=O nó está entrando na rede....
-AiMesh_Node_activating=Ativando sua rede mesh....
+AiMesh_Adding_Node=Adicionando o nó AiMesh...
+AiMesh_Node_joining=O nó está entrando na rede...
+AiMesh_Node_activating=Ativando sua rede mesh...
 AiMesh_backhaul_band_5GHz-2_desc1=is now used as dedicated WiFi backhaul under AiMesh mode.
 AiMesh_backhaul_band_5GHz-2_desc11=%@ agora é usado como backhaul WiFi dedicado no modo AiMesh.
 AiMesh_backhaul_band_5GHz-2_desc2=Acesse <span class="faq-link" onclick="parent.location.href=\'/Advanced_Wireless_Content.asp\'">aqui</span> para configurações sem fio detalhadas.
@@ -84,7 +84,7 @@ AiMesh_Topology_Line_Wired_Normal=Conexão com fio com qualidade de conexão nor
 AiMesh_Topology_FAQ_old=Para obter informações mais detalhadas sobre o novo AiMesh GUI, consulte esta FAQ.
 AiMesh_Topology_FAQ=Para obter informações mais detalhadas sobre o novo AiMesh GUI, consulte esta <a id="Intro_AiMesh">FAQ</a>.
 AiMesh_Topology_inst_FAQ_old=Para obter instruções sobre como configurar o sistema AiMesh, consulte este FAQ.
-AiMesh_Topology_inst_FAQ=Para obter instruções sobre como configurar o sistema AiMesh, consulte este <a id='connect_line_info_faq'>FAQ</a>
+AiMesh_Topology_inst_FAQ=Para obter instruções sobre como configurar o sistema AiMesh, consulte este <a id='connect_line_info_faq'>FAQ</a>.
 AiMesh_OB_hint=Para obter o melhor desempenho, recomendamos usar um modelo mais recente para o seu nó. O uso de dispositivos antigos pode limitar a estabilidade e a velocidade geral da rede AiMesh.
 AiMesh_Add_Anyway=Adicionar mesmo assim
 AiMesh_Proceed_Anyway=Prosseguir mesmo assim
@@ -2710,6 +2710,7 @@ Gear_Accelerator=Acelerador de equipamentos
 Gear_Accelerator_desc=Priorização de dispositivos de jogo
 Gear_Accelerator_desc1=Priorize seus dispositivos de jogo para ter a melhor experiência de jogo.
 Gear_Accelerator_List=Lista de Dispositivos de Jogo
+Gear_Accelerator_confirm=Para ativar %@, a aceleração de hardware será desativada, o que pode reduzir a velocidade da rede. Deseja continuar?
 Game_Ark_Devices_identification=Identificação de Dispositivos de Jogo
 Game_Ark_Devices_identification_desc=A identificação de dispositivos de jogo prioriza inteligentemente o tráfego de rede para seus dispositivos conectados.
 Game_Ark_First_desc=O GameFirst V acompanha as placas-mãe, laptops e desktops ROG para otimizar o tráfego de rede em jogos de PC online.
@@ -3438,6 +3439,7 @@ Notification_Item=Item de Notificação
 Notification_security_update=Notificação de atualização de segurança
 Notification_security_desc=Monitore este registro para se manter informado sobre alterações de segurança do sistema que podem afetar sua rede.
 Now=Agora
+NPCA_help=O NPCA (Acesso a Canal Não Primário) permite que um ponto de acesso use subcanais secundários quando o canal primário está ocupado, ajudando a garantir uma conexão consistente. Beneficia apenas clientes WiFi 8 e posteriores.
 number_of_client=Número do cliente
 NSlookup_help=Vá para <a href="https://iplookup.asus.com/nslookup.php" target="_blank" style="font-family:Lucida Console;text-decoration:underline;">https://iplookup.asus.com/nslookup.php</a>para procurar o endereço estático para usar no serviço DDNS ASUS.
 OCN_Virt_Conn=OCN Virtual Connect

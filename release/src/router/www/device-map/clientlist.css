@@ -1479,7 +1479,7 @@ i.icon-edit {
 .info-summary .mac {
     font-size: 1em;
     font-weight: 400;
-    color: var(---text-caption-color);
+    color: var(--text-caption-color);
 }
 
 .info-summary .desc {

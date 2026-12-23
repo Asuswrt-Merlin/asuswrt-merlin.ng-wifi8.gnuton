@@ -27,6 +27,44 @@
 
         <title><#Web_Title#></title>
 
+        <!-- APP Framework integration: when opened inside the native APP, it appends
+             &current_theme=asus|rog|tuf|proart|business & &current_color=light|dark.
+             Apply them to <html> before CSS loads so the correct theme paints first.
+             Detection = UA token "asusrouter" OR the appInterface JS bridge; a plain
+             browser ignores the params entirely. -->
+        <script>
+            window.__applyAppTheme = function () {
+                function isAppFramework() {
+                    try {
+                        if (/asusrouter/i.test(navigator.userAgent || "")) return true;
+                        if (window.appInterface) return true;
+                        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.appInterface) return true;
+                    } catch (e) {}
+                    return false;
+                }
+                if (!isAppFramework()) return;
+
+                var VALID_THEMES = ["asus", "rog", "tuf", "proart", "business"];
+                var VALID_COLORS = ["light", "dark"];
+                var params = new URLSearchParams(window.location.search);
+                var theme = (params.get("current_theme") || "").toLowerCase();
+                var color = (params.get("current_color") || "").toLowerCase();
+
+                var applied = {};
+                if (VALID_THEMES.indexOf(theme) !== -1) {
+                    document.documentElement.setAttribute("data-asuswrt-theme", theme);
+                    applied.theme = theme;
+                }
+                if (VALID_COLORS.indexOf(color) !== -1) {
+                    document.documentElement.setAttribute("data-asuswrt-color", color);
+                    applied.color = color;
+                }
+                // Expose so later scripts (basic.js) keep APP values at top priority.
+                window.__appThemeOverride = applied;
+            };
+            window.__applyAppTheme();
+        </script>
+
         <link rel="preload" as="style" href="./css/bootstrap.min.css" />
         <link rel="preload" as="style" href="./css/bootstrap-customize.css" />
         <link rel="preload" as="style" href="./css/architecture.css" />
@@ -179,6 +217,14 @@
                     param.push(`view=${view}`);
                 }
             }
+            if (page === "parentalcontrol") {
+                let view = sanitizeParam(urlParameter.get("view"));
+                const validViews = ["ark_log"];
+                if (view && validViews.includes(view)) {
+                    param.push(`page=${page}`);
+                    param.push(`view=${view}`);
+                }
+            }
             if (page === "aiboard") {
                 let aiboard_action = urlParameter.get("aiboard_action");
                 const validActions = ["rescue"];
@@ -208,7 +254,7 @@
                 }
             }
 
-            if (urlParameter.size > 0) {
+            if (urlParameter.size > 0 && window.__appThemeOverride === undefined) {
                 const state = null;
                 const title = "";
                 const newUrl = `index.html${param.length > 0 ? '?' + param.join('&') : ''}`;
@@ -267,6 +313,7 @@
             ) {
                 document.querySelector("header").classList.add("d-none");
                 document.querySelector("nav").classList.add("d-none");
+                document.querySelector(".app-topbar").classList.add("d-none");
             }
 
             checkPolicy();
@@ -299,9 +346,9 @@
     <script src="js/chart.min.js"></script>
     <script src="js/chartjs-adapter-date-fns.js"></script>
     <body>
-        <div class="app-topbar d-flex align-items-center">
+        <div class="app-topbar d-flex align-items-center notInApp">
             <div class="menu-header d-flex align-items-center ms-3 px-1"><div role="icon" class="icon-menu icon-size-24"></div></div>
-            <header class="notInApp container-fluid d-flex align-items-center flex-grow-1 p-0"></header>
+            <header class="container-fluid d-flex align-items-center flex-grow-1 p-0"></header>
         </div>
         <div class="dashboard-layout">
             <!-- MENU -->

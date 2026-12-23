@@ -1,4 +1,782 @@
 @charset "UTF-8";
+
+/* ==========================================================================
+   clients.css — 儀表板樣式（專案檔）
+   分區僅加區塊標題／收攏，未變動 cascade 順序：
+     1) Config & tokens
+     2) Hybrid network map（layout / stages / links / WAN / WiFi bands / ports / USB）
+     3) Dashboard columns：scroll / focus card / active 高亮
+     4) Responsive
+     5) Charts & data values
+     6) Bar-percent width utilities（0–100%）
+     7) Dividers
+     8) Client card（用戶數）/ AiMesh / USB card
+   ========================================================================== */
+
+/* ============================== 1) Config & tokens ============================== */
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+:root {
+    --hybrid-networkmap-min-height: 656px;
+    --hybrid-networkmap-bottom-gap: 10px;
+    --hybrid-border-color-start: #0A5EDB;
+    --hybrid-border-color-end: #DB0A2C;
+}
+
+/* ============================== 2) Hybrid network map ============================== */
+.hybrid-dashboard-layout {
+    align-items: start;
+    min-height: var(--hybrid-networkmap-min-height);
+}
+
+.hybrid-networkmap-panel {
+    position: sticky;
+    top: 16px;
+    z-index: 2;
+    height: auto;
+    padding-bottom: var(--hybrid-networkmap-bottom-gap);
+}
+
+.hybrid-networkmap-card {
+    min-height: var(--hybrid-networkmap-min-height);
+    height: calc(100dvh - 104px - var(--hybrid-networkmap-bottom-gap) - 5px);
+}
+
+.hybrid-networkmap-body {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: transparent;
+    overflow: hidden;
+}
+
+.hybrid-networkmap-flow {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    min-height: 100%;
+}
+
+.hybrid-map-stage {
+    width: 100%;
+    border: 2px solid transparent;
+    border-image: linear-gradient(var(--border-angle, 88.88deg), var(--hybrid-border-color-start), var(--hybrid-border-color-end), var(--hybrid-border-color-start));
+    border-image-slice: 1;
+    border-radius: 0;
+    background: var(--card-bg-color, var(--wrt-card-body-bg));
+    color: var(--body-text-color);
+    box-shadow:
+        0px 2px 2px rgba(0, 0, 0, 0.14),
+        0px 3px 1px rgba(0, 0, 0, 0.12),
+        0px 1px 5px rgba(0, 0, 0, 0.2);
+    transition: box-shadow .3s ease;
+}
+
+.hybrid-map-stage-top:hover,
+.hybrid-map-stage-middle:hover,
+.hybrid-map-stage-bottom:hover {
+    animation: border-rotate 1.5s linear infinite;
+    box-shadow:
+        0px 2px 2px rgba(0, 0, 0, 0.14),
+        0px 3px 1px rgba(0, 0, 0, 0.12),
+        0px 1px 5px rgba(0, 0, 0, 0.2),
+        0 0 12px rgba(var(--bs-primary-rgb), 0.25);
+}
+
+@keyframes border-rotate {
+    0%   { --border-angle: 0deg; }
+    100% { --border-angle: 360deg; }
+}
+
+.hybrid-map-stage-top,
+.hybrid-map-stage-middle,
+.hybrid-map-stage-bottom {
+    position: relative;
+    border-radius: 0;
+}
+
+.hybrid-map-stage-top,
+.hybrid-map-stage-middle {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    min-height: 128px;
+    padding: 16px 20px 16px 24px;
+    text-align: left;
+    flex: 10 0 128px;
+}
+
+.hybrid-map-stage-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: none;
+    background: transparent;
+    transition: border-color .18s ease, color .18s ease;
+}
+
+.hybrid-map-stage-top:hover .hybrid-map-stage-icon,
+.hybrid-map-stage-middle:hover .hybrid-map-stage-icon,
+.hybrid-map-stage-block-button:hover .hybrid-map-stage-icon {
+    border-color: rgba(var(--bs-primary-rgb), 0.8);
+}
+
+.hybrid-map-stage-top:hover .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-middle:hover .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-block-button:hover .hybrid-map-stage-icon [role="icon"] {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.hybrid-map-stage-top.is-active .hybrid-map-stage-icon,
+.hybrid-map-stage-middle.is-active .hybrid-map-stage-icon,
+.hybrid-map-stage-block-button.is-active .hybrid-map-stage-icon {
+    border-color: rgba(var(--bs-primary-rgb), 0.8);
+}
+
+.hybrid-map-stage-top.is-active .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-middle.is-active .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-block-button.is-active .hybrid-map-stage-icon [role="icon"] {
+    background-color: rgb(var(--bs-primary-rgb));
+}
+
+.icon-usb-drive {
+    display: block;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Crect x='6' y='2' width='12' height='16' rx='2' stroke='%23000' stroke-width='1.5'/%3E%3Crect x='8' y='18' width='8' height='4' rx='1' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='1.2' fill='%23000'/%3E%3Ccircle cx='14' cy='10' r='1.2' fill='%23000'/%3E%3Cline x1='10' y1='11.5' x2='10' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3Cline x1='14' y1='11.5' x2='14' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Crect x='6' y='2' width='12' height='16' rx='2' stroke='%23000' stroke-width='1.5'/%3E%3Crect x='8' y='18' width='8' height='4' rx='1' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='1.2' fill='%23000'/%3E%3Ccircle cx='14' cy='10' r='1.2' fill='%23000'/%3E%3Cline x1='10' y1='11.5' x2='10' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3Cline x1='14' y1='11.5' x2='14' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.hybrid-map-stage-copy {
+    min-width: 0;
+}
+
+.hybrid-map-stage-copy-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    flex: 1;
+}
+
+.hybrid-map-stage-kicker,
+.hybrid-map-stage-meta,
+.hybrid-map-stage-block-meta,
+.hybrid-map-stage-footnote {
+    color: var(--wrt-card-subtitle-color);
+}
+
+.hybrid-map-stage-kicker {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.hybrid-map-stage-value {
+    color: var(--wrt-card-title-color);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+
+.hybrid-map-stage-value-wrap {
+    margin-bottom: 0;
+}
+
+.hybrid-map-stage-meta {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.hybrid-map-stage-meta-key {
+    color: rgb(var(--bs-primary-rgb));
+}
+
+.hybrid-map-wan-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
+    gap: 4px;
+}
+
+.hybrid-map-wan-timeline-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hybrid-map-wan-timeline-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background .3s ease;
+}
+
+.hybrid-map-wan-timeline-dot.is-up {
+    background: #4caf50;
+    border-color: #4caf50;
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}
+
+.hybrid-map-wan-timeline-dot.is-down {
+    background: rgb(var(--bs-primary-rgb));
+    border-color: rgb(var(--bs-primary-rgb));
+    box-shadow: 0 0 4px rgba(var(--bs-primary-rgb), 0.5);
+}
+
+.hybrid-map-wan-timeline-label {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+@container (max-width: 220px) {
+    .hybrid-map-wan-timeline {
+        display: none;
+    }
+}
+
+.hybrid-map-wifi-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hybrid-map-wifi-band-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.hybrid-map-wifi-band-name {
+    color: var(--wrt-card-title-color);
+    flex-shrink: 0;
+}
+
+.hybrid-map-wifi-band-info {
+    color: var(--wrt-card-subtitle-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hybrid-map-wifi-band-bw {
+    color: var(--wrt-card-subtitle-color);
+}
+
+@container (max-width: 380px) {
+    .hybrid-map-stage-top,
+    .hybrid-map-stage-middle {
+        gap: 12px;
+        padding: 12px 14px 12px 16px;
+    }
+
+    .hybrid-map-wifi-band-bw,
+    .hybrid-map-stage-meta-key {
+        display: none;
+    }
+}
+
+.hybrid-networkmap-flow {
+    container-type: inline-size;
+}
+
+.hybrid-map-port-status {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: flex-end;
+    align-self: center;
+}
+
+.hybrid-map-port-row {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.hybrid-map-port-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.hybrid-map-port-dot-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hybrid-map-port-dot-indicator.is-on {
+    background: #4caf50;
+    border-color: #4caf50;
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}
+
+.hybrid-map-port-dot-label {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+
+.hybrid-map-link {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.hybrid-map-link-vertical {
+    width: 4px;
+    min-height: 34px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(var(--bs-primary-rgb), 0.88), rgba(var(--bs-primary-rgb), 0.28));
+    box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), 0.08);
+    margin: -1px 0;
+    z-index: 2;
+    flex: 3 0 34px;
+}
+
+.hybrid-map-branch {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    flex: 28 0 auto;
+}
+
+.hybrid-map-link-branch-stem {
+    min-height: 28px;
+    flex: 3 0 28px;
+}
+
+.hybrid-map-link-horizontal {
+    width: calc(100% - 136px);
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.82), rgba(var(--bs-primary-rgb), 0.82));
+    margin-top: -1px;
+    margin-bottom: 0;
+    z-index: 3;
+    position: relative;
+}
+
+.hybrid-map-link-horizontal::before,
+.hybrid-map-link-horizontal::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    width: 4px;
+    height: 16px;
+    background: linear-gradient(180deg, rgba(var(--bs-primary-rgb), 0.82), rgba(var(--bs-primary-rgb), 0.42));
+    z-index: 3;
+    pointer-events: none;
+}
+
+.hybrid-map-link-horizontal::before {
+    left: 0;
+    border-bottom-left-radius: 12px;
+}
+
+.hybrid-map-link-horizontal::after {
+    right: 0;
+    border-bottom-right-radius: 12px;
+}
+
+.hybrid-map-branch-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 20px auto 1fr auto 1fr auto 20px auto 1fr;
+    gap: 0 18px;
+    align-items: stretch;
+    padding-top: 20px;
+    position: relative;
+    flex: 25 0 auto;
+}
+
+.hybrid-map-stage-clientstack,
+.hybrid-map-stage-usb {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / -1;
+    min-height: 316px;
+    position: relative;
+    overflow: visible;
+    padding: 0 12px;
+}
+
+.hybrid-map-stage-block {
+    display: grid;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    width: 100%;
+    text-align: center;
+}
+
+.hybrid-map-stage-block:first-child {
+    grid-row: 1 / 6;
+}
+
+.hybrid-map-stage-block:last-child {
+    grid-row: 7 / -1;
+}
+
+.hybrid-map-stage-block > .hybrid-map-stage-icon {
+    grid-row: 2;
+    align-self: end;
+}
+
+.hybrid-map-stage-block > .hybrid-map-stage-block-copy {
+    grid-row: 4;
+    align-self: start;
+}
+
+.hybrid-map-stage-divider {
+    grid-row: 6;
+}
+
+.hybrid-map-stage-block-button {
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    padding: 10px 12px;
+    transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.hybrid-map-stage-block-button:hover,
+.hybrid-map-stage-block-button.is-active,
+.hybrid-map-stage-top.is-active,
+.hybrid-map-stage-middle.is-active {
+    background: transparent;
+}
+
+
+.hybrid-map-stage-block-secondary {
+    padding-top: 10px;
+}
+
+.hybrid-map-stage-block-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.hybrid-map-stage-block-label {
+    color: var(--wrt-card-title-color);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.hybrid-map-stage-block-label-key {
+    color: rgb(var(--bs-primary-rgb));
+}
+
+.hybrid-map-stage-block-label span:not(.hybrid-map-stage-block-label-key) {
+    color: var(--body-text-color);
+}
+
+.hybrid-map-stage-action {
+    min-width: 104px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(24, 32, 40, 0.96), rgba(10, 15, 20, 0.96));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.hybrid-map-stage-divider {
+    width: calc(100% - 12px);
+    height: 2px;
+    margin: 8px auto 12px;
+    background: linear-gradient(90deg, transparent, rgba(var(--bs-primary-rgb), 0.34), transparent);
+}
+
+.hybrid-map-stage-block-meta {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hybrid-map-stage-block-meta-strong {
+    color: var(--wrt-card-title-color);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.hybrid-map-stage-footnote {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.hybrid-map-stage-usb {
+    padding: 12px;
+}
+
+.hybrid-map-stage-block-usb {
+    padding: 10px 12px;
+}
+
+
+.hybrid-map-usb-bar-wrap {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.hybrid-map-usb-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(var(--bs-primary-rgb), 0.12);
+    overflow: hidden;
+}
+
+.hybrid-map-usb-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.7), rgba(var(--bs-primary-rgb), 0.9));
+    transition: width 0.3s ease;
+}
+
+.hybrid-map-usb-bar-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    margin-top: 4px;
+    line-height: 1.2;
+}
+
+.hybrid-map-branch-no-usb .hybrid-map-link-horizontal {
+    width: 0;
+    margin-bottom: 0;
+}
+
+.hybrid-map-branch-no-usb .hybrid-map-branch-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ============================== 3) Dashboard columns：scroll / focus card ============================== */
+.hybrid-dashboard-content {
+    min-width: 0;
+    min-height: calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap));
+}
+
+/* 992px＝.col-lg-6 兩欄並排的斷點，跟這裡的高度鎖定/捲動門檻對齊，避免中間出現「並排但不捲動」的空窗 */
+@media (min-width: 992px) {
+    /* 儀表板兩欄各自內部捲動，main-content 不該長出捲軸；封頂 min-height 後仍可能有幾 px 的
+       gutter/margin 溢出，這裡直接不讓儀表板的 main-content 捲動（只在有儀表板時生效，不影響設定等其他頁）。 */
+    article.main-content:has(.hybrid-dashboard-layout) {
+        overflow: hidden;
+    }
+
+    /* 兩欄並排時，固定的 --hybrid-networkmap-min-height(656px) 在矮螢幕會把版面撐得比可視高度還高，
+       導致捲軸長到 article.main-content。改成「封頂到視窗高度」：螢幕夠高維持 656 舒適底線，
+       螢幕不夠高就縮到視窗，超出的內容交給網路地圖 / 右欄卡片區各自內部捲動。 */
+    .hybrid-dashboard-layout {
+        min-height: min(var(--hybrid-networkmap-min-height), calc(100dvh - 104px));
+    }
+
+    .hybrid-dashboard-content {
+        max-height: calc(100dvh - 104px);
+        min-height: min(
+            calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap)),
+            calc(100dvh - 104px)
+        );
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
+    }
+
+    .hybrid-networkmap-shell {
+        max-height: calc(100dvh - 104px);
+        overflow: hidden;
+    }
+
+    .hybrid-networkmap-scroll-body {
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+}
+
+/* System Overview 與網路地圖捲動軸要可見（全域 ::-webkit-scrollbar 把寬度歸零，此處覆寫回來，
+   同 article.main-content 的視覺語言，見 architecture.css §6 SCROLLBARS）。
+   network-map 內容超出時 scroll-body 會內部捲動，捲軸也要看得到。 */
+.hybrid-dashboard-content::-webkit-scrollbar,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar {
+    width: var(--wrt-scrollbar-width, 8px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-track,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb {
+    background: var(--wrt-scrollbar-thumb-color, rgba(0, 0, 0, 0.28));
+    border-radius: var(--wrt-scrollbar-radius, 4px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb:hover,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: var(--wrt-scrollbar-thumb-hover-color, rgba(0, 0, 0, 0.45));
+}
+
+/* Compact spacing：壓緊 System Overview 卡片高度（內距／表頭），內容全保留 */
+
+.dashboard-focus-card {
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.dashboard-focus-card.dashboard-card-hidden {
+    display: none !important;
+}
+
+/* 點網路地圖 ring 按鈕後，對應 System Overview 卡片的 active 紅框
+   （--nm-highlight 見 networkMapDashboard.css，= var(--brand-primary)，主題會自動換色） */
+.dashboard-focus-card--active > .card,
+.dashboard-focus-card--active .card {
+    border: 2px solid var(--nm-highlight, var(--brand-primary, #cf1f2e));
+    box-shadow: 0 0 0 1px var(--nm-highlight, var(--brand-primary, #cf1f2e)),
+                0 0 12px rgba(var(--brand-primary-rgb, 207, 31, 46), 0.35);
+}
+/* tech 風格把 .card 的 border 拿掉、改用切角 ::before/::after 畫框，上面的 border 紅框顯示不出來。
+   對應(scroll 到的)active 卡片改用與 nm 卡相同的「切角 rim 外框」：
+   ::after = 滿版 rim(focus 紅：--nm-rog-frame-rim-focus)、::before = 底色內縮 2px，
+   兩者都 clip 成 --nm-map-cut-polygon，露出 2px 的切角紅框。frame 變數原本 scope 在
+   .card-network-map-root，這裡對 active 卡片就地重宣告(來源 token 為主題層，可取用)。 */
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .dashboard-focus-card--active {
+    --nm-rog-frame-rim-focus: var(--nm-symbol-ring-border-gradient);
+    --nm-rog-frame-base: var(--nm-card-grad-top, var(--surface-card));
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .dashboard-focus-card--active > .card,
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .dashboard-focus-card--active .card {
+    box-shadow: var(--shadow-secondary);
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .dashboard-focus-card--active .card::after {
+    background: var(--nm-rog-frame-rim-focus) !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    clip-path: var(--nm-map-cut-polygon) !important;
+    box-shadow: none !important;
+}
+[data-asuswrt-theme="rog"][data-asuswrt-style="tech"] .dashboard-focus-card--active .card::before {
+    background: var(--nm-rog-frame-base) !important;
+    inset: 2px !important;
+    clip-path: var(--nm-map-cut-polygon) !important;
+    backdrop-filter: none !important;
+}
+
+/* ============================== 4) Responsive ============================== */
+@media (max-width: 1199px) {
+    .hybrid-networkmap-panel {
+        position: static;
+        height: auto;
+    }
+
+    .hybrid-map-link-horizontal {
+        width: calc(100% - 112px);
+    }
+
+    .hybrid-map-stage-clientstack,
+    .hybrid-map-stage-usb {
+        min-height: 288px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hybrid-networkmap-card {
+        min-height: 0;
+    }
+
+    .hybrid-networkmap-body {
+        padding: 16px 14px 14px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hybrid-dashboard-content {
+        width: 100%;
+    }
+
+    .hybrid-map-stage-top,
+    .hybrid-map-stage-middle {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .hybrid-map-stage-copy {
+        text-align: center;
+    }
+
+    .hybrid-map-link-vertical,
+    .hybrid-map-link-branch-stem,
+    .hybrid-map-link-horizontal,
+    .hybrid-map-link-horizontal::before,
+    .hybrid-map-link-horizontal::after {
+        display: none;
+    }
+
+    .hybrid-map-branch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hybrid-map-stage-clientstack,
+    .hybrid-map-stage-usb {
+        min-height: auto;
+    }
+}
+
 .client-detail {
     border-radius: var(--wrt-card-radius);
     background-color: var(--wrt-card-content-emphasis-bg);
@@ -18,6 +796,7 @@
     }
 }
 
+/* ============================== 5) Charts & data values ============================== */
 .chart {
     width: 47px;
     height: 47px;
@@ -70,6 +849,7 @@
 .chart-color-6g2 {
     background-color: var(--chart-circle-1);
 }
+/* ============================== 6) Bar-percent width utilities（0–100%） ============================== */
 .bar-percent-0 {
     width: 0%;
 }
@@ -373,9 +1153,11 @@
 .bar-percent-100 {
     width: 100%;
 }
+
+/* ============================== 7) Dividers ============================== */
 .divide-line {
     height: 1px;
-    background-color: var(--wrt-divider-color);
+    background-color: var(--wrt-divider-border, var(--border-default, #8b8e93));
 }
 .divide-line-inset {
     margin-left: 16px;
@@ -386,7 +1168,7 @@
     border-radius: var(--wrt-card-radius);
 }
 
-/* ===== Client card redesign (用戶數) ===== */
+/* ============================== 8) Client card（用戶數）/ AiMesh / USB card ============================== */
 .card-header-link {
     font-size: 14px;
     font-weight: 400;
@@ -398,17 +1180,110 @@
     font-size: 16px;
     line-height: 1;
 }
+.card-body {
+    display: flex;
+    flex-direction: column;
+}
+.card-body .clients-summary {
+    /* 勿 flex:1：列等高時只拉高卡殼，doughnut 區不撐成大片空白 */
+    flex: 0 0 auto;
+}
+/* Clients／AiMesh／USB：與同列卡齊高（吃 .h-100）；內容仍依上規不撐開 */
+#client_field > .card,
+#aimesh_node_field > .card,
+#usb_field > .card,
+.usb-dynamic-field > .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+#client_field .card-body,
+#aimesh_node_field .card-body,
+#usb_field .card-body,
+.usb-dynamic-field .card-body {
+    flex: 1 1 auto;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    gap: 0.35rem;
+}
+#client_field .card-footer,
+#aimesh_node_field .card-footer,
+#usb_field .card-footer,
+.usb-dynamic-field .card-footer {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+#wifi_client_table {
+    flex: 0 0 auto;
+    margin-top: 0.15rem;
+}
+.client-card-footer-tools {
+    display: flex;
+    gap: 4px;
+}
+.client-card-footer-icon-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    border-radius: var(--wrt-btn-radius, 0.625rem);
+    color: var(--wrt-btn-icon-color, #4D4D4D);
+    cursor: pointer;
+}
+.client-card-footer-icon-btn:hover {
+    background: var(--wrt-btn-default-hover-bg, #DCDCDC);
+}
+.client-card-footer-icon-btn [role="icon"] {
+    width: 16px;
+    height: 16px;
+}
+.client-card-view-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border-radius: var(--wrt-btn-radius, 0.625rem);
+    border: 1px solid var(--brand-primary, var(--brand-color, #c62828));
+    color: var(--brand-primary, var(--brand-color, #c62828));
+    background: transparent;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+}
+html[data-asuswrt-color="dark"] .client-card-view-details {
+    border-color: var(--brand-primary, var(--brand-color, #ff6b6b));
+    color: var(--brand-primary, var(--brand-color, #ff6b6b));
+}
+.client-card-view-details [role="icon"] {
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+}
+.client-card-view-details:hover {
+    background: rgba(var(--brand-color-rgb, 255, 53, 53), 0.08);
+}
 .clients-summary {
-    padding: 8px 4px 4px;
+    padding: 2px 0 0;
 }
 /* .clients-donut 的尺寸寫在 dashboard.html inline style —
    SPA 重載時 stylesheet 套用晚於 inline script 執行，
    尺寸放這裡會讓 Chart.js 先用整欄寬度建 canvas（閃大圖） */
+#client_field .clients-donut,
+#aimesh_node_field .clients-donut {
+    width: 84px !important;
+    height: 84px !important;
+    flex: 0 0 84px !important;
+}
 .clients-legend-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 3px 0;
 }
 .clients-legend-toggle,
 .nodes-legend-toggle {
@@ -437,7 +1312,7 @@
 }
 .legend-dot-online {
     border-radius: 50%;
-    background-color: var(--text-secondary-color, #9aa0a6);
+    background-color: var(--text-secondary, #9aa0a6);
 }
 .legend-label {
     color: var(--text-title-color);
@@ -449,12 +1324,14 @@
     font-weight: bolder;
 }
 .clients-band-title {
-    color: var(--text-secondary-color, var(--text-title-color));
+    color: var(--text-secondary, var(--text-title-color));
     font-size: 13px;
     margin-bottom: 4px;
 }
-.clients-band-row {
-    padding: 10px 2px;
+.metric-row {
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
 }
 .clients-band-icon {
     width: 36px;
@@ -466,14 +1343,11 @@
     justify-content: center;
     background-color: var(--wrt-card-content-emphasis-bg);
 }
-.clients-band-name {
-    color: var(--text-title-color);
-    font-size: 15px;
-    font-weight: bolder;
+.metric-name {
+    color: var(--text-primary);
 }
-.clients-band-value {
+.metric-value {
     color: var(--text-value-color);
-    font-size: 22px;
     text-align: right;
     min-width: 28px;
 }
@@ -492,23 +1366,166 @@ div[role~="icon-inner"] {
     color: var(--wrt-btn-default-color);
 }
 .btn-input-icon {
-    color: var(--primary-btn-text-color);
-    border-color: var(--primary-btn-normal-stroke);
-    background-color: var(--primary-btn-normal-fill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
 }
+.btn-input-icon [role="icon"],
+.btn-input-icon .icon {
+    /* mask icon：用現色，勿 bg-white（light 會與底色糊成一片） */
+    background-color: currentColor;
+}
+/* 資料庫 disk 清單：附件／meta 橫卡（mock 先落地；後續回整 CDUI list-tile） */
 .card-sub-content {
-    width: 90%;
-    margin-left: auto;
-    background-color: var(--wrt-card-content-emphasis-bg);
-    border-radius: 10px;
+    width: 100%;
+    margin: 0.75rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+    background: transparent;
 }
 .disk-banner {
-    padding: 8px 16px;
-}
-.disk-banner:hover {
-    background-color: var(--wrt-card-surface-2-bg);
-    border-radius: var(--wrt-card-radius);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--surface-card, #fff);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.12));
+    border-radius: 0.75rem;
+    color: var(--text-primary, #272a31);
     cursor: pointer;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+.disk-banner:hover,
+.disk-banner:focus-visible {
+    background-color: var(--wrt-card-surface-2-bg, rgba(0, 0, 0, 0.04));
+    border-color: var(--border-strong, rgba(0, 0, 0, 0.18));
+    outline: 0;
+}
+.disk-banner__thumb {
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    background-color: var(--brand-color, #e31c25);
+}
+.disk-banner__thumb [role="icon"],
+.disk-banner__thumb .icon-folder-open {
+    background-color: var(--text-on-brand, #fff);
+}
+.disk-banner__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+.disk-banner__title {
+    font-size: var(--font-size-14, 0.875rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.disk-banner__meta {
+    font-size: var(--font-size-12, 0.75rem);
+    line-height: 1.35;
+    color: var(--text-secondary, #8b8e93);
+}
+.disk-banner__meta-label {
+    font-weight: 500;
+    color: var(--text-secondary, #8b8e93);
+}
+
+/* 資料庫 modal：對齊元件站 modal 列距／footer 鈕組 */
+.db-setting-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.db-setting-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+}
+@media (min-width: 576px) {
+    .db-setting-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+    }
+    .db-setting-label {
+        flex: 0 0 7.5rem;
+        margin-bottom: 0;
+    }
+    .db-setting-row .input-group {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+.db-setting-label {
+    color: var(--text-primary);
+    font-size: var(--font-size-14, 0.875rem);
+    font-weight: 500;
+}
+.db-disk-host:empty {
+    display: none;
+}
+.db-setting-hint {
+    font-size: var(--font-size-12, 0.75rem);
+    color: var(--text-secondary);
+    min-height: 1.25rem;
+}
+.modal-footer .btn + .btn {
+    margin-left: 0.5rem;
+}
+
+/* 新增卡片 modal：列距對齊資料庫 modal；裝置類型走 btn-group-segmented */
+.add-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.add-card-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+}
+@media (min-width: 576px) {
+    .add-card-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+    }
+    .add-card-label {
+        flex: 0 0 7.5rem;
+        margin-bottom: 0;
+    }
+    .add-card-row > .form-control,
+    .add-card-row > .form-select,
+    .add-card-row > .btn-group {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+.add-card-label {
+    color: var(--text-primary);
+    font-size: var(--font-size-14, 0.875rem);
+    font-weight: 500;
 }
 /* DNS PING */
 
@@ -524,16 +1541,48 @@ div[role~="icon-inner"] {
 }
 
 .progress {
-    height: 5px;
-    background: var(--bg-loader-color);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--wrt-card-surface-2-bg, var(--border-subtle, rgba(95, 99, 104, 0.35)));
+}
+html[data-asuswrt-color="dark"] .progress {
+    background: var(--wrt-card-surface-2-bg, rgba(196, 199, 204, 0.28));
 }
 .progress-active {
-    border-radius: 4px;
+    border-radius: 3px;
     background-image: var(--gradient-color-primary);
 }
 .dns-content-default {
     overflow-y: auto;
     max-height: 500px;
+}
+#dns_ping_table {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.dns-row {
+    width: 100%;
+    gap: 2px;
+}
+.dns-row .card-data-title {
+    font-size: var(--font-size-14, 0.875rem);
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 100%;
+}
+.dns-row .dns-row-meter {
+    width: 100%;
+    min-height: 14px;
+}
+.dns-row .progress {
+    height: 6px;
+    min-width: 0;
+}
+.dns-row .card-data-value {
+    font-size: var(--font-size-16, 1rem);
+    flex: 0 0 auto;
+    min-width: 3rem;
 }
 
 /* SYSTEM */
@@ -559,6 +1608,42 @@ div[role~="icon-inner"] {
     height: 12px;
     background-color: var(--text-hint-color-light);
     border-radius: 2px;
+}
+
+/* 圖二：系統資訊圖表撐滿卡片剩餘高度 */
+#system_status_field .card {
+    display: flex;
+    flex-direction: column;
+}
+#system_status_field .system-status-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+#system_status_field .system-status-stack {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+}
+#system_status_field .system-chart-panel {
+    /* flex-basis 必須為 0：用 auto 時面板高度會納入 canvas 內容高，
+       而 canvas 又是 height:100%，兩者互相回饋 → Chart.js 每次 resize 就長高一點（無限長高）。
+       改 0 讓面板高度只由 flex 分配（min-height 為地板），切斷回饋。 */
+    flex: 1 1 0;
+    min-height: 220px;
+    position: relative;
+}
+#system_status_field .system-chart-panel canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+#system_status_field .system-metric-panel {
+    flex: 0 0 auto;
+    padding-bottom: 0.5rem;
 }
 .extend-panel {
     position: absolute;

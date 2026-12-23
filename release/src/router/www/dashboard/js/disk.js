@@ -53,6 +53,14 @@ var diskList =(
             this.status = "unmounted";
         }
 
+        var indexOfValue = function(list, value){
+            if(!list) return -1;
+            for(var i=0; i<list.length; i++){
+                if(list[i] == value) return i;
+            }
+            return -1;
+        };
+
         var allPartIndex = 0;
         var usbDevicesListUpdated = [];
 
@@ -118,7 +126,7 @@ var diskList =(
                     tmpDisk.deviceType = initialValue.allUsbStatusArray[i][j][1];
                     
                     if(tmpDisk.deviceType == "printer" && typeof printer_pool != "undefined"){
-                        var idx = printer_pool().getIndexByValue(tmpDisk.node)
+                        var idx = indexOfValue(printer_pool(), tmpDisk.node)
                         if(idx == -1) continue;
 
                         tmpDisk.manufacturer = printer_manufacturers()[idx];
@@ -126,7 +134,7 @@ var diskList =(
                         tmpDisk.serialNum = printer_serialn()[idx];
                     }
                     else if(tmpDisk.deviceType == "modem" && typeof modem_pool != "undefined" ){
-                        var idx = modem_pool().getIndexByValue(tmpDisk.node)
+                        var idx = indexOfValue(modem_pool(), tmpDisk.node)
                         if(idx == -1) continue;
 
                         tmpDisk.manufacturer = modem_manufacturers()[idx];

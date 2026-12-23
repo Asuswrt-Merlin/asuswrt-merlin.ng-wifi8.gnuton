@@ -72,7 +72,7 @@ const gradient_color_GTBESeries_night = {//GT-BE98/GT-BE98_PRO/GT-BE96
 	"id10":{"color" :[10,0,0,12,0,3,10,0,12],"left":261},
 	"id11":{"color" :[12,0,6,12,0,3,12,0,1],"left":290}
 }
-const gradient_color_GTBE19000AI = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI
+const gradient_color_GTBE19000AI = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI/GT-BN98/GT-BN98_PRO/GT-BN96X
 	"id1":  { "color": [128,0,0,128,10,0,128,20,0,128,20,0], "left": 0 },
 	"id2":  { "color": [128,10,0,128,30,0,128,50,0,128,50,0], "left": 29 },
 	"id3":  { "color": [128,60,0,128,80,0,100,90,0,100,90,0], "left": 58 },
@@ -85,7 +85,7 @@ const gradient_color_GTBE19000AI = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI
 	"id10": { "color": [100,0,0,120,0,30,100,0,128,100,0,128], "left": 261 },
 	"id11": { "color": [128,0,60,128,0,30,128,0,5,128,0,5], "left": 290 }
 };
-const gradient_color_GTBE19000AI_night = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI
+const gradient_color_GTBE19000AI_night = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI/GT-BN98/GT-BN98_PRO/GT-BN96X
 	"id1":  { "color": [12,0,0,12,1,0,12,2,0,12,2,0], "left": 0 },
 	"id2":  { "color": [12,1,0,12,3,0,12,5,0,12,5,0], "left": 29 },
 	"id3":  { "color": [12,6,0,12,8,0,10,9,0,10,9,0], "left": 58 },
@@ -98,7 +98,10 @@ const gradient_color_GTBE19000AI_night = {//GT-BE19000AI/GT-BE19000/GT-BE96_AI
 	"id10": { "color": [10,0,0,12,0,3,10,0,12,10,0,12], "left": 261 },
 	"id11": { "color": [12,0,6,12,0,3,12,0,1,12,0,1], "left": 290 }
 };
-const GS7PRO_SERIES = ["GS7_PRO", "GS-BE18000", "GS-BE12000"];
+const GS7PRO_SERIES = ["GS7_PRO", "GS-BE18000", "GS-BE12000", "GS7_PRO_MAX"];
+const GT_BE_SERIES = ["GT-BE98", "GT-BE98_PRO", "GT-BE96"];
+const GT_BE19000AI_SERIES = ["GT-BE19000AI", "GT-BE19000", "GT-BE96_AI", "GT-BN98", "GT-BN98_PRO", "GT-BN96X"];
+const GT_BN_SERIES = ["GT-BN98", "GT-BN98_PRO", "GT-BN96X"];
 function retune_gradient_color(parm){
 	var gradient_color_temp = gradient_color;
 	if(parm.ledg_group == 5){//GS-AX3000 GS-AX5400
@@ -110,17 +113,17 @@ function retune_gradient_color(parm){
 		gradient_color = gradient_color_temp;
 	}
 	else if(parm.ledg_group == 4){
-		if (parm.productid == "GT-BE19000AI" || parm.productid == "GT-BE19000" || parm.productid == "GT-BE96_AI") {
+		if (GT_BE19000AI_SERIES.includes(parm.productid)) {
 			gradient_color = gradient_color_GTBE19000AI;
 		}
 	}
 	else if(parm.ledg_group == 3){
-		if(parm.productid == "GT-AXE16000" || parm.productid == "GT-AX11000_PRO" || parm.productid == "GT-BE98" || parm.productid == "GT-BE98_PRO" || parm.productid == "GT-BE96"){
+		if(parm.productid == "GT-AXE16000" || parm.productid == "GT-AX11000_PRO" || GT_BE_SERIES.includes(parm.productid)){
 			gradient_color = gradient_color_GTAXE16000;
 			if(parm.productid == "GT-AX11000_PRO" && parm.CoBrand == "3"){
 				gradient_color = $.extend(gradient_color_GTAXE16000 , gradient_color_GTAX11000_PRO_CB_3);
 			}
-			if(parm.productid == "GT-BE98" || parm.productid == "GT-BE98_PRO" || parm.productid == "GT-BE96"){
+			if(GT_BE_SERIES.includes(parm.productid)){
 				gradient_color = $.extend(gradient_color_GTAXE16000 , gradient_color_GTBESeries);
 			}
 		}
@@ -145,13 +148,11 @@ function retune_gradient_color(parm){
 }
 function retune_gradient_color_night(parm){
 	let gradient_color_night = JSON.parse(JSON.stringify(gradient_color));
-	const GTBESERIES = ["GT-BE98", "GT-BE98_PRO", "GT-BE96"];
-	const GTBESERIES_19000AI = ["GT-BE19000AI", "GT-BE19000", "GT-BE96_AI"];
-	if (GTBESERIES.includes(parm.productid)) {
-		gradient_color_night = gradient_color_GTBESeries_night;
-	}
-	else if (GTBESERIES_19000AI.includes(parm.productid)) {
+	if (GT_BE19000AI_SERIES.includes(parm.productid)) {
 		gradient_color_night = gradient_color_GTBE19000AI_night;
+	}
+	else if (GT_BE_SERIES.includes(parm.productid)) {
+		gradient_color_night = gradient_color_GTBESeries_night;
 	}
 	return gradient_color_night
 }
@@ -191,11 +192,14 @@ function retune_wave_color(parm){
 	else if(parm.productid == "GT-AXE16000" || parm.productid == "GT-AX11000_PRO"){
 		ledg_rgb = "20,0,128,110,0,100,128,0,80";
 	}
-	else if(parm.productid == "GT-BE98" || parm.productid == "GT-BE98_PRO" || parm.productid == "GT-BE96"){
-		ledg_rgb = (parm.night) ? "50,0,0,58,0,32,50,0,64" : "100,0,0,120,0,30,100,0,128";
+	else if(GT_BN_SERIES.includes(parm.productid)) {
+		ledg_rgb = (parm.night) ? "10,0,0,12,0,3,10,0,12,10,0,12" : "100,0,0,120,0,30,100,0,128,100,0,128";
 	}
-	else if(parm.productid == "GT-BE19000AI" || parm.productid == "GT-BE19000" || parm.productid == "GT-BE96_AI") {
+	else if(GT_BE19000AI_SERIES.includes(parm.productid)) {
 		ledg_rgb = (parm.night) ? "5,5,50,35,0,50,58,0,58,58,0,58" : "10,10,128,60,0,128,128,0,100,128,0,128";
+	}
+	else if(GT_BE_SERIES.includes(parm.productid)){
+		ledg_rgb = (parm.night) ? "50,0,0,58,0,32,50,0,64" : "100,0,0,120,0,30,100,0,128";
 	}
 	else if(parm.productid == "GT10" || GS7PRO_SERIES.includes(parm.productid)){
 		ledg_rgb = "128,0,10,128,0,40,128,0,100";

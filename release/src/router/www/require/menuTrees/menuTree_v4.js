@@ -360,7 +360,7 @@ define(function () {
                     {url: "Main_IPTStatus_Content.asp", tabName: "<#menu5_7_5#>"},
                     {url: "Main_AdslStatus_Content.asp", tabName: "<#menu_dsl_log#>"},
                     {url: "Main_ConnStatus_Content.asp", tabName: "<#Connections#>"},
-					{url: "Main_Security_Change_Notification.asp", tabName: "Security Update Notification"},
+					{url: "Main_Security_Change_Notification.asp", tabName: "<#Notification_security_update#>"},
                     /* {url: "###Main_ConnStatus_Content.asp", tabName: "Captive Portal Connection Log"}, */
                     {url: "NULL", tabName: "__INHERIT__"}
                 ]
@@ -416,6 +416,10 @@ define(function () {
                 if (!isSupport("dpi_mals") && !isSupport("dpi_cc") && !isSupport("dpi_vp")) {
                     retArray.push("menu_AiProtection");
                 }
+                if (!isSupport("traffic_analyzer") && !isSupport("dns_dpi")) {
+                    retArray.push("menu_TrafficAnalyzer");
+                }
+
 
                 if (!usb_support) {
                     retArray.push("menu_APP");
@@ -804,7 +808,7 @@ define(function () {
                     retArray.push("Guest_network_fbwifi.asp");
                 }
 
-                if (!mtlancfg_support || isSupport("SMART_HOME_MASTER_UI")) {
+                if (!isSupport("VLAN_UI")) {
                     retArray.push("Advanced_VLAN_Switch_Content.asp");
                     retArray.push("Advanced_VLAN_Profile_Content.asp");
                 }

@@ -3,6 +3,33 @@
 @import "frame.css";
 @import "effect.css";
 
+
+/* ============================================================================
+ * architecture.css — App 外殼 / 版面樣式層（非 scss 產物，可手改；隨主 dict sync 刷新）
+ * ----------------------------------------------------------------------------
+ * 角色：App chrome（topbar / sidenav / modal / card-float / banner / 通知 / 版面 RWD）。
+ *       與 bootstrap-customize.css（BS 變數橋接層）分屬不同關注點。
+ *
+ * 併入 bootstrap-customize.css 的準備筆記（2026-07-14 整理）：
+ *   - 與 bootstrap-customize 重疊（併檔需人工對齊）的 selector 僅 4 個：
+ *       body（互補：此檔設版面，BS 設字型/顏色/底色 → 可直接合併宣告）
+ *       .card-header / .card-footer（檢查 BS 端是否已定義，避免重複）
+ *       .btn-check:checked+.btn-color（與 §8 的 btn-color 契約有關）
+ *   - 最自然的併入候選：§8 的 BS 元件覆寫 + §12 BOOTSTRAP MODAL OVERRIDES。
+ *   - §1~§7、§9~§11、§13~§17 屬 App 外殼，語意上不屬於 BS 橋接層，建議維持獨立
+ *     （若真要併，整段搬移即可，彼此無跨段 cascade 依賴）。
+ *   - 本檔為上游同步檔：分段/併檔若要保留，需在主 dict 源頭同步進行。
+ *
+ * 章節索引（搜尋 §N 跳段）：
+ *   §1 tokens  §2 base  §3 topbar  §4 sidenav  §5 sidenav-rwd  §6 scrollbar
+ *   §7 body/banner  §8 modal/card-float  §9 card-widgets  §10 card-rwd
+ *   §11 status-tabs  §12 bs-modal  §13 danger/ddns  §14 notification
+ *   §15 right-panel  §16 divider  §17 config-toggle
+ * ========================================================================== */
+
+/* ============================================================================
+ * §1 DESIGN TOKENS — app-shell CSS 變數（背景/文字/漸層/陰影/圖示/邊框/卡片）
+ * ========================================================================== */
 :root {
     /* BACKGROUND COLOR */
     --bg-mainBody-color: rgb(var(--color-bg-mainBody));
@@ -27,7 +54,7 @@
     --bg-chart-color-2: rgba(var(--color-chart-2), 0.3);
     --bg-shadow-color: rgba(var(--color-bg-card-shadow), 0.1);
     /* TEXT */
-    --text-regular-color: rgb(var(--text-primary-rgb));
+    --text-regular-color: var(--text-secondary, var(--text-primary, #c4c7cc));
     --text-feature-title-color: rgb(var(--text-secondary-rgb));
     /* --text-highlight-color: rgb(var(--color-text-highlight)); */
     --text-menu-title-color: rgb(var(--color-text-menu-title));
@@ -71,23 +98,27 @@
     --loader-color: rgb(var(--gradient-color-primary));
 
     --chart-color-1: rgb(var(--chart-seq-1-rgb));
-    --chart-bg-1: rgba(var(--chart-seq-1-rgb),.12);
+    --chart-bg-1: rgba(var(--chart-seq-1-rgb), .12);
     --chart-color-2: rgb(var(--chart-seq-2-rgb));
-    --chart-bg-2: rgba(var(--chart-seq-2-rgb),.12);
-    --chart-circle-1: rgba(var(--chart-seq-1-rgb),1);
-    --chart-circle-2: rgba(var(--chart-seq-5-rgb),1);
-    --chart-circle-3: rgba(var(--chart-seq-7-rgb),1);
-    --chart-circle-4: rgba(var(--chart-seq-9-rgb),1);
-    --chart-circle-5: rgba(var(--chart-seq-10-rgb),1);
+    --chart-bg-2: rgba(var(--chart-seq-2-rgb), .12);
+    --chart-circle-1: rgba(var(--chart-seq-1-rgb), 1);
+    --chart-circle-2: rgba(var(--chart-seq-5-rgb), 1);
+    --chart-circle-3: rgba(var(--chart-seq-7-rgb), 1);
+    --chart-circle-4: rgba(var(--chart-seq-9-rgb), 1);
+    --chart-circle-5: rgba(var(--chart-seq-10-rgb), 1);
     --chart-color-good: rgb(var(--chart-seq-2-rgb));
-    --chart-bg-good: rgba(var(--chart-seq-2-rgb),.12);
+    --chart-bg-good: rgba(var(--chart-seq-2-rgb), .12);
     --chart-color-warning: rgb(var(--chart-seq-4-rgb));
-    --chart-bg-warning: rgba(var(--chart-seq-4-rgb),.12);
+    --chart-bg-warning: rgba(var(--chart-seq-4-rgb), .12);
     --chart-color-unplug: rgb(var(--chart-seq-8-rgb));
-    --chart-bg-unplug: rgba(var(--chart-seq-8-rgb),.12);
+    --chart-bg-unplug: rgba(var(--chart-seq-8-rgb), .12);
     --app-topbar-height: 56px;
 }
 
+
+/* ============================================================================
+ * §2 BASE — body / page-title / dashboard-layout
+ * ========================================================================== */
 body {
     font-size: 0.725rem;
     background-image: var(--global-bg-image, none);
@@ -125,6 +156,10 @@ body {
     --wrt-sidenav-width-current: var(--wrt-sidenav-width-expanded, 300px);
 }
 
+
+/* ============================================================================
+ * §3 APP TOPBAR & HEADER — logo / model-name / reboot·lang / dropdown / notification icon
+ * ========================================================================== */
 .app-topbar {
     position: sticky;
     top: 0;
@@ -134,8 +169,29 @@ body {
     box-shadow: none;
     transition: box-shadow .2s ease;
 }
+
+/* Inside the native APP the top bar is hidden — either by index.html (d-none, when
+   the appInterface bridge is present) or by asus.js webInterface({hideHeader:1}),
+   which sets an inline `display:none !important` on every .notInApp element.
+   .dashboard-layout / article.main-content still subtract --app-topbar-height, so
+   without releasing it the shell ends one top-bar height above the bottom of the
+   webview and leaves a dead strip there. */
+body:has(> .app-topbar.d-none),
+body:has(> .app-topbar[style*="display:none"]) {
+    --app-topbar-height: 0px;
+}
+
+/* Same case: the reserved scrollbar gutter (see article.main-content) only earns its
+   keep where a classic scrollbar can appear and make the column jump. In the APP the
+   shell is the whole screen and the scrollbar is an overlay, so the reserved slot is
+   just an off-centre bias to the left. */
+body:has(> .app-topbar.d-none) article.main-content,
+body:has(> .app-topbar[style*="display:none"]) article.main-content {
+    scrollbar-gutter: auto;
+}
+
 .app-topbar.has-shadow {
-    box-shadow: 0 2px 8px rgba(var(--shadow-ambient-20-rgb, 0,0,0), .35);
+    box-shadow: 0 2px 8px rgba(var(--shadow-ambient-20-rgb, 0, 0, 0), .35);
 }
 
 
@@ -181,7 +237,7 @@ header {
 .lang-item, .dropdown-item,
 .lang-title:focus,
 .logout-title:focus,
-.reboot-title:focus{
+.reboot-title:focus {
     color: var(--text-highlight-color);
 }
 
@@ -190,8 +246,8 @@ header {
 .reboot-title:focus,
 .lang-title:hover,
 .logout-title:hover,
-.reboot-title:hover{
-    color: var(---text-highlight-color);
+.reboot-title:hover {
+    color: var(--text-highlight-color);
 }
 
 .lang-menu, .dropdown-menu {
@@ -202,6 +258,7 @@ header {
     border: 1px solid var(--dropdown-stroke-color);
     transform: translate(-48px, 36px);
 }
+
 .lang-item:focus,
 .lang-item:hover,
 .dropdown-item:hover,
@@ -222,6 +279,10 @@ header {
     visibility: hidden;
 }
 
+
+/* ============================================================================
+ * §4 SIDENAV — sidebar / nav / menu / menu-header
+ * ========================================================================== */
 aside.sidebar {
     flex: 0 0 auto;
     width: 300px;
@@ -229,11 +290,11 @@ aside.sidebar {
     border-right: 1px solid var(--wrt-sidenav-border);
     background: var(--wrt-sidenav-bg);
     position: fixed; /* 固定在視窗左側 */
-    top: var(--app-topbar-height);       /* 讓出頂部工具列高度 */
+    top: var(--app-topbar-height); /* 讓出頂部工具列高度 */
     left: 0;
     bottom: 0;
-    height: auto;    /* 由 top/bottom 撐出高度 */
-    z-index: 1030;   /* 確保不被主內容覆蓋 */
+    height: auto; /* 由 top/bottom 撐出高度 */
+    z-index: 1030; /* 確保不被主內容覆蓋 */
 }
 
 aside.sidebar.sidebar-collapse-80 {
@@ -249,6 +310,8 @@ article.main-content {
     height: calc(100dvh - var(--app-topbar-height));
     overflow: auto; /* 只有主內容捲動 */
     overflow-x: hidden; /* 防止橫向溢出 */
+    /* 預留捲軸槽，避免 Aura 撐高後 scrollbar 出現／消失造成整欄跳動 */
+    scrollbar-gutter: stable;
     box-sizing: border-box;
     transition: padding-left .35s cubic-bezier(.22, .61, .36, 1);
 }
@@ -347,34 +410,60 @@ aside.sidebar.sidebar-show nav {
 
 /* Responsive defaults: Sidenav behavior across breakpoints */
 /* 1400px - 1919.98px: fixed 240px nav width */
+
+/* ============================================================================
+ * §5 SIDENAV — RESPONSIVE 斷點（240/300/180/80/overlay）
+ * ========================================================================== */
 @media (min-width: 1400px) and (max-width: 1919.98px) {
-    aside.sidebar nav { max-width: 240px; }
+    aside.sidebar nav {
+        max-width: 240px;
+    }
 }
+
 /* ≥1920px: expanded 300px nav width */
 @media (min-width: 1920px) {
-    aside.sidebar nav { max-width: 300px; }
+    aside.sidebar nav {
+        max-width: 300px;
+    }
 }
+
 /* ≥1200px and <1400px: reduced width by default */
 @media (min-width: 1200px) and (max-width: 1399.98px) {
     /* default reduced */
-    aside.sidebar nav { max-width: 240px; }
+    aside.sidebar nav {
+        max-width: 240px;
+    }
+
     /* no expand to 300 in this range */
-    aside.sidebar.sidebar-show nav { max-width: 240px; }
+    aside.sidebar.sidebar-show nav {
+        max-width: 240px;
+    }
 }
+
 /* ≥992px and <1200px: reduced (240px) by default; user can collapse to 80px */
 @media (min-width: 992px) and (max-width: 1199.98px) {
     /* default reduced for this range is 180 */
-    aside.sidebar nav { max-width: 180px; }
+    aside.sidebar nav {
+        max-width: 180px;
+    }
+
     /* collapsed */
-    aside.sidebar.sidebar-collapse-80 nav { max-width: 80px; }
+    aside.sidebar.sidebar-collapse-80 nav {
+        max-width: 80px;
+    }
 }
+
 /* ≤767px: overlay 展開（覆蓋 main-content） */
 @media (max-width: 767px) {
     .dashboard-layout {
         flex-direction: column;
     }
+
     /* 手機：預設隱藏，展開時以 overlay 覆蓋 */
-    aside.sidebar { display: none; }
+    aside.sidebar {
+        display: none;
+    }
+
     aside.sidebar.sidebar-show {
         display: block !important;
         width: 100% !important;
@@ -386,9 +475,16 @@ aside.sidebar.sidebar-show nav {
         height: auto;
         z-index: 2000;
     }
+
     /* 強制展開/收合狀態皆為全寬，避免 80px 設定殘留 */
-    aside.sidebar.sidebar-show { width: 100% !important; }
-    aside.sidebar.sidebar-collapse-80 { width: 100% !important; }
+    aside.sidebar.sidebar-show {
+        width: 100% !important;
+    }
+
+    aside.sidebar.sidebar-collapse-80 {
+        width: 100% !important;
+    }
+
     aside.sidebar nav {
         max-width: 100%;
         transition-property: max-height;
@@ -405,10 +501,12 @@ aside.sidebar.sidebar-show nav {
         backdrop-filter: blur(30px);
         -webkit-backdrop-filter: blur(30px);
     }
+
     aside.sidebar.sidebar-show nav {
         max-height: var(--wrt-sidenav-max-height-open, 100%);
         max-width: 100% !important;
     }
+
     aside.sidebar.sidebar-collapse-80 nav {
         max-height: 0;
         max-width: 100% !important;
@@ -417,11 +515,23 @@ aside.sidebar.sidebar-show nav {
 
 /* 768px - 991.98px: 固定 80px（僅圖示） */
 @media (min-width: 768px) and (max-width: 991.98px) {
-    aside.sidebar { width: 80px; }
-    aside.sidebar nav { max-width: 80px; }
-    aside.sidebar ~ article.main-content { padding-left: 80px; }
+    aside.sidebar {
+        width: 80px;
+    }
+
+    aside.sidebar nav {
+        max-width: 80px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        padding-left: 80px;
+    }
+
     /* 文字隱藏，僅顯示 icon */
-    aside.sidebar nav .menu-name { display: none; }
+    aside.sidebar nav .menu-name {
+        display: none;
+    }
+
     /* 展開時以 overlay 方式覆蓋 main-content（維持文字隱藏） */
     aside.sidebar.sidebar-show {
         position: fixed;
@@ -431,8 +541,16 @@ aside.sidebar.sidebar-show nav {
         width: 240px;
         z-index: 2000;
     }
-    aside.sidebar.sidebar-show nav { max-width: 240px; }
-    aside.sidebar.sidebar-show nav .menu-name { display: block; font-size: 0.675rem; }
+
+    aside.sidebar.sidebar-show nav {
+        max-width: 240px;
+    }
+
+    aside.sidebar.sidebar-show nav .menu-name {
+        display: block;
+        font-size: 0.675rem;
+    }
+
     aside.sidebar.sidebar-show nav button {
         justify-content: start;
         align-items: center;
@@ -447,35 +565,76 @@ aside.sidebar.sidebar-show nav {
         width: 100%;
         padding-left: 0;
     }
+
     /* 折疊為 80px 時，同步讓位 */
     aside.sidebar.sidebar-collapse-80 ~ article.main-content {
-    padding-left: 0;
+        padding-left: 0;
     }
 }
 
 /* 992px - 1199.98px: 寬 180（縮字級與間距），可收合為 80 */
 @media (min-width: 992px) and (max-width: 1199.98px) {
-    aside.sidebar { width: 180px; }
-    aside.sidebar.sidebar-collapse-80 { width: 80px; }
-    aside.sidebar ~ article.main-content { padding-left: 180px; }
-    aside.sidebar.sidebar-collapse-80 ~ article.main-content { padding-left: 80px; }
+    aside.sidebar {
+        width: 180px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 {
+        width: 80px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        padding-left: 180px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        padding-left: 80px;
+    }
+
     /* 導覽寬度同步 180/80 */
-    aside.sidebar nav { max-width: 180px; }
-    aside.sidebar.sidebar-collapse-80 nav { max-width: 80px; }
+    aside.sidebar nav {
+        max-width: 180px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav {
+        max-width: 80px;
+    }
+
     /* 防止 .sidebar-show 將寬度擴到 300（中尺寸固定 180） */
-    aside.sidebar.sidebar-show { width: 180px; }
-    aside.sidebar.sidebar-show nav { max-width: 180px; }
+    aside.sidebar.sidebar-show {
+        width: 180px;
+    }
+
+    aside.sidebar.sidebar-show nav {
+        max-width: 180px;
+    }
+
     /* 展開（180）顯示功能名稱，縮字級與間距（sidebar-show 與預設相同字級，避免第一次點擊放大） */
-    aside.sidebar nav .menu-name { display: block; color: var(--wrt-sidenav-link-color); font-size: 0.625rem; }
-    aside.sidebar.sidebar-show nav .menu-name { font-size: 0.625rem; }
-    aside.sidebar nav .menu-name a { color: var(--wrt-sidenav-link-color); text-decoration: none; }
-    aside.sidebar.sidebar-collapse-80 nav .menu-name { display: none; }
+    aside.sidebar nav .menu-name {
+        display: block;
+        color: var(--wrt-sidenav-link-color);
+        font-size: 0.625rem;
+    }
+
+    aside.sidebar.sidebar-show nav .menu-name {
+        font-size: 0.625rem;
+    }
+
+    aside.sidebar nav .menu-name a {
+        color: var(--wrt-sidenav-link-color);
+        text-decoration: none;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav .menu-name {
+        display: none;
+    }
+
     aside.sidebar:not(.sidebar-collapse-80) nav button {
         justify-content: start;
         align-items: center;
         gap: 16px;
         padding: 0 16px 0 16px;
     }
+
     /* 覆寫全域 .sidebar-show 的排列與間距，維持中尺寸緊湊 */
     aside.sidebar.sidebar-show nav button {
         justify-content: start;
@@ -483,6 +642,7 @@ aside.sidebar.sidebar-show nav {
         gap: 16px;
         padding: 0 16px;
     }
+
     /* 圖示尺寸從 24 降到 16（容器與尺寸） */
     aside.sidebar nav button [role~=icon],
     aside.sidebar.sidebar-show nav button [role~=icon] {
@@ -490,40 +650,79 @@ aside.sidebar.sidebar-show nav {
         width: 16px;
         height: 16px;
     }
+
     /* 當收合為 80 時，icon 回復為 24px */
     aside.sidebar.sidebar-collapse-80 nav button [role~=icon] {
         min-width: 24px;
         width: 24px;
         height: 24px;
     }
-    aside.sidebar:not(.sidebar-collapse-80) .menu-header { display: none; }
+
+    aside.sidebar:not(.sidebar-collapse-80) .menu-header {
+        display: none;
+    }
 }
 
 /* 1200px - 1919.98px: 固定 240（不再 300） */
 @media (min-width: 1200px) and (max-width: 1919.98px) {
-    aside.sidebar { width: 240px; }
-    aside.sidebar ~ article.main-content { padding-left: 240px; }
-    aside.sidebar.sidebar-collapse-80 ~ article.main-content { padding-left: 80px; }
+    aside.sidebar {
+        width: 240px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        padding-left: 240px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        padding-left: 80px;
+    }
+
     /* 預設 240 時顯示功能名稱；非收合狀態使用展開排列樣式 */
-    aside.sidebar nav .menu-name { display: block; color: var(--wrt-sidenav-link-color); }
-    aside.sidebar nav .menu-name a { color: var(--wrt-sidenav-link-color); text-decoration: none; }
-    aside.sidebar.sidebar-collapse-80 nav .menu-name { display: none; }
+    aside.sidebar nav .menu-name {
+        display: block;
+        color: var(--wrt-sidenav-link-color);
+    }
+
+    aside.sidebar nav .menu-name a {
+        color: var(--wrt-sidenav-link-color);
+        text-decoration: none;
+    }
+
+    aside.sidebar.sidebar-collapse-80 nav .menu-name {
+        display: none;
+    }
+
     aside.sidebar:not(.sidebar-collapse-80) nav button {
         justify-content: start;
         align-items: center;
         gap: 24px;
         padding: 0 32px 0 24px;
     }
-    aside.sidebar:not(.sidebar-collapse-80) .menu-header { display: none; }
+
+    aside.sidebar:not(.sidebar-collapse-80) .menu-header {
+        display: none;
+    }
 }
 
 /* ≥1920px: expanded 300px */
 @media (min-width: 1920px) {
-    aside.sidebar { width: 300px; }
-    aside.sidebar ~ article.main-content { padding-left: 300px; }
-    aside.sidebar.sidebar-collapse-80 ~ article.main-content { padding-left: 80px; }
+    aside.sidebar {
+        width: 300px;
+    }
+
+    aside.sidebar ~ article.main-content {
+        padding-left: 300px;
+    }
+
+    aside.sidebar.sidebar-collapse-80 ~ article.main-content {
+        padding-left: 80px;
+    }
 }
 
+
+/* ============================================================================
+ * §6 SCROLLBARS
+ * ========================================================================== */
 ::-webkit-scrollbar {
     width: 0px;
 }
@@ -547,6 +746,10 @@ article.main-content::-webkit-scrollbar-thumb:hover {
     background: var(--wrt-scrollbar-thumb-hover-color, rgba(0, 0, 0, 0.45));
 }
 
+
+/* ============================================================================
+ * §7 APP BODY / BANNERS / MENU STATE — article·section / menu-clicked / info·fw·time banner / copyright
+ * ========================================================================== */
 article {
     -webkit-box-flex: 1;
     flex-grow: 1;
@@ -579,10 +782,19 @@ section {
 }
 
 /* Menu text colors: default and selected(highlight) */
-aside.sidebar nav .menu-name { color: var(--wrt-sidenav-link-color); }
-aside.sidebar nav .menu-name a { color: var(--wrt-sidenav-link-color); text-decoration: none; }
+aside.sidebar nav .menu-name {
+    color: var(--wrt-sidenav-link-color);
+}
+
+aside.sidebar nav .menu-name a {
+    color: var(--wrt-sidenav-link-color);
+    text-decoration: none;
+}
+
 .menu-clicked .menu-name,
-.menu-clicked .menu-name a { color: var(--wrt-sidenav-link-active-color); }
+.menu-clicked .menu-name a {
+    color: var(--wrt-sidenav-link-active-color);
+}
 
 .menu-block {
     display: flex;
@@ -612,7 +824,7 @@ button {
 
 [role~="btn-notication"]:hover [role~="info-text"],
 [role~="btn-logout"]:hover [role~="info-text"],
-[role~="btn-reboot"]:hover [role~="info-text"]{
+[role~="btn-reboot"]:hover [role~="info-text"] {
     color: rgb(var(--icon-hover-color));
     word-break: keep-all;
 }
@@ -636,7 +848,7 @@ button {
     background-color: var(--surface-banner);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    align-items: center;   /* vertically centre icon + label + time + weekday */
+    align-items: center; /* vertically centre icon + label + time + weekday */
 }
 
 /* Tight line-boxes so the glyphs sit dead-centre on the row (no leading skew),
@@ -718,6 +930,10 @@ button {
 }
 
 /* MAIN CONTENT */
+
+/* ============================================================================
+ * §8 MODAL & CARD-FLOAT PATTERN — shadow-bg / .modal z-index / card-float 系列 / btn-confirm·regular·color  [含 BS 重疊: .card-header/.card-footer/.btn-check:checked+.btn-color — 併檔衝突點]
+ * ========================================================================== */
 main {
     height: 100%;
 }
@@ -749,8 +965,25 @@ main {
     justify-content: center;
 }
 
+/* Bootstrap 原生 modal 抬到與 shadow-bg 同層（topbar=1200 < modal 層=1300）。
+   BS bundle 內建 .modal=1060 / .modal-backdrop=1040 會被 sticky topbar(1200) 蓋住，此處還原正確疊層。 */
+.modal {
+    z-index: 1301;
+}
+
+.modal-backdrop {
+    z-index: 1300;
+}
+
 .card-header {
-    font-size: 13px !important;
+    font-size: 14px !important;
+}
+
+/* Dashboard 卡內 badge（剛剛／狀態 pill）統一 10 */
+.dashboard-focus-card {
+    --wrt-badge-font-size: var(--font-size-10);
+    /* 資訊列（WAN／USB 等）列高：無正式 L1 list-row token，先用 dashboard 局部 token 統一 */
+    --dash-info-row-pad-y: 0.5rem;
 }
 
 .card-float {
@@ -811,6 +1044,7 @@ main {
     color: var(--wrt-btn-default-color);
     border: 1px solid var(--wrt-btn-default-border);
     transition: all 0.2s ease;
+
     &:hover {
         background-color: var(--wrt-btn-default-hover-bg);
         color: var(--wrt-btn-default-hover-color);
@@ -823,6 +1057,7 @@ main {
     color: var(--wrt-btn-primary-color);
     border: 1px solid var(--wrt-btn-primary-border);
     transition: all 0.2s ease;
+
     &:hover {
         background-color: var(--wrt-btn-primary-hover-bg);
         color: var(--wrt-btn-primary-hover-color);
@@ -846,15 +1081,19 @@ main {
     border-bottom-color: var(--loader-color);
 }
 
+
+/* ============================================================================
+ * §9 DASHBOARD CARD WIDGETS — card-data / WAN card / eth-ports / usb / traffic
+ * ========================================================================== */
 .card-data-title {
     color: var(--text-primary);
-    /* font-size: 16px; */
+    font-size: var(--font-size-14, 0.875rem);
     text-transform: uppercase;
 }
 
 .card-data-value {
     color: var(--text-primary);
-    font-size: 0.675rem;
+    font-size: var(--font-size-13, 0.8125rem);
 }
 
 .card-data-value a {
@@ -867,10 +1106,12 @@ main {
     padding-bottom: 16px;
     text-transform: none;
 }
+
 .wan-header-icon {
     background-color: var(--text-secondary-color, #9aa0a6);
     flex: 0 0 32px;
 }
+
 .wan-header-title {
     color: var(--text-primary);
     font-size: 16px;
@@ -878,6 +1119,7 @@ main {
     line-height: 1.2;
     text-transform: none;
 }
+
 .wan-header-subtitle {
     color: var(--text-secondary-color, #9aa0a6);
     font-size: 12px;
@@ -887,10 +1129,20 @@ main {
 }
 
 .wan-connected-box {
-    padding: 14px 16px;
-    border-radius: var(--wrt-card-radius);
-    background-color: var(--badge-info-container-bg, rgba(74, 144, 226, 0.12));
+    padding: 24px 16px;
+    /* 滿寬貼齊 card-body，不設 radius（避免與卡緣錯位） */
+    /* 提高透明度 + 加深 accent：tint 更淡、色相更飽和，避免洗掉 meta 對比 */
+    background-color: color-mix(in srgb, var(--status-msg-important, #4a90e2) 14%, transparent);
+    /* 抵銷 card-body padding，滿寬色塊；底邊由 .mb-3 保留間距 */
+    margin: -1rem;
 }
+html[data-asuswrt-color="dark"] .wan-connected-box {
+    background-color: color-mix(in srgb, var(--status-msg-important, #4a90e2) 6%, transparent);
+}
+html[data-asuswrt-color="light"] .wan-connected-box {
+    background-color: color-mix(in srgb, var(--status-msg-important, #4a90e2) 18%, transparent);
+}
+
 .wan-connected-avatar {
     width: 44px;
     height: 44px;
@@ -901,9 +1153,11 @@ main {
     justify-content: center;
     flex: 0 0 44px;
 }
+
 .wan-connected-avatar-icon {
     background-color: var(--status-msg-important, #4a90e2);
 }
+
 .wan-connected-dot {
     position: absolute;
     top: 2px;
@@ -913,19 +1167,33 @@ main {
     border-radius: 50%;
     border: 2px solid var(--surface-card, #fff);
 }
+
 .wan-connected-name {
     color: var(--text-primary);
     font-size: 15px;
     font-weight: bolder;
     line-height: 1.2;
 }
+
 .wan-connected-status {
     color: var(--status-msg-success, #1ea65a);
-    font-size: 13px;
-    margin-top: 2px;
+    font-size: 15px;
+    font-weight: bolder;
     display: flex;
     align-items: center;
 }
+
+.wan-connected-meta {
+    /* dark：調高明度，避免 #B3B3B3 落在 tint 上對比 ~1.16 */
+    color: #e8eaed;
+    font-size: 0.75rem;
+    margin-top: 2px;
+}
+html[data-asuswrt-color="light"] .wan-connected-meta {
+    /* light：加深＋提高彩度（混入 info accent） */
+    color: color-mix(in srgb, var(--status-msg-important, #4a90e2) 28%, #3c4043 72%);
+}
+
 .wan-status-dot {
     width: 6px;
     height: 6px;
@@ -934,33 +1202,37 @@ main {
     display: inline-block;
     margin-right: 6px;
 }
+
 .wan-connected-interface {
     background-color: var(--status-msg-important, #4a90e2);
     flex: 0 0 32px;
 }
 
 .wan-info-row {
-    padding: 14px 4px;
+    padding: var(--dash-info-row-pad-y, 0.5rem) 0;
+    font-size: 0.875rem;
     border-bottom: 1px solid var(--wrt-divider-color);
 }
+
 .wan-info-row:last-child {
     border-bottom: none;
 }
+
 .wan-info-icon {
     background-color: var(--text-secondary-color, #9aa0a6);
     flex: 0 0 20px;
 }
+
 .wan-info-label {
-    color: var(--text-title-color, var(--text-primary));
-    font-size: 14px;
+    color: var(--text-secondary, var(--text-primary));
     text-transform: none;
 }
+
 .wan-info-value {
-    color: var(--text-value-color, var(--text-primary));
-    font-size: 14px;
-    font-weight: bolder;
+    color: var(--text-primary, var(--text-primary));
     text-align: right;
 }
+
 .wan-info-value-success {
     color: var(--status-msg-success, #1ea65a);
 }
@@ -971,6 +1243,7 @@ main {
     padding-top: 16px;
     padding-bottom: 16px;
 }
+
 .eth-ports-header-badge {
     width: 32px;
     height: 32px;
@@ -981,24 +1254,27 @@ main {
     justify-content: center;
     flex: 0 0 32px;
 }
+
 .eth-ports-header-icon {
     background-color: var(--status-msg-positive-strong, #1ea65a);
 }
+
 .eth-ports-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: 8px;
 }
+
 .eth-port-tile {
     background-color: var(--wrt-card-content-emphasis-bg);
-    border-radius: 10px;
-    padding: 14px 6px 12px;
+    border-radius: var(--wrt-card-radius, var(--radius-md, 0.625rem));
+    padding: 8px 2px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    min-height: 92px;
 }
+
 .eth-port-tile-icon-wrap {
     position: relative;
     width: 40px;
@@ -1008,24 +1284,31 @@ main {
     align-items: center;
     justify-content: center;
 }
+
 .eth-port-tile[data-state="conn"] .eth-port-tile-icon-wrap {
     background-color: var(--badge-success-container-bg, rgba(30, 166, 90, 0.16));
 }
+
 .eth-port-tile[data-state="conn"] [role="icon"] {
     background-color: var(--status-msg-positive-strong, #1ea65a);
 }
+
 .eth-port-tile[data-state="warn"] .eth-port-tile-icon-wrap {
     background-color: var(--badge-warning-container-bg, rgba(247, 144, 9, 0.18));
 }
+
 .eth-port-tile[data-state="warn"] [role="icon"] {
     background-color: var(--status-msg-negative, #f79009);
 }
+
 .eth-port-tile[data-state="unplug"] .eth-port-tile-icon-wrap {
     background-color: transparent;
 }
+
 .eth-port-tile[data-state="unplug"] [role="icon"] {
     background-color: var(--text-secondary-color, #9aa0a6);
 }
+
 .eth-port-tile-dot {
     position: absolute;
     top: -3px;
@@ -1036,6 +1319,7 @@ main {
     background-color: var(--status-msg-important, #4a90e2);
     border: 2px solid var(--surface-card, #fff);
 }
+
 .eth-port-tile-poe-dot {
     position: absolute;
     bottom: -3px;
@@ -1045,8 +1329,15 @@ main {
     border-radius: 50%;
     border: 2px solid var(--surface-card, #fff);
 }
-.eth-port-tile-poe-dot.poe_en { background-color: #6DD400; }
-.eth-port-tile-poe-dot.poe_dis { background-color: #999999; }
+
+.eth-port-tile-poe-dot.poe_en {
+    background-color: #6DD400;
+}
+
+.eth-port-tile-poe-dot.poe_dis {
+    background-color: #999999;
+}
+
 .eth-port-tile-wan-globe {
     position: absolute;
     bottom: -4px;
@@ -1060,6 +1351,7 @@ main {
     align-items: center;
     justify-content: center;
 }
+
 .eth-port-tile-wan-globe-icon {
     width: 12px;
     height: 12px;
@@ -1074,18 +1366,21 @@ main {
     -webkit-mask-position: center;
     mask-position: center;
 }
+
 /* When PoE is also present on the same port, shift the globe up so the two badges don't collide. */
 .eth-port-tile-poe-dot ~ .eth-port-tile-wan-globe {
     bottom: 14px;
 }
+
 .eth-port-tile-label {
     margin-top: 10px;
-    font-size: 12px;
+    font-size: 0.625rem;
     font-weight: bolder;
     color: var(--text-title-color);
     line-height: 1.2;
     word-break: break-word;
 }
+
 .eth-port-tile[data-state="unplug"] .eth-port-tile-label {
     color: var(--text-secondary-color, #9aa0a6);
     font-weight: 400;
@@ -1097,9 +1392,11 @@ main {
     font-size: 13px;
     color: var(--text-secondary-color, var(--text-title-color));
 }
+
 .eth-ports-legend-item {
     text-transform: none;
 }
+
 .eth-ports-legend-dot {
     width: 12px;
     height: 12px;
@@ -1108,61 +1405,78 @@ main {
     display: inline-block;
     flex: 0 0 12px;
 }
-.eth-ports-legend-dot-conn { background-color: var(--status-msg-positive-strong, #1ea65a); }
-.eth-ports-legend-dot-warn { background-color: var(--status-msg-negative, #f79009); }
-.eth-ports-legend-dot-unplug { background-color: var(--text-secondary-color, #9aa0a6); }
+
+.eth-ports-legend-dot-conn {
+    background-color: var(--status-msg-positive-strong, #1ea65a);
+}
+
+.eth-ports-legend-dot-warn {
+    background-color: var(--status-msg-negative, #f79009);
+}
+
+.eth-ports-legend-dot-unplug {
+    background-color: var(--text-secondary-color, #9aa0a6);
+}
 
 /* ===== USB card redesign ===== */
 .usb-info-row {
-    padding: 12px 4px;
+    padding: var(--dash-info-row-pad-y, 0.5rem) 0;
+    font-size: 0.875rem;
     border-bottom: 1px solid var(--wrt-divider-color);
 }
+
 .usb-info-icon {
     background-color: var(--text-secondary-color, #9aa0a6);
     flex: 0 0 20px;
 }
+
 .usb-info-label {
-    color: var(--text-title-color, var(--text-primary));
-    font-size: 14px;
+    color: var(--text-secondary, var(--text-primary));
     text-transform: none;
 }
+
 .usb-info-value {
     color: var(--text-value-color, var(--text-primary));
-    font-size: 14px;
-    font-weight: bolder;
     text-align: right;
     word-break: break-word;
 }
+
 .usb-progress {
-    margin-top: 16px;
+    margin-top: 10px;
     height: 8px;
     border-radius: 999px;
     background-color: var(--wrt-card-content-emphasis-bg);
     overflow: hidden;
 }
+
 .usb-progress-bar {
     height: 100%;
     border-radius: 999px;
     background-color: var(--status-msg-important, #4a90e2);
     transition: width 0.3s ease;
 }
+
 .usb-progress-meta {
     margin-top: 8px;
     font-size: 12px;
     color: var(--text-secondary-color, var(--text-title-color));
 }
+
 .usb-progress-meta span:last-child {
     color: var(--text-secondary-color, var(--text-title-color));
     opacity: 0.7;
 }
+
 .usb-footer {
     padding-top: 12px;
     padding-bottom: 12px;
 }
+
 .usb-footer-icon {
     background-color: var(--text-secondary-color, #9aa0a6);
     cursor: pointer;
 }
+
 .usb-footer-icon:hover {
     background-color: var(--text-title-color, var(--text-primary));
 }
@@ -1196,6 +1510,10 @@ main {
     background-color: var(--icon-traffic-down-color);
 }
 
+
+/* ============================================================================
+ * §10 DASHBOARD CARD — RESPONSIVE
+ * ========================================================================== */
 @media (min-width: 0px) {
     .tooltip-menu {
         display: none;
@@ -1213,8 +1531,7 @@ main {
 /* width < 576x */
 @media (max-width: 576px) {
     [role~="info-banner"],
-    [role~="btn-notication"]
-    {
+    [role~="btn-notication"] {
         display: none !important;
     }
 
@@ -1338,6 +1655,10 @@ main {
     }
 }
 
+
+/* ============================================================================
+ * §11 STATUS TABS / DATEPICKER / iframe / success
+ * ========================================================================== */
 .datePicker {
     background-color: var(--bg-nav-color) !important;
     border: 1px solid var(--bg-circle-chart-color) !important;
@@ -1359,7 +1680,7 @@ main {
     border-radius: 2px;
 }
 
-.portstatus-warning-tab{
+.portstatus-warning-tab {
     width: 12px;
     height: 12px;
     background-color: var(--chart-color-warning);
@@ -1403,6 +1724,9 @@ main {
     height: 310px !important;
     margin: 0 auto;
 }
+.iframeInCard#light_effect_iframe {
+    width: 100%;
+}
 
 .icon-check {
     -webkit-mask-image: url("../images/icon-visible@2x.png");
@@ -1420,25 +1744,43 @@ main {
     background-color: var(--hint-on-status-fill) !important;
 }
 
+
+/* ============================================================================
+ * §12 BOOTSTRAP MODAL OVERRIDES — .modal content/body/footer/header/close_btn + modal-xl  [BS 相關，最自然的併入 bootstrap-customize 候選]
+ * ========================================================================== */
 .modal .modal-content {
-    background: transparent;
-    border: transparent;
+    background: linear-gradient(var(--gradient-card-color)) var(--bg-card-color);
+    border-color: var(--wrt-modal-border);
 }
 
 .modal .modal-body {
-    background: var(--text-invert-color);
-    box-shadow: 0px 3px 1px rgba(0, 0, 0, 0.06), 0px 1px 5px rgba(0, 0, 0, 0.08), 0px 2px 2px rgba(0, 0, 0, 0.04);
-    border-radius: 10px;
+    position: relative;
+    -webkit-box-flex: 1;
+    -ms-flex: 1 1 auto;
+    flex: 1 1 auto;
+    padding: 1rem;
 }
 
-.modal .modal-header,
+.modal .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-top-left-radius: 0.3rem;
+    border-top-right-radius: 0.3rem;
+    padding: var(--wrt-gutter-lg) var(--wrt-gutter-md) 0;
+    border-bottom: none;
+}
+
 .modal .modal-footer {
     border: transparent;
 }
 
 .modal .modal-header .modal-title {
-    font-size: 32px;
-    font-width: 600;
+    color: var(--text-primary);
+    font-weight: bold;
+    font-size: var(--font-size-body-01);
+    margin-bottom: 0;
+    line-height: 1.5;
 }
 
 .loading-backdrop {
@@ -1459,20 +1801,18 @@ main {
     color: #FFFFFF;
 }
 
-@media (min-width: 1200px) {
-    .modal-xl {
-        max-width: 900px;
-    }
-}
-
 @media (min-width: 1400px) {
-    .modal-xl {
-        max-width: 1135px;
-    }
+  .modal-xxl {
+    width: calc(100vw - 80px);
+    max-width: 1600px;
+  }
 }
 
 /* DDNS */
 
+/* ============================================================================
+ * §13 DANGER / DDNS ICONS
+ * ========================================================================== */
 .gg-danger {
     box-sizing: border-box;
     position: relative;
@@ -1522,6 +1862,10 @@ main {
     color: #ffc107;
 }
 
+
+/* ============================================================================
+ * §14 NOTIFICATION PANEL
+ * ========================================================================== */
 .notification-item {
     width: 300px;
     display: flex;
@@ -1560,6 +1904,10 @@ main {
     font-size: 13px;
     color: var(--wrt-text-secondary);
 }
+
+/* ============================================================================
+ * §15 RIGHT PANEL / TOGGLE BUTTON / router-assistant
+ * ========================================================================== */
 #right-panel {
     position: fixed;
     bottom: 0;
@@ -1585,7 +1933,7 @@ main {
 
 #right-panel.show {
     transform: none;
-    box-shadow:var(--shadow-elevation30);
+    box-shadow: var(--shadow-elevation30);
     opacity: 1;
     visibility: visible;
 }
@@ -1671,8 +2019,8 @@ main {
 }
 
 .router-assistant-container {
-	max-width: 550px;
-	margin-right: auto !important;
+    max-width: 550px;
+    margin-right: auto !important;
 }
 
 /* Ensure no left gap on mobile when toggling sidebar (avoid 80px padding-left) */
@@ -1685,6 +2033,10 @@ main {
 }
 
 /* ==================== Utilities: Divider ==================== */
+
+/* ============================================================================
+ * §16 DIVIDER (wrt-divider)
+ * ========================================================================== */
 .wrt-divider {
     display: block;
     width: 100%;
@@ -1693,16 +2045,20 @@ main {
     opacity: var(--wrt-divider-opacity, 1);
     margin: var(--wrt-divider-gap-y, 16px) 0;
 }
+
 .wrt-divider.strong {
     height: var(--wrt-divider-strong-thickness, 2px);
     background-color: var(--wrt-divider-strong-color, var(--border-subtle));
 }
+
 .wrt-divider.inset-start {
     margin-left: var(--wrt-divider-inset, 1rem);
 }
+
 .wrt-divider.inset-end {
     margin-right: var(--wrt-divider-inset, 1rem);
 }
+
 .wrt-divider-vertical {
     display: inline-block;
     width: var(--wrt-divider-thickness, 1px);
@@ -1711,15 +2067,20 @@ main {
     margin: 0 var(--wrt-divider-gap-x, 16px);
     align-self: stretch;
 }
+
 .wrt-divider.dashed {
     background: repeating-linear-gradient(to right,
-        var(--wrt-divider-color, var(--border-subtle)),
-        var(--wrt-divider-color, var(--border-subtle)) 4px,
-        transparent 4px,
-        transparent 8px);
+    var(--wrt-divider-color, var(--border-subtle)),
+    var(--wrt-divider-color, var(--border-subtle)) 4px,
+    transparent 4px,
+    transparent 8px);
 }
 
 /* config toggle button group */
+
+/* ============================================================================
+ * §17 CONFIG TOGGLE BUTTON GROUP
+ * ========================================================================== */
 .config-title {
     line-height: 1.5;
     margin: 16px 0px 8px;
@@ -1766,11 +2127,11 @@ main {
     border-color: var(--wrt-segment-fill-selected-border);
 }
 
-.config-toggle-button i[role="icon"]{
+.config-toggle-button i[role="icon"] {
     margin-right: 8px;
 }
 
-.config-toggle-button.selected i[role="icon"]{
+.config-toggle-button.selected i[role="icon"] {
     background-color: var(--wrt-segment-fill-selected-color);
 }
 
@@ -1782,8 +2143,1344 @@ main {
     border-top-right-radius: 0px;
     border-bottom-right-radius: 0px;
 }
+
 .config-toggle-button-group-last {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
 }
 
+
+/* ===== hybrid-dashboard layout (moved from clients.css) ===== */
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+:root {
+    --hybrid-networkmap-min-height: 656px;
+    --hybrid-networkmap-bottom-gap: 10px;
+    --hybrid-border-color-start: #0A5EDB;
+    --hybrid-border-color-end: #DB0A2C;
+}
+
+.hybrid-dashboard-layout {
+    align-items: start;
+    min-height: var(--hybrid-networkmap-min-height);
+}
+
+.hybrid-networkmap-panel {
+    position: sticky;
+    top: 16px;
+    z-index: 2;
+    height: auto;
+    padding-bottom: var(--hybrid-networkmap-bottom-gap);
+}
+
+.hybrid-networkmap-card {
+    min-height: var(--hybrid-networkmap-min-height);
+    height: calc(100dvh - 104px - var(--hybrid-networkmap-bottom-gap) - 5px);
+}
+
+.hybrid-networkmap-body {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: transparent;
+    overflow: hidden;
+}
+
+.hybrid-networkmap-flow {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    min-height: 100%;
+}
+
+.hybrid-map-stage {
+    width: 100%;
+    border: 2px solid transparent;
+    border-image: linear-gradient(var(--border-angle, 88.88deg), var(--hybrid-border-color-start), var(--hybrid-border-color-end), var(--hybrid-border-color-start));
+    border-image-slice: 1;
+    border-radius: 0;
+    background: var(--card-bg-color, var(--wrt-card-body-bg));
+    color: var(--body-text-color);
+    box-shadow:
+        0px 2px 2px rgba(0, 0, 0, 0.14),
+        0px 3px 1px rgba(0, 0, 0, 0.12),
+        0px 1px 5px rgba(0, 0, 0, 0.2);
+    transition: box-shadow .3s ease;
+}
+
+.hybrid-map-stage-top:hover,
+.hybrid-map-stage-middle:hover,
+.hybrid-map-stage-bottom:hover {
+    animation: border-rotate 1.5s linear infinite;
+    box-shadow:
+        0px 2px 2px rgba(0, 0, 0, 0.14),
+        0px 3px 1px rgba(0, 0, 0, 0.12),
+        0px 1px 5px rgba(0, 0, 0, 0.2),
+        0 0 12px rgba(var(--bs-primary-rgb), 0.25);
+}
+
+@keyframes border-rotate {
+    0%   { --border-angle: 0deg; }
+    100% { --border-angle: 360deg; }
+}
+
+.hybrid-map-stage-top,
+.hybrid-map-stage-middle,
+.hybrid-map-stage-bottom {
+    position: relative;
+    border-radius: 0;
+}
+
+.hybrid-map-stage-top,
+.hybrid-map-stage-middle {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    min-height: 128px;
+    padding: 16px 20px 16px 24px;
+    text-align: left;
+    flex: 10 0 128px;
+}
+
+.hybrid-map-stage-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: none;
+    background: transparent;
+    transition: border-color .18s ease, color .18s ease;
+}
+
+.hybrid-map-stage-top:hover .hybrid-map-stage-icon,
+.hybrid-map-stage-middle:hover .hybrid-map-stage-icon,
+.hybrid-map-stage-block-button:hover .hybrid-map-stage-icon {
+    border-color: rgba(var(--bs-primary-rgb), 0.8);
+}
+
+.hybrid-map-stage-top:hover .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-middle:hover .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-block-button:hover .hybrid-map-stage-icon [role="icon"] {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.hybrid-map-stage-top.is-active .hybrid-map-stage-icon,
+.hybrid-map-stage-middle.is-active .hybrid-map-stage-icon,
+.hybrid-map-stage-block-button.is-active .hybrid-map-stage-icon {
+    border-color: rgba(var(--bs-primary-rgb), 0.8);
+}
+
+.hybrid-map-stage-top.is-active .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-middle.is-active .hybrid-map-stage-icon [role="icon"],
+.hybrid-map-stage-block-button.is-active .hybrid-map-stage-icon [role="icon"] {
+    background-color: rgb(var(--bs-primary-rgb));
+}
+
+.icon-usb-drive {
+    display: block;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Crect x='6' y='2' width='12' height='16' rx='2' stroke='%23000' stroke-width='1.5'/%3E%3Crect x='8' y='18' width='8' height='4' rx='1' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='1.2' fill='%23000'/%3E%3Ccircle cx='14' cy='10' r='1.2' fill='%23000'/%3E%3Cline x1='10' y1='11.5' x2='10' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3Cline x1='14' y1='11.5' x2='14' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Crect x='6' y='2' width='12' height='16' rx='2' stroke='%23000' stroke-width='1.5'/%3E%3Crect x='8' y='18' width='8' height='4' rx='1' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='1.2' fill='%23000'/%3E%3Ccircle cx='14' cy='10' r='1.2' fill='%23000'/%3E%3Cline x1='10' y1='11.5' x2='10' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3Cline x1='14' y1='11.5' x2='14' y2='14.5' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.hybrid-map-stage-copy {
+    min-width: 0;
+}
+
+.hybrid-map-stage-copy-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    flex: 1;
+}
+
+.hybrid-map-stage-kicker,
+.hybrid-map-stage-meta,
+.hybrid-map-stage-block-meta,
+.hybrid-map-stage-footnote {
+    color: var(--wrt-card-subtitle-color);
+}
+
+.hybrid-map-stage-kicker {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.hybrid-map-stage-value {
+    color: var(--wrt-card-title-color);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+
+.hybrid-map-stage-value-wrap {
+    margin-bottom: 0;
+}
+
+.hybrid-map-stage-meta {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.hybrid-map-stage-meta-key {
+    color: rgb(var(--bs-primary-rgb));
+}
+
+.hybrid-map-wan-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
+    gap: 4px;
+}
+
+.hybrid-map-wan-timeline-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hybrid-map-wan-timeline-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background .3s ease;
+}
+
+.hybrid-map-wan-timeline-dot.is-up {
+    background: #4caf50;
+    border-color: #4caf50;
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}
+
+.hybrid-map-wan-timeline-dot.is-down {
+    background: rgb(var(--bs-primary-rgb));
+    border-color: rgb(var(--bs-primary-rgb));
+    box-shadow: 0 0 4px rgba(var(--bs-primary-rgb), 0.5);
+}
+
+.hybrid-map-wan-timeline-label {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+@container (max-width: 220px) {
+    .hybrid-map-wan-timeline {
+        display: none;
+    }
+}
+
+.hybrid-map-wifi-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hybrid-map-wifi-band-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.hybrid-map-wifi-band-name {
+    color: var(--wrt-card-title-color);
+    flex-shrink: 0;
+}
+
+.hybrid-map-wifi-band-info {
+    color: var(--wrt-card-subtitle-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hybrid-map-wifi-band-bw {
+    color: var(--wrt-card-subtitle-color);
+}
+
+@container (max-width: 380px) {
+    .hybrid-map-stage-top,
+    .hybrid-map-stage-middle {
+        gap: 12px;
+        padding: 12px 14px 12px 16px;
+    }
+
+    .hybrid-map-wifi-band-bw,
+    .hybrid-map-stage-meta-key {
+        display: none;
+    }
+}
+
+.hybrid-networkmap-flow {
+    container-type: inline-size;
+}
+
+.hybrid-map-port-status {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: flex-end;
+    align-self: center;
+}
+
+.hybrid-map-port-row {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.hybrid-map-port-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.hybrid-map-port-dot-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hybrid-map-port-dot-indicator.is-on {
+    background: #4caf50;
+    border-color: #4caf50;
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}
+
+.hybrid-map-port-dot-label {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+
+.hybrid-map-link {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.hybrid-map-link-vertical {
+    width: 4px;
+    min-height: 34px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(var(--bs-primary-rgb), 0.88), rgba(var(--bs-primary-rgb), 0.28));
+    box-shadow: 0 0 0 1px rgba(var(--bs-primary-rgb), 0.08);
+    margin: -1px 0;
+    z-index: 2;
+    flex: 3 0 34px;
+}
+
+.hybrid-map-branch {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    flex: 28 0 auto;
+}
+
+.hybrid-map-link-branch-stem {
+    min-height: 28px;
+    flex: 3 0 28px;
+}
+
+.hybrid-map-link-horizontal {
+    width: calc(100% - 136px);
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.82), rgba(var(--bs-primary-rgb), 0.82));
+    margin-top: -1px;
+    margin-bottom: 0;
+    z-index: 3;
+    position: relative;
+}
+
+.hybrid-map-link-horizontal::before,
+.hybrid-map-link-horizontal::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    width: 4px;
+    height: 16px;
+    background: linear-gradient(180deg, rgba(var(--bs-primary-rgb), 0.82), rgba(var(--bs-primary-rgb), 0.42));
+    z-index: 3;
+    pointer-events: none;
+}
+
+.hybrid-map-link-horizontal::before {
+    left: 0;
+    border-bottom-left-radius: 12px;
+}
+
+.hybrid-map-link-horizontal::after {
+    right: 0;
+    border-bottom-right-radius: 12px;
+}
+
+.hybrid-map-branch-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 20px auto 1fr auto 1fr auto 20px auto 1fr;
+    gap: 0 18px;
+    align-items: stretch;
+    padding-top: 20px;
+    position: relative;
+    flex: 25 0 auto;
+}
+
+.hybrid-map-stage-clientstack,
+.hybrid-map-stage-usb {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / -1;
+    min-height: 316px;
+    position: relative;
+    overflow: visible;
+    padding: 0 12px;
+}
+
+.hybrid-map-stage-block {
+    display: grid;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    width: 100%;
+    text-align: center;
+}
+
+.hybrid-map-stage-block:first-child {
+    grid-row: 1 / 6;
+}
+
+.hybrid-map-stage-block:last-child {
+    grid-row: 7 / -1;
+}
+
+.hybrid-map-stage-block > .hybrid-map-stage-icon {
+    grid-row: 2;
+    align-self: end;
+}
+
+.hybrid-map-stage-block > .hybrid-map-stage-block-copy {
+    grid-row: 4;
+    align-self: start;
+}
+
+.hybrid-map-stage-divider {
+    grid-row: 6;
+}
+
+.hybrid-map-stage-block-button {
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    padding: 10px 12px;
+    transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.hybrid-map-stage-block-button:hover,
+.hybrid-map-stage-block-button.is-active,
+.hybrid-map-stage-top.is-active,
+.hybrid-map-stage-middle.is-active {
+    background: transparent;
+}
+
+
+.hybrid-map-stage-block-secondary {
+    padding-top: 10px;
+}
+
+.hybrid-map-stage-block-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.hybrid-map-stage-block-label {
+    color: var(--wrt-card-title-color);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.hybrid-map-stage-block-label-key {
+    color: rgb(var(--bs-primary-rgb));
+}
+
+.hybrid-map-stage-block-label span:not(.hybrid-map-stage-block-label-key) {
+    color: var(--body-text-color);
+}
+
+.hybrid-map-stage-action {
+    min-width: 104px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(24, 32, 40, 0.96), rgba(10, 15, 20, 0.96));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.hybrid-map-stage-divider {
+    width: calc(100% - 12px);
+    height: 2px;
+    margin: 8px auto 12px;
+    background: linear-gradient(90deg, transparent, rgba(var(--bs-primary-rgb), 0.34), transparent);
+}
+
+.hybrid-map-stage-block-meta {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hybrid-map-stage-block-meta-strong {
+    color: var(--wrt-card-title-color);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.hybrid-map-stage-footnote {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.hybrid-map-stage-usb {
+    padding: 12px;
+}
+
+.hybrid-map-stage-block-usb {
+    padding: 10px 12px;
+}
+
+
+.hybrid-map-usb-bar-wrap {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.hybrid-map-usb-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(var(--bs-primary-rgb), 0.12);
+    overflow: hidden;
+}
+
+.hybrid-map-usb-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.7), rgba(var(--bs-primary-rgb), 0.9));
+    transition: width 0.3s ease;
+}
+
+.hybrid-map-usb-bar-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--wrt-card-subtitle-color);
+    margin-top: 4px;
+    line-height: 1.2;
+}
+
+.hybrid-map-branch-no-usb .hybrid-map-link-horizontal {
+    width: 0;
+    margin-bottom: 0;
+}
+
+.hybrid-map-branch-no-usb .hybrid-map-branch-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hybrid-dashboard-content {
+    min-width: 0;
+    min-height: calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap));
+}
+
+/* 992px＝.col-lg-6 兩欄並排的斷點，跟這裡的高度鎖定/捲動門檻對齊，避免中間出現「並排但不捲動」的空窗 */
+@media (min-width: 992px) {
+    .hybrid-dashboard-content {
+        max-height: calc(100dvh - 104px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
+        /* 預留捲軸槽：Show more 撐高時不因 scrollbar 顯隱重算欄寬 */
+        scrollbar-gutter: stable;
+        /* 讓右欄卡片區可縮到可視高度、自行內部捲動，避免把捲軸撐到 article.main-content */
+        min-height: 0;
+    }
+
+    /* networkmap 全展開：不鎖高度、不內部捲動（捲動交給右欄卡片區） */
+    .hybrid-networkmap-shell {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .hybrid-networkmap-scroll-body {
+        min-height: 0;
+        overflow: visible;
+    }
+
+    /* 兩欄並排時，固定的 --hybrid-networkmap-min-height(656px) 在矮螢幕會把版面撐得比可視高度還高，
+       導致捲軸長到 article.main-content。改成「封頂到視窗高度」：螢幕夠高維持 656 舒適底線，
+       螢幕不夠高就縮到視窗，超出的內容交給網路地圖 / 右欄卡片區各自內部捲動。 */
+    .hybrid-dashboard-layout {
+        min-height: min(var(--hybrid-networkmap-min-height), calc(100dvh - 104px));
+    }
+
+    .hybrid-dashboard-content {
+        min-height: min(
+            calc(var(--hybrid-networkmap-min-height) + var(--hybrid-networkmap-bottom-gap)),
+            calc(100dvh - 104px)
+        );
+    }
+}
+
+/* System Overview 捲動軸要可見（全域 ::-webkit-scrollbar 把寬度歸零，此處覆寫回來，
+   同 article.main-content 的視覺語言，見 architecture.css §6 SCROLLBARS） */
+.hybrid-dashboard-content::-webkit-scrollbar,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar {
+    width: var(--wrt-scrollbar-width, 8px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-track,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb {
+    background: var(--wrt-scrollbar-thumb-color, rgba(0, 0, 0, 0.28));
+    border-radius: var(--wrt-scrollbar-radius, 4px);
+}
+.hybrid-dashboard-content::-webkit-scrollbar-thumb:hover,
+.hybrid-networkmap-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: var(--wrt-scrollbar-thumb-hover-color, rgba(0, 0, 0, 0.45));
+}
+
+/* ===== Dashboard 主網路 / 訪客網路 卡片（貼齊其他卡片房規：h5.card-header ＋ metric-row/divide-line） ===== */
+/* header 右側統計：小字、次要色，同其他卡片 header 附註的視覺份量 */
+.net-card .net-head-meta { font-size: var(--font-size-12, 12px); font-weight: 400; color: var(--text-secondary, #666); white-space: nowrap; }
+.net-card .net-head-meta > span[id] { font-weight: 700; color: var(--text-primary, #262626); }
+.net-card .net-stat-denom { font-size: 10px; font-weight: 600; color: var(--text-secondary, #666); }
+.net-card .net-head-meta-sep { display: inline-block; width: 1px; height: 10px; margin: 0 8px; background: var(--border-default, #d9d9d9); vertical-align: middle; }
+
+/* 列＝房規 metric-row（間距/分隔線交給 .metric-row 與 .divide-line），僅補雙行內容需要的部分 */
+.net-card .metric-row.net-row { align-items: flex-start; }
+/* 左欄：狀態 icon 底色（cdui.badges container・無邊框） */
+.net-card .net-row-lead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    margin-right: 8px;
+}
+.net-card .net-row-sig-shell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 0.3rem;
+    border: none;
+}
+.net-card .net-row-sig-shell.badge-on {
+    background-color: var(--wrt-badge-success-container-bg, var(--badge-success-container-bg));
+}
+.net-card .net-row-sig-shell.badge-off {
+    background-color: var(--wrt-badge-neutral-container-bg, var(--badge-neutral-container-bg));
+}
+/* net-list 列首圖示：沿用 nm 的 rowsig 訊號徽章（全域 --ic-wifi-band-sig-mask） */
+.net-card .net-row-sig {
+    flex: 0 0 auto;
+    width: 16px; height: 16px;
+    margin-top: 0;
+    pointer-events: none;
+    -webkit-mask-image: var(--ic-wifi-band-sig-mask);
+    mask-image: var(--ic-wifi-band-sig-mask);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+    background-color: var(--wrt-badge-neutral-container-color, var(--badge-neutral-container-text, #95969a));
+}
+.net-card .net-row-sig.badge-on,
+.net-card .net-row-sig-shell.badge-on .net-row-sig {
+    background-color: var(--wrt-badge-success-container-color, var(--badge-success-container-text, var(--brand-primary, #006ce1)));
+}
+.net-card .net-row-sig.badge-off,
+.net-card .net-row-sig-shell.badge-off .net-row-sig {
+    background-color: var(--wrt-badge-neutral-container-color, var(--badge-neutral-container-text, #95969a));
+}
+/* 訪客 profile 列首改用 nm 的 SDN 類型圖示（token 已提升到 :root，見 networkMapDashboard.css）；
+   顏色沿用上面的 badge-on/off 規則，與 nm 的 rowsig--sdn-profile 行為一致 */
+.net-card .net-row-sig--profile {
+    -webkit-mask-image: var(--svg);
+    mask-image: var(--svg);
+}
+.net-card .net-row-sig--portal { --svg: var(--nm-sdn-icon-portal); }
+.net-card .net-row-sig--guest { --svg: var(--nm-sdn-icon-guest); }
+.net-card .net-row-sig--employee { --svg: var(--nm-sdn-icon-employee); }
+.net-card .net-row-sig--kids { --svg: var(--nm-sdn-icon-kids); }
+.net-card .net-row-sig--sched { --svg: var(--nm-sdn-icon-sched); }
+.net-card .net-row-sig--iot { --svg: var(--nm-sdn-icon-iot); }
+.net-card .net-row-sig--vpn { --svg: var(--nm-sdn-icon-vpn); }
+.net-card .net-row-sig--mlo { --svg: var(--nm-sdn-icon-mlo); }
+.net-card .net-row-sig--gaming { --svg: var(--nm-sdn-icon-gaming); }
+.net-card .net-row-sig--legacy { --svg: var(--nm-sdn-icon-legacy); }
+.net-card .net-row-sig--customized { --svg: var(--nm-sdn-icon-customized); }
+.net-row-main { min-width: 0; }
+.net-row-ssid-line { display: block; min-width: 0; }
+.net-row-ssid { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* SSID 緊鄰下一列：band chips + devices（devices 置右填滿） */
+.net-row-band-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 2px;
+}
+.net-row-bands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0;
+    min-width: 0;
+}
+.net-row-band-line .net-row-devices {
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+.net-row-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.net-row-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.net-row-ssid { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 啟用中的網路（列首 signal 為 badge-on）SSID 用主要文字色；停用維持繼承的次要色 */
+.net-row-sig.badge-on ~ .net-row-main .net-row-ssid { color: var(--text-primary, #262626); }
+.net-row-bands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.net-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.net-row-status { font-size: var(--font-size-12, 12px); font-weight: 600; }
+.net-row-status.is-on { color: var(--status-msg-positive-strong, #10b880); }
+.net-row-status.is-off { color: var(--text-secondary, #999); }
+.net-row-devices { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-size-12, 12px); color: var(--text-secondary, #666); white-space: nowrap; }
+.net-row-devices b { color: var(--text-primary, #262626); }
+/* 裝置數改用 nm 的 client 圖示（--nm-sdn-client-icon token 已提升到 :root，見 networkMapDashboard.css） */
+.net-card .net-row-devices .icon_client {
+    width: 16px; height: 16px; display: inline-block; flex: 0 0 auto;
+    background-color: var(--text-secondary, #666);
+    -webkit-mask: var(--nm-sdn-client-icon); mask: var(--nm-sdn-client-icon);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: contain; mask-size: contain;
+}
+.net-badge { font-weight: 600; }
+/* net-card badges：只引用 --badge-* token（色／混色在 color-table） */
+.net-card .badge.wrt-badge[data-variant="outline"] {
+    background-color: transparent;
+    font-size: var(--font-size-12, 0.75rem);
+    line-height: 1.2;
+    padding: 0.15rem 0.45rem;
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="primary"] {
+    color: var(--badge-primary-outline-text, var(--wrt-badge-primary-outline-color));
+    border-color: var(--badge-primary-outline-border, var(--wrt-badge-primary-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="neutral"],
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="secondary"] {
+    color: var(--badge-neutral-outline-text, var(--wrt-badge-neutral-outline-color));
+    border-color: var(--badge-neutral-outline-border, var(--wrt-badge-neutral-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="success"] {
+    color: var(--badge-success-outline-text, var(--wrt-badge-success-outline-color));
+    border-color: var(--badge-success-outline-border, var(--wrt-badge-success-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="warning"] {
+    color: var(--badge-warning-outline-text, var(--wrt-badge-warning-outline-color));
+    border-color: var(--badge-warning-outline-border, var(--wrt-badge-warning-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="error"],
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="danger"] {
+    color: var(--badge-error-outline-text, var(--wrt-badge-error-outline-color));
+    border-color: var(--badge-error-outline-border, var(--wrt-badge-error-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="outline"][data-tone="info"] {
+    color: var(--badge-info-outline-text, var(--wrt-badge-info-outline-color));
+    border-color: var(--badge-info-outline-border, var(--wrt-badge-info-outline-border));
+}
+.net-card .badge.wrt-badge[data-variant="container"][data-tone="neutral"],
+.net-card .badge.wrt-badge[data-variant="container"][data-tone="secondary"] {
+    background-color: var(--badge-neutral-container-bg, var(--wrt-badge-neutral-container-bg));
+    color: var(--badge-neutral-container-text, var(--wrt-badge-neutral-container-color));
+    border-color: var(--badge-neutral-container-border, var(--wrt-badge-neutral-container-border, transparent));
+}
+.net-empty { padding: 16px 0; text-align: center; }
+
+/* 頻段標籤：結構／尺寸；色由 container＋neutral token */
+.net-card .net-row-bands .wrt-badge.net-band-badge,
+.net-card .net-row-bands .badge.wrt-badge[data-variant="container"][data-tone="neutral"] {
+    font-size: var(--font-size-12, 0.75rem);
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 0.12rem 0.45rem;
+}
+.net-band-chip {
+    display: inline-flex; align-items: center; padding: 1px 8px;
+    border-radius: var(--radius-pill, 999px);
+    font-size: var(--font-size-12, 12px); font-weight: 600; line-height: 1.5;
+    border: 1px solid transparent;
+}
+/* legacy 三色（已停用產出；保留以免舊快取／其他入口仍掛 class） */
+.net-band-chip.is-24 { color: var(--wrt-band-24-color, #10b880); background: var(--wrt-band-24-bg, rgba(16, 184, 128, 0.12)); }
+.net-band-chip.is-5 { color: var(--wrt-band-5-color, #2f7de1); background: var(--wrt-band-5-bg, rgba(47, 125, 225, 0.12)); }
+.net-band-chip.is-6 { color: var(--wrt-band-6-color, #8b5cf6); background: var(--wrt-band-6-bg, rgba(139, 92, 246, 0.14)); }
+
+@media (max-width: 1199px) {
+    .hybrid-networkmap-panel {
+        position: static;
+        height: auto;
+    }
+
+    .hybrid-map-link-horizontal {
+        width: calc(100% - 112px);
+    }
+
+    .hybrid-map-stage-clientstack,
+    .hybrid-map-stage-usb {
+        min-height: 288px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hybrid-networkmap-card {
+        min-height: 0;
+    }
+
+    .hybrid-networkmap-body {
+        padding: 16px 14px 14px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hybrid-dashboard-content {
+        width: 100%;
+    }
+
+    .hybrid-map-stage-top,
+    .hybrid-map-stage-middle {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .hybrid-map-stage-copy {
+        text-align: center;
+    }
+
+    .hybrid-map-link-vertical,
+    .hybrid-map-link-branch-stem,
+    .hybrid-map-link-horizontal,
+    .hybrid-map-link-horizontal::before,
+    .hybrid-map-link-horizontal::after {
+        display: none;
+    }
+
+    .hybrid-map-branch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hybrid-map-stage-clientstack,
+    .hybrid-map-stage-usb {
+        min-height: auto;
+    }
+}
+
+/* ===== dashboard focus-card / scroll-top (moved from clients.css) ===== */
+/* Compact spacing：壓緊 System Overview 卡片高度（內距／表頭），內容全保留 */
+
+.dashboard-focus-card {
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+.dashboard-focus-card.dashboard-card-hidden {
+    display: none !important;
+}
+
+/* 點網路地圖 ring 按鈕後，對應 System Overview 卡片的 active 紅框
+   （--nm-highlight 見 networkMapDashboard.css，= var(--brand-primary)，主題會自動換色） */
+.dashboard-focus-card--active > .card,
+.dashboard-focus-card--active .card {
+    border: 2px solid var(--nm-highlight, var(--brand-primary, #cf1f2e));
+    box-shadow: 0 0 0 1px var(--nm-highlight, var(--brand-primary, #cf1f2e)),
+                0 0 12px rgba(var(--brand-primary-rgb, 207, 31, 46), 0.35);
+}
+
+/* System Overview 捲動時右下角的「回到最上方」浮動按鈕 */
+.dashboard-scroll-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1100;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    /* 半透明品牌紅（--brand-primary-rgb 主題會換色），hover 時加深 */
+    background: rgba(var(--brand-primary-rgb, 255, 53, 53), 0.7);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background .2s ease;
+}
+.dashboard-scroll-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.dashboard-scroll-top:hover {
+    background: rgba(var(--brand-primary-rgb, 255, 53, 53), 0.92);
+}
+.dashboard-scroll-top [role="icon"] {
+    width: 24px;
+    height: 24px;
+    background-color: #fff;
+}
+
+.aura-rgb-card .aura-rgb-expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    margin-top: auto;
+    padding: 8px 12px;
+    border: 0;
+    border-top: 1px solid var(--wrt-divider-border, var(--wrt-divider-color, rgba(139, 142, 147, 0.35)));
+    background: var(--wrt-card-content-muted-bg, transparent);
+    color: var(--text-secondary, var(--text-regular-color, #8b8e93));
+    font-size: var(--font-size-13, 0.8125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.aura-rgb-card .aura-rgb-expand-btn:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+.aura-rgb-card .aura-rgb-expand-btn:hover:not(:disabled) {
+    color: var(--text-primary, #fff);
+    background: var(--wrt-card-content-emphasis-bg, rgba(255, 255, 255, 0.04));
+}
+.aura-rgb-card .aura-rgb-expand-btn [role="icon"] {
+    background-color: currentColor;
+    transition: transform 0.28s ease;
+}
+.aura-rgb-card.aura-rgb-expanded .aura-rgb-expand-btn [role="icon"] {
+    transform: rotate(180deg);
+}
+.aura-rgb-card .aura-rgb-expand-label {
+    letter-spacing: 0.02em;
+}
+/* compact：欄位依內容高度，避免被鄰卡 .h-100 列拉伸回展開高度 */
+#aura_rgb_field.aura-rgb-field-compact {
+    align-self: flex-start;
+}
+#aura_rgb_field.aura-rgb-field-compact .aura-rgb-card {
+    height: auto !important;
+}
+#aura_rgb_field.aura-rgb-field-expanded {
+    align-self: stretch;
+}
+.aura-rgb-card .card-body > .pt-1,
+.aura-rgb-card .aura-rgb-iframe-wrap {
+    flex: 0 0 auto;
+}
+.aura-rgb-iframe-wrap {
+    min-height: 310px;
+    overflow: hidden;
+}
+/* 載入中：iframe 完全隱藏，只顯示骨架（對齊 showroom is-loading） */
+.aura-rgb-card:not(.is-aura-ready) .iframeInCard#light_effect_iframe {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+.aura-rgb-card .iframeInCard#light_effect_iframe {
+    display: block;
+    opacity: 0;
+    /* 僅淡入，不做位移，避免「載完又跳一下」 */
+    transition:
+        opacity 0.28s ease,
+        height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.aura-rgb-card.is-aura-ready .iframeInCard#light_effect_iframe {
+    visibility: visible;
+    opacity: 1;
+}
+.aura-rgb-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 16px 20px;
+    pointer-events: none;
+    /* 實底遮罩：載入過程 iframe 內部 reflow 不可透出 */
+    background: var(--bg-card-color, var(--wrt-card-bg, #121416));
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.aura-rgb-card.is-aura-ready .aura-rgb-skeleton {
+    opacity: 0;
+    visibility: hidden;
+}
+/* Show more 高度過渡期間強制保留捲軸槽（舊瀏覽器無 scrollbar-gutter 時） */
+.hybrid-dashboard-content.is-aura-height-animating,
+article.main-content.is-aura-height-animating {
+    overflow-y: scroll;
+}
+.aura-rgb-skeleton-block {
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(139, 142, 147, 0.12) 0%,
+        rgba(139, 142, 147, 0.28) 50%,
+        rgba(139, 142, 147, 0.12) 100%
+    );
+    background-size: 200% 100%;
+    animation: auraRgbSkeletonShimmer 1.2s ease-in-out infinite;
+}
+.aura-rgb-skeleton-hero {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    opacity: 0.7;
+}
+.aura-rgb-skeleton-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.aura-rgb-skeleton-line {
+    height: 14px;
+    flex: 1 1 auto;
+    max-width: 96px;
+}
+.aura-rgb-skeleton-switch {
+    width: 42px;
+    height: 22px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+}
+.aura-rgb-skeleton-modes {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.aura-rgb-skeleton-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+.aura-rgb-skeleton-hue {
+    height: 10px;
+    width: 100%;
+    border-radius: 999px;
+}
+.aura-rgb-skeleton-caption {
+    font-size: var(--font-size-12, 0.75rem);
+    color: var(--text-secondary, #8b8e93);
+    letter-spacing: 0.02em;
+}
+@keyframes auraRgbSkeletonShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aura-rgb-card .iframeInCard#light_effect_iframe,
+    .aura-rgb-skeleton,
+    .aura-rgb-skeleton-block,
+    .aura-rgb-card .aura-rgb-expand-btn [role="icon"] {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* WiFi Insight card — same shimmer-skeleton technique as Aura RGB above, but
+   the card itself (not just its content) doesn't exist until the chart's own
+   async init() resolves (see #WiFiInterferenceView in dashboard.html: the real
+   card is only appended in the .then()), so there is no single element to mask
+   with an overlay. Instead this is a standalone placeholder card that sits in
+   the DOM from page load and gets swapped out — never a fade-toggled overlay
+   on top of the real card. */
+.wifi-insight-skeleton-card .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-row {
+    display: flex;
+    gap: 8px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-block {
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        rgba(139, 142, 147, 0.12) 0%,
+        rgba(139, 142, 147, 0.28) 50%,
+        rgba(139, 142, 147, 0.12) 100%
+    );
+    background-size: 200% 100%;
+    animation: auraRgbSkeletonShimmer 1.2s ease-in-out infinite;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-entry {
+    width: 132px;
+    min-width: 132px;
+    height: 58px;
+    flex-shrink: 0;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-chart {
+    height: 200px;
+}
+.wifi-insight-skeleton-card .wifi-insight-skeleton-caption {
+    font-size: var(--font-size-12, 0.75rem);
+    color: var(--text-secondary, #8b8e93);
+    letter-spacing: 0.02em;
+}
+/* Fades out once the real card is ready to be appended — see markAuraReady-
+   style handoff in dashboard.html's WiFi Insight mount script. */
+.wifi-insight-skeleton-card {
+    transition: opacity 0.28s ease;
+}
+#WiFiInterferenceView.is-wifi-insight-ready .wifi-insight-skeleton-card {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .wifi-insight-skeleton-card,
+    .wifi-insight-skeleton-card .wifi-insight-skeleton-block {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Dashboard card drag-to-reorder: header is an always-on drag handle */
+#dashboard_card_grid > .dashboard-focus-card[draggable="true"] .card-header {
+    cursor: grab;
+}
+
+#dashboard_card_grid > .dashboard-focus-card[draggable="true"] .card-header:active {
+    cursor: grabbing;
+}
+
+.dashboard-focus-card.dashboard-card-dragging {
+    opacity: .5;
+}
+
+#networkmap_content { visibility: hidden;
+}
+
+#dashboard_reload_btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    transition:
+        padding 0.18s ease,
+        gap 0.18s ease,
+        min-width 0.18s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+    vertical-align: middle;
+}
+
+/* idle：給足 24 盒空間，避免 mask icon 被 btn-icon padding 裁切 */
+#dashboard_reload_btn.btn-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0.375rem;
+}
+
+#dashboard_reload_btn .dashboard-reload-spinner,
+#dashboard_reload_btn .dashboard-reload-label {
+    display: none;
+}
+
+#dashboard_reload_btn .dashboard-reload-icon-static {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    background-color: var(--text-secondary, #8b8e93);
+}
+
+/* busy：延展成 soft 容器鈕（對齊 CDUI loading · spinner + 文案） */
+#dashboard_reload_btn[aria-busy="true"] {
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    min-width: auto;
+    width: auto;
+    height: auto;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-icon-static {
+    display: none;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-spinner {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
+
+#dashboard_reload_btn[aria-busy="true"] .dashboard-reload-label {
+    display: inline;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.dashboard-reload-cluster {
+    flex-wrap: wrap;
+}
+
+.dashboard-last-updated {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    line-height: 1.2;
+    /* 勿用 BS `.text-secondary`（#6C757D）；dark 需 ≥AA 4.5:1 */
+    color: var(--text-secondary, var(--wrt-text-secondary, #b3b3b3));
+}
+[data-asuswrt-color="dark"] .dashboard-last-updated {
+    color: color-mix(in srgb, var(--text-primary, #fff) 78%, transparent);
+}
+
+/* B：同值 metric／狀態也要有「有更新」感覺 */
+@keyframes dashboard-metric-strobe {
+    0%,
+    100% {
+        opacity: 1;
+        filter: none;
+    }
+    40% {
+        opacity: 0.28;
+        filter: brightness(1.08);
+    }
+}
+
+.dashboard-metric-strobe {
+    animation: dashboard-metric-strobe 0.65s ease;
+}
+
+/* C：卡片輕量 is-refreshing（頂線 shimmer，不蓋內容） */
+.dashboard-focus-card.is-refreshing,
+.hybrid-networkmap-shell.is-refreshing,
+.nm-card-shell.is-refreshing {
+    position: relative;
+}
+
+.dashboard-focus-card.is-refreshing > .card,
+.hybrid-networkmap-shell.is-refreshing,
+.nm-card-shell.is-refreshing {
+    position: relative;
+}
+
+@keyframes dashboard-card-refresh-line {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.dashboard-focus-card.is-refreshing > .card::before,
+.hybrid-networkmap-shell.is-refreshing::before,
+.nm-card-shell.is-refreshing::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--brand-color, #e31c25) 45%,
+        var(--status-msg-important, #4a90e2) 55%,
+        transparent 100%
+    );
+    background-size: 220% 100%;
+    animation: dashboard-card-refresh-line 1.1s linear infinite;
+    opacity: 0.9;
+}
+
+.dashboard-focus-card.is-refreshing > .card,
+.hybrid-networkmap-shell.is-refreshing,
+.nm-card-shell.is-refreshing {
+    transition: opacity 0.2s ease;
+    opacity: 0.92;
+}

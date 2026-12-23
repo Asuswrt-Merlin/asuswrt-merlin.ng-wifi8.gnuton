@@ -38,6 +38,31 @@ function IPinputCtrl(obj, t){
 	}
 }
 
+// settings.html iframe 殼（UI4 / webWrapper）偵測。
+function _isSettingsShell() {
+	try {
+		return (typeof isSupport === "function" && isSupport("UI4")) || (typeof parent !== "undefined" && parent.webWrapper);
+	} catch (e) { return false; }
+}
+// 殼內把 legacy 彈出面板改成「置中、貼齊 iframe 視窗、內部捲動」的 modal：
+//  - 原本 cal_panel_block(winWidth*multiple) 會把面板推出窄 iframe 右緣被裁切；
+//  - 面板高於 iframe → 底部（儲存/取消）看不到（資訊顯示不完全）；
+//  - form_style.css 的 .pop_div_bg{#FEFEFE !important} 在深色主題下變白框（白邊）。
+// 全部用 inline !important 設定，才蓋得過既有 inline top!important 與 stylesheet !important。
+function _settingsShellCenterPanel(el) {
+	if (!el) return;
+	el.style.setProperty("position", "fixed", "important");
+	el.style.setProperty("top", "50%", "important");
+	el.style.setProperty("left", "50%", "important");
+	el.style.setProperty("right", "auto", "important");
+	el.style.setProperty("transform", "translate(-50%, -50%)", "important");
+	el.style.setProperty("margin", "0", "important");
+	el.style.setProperty("max-width", "min(740px, 92vw)", "important");
+	el.style.setProperty("max-height", "90vh", "important");
+	el.style.setProperty("overflow-y", "auto", "important");
+	el.style.setProperty("background", "var(--surface-card, #2b2b2d)", "important");
+}
+
 function cal_panel_block(obj, multiple) {
 	var isMobile = function() {
 		var tmo_support = ('<% nvram_get("rc_support"); %>'.search("tmo") == -1) ? false : true;
@@ -65,8 +90,6 @@ function cal_panel_block(obj, multiple) {
 	}
 	else if ((document.body) && (document.body.clientWidth)) {
 		winWidth = document.body.clientWidth;
-	} else {
-		winWidth = 1105;
 	}
 
 	if (document.documentElement  && document.documentElement.clientHeight && document.documentElement.clientWidth) {
@@ -99,6 +122,9 @@ function cal_panel_block(obj, multiple) {
 		document.getElementById(obj).style.left = "50%";
 		document.getElementById(obj).style.marginLeft = "-250px";
 	}
+	else if(_isSettingsShell()){
+		_settingsShellCenterPanel(document.getElementById(obj));
+	}
 	else
 		document.getElementById(obj).style.marginLeft = blockmarginLeft + "px";
 }
@@ -126,11 +152,15 @@ function adjust_panel_block_top(_objID, _offsetHeight) {
 			return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
 		}
 	};
-	const scrollTop = getScrollTop();
 	const el = document.getElementById(_objID);
-	if (el) {
-		el.style.setProperty('top', (scrollTop + _offsetHeight) + 'px', 'important');
+	if (!el) return;
+	if (_isSettingsShell()) {
+		// 殼內改用置中 modal（見 _settingsShellCenterPanel）；不要用捲動位移的 top。
+		_settingsShellCenterPanel(el);
+		return;
 	}
+	const scrollTop = getScrollTop();
+	el.style.setProperty('top', (scrollTop + _offsetHeight) + 'px', 'important');
 }
 
 var FAQ_List = "";

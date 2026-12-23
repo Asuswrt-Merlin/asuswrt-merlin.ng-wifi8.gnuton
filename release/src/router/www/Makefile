@@ -185,7 +185,7 @@ ifeq ($(RTCONFIG_BUSINESS), y)
 else
 	rm -rf $(INSTALLDIR)/www/images/New_ui/SDN/scenarios
 endif
-ifeq ($(RTCONFIG_SMART_HOME_MASTER_UI), y)
+ifneq ($(RTCONFIG_VLAN_UI), y)
 	rm -rf $(INSTALLDIR)/www/Advanced_VLAN_Profile_Content.asp
 	rm -rf $(INSTALLDIR)/www/Advanced_VLAN_Switch_Content.asp
 endif
@@ -202,6 +202,9 @@ else
 endif
 ifeq ($(RTCONFIG_UAWIFI), y)
 	cp $(TOP)/www/sysdep/FUNCTION/UAWIFI/* $(INSTALLDIR)/www/ -rf
+endif
+ifeq ($(RTCONFIG_UAWIFI_BN), y)
+	cp $(TOP)/www/sysdep/FUNCTION/UAWIFI_BN/* $(INSTALLDIR)/www/ -rf
 endif
 ifneq ($(and $(RTCONFIG_OPEN_NAT),$(RTCONFIG_SDN_PRIORITY)),y)
 	rm -rf $(INSTALLDIR)/www/images/New_ui/SDN/gaming
@@ -273,7 +276,7 @@ endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AXE16000 GT-AX11000_PRO))
 	cd $(INSTALLDIR)/www/light_effect && mv sysdep_css/light_effect_GT-AXE16000.css light_effect_sysdep.css
 endif
-ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI))
+ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI GT-BN98 GT-BN98_PRO GT-BN96X))
 	cd $(INSTALLDIR)/www/light_effect && mv sysdep_css/light_effect_GT-BESeries.css light_effect_sysdep.css
 endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT10 GS-BE18000))
@@ -327,7 +330,6 @@ else
 	cp -rf $(INSTALLDIR)/www/dashboard/manifest.json $(INSTALLDIR)/www/manifest.json
 	cp -rf $(INSTALLDIR)/www/dashboard/pages $(INSTALLDIR)/www/
 ifeq ($(RTCONFIG_GTBOOSTER), y)
-ifneq ($(RTCONFIG_UI4),y)
 	mkdir -p $(INSTALLDIR)/www/pages
 	cp $(TOP)/www/dashboard/pages/ark_log.html $(INSTALLDIR)/www/pages/ark_log.html -rf
 	cp $(TOP)/www/dashboard/pages/qoe_ui3.html $(INSTALLDIR)/www/pages/qoe_ui3.html -rf
@@ -358,7 +360,6 @@ ifeq ($(RTCONFIG_ROG_UI),y)
 endif
 ifeq ($(RTCONFIG_TS_UI),y)
 	cp -rfL $(TOP)/www/sysdep/FUNCTION/ARK_UI/* $(INSTALLDIR)/TS_UI
-endif
 endif
 else
 	-rm -rf $(INSTALLDIR)/www/pages/qoe.html
@@ -1014,11 +1015,11 @@ ifeq ($(and $(RTCONFIG_AMAS),$(RTCONFIG_WIFI_SON)),y)
 endif
 	mkdir -p $(INSTALLDIR)/www
 
-ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AC9600 GT-AXY16000 GT-AX11000 GT-AXE11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI))
+ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AC9600 GT-AXY16000 GT-AX11000 GT-AXE11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI GT-BN98_PRO))
 	rm -rf $(INSTALLDIR)/www/qis/QIS_tge_setting.htm
 endif
 
-ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AX11000 GT-AC2900 GT-AXY16000 GT-AXE11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI))
+ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AX11000 GT-AC2900 GT-AXY16000 GT-AXE11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI GT-BN98_PRO))
 	rm -rf $(INSTALLDIR)/www/images/New_ui/img-aurasync-logo.png
 	rm -rf $(INSTALLDIR)/www/images/New_ui/img-aurasync-rog-logo-mask.png
 	rm -rf $(INSTALLDIR)/www/images/aura
@@ -1142,13 +1143,13 @@ endif
 	rm -rf $(INSTALLDIR)/www/images/New_ui/new_qis
 endif
 
-ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AC2900 GT-AC5300 GT-AX11000 GT-AXE11000 GT-AXY16000 RT-AX82U RT-AX82U_V2 DSL-AX82U GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-AX6000 GT10 GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI))
+ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), GT-AC2900 GT-AC5300 GT-AX11000 GT-AXE11000 GT-AXY16000 RT-AX82U RT-AX82U_V2 DSL-AX82U GS-AX3000 GS-AX5400 TUF-AX5400 TUF-AX5400_V2 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-AX6000 GT10 GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI GT-BN98_PRO))
 ifneq ($(RTCONFIG_AMAS),y)
 	rm -rf $(INSTALLDIR)/www/fonts
 endif
 endif
 
-ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), RT-AX82U RT-AX82U_V2 RT-AX86U RT-AX88U GT-AX11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI))
+ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), RT-AX82U RT-AX82U_V2 RT-AX86U RT-AX88U GT-AX11000 GT-AX11000_PRO GT-AXE16000 GT-BE98 GT-BE98_PRO GT-BE96 GT-BE19000 GT-BE19000AI GT-BE96_AI GT-BN98_PRO))
 	rm -rf $(INSTALLDIR)/www/css/gundam.css
 endif
 ifneq ($(BUILD_NAME),$(filter $(BUILD_NAME), RT-AX82U RT-AX82U_V2 RT-AX86U))

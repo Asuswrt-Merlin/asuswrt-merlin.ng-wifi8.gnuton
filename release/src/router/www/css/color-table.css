@@ -2885,3 +2885,85 @@
 
     --textbox-focus-stroke-color: var(--primary-60);
 }
+
+/*
+ * DEBT 2026-07-23 · release shim（明顯債務）
+ * 來源：preview soft／segmented／ROG focus L0；為 GT-BN98_PRO 正式路徑可交付而手寫。
+ * 規範：應走 scss → build:preview → 政策乙 formal；此窗刻意不遵循，之後必須回整刪除。
+ * 覆蓋：reload busy（btn-soft-primary）、新增卡片 segmented、ROG focus-visible 2px。
+ */
+:root,
+[data-asuswrt-color="light"] {
+    --tone-layer-1: color-mix(in srgb, var(--brand-color, var(--primary-60)) 8%, transparent);
+    --tone-layer-2: color-mix(in srgb, var(--brand-color, var(--primary-60)) 14%, transparent);
+
+    --btn-soft-primary-bg: color-mix(in srgb, var(--brand-color, var(--primary-60)) 16%, var(--surface-card));
+    --btn-soft-primary-border: color-mix(in srgb, var(--brand-color, var(--primary-60)) 32%, transparent);
+    --btn-soft-primary-bg-hover: color-mix(in srgb, var(--brand-color, var(--primary-60)) 22%, var(--surface-card));
+    --btn-soft-primary-border-hover: color-mix(in srgb, var(--brand-color, var(--primary-60)) 42%, transparent);
+    --btn-soft-primary-ink: var(--brand-color, var(--primary-60));
+    --btn-soft-primary-ink-hover: var(--primary-50, var(--btn-soft-primary-ink));
+
+    --btn-surface-hover-border: color-mix(in srgb, var(--border-strong, var(--border-subtle)) 80%, transparent);
+    --btn-surface-hover-shadow: color-mix(in srgb, var(--text-primary) 12%, transparent);
+    --btn-ghost-hover-bg: color-mix(in srgb, var(--text-muted) 12%, transparent);
+    --btn-ghost-active-bg: color-mix(in srgb, var(--brand-color, var(--primary-60)) 14%, var(--surface-card));
+
+    --button-group-segmented-track-bg: transparent;
+    --button-group-segmented-track-border: var(--border-subtle);
+    --button-group-segmented-item-fg: var(--text-primary);
+    --button-group-segmented-item-bg: transparent;
+    --button-group-segmented-item-hover-bg: var(--tone-layer-2);
+    --button-group-segmented-item-hover-fg: var(--text-primary);
+    --button-group-segmented-selected-bg: var(--brand-color, var(--primary-60));
+    --button-group-segmented-selected-hover-bg: var(--primary-50, var(--brand-color, var(--primary-60)));
+    --button-group-segmented-selected-fg: var(--primary-btn-text-color, #fff);
+    --button-group-segmented-selected-border: transparent;
+    --button-group-segmented-selected-shadow: none;
+    --button-group-segmented-item-disabled-fg: var(--text-muted);
+    --button-group-segmented-item-disabled-bg: var(--surface-card);
+    --button-group-segmented-item-disabled-border: var(--border-subtle);
+    --button-group-focus-ring: color-mix(in srgb, var(--brand-color, var(--primary-60)) 35%, transparent);
+
+    --text-on-brand: var(--primary-btn-text-color, #fff);
+    --rog-btn-focus-ring: #4545ff;
+
+    /* divider／control border（對齊 _extracted-wrt-colorish-l1；勿裸用 border-subtle＝neutral-90） */
+    --control-border-default: color-mix(in oklch, var(--border-strong) 72%, var(--surface-card));
+    --control-border-strong: color-mix(in oklch, var(--border-strong) 86%, var(--surface-card));
+    --control-border-subtle: color-mix(in oklch, var(--border-strong) 42%, var(--surface-card));
+    --divider-border: var(--control-border-subtle);
+}
+
+[data-asuswrt-color="dark"] {
+    --tone-layer-1: color-mix(in srgb, var(--brand-color, var(--primary-50)) 10%, transparent);
+    --tone-layer-2: color-mix(in srgb, var(--brand-color, var(--primary-50)) 16%, transparent);
+
+    --btn-soft-primary-bg: color-mix(in srgb, var(--brand-color, var(--primary-50)) 18%, var(--surface-card));
+    --btn-soft-primary-border: color-mix(in srgb, var(--brand-color, var(--primary-50)) 36%, transparent);
+    --btn-soft-primary-bg-hover: color-mix(in srgb, var(--brand-color, var(--primary-50)) 26%, var(--surface-card));
+    --btn-soft-primary-border-hover: color-mix(in srgb, var(--brand-color, var(--primary-50)) 48%, transparent);
+    --btn-soft-primary-ink: color-mix(in srgb, var(--brand-color, var(--primary-50)) 55%, #fff);
+    --btn-soft-primary-ink-hover: color-mix(in srgb, var(--btn-soft-primary-ink) 88%, #fff);
+
+    --button-group-segmented-track-border: var(--border-subtle);
+    --button-group-segmented-item-fg: color-mix(in srgb, var(--text-primary) 94%, #fff);
+    --button-group-segmented-selected-bg: var(--brand-color, var(--primary-50));
+    --button-group-segmented-selected-hover-bg: var(--primary-40, var(--brand-color, var(--primary-50)));
+    --button-group-segmented-selected-fg: var(--primary-btn-text-color, #fff);
+    --button-group-focus-ring: color-mix(in srgb, var(--brand-color, var(--primary-50)) 45%, transparent);
+
+    /* dark：border-default／subtle 皆 #272a31 → 分隔線不可見；用 control-border 混色提對比 */
+    --control-border-default: color-mix(in oklch, var(--border-strong) 62%, var(--surface-card));
+    --control-border-strong: color-mix(in oklch, var(--border-strong) 50%, var(--surface-card));
+    --control-border-subtle: color-mix(in oklch, var(--border-strong) 74%, var(--surface-card));
+    --divider-border: var(--control-border-subtle);
+}
+
+[data-asuswrt-color="light"][data-asuswrt-theme="rog"] {
+    --rog-btn-focus-ring: #4545ff;
+}
+
+[data-asuswrt-color="dark"][data-asuswrt-theme="rog"] {
+    --rog-btn-focus-ring: var(--secondary-50, #00d5ff);
+}

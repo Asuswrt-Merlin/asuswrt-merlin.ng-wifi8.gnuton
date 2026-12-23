@@ -84,7 +84,7 @@ AiMesh_Topology_Line_Wired_Normal=Wired connection with normal connection qualit
 AiMesh_Topology_FAQ_old=For more detailed information regarding the new AiMesh GUI, please refer to this FAQ.
 AiMesh_Topology_FAQ=For more detailed information regarding the new AiMesh GUI, please refer to this <a id="Intro_AiMesh">FAQ</a>.
 AiMesh_Topology_inst_FAQ_old=For instructions on setting up the AiMesh system, please refer to this FAQ.
-AiMesh_Topology_inst_FAQ=For instructions on setting up the AiMesh system, please refer to this <a id='connect_line_info_faq'>FAQ</a>
+AiMesh_Topology_inst_FAQ=For instructions on setting up the AiMesh system, please refer to this <a id='connect_line_info_faq'>FAQ</a>.
 AiMesh_OB_hint=For optimal performance, we recommend using a newer model for your node. Using legacy devices may limit your overall AiMesh network stability and speed.
 AiMesh_Add_Anyway=Add Anyway
 AiMesh_Proceed_Anyway=Proceed Anyway
@@ -2710,6 +2710,7 @@ Gear_Accelerator=Gear Accelerator
 Gear_Accelerator_desc=Game Device Prioritizing
 Gear_Accelerator_desc1=Prioritizing your game devices for the best gaming experience.
 Gear_Accelerator_List=Game Device List
+Gear_Accelerator_confirm=To enable %@, hardware acceleration will be disabled, which may reduce network speeds. Do you want to continue?
 Game_Ark_Devices_identification=Gaming Devices Identification
 Game_Ark_Devices_identification_desc=Gaming devices identification intelligently prioritizes network traffic for your connected devices.
 Game_Ark_First_desc=GameFirst V comes with ROG motherboards, laptops, and desktops to optimize network traffic for online PC gaming.
@@ -3438,6 +3439,7 @@ Notification_Item=Notification Item
 Notification_security_update=Security Update Notification
 Notification_security_desc=Monitor this log to stay informed about system security changes that may affect your network.
 Now=Now
+NPCA_help=NPCA (Non-Primary Channel Access) lets an access point use secondary sub-channels when the primary channel is busy, helping to ensure a consistent connection. Benefits WiFi 8 and later clients only.
 number_of_client=Number of client
 NSlookup_help=If you cannot use ASUS DDNS services, please go to <a href="https://iplookup.asus.com/nslookup.php" target="_blank" style="font-family:Lucida Console;text-decoration:underline;">https://iplookup.asus.com/nslookup.php</a> to reach your internet IP address to use this service.
 OCN_Virt_Conn=OCN Virtual Connect
@@ -3845,7 +3847,7 @@ Setting_rescue_ai_Interrupted=AI Board Restore Interrupted
 Setting_rescue_ai_Interrupted_desc1=The restore process failed due to an unexpected interruption or power loss.
 Setting_rescue_ai_Interrupted_desc2=Please ensure a stable power connection and try again.
 Setting_prog_ai_currStep=Current step:
-Setting_prog_ai_Note=Note: System operating normally. Please do not interrupt and ensure a stable power supply and internet connection.
+Setting_prog_ai_Note=Note: System is operating normally. Please do not interrupt and ensure a stable power supply and internet connection.
 Setting_prog_ai_serveralTime=This process may take several minutes.
 Settings=Settings
 Setup_note=Click <a id="redirect_to_setup">Here</a> to modify. Please  refer to this <a id="redirect_to_FAQ">FAQ</a> for more details.

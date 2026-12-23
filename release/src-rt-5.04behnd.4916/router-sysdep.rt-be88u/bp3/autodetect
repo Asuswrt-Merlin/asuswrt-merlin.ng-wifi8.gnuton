@@ -1,2 +1,0 @@
-dependson: private/libs/bp3hal public/libs/curl public/libs/cjson public/libs/civetweb
-condition: ifneq ($(strip $(BRCM_DRIVER_LICENSE)),)

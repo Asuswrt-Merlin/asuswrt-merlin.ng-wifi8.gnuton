@@ -145,7 +145,7 @@ export const ComponentStyles = {
             font-size: var(--font-size-body-01);
             overflow: hidden;
             position: relative;
-            color: var(--btn-text-color);
+            color: var(--btn-text-color, var(--text-primary));
         }
 
         .btn.btn-primary {
@@ -155,7 +155,7 @@ export const ComponentStyles = {
 
         .btn.btn-secondary {
             background-color: transparent;
-            color: var(--wrt-btn-secondary-color);
+            color: var(--wrt-btn-secondary-fg, var(--text-primary));
             border: 1px solid var(--wrt-btn-secondary-border);
         }
 

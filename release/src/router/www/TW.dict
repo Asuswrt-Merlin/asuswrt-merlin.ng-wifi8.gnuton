@@ -26,9 +26,9 @@ AiMesh_Node_desc2=請至現有路由器的 AiMesh 設定頁面新增 AiMesh 節�
 AiMesh_Notice1=請注意，更改無線設定將會影響您的 Mesh 網路！
 AiMesh_Add_Another_Node_confirm=您想要新增其它節點嗎？
 AiMesh_Add_Another_Node=新增其它節點
-AiMesh_Adding_Node=正在新增 AiMesh 節點....
-AiMesh_Node_joining=節點正在加入網路....
-AiMesh_Node_activating=正在啟用您的網狀網路....
+AiMesh_Adding_Node=正在新增 AiMesh 節點...
+AiMesh_Node_joining=節點正在加入網路...
+AiMesh_Node_activating=正在啟用您的網狀網路...
 AiMesh_backhaul_band_5GHz-2_desc1=在 AiMesh 模式下，正作為專用無線回程使用。
 AiMesh_backhaul_band_5GHz-2_desc11=%@ 現在在 AiMesh 模式下作為專用 WiFi 回程使用。
 AiMesh_backhaul_band_5GHz-2_desc2=請前往 <span class="faq-link" onclick="parent.location.href=\'/Advanced_Wireless_Content.asp\'">這裡</span>瞭解詳細的無線設定資訊。
@@ -84,7 +84,7 @@ AiMesh_Topology_Line_Wired_Normal=有線連線訊號正常
 AiMesh_Topology_FAQ_old=關於新 AiMesh GUI 的更多資訊，請參考此「常見問題解答」。
 AiMesh_Topology_FAQ=關於新 AiMesh GUI 的更多資訊，請參考此<a id="Intro_AiMesh">「常見問題解答」</a>。
 AiMesh_Topology_inst_FAQ_old=有關設定 AiMesh 系統的說明，請參考此「常見問題解答」。
-AiMesh_Topology_inst_FAQ=有關設定 AiMesh 系統的說明，請參考此 <a id='connect_line_info_faq'>「常見問題解答」</a>
+AiMesh_Topology_inst_FAQ=有關設定 AiMesh 系統的說明，請參考此 <a id='connect_line_info_faq'>「常見問題解答」</a>。
 AiMesh_OB_hint=為獲得最佳效能，建議您的節點使用較新的型號。使用舊型裝置可能會限制整體 AiMesh 網路的穩定性與速度。
 AiMesh_Add_Anyway=仍然新增
 AiMesh_Proceed_Anyway=仍然繼續
@@ -2710,6 +2710,7 @@ Gear_Accelerator=裝置加速
 Gear_Accelerator_desc=遊戲裝置優先化
 Gear_Accelerator_desc1=遊戲裝置優先化，以提供最佳遊戲體驗。
 Gear_Accelerator_List=遊戲裝置清單
+Gear_Accelerator_confirm=若要啟用 %@，將會停用硬體加速，這可能會降低網路速度。是否要繼續？
 Game_Ark_Devices_identification=遊戲裝置識別
 Game_Ark_Devices_identification_desc=遊戲裝置識別能智慧地為您連接的裝置優先處理網路流量。
 Game_Ark_First_desc=GameFirst V 搭配 ROG 主機板、筆記型電腦和桌上型電腦可優化線上 PC 遊戲網路流量傳輸。
@@ -3438,6 +3439,7 @@ Notification_Item=提示項目
 Notification_security_update=安全性更新通知
 Notification_security_desc=監控此紀錄以掌握可能影響您網路的系統安全性變更。
 Now=現在
+NPCA_help=NPCA（非主要頻道存取）可讓存取點在主要頻道忙碌時使用次要子頻道，有助於確保連線穩定。僅適用於 WiFi 8 及更新版本的用戶端。
 number_of_client=用戶端數量
 NSlookup_help=如果您遇到華碩 DDNS 服務無法使用的問題，請前往 <a href="https://iplookup.asus.com/nslookup.php" target="_blank" style="font-family:Lucida Console;text-decoration:underline;">https://iplookup.asus.com/nslookup.php</a> 網站取得您的實體 IP 位址以進行使用
 OCN_Virt_Conn=OCN Virtual Connect

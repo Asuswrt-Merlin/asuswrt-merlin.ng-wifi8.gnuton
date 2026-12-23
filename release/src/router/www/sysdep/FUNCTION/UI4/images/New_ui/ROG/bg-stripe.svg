@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_圖層_1" data-name="圖層_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 958.54 712.82">
+  <defs>
+    <style>
+      .st0 {
+        fill: #8c8f90;
+      }
+
+      .st1 {
+        fill: none;
+      }
+
+      .st2 {
+        clip-path: url(#clippath);
+      }
+    </style>
+    <clipPath id="clippath">
+      <rect class="st1" x="822.43" y="238.86" width="103.69" height="103.69"/>
+    </clipPath>
+  </defs>
+  <g class="st2">
+    <rect class="st0" x="612.3" y="285.95" width="213.43" height="9.07" transform="translate(5.19 593.5) rotate(-45)"/>
+    <rect class="st0" x="638.26" y="285.95" width="213.43" height="9.07" transform="translate(12.79 611.86) rotate(-45)"/>
+    <rect class="st0" x="664.22" y="285.95" width="213.43" height="9.07" transform="translate(20.4 630.21) rotate(-45)"/>
+    <rect class="st0" x="690.17" y="285.95" width="213.43" height="9.07" transform="translate(28 648.57) rotate(-45)"/>
+    <rect class="st0" x="716.13" y="285.95" width="213.43" height="9.07" transform="translate(35.6 666.92) rotate(-45)"/>
+    <rect class="st0" x="742.09" y="285.95" width="213.43" height="9.07" transform="translate(43.2 685.28) rotate(-45)"/>
+    <rect class="st0" x="768.05" y="285.95" width="213.43" height="9.07" transform="translate(50.81 703.63) rotate(-45)"/>
+    <rect class="st0" x="794" y="285.95" width="213.43" height="9.07" transform="translate(58.41 721.99) rotate(-45)"/>
+    <rect class="st0" x="819.96" y="285.95" width="213.43" height="9.07" transform="translate(66.01 740.34) rotate(-45)"/>
+    <rect class="st0" x="845.92" y="285.95" width="213.43" height="9.07" transform="translate(73.62 758.7) rotate(-45)"/>
+    <rect class="st0" x="871.88" y="285.95" width="213.43" height="9.07" transform="translate(81.22 777.05) rotate(-45)"/>
+    <rect class="st0" x="897.83" y="285.95" width="213.43" height="9.07" transform="translate(88.82 795.41) rotate(-45)"/>
+    <rect class="st0" x="923.79" y="285.95" width="213.43" height="9.07" transform="translate(96.42 813.76) rotate(-45)"/>
+    <rect class="st0" x="949.75" y="281.41" width="213.43" height="18.15" transform="translate(104.03 832.11) rotate(-45)"/>
+    <rect class="st0" x="975.71" y="281.41" width="213.43" height="18.15" transform="translate(111.63 850.47) rotate(-45)"/>
+  </g>
+</svg>
